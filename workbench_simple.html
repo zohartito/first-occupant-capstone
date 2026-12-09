@@ -43,9 +43,13 @@ a.chip:hover { color: var(--text); border-color: var(--muted); }
 .move h2 { font-size: 17px; letter-spacing: -.01em; }
 select, textarea { width: 100%; background: var(--ink); border: 1px solid var(--line-2); border-radius: 10px; padding: 10px 12px; }
 textarea { min-height: 104px; resize: vertical; line-height: 1.45; }
-.examples { display: flex; flex-wrap: wrap; gap: 7px; }
-.ex { border: 1px solid var(--line-2); background: var(--panel-2); border-radius: 999px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
-.ex:hover { border-color: var(--muted); }
+.examples { display: grid; gap: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.examples-k { font-size: 13px; color: var(--muted); }
+.ex { border: 0; border-top: 1px solid var(--line); background: transparent; padding: 9px 12px; font-size: 13.5px; cursor: pointer; text-align: left; display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+.ex:first-child { border-top: 0; }
+.ex::after { content: "→"; color: var(--faint); }
+.ex:hover { background: var(--panel-2); }
+.ex:hover::after { color: var(--text); }
 .go { border: 0; border-radius: 11px; padding: 13px 16px; font-weight: 650; font-size: 15.5px; cursor: pointer; background: var(--text); color: var(--ink); }
 .go[disabled] { opacity: .55; cursor: progress; }
 .hint { font-size: 13px; color: var(--muted); }
@@ -53,7 +57,7 @@ textarea { min-height: 104px; resize: vertical; line-height: 1.45; }
 .main { display: grid; gap: 18px; min-width: 0; }
 .viewer { overflow: hidden; }
 .viewer-bar { display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; padding: 11px 14px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted); }
-.stage { position: relative; height: clamp(300px, 40vw, 460px); cursor: grab; touch-action: none; }
+.stage { position: relative; height: clamp(320px, 44vw, 540px); cursor: grab; touch-action: none; background: radial-gradient(ellipse at 50% 62%, rgba(95,180,255,.07), transparent 62%); }
 .stage:active { cursor: grabbing; }
 .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .tip { position: absolute; pointer-events: none; padding: 7px 10px; border-radius: 8px; background: rgba(10,13,18,.95); border: 1px solid var(--line-2); font-size: 12.5px; display: grid; gap: 1px; max-width: 250px; z-index: 2; }
@@ -74,17 +78,28 @@ textarea { min-height: 104px; resize: vertical; line-height: 1.45; }
 .time-legend { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
 .ai { color: var(--ai); } .code { color: var(--code); }
 
-.rows { display: grid; gap: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 14px; padding: 12px 14px; border-top: 1px solid var(--line); align-items: center; }
-.row:first-child { border-top: 0; }
-.row .what { display: grid; gap: 1px; min-width: 0; }
-.row .what b { font-weight: 600; }
-.row .num { font: 13px var(--mono); color: var(--muted); }
+.stats { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.stat { font: 12.5px var(--mono); padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--muted); }
+.stat.bad { color: #ff9c9c; border-color: rgba(255,98,98,.45); } .stat.good { color: var(--pass); border-color: rgba(70,211,154,.4); }
+.found { display: grid; gap: 10px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; max-height: 236px; overflow: auto; padding: 2px; }
+.tile { border: 1px solid var(--line-2); background: var(--panel-2); border-radius: 10px; padding: 9px 11px; cursor: pointer; text-align: left; display: grid; gap: 2px; position: relative; }
+.tile:hover { border-color: var(--muted); }
+.tile[aria-pressed="true"] { border-color: var(--text); box-shadow: 0 0 0 1px var(--text) inset; }
+.tile b { font: 600 13px var(--mono); }
+.tile span { font: 12.5px var(--mono); color: #ff9c9c; }
+.tile em { font: 11.5px var(--sans); font-style: normal; color: var(--muted); }
+.tile i { position: absolute; top: 9px; right: 10px; width: 8px; height: 8px; border-radius: 50%; background: transparent; }
+.tile.m-right i { background: var(--pass); } .tile.m-wrong i { background: var(--fail); } .tile.m-accept i { background: var(--warn); } .tile.m-change i { background: var(--code); }
+.judge { border: 1px solid var(--line); border-radius: 12px; padding: 13px 14px; display: flex; justify-content: space-between; gap: 12px 16px; align-items: center; flex-wrap: wrap; background: rgba(0,0,0,.18); }
+.judge .what { display: grid; gap: 1px; min-width: 0; }
+.judge .what b { font-weight: 600; }
+.judge .num { font: 13px var(--mono); color: var(--muted); }
+.judge-k { font-size: 13px; color: var(--muted); }
 .marks { display: flex; gap: 6px; flex-wrap: wrap; }
 .mk { border: 1px solid var(--line-2); background: transparent; border-radius: 8px; padding: 5px 10px; font-size: 12.5px; cursor: pointer; }
 .mk:hover { border-color: var(--muted); }
 .mk.on { background: var(--text); color: var(--ink); border-color: var(--text); font-weight: 600; }
-.more { background: none; border: 0; color: var(--code); cursor: pointer; padding: 8px 14px; text-align: left; }
 
 .compare { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 14px; }
 .compare select { width: auto; padding: 7px 10px; }
@@ -136,7 +151,7 @@ summary { cursor: pointer; padding: 11px 14px; color: var(--muted); font-size: 1
     <div class="chips">
       <span class="chip" id="chipModel">local model</span>
       <span class="chip" id="chipMarks">0 marks</span>
-      <a class="chip" href="/classic">Classic view</a>
+      <a class="chip" href="/classic" target="_blank" rel="noopener">Classic view ↗</a>
     </div>
   </header>
 
@@ -144,7 +159,7 @@ summary { cursor: pointer; padding: 11px 14px; color: var(--muted); font-size: 1
     <form class="card ask" id="askForm">
       <div class="move">
         <span class="move-k">Move 1</span>
-        <h2><label for="version">Pick a save</label></h2>
+        <h2><label for="version">Pick a version of the building</label></h2>
         <select id="version"></select>
         <p class="hint" id="versionHint">Each save is one version of the Rhino model, with its rooms already measured.</p>
       </div>
@@ -152,6 +167,7 @@ summary { cursor: pointer; padding: 11px 14px; color: var(--muted); font-size: 1
         <span class="move-k">Move 2</span>
         <h2><label for="rule">Say the rule</label></h2>
         <textarea id="rule" placeholder="For example: Every bedroom must have at least 11 square meters of clear floor area."></textarea>
+        <span class="examples-k">Or tap one. It fills in the rule, picks its version and runs:</span>
         <div class="examples" id="examples" aria-label="Examples you can tap"></div>
         <button class="go" id="go" type="submit">Check my building</button>
         <p class="hint">Meters, feet and inches all work. The AI only reads your sentence. Code does the measuring.</p>
@@ -160,7 +176,7 @@ summary { cursor: pointer; padding: 11px 14px; color: var(--muted); font-size: 1
 
     <div class="main">
       <section class="card viewer" aria-label="The building in 3D">
-        <div class="viewer-bar"><span id="viewerTitle">Loading the building…</span><span>drag to turn</span></div>
+        <div class="viewer-bar"><span id="viewerTitle">Loading the building…</span><span>drag to turn · click a room</span></div>
         <div class="stage" id="stage"><canvas id="cv"></canvas><div class="tip" id="tip" hidden></div></div>
         <div class="legend" id="legend"></div>
       </section>
@@ -210,10 +226,18 @@ function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = fals
 /* ---------- plain-English labels ---------- */
 const METRIC = {
   clear_sf: "clear floor area", nominal_sf: "floor area", free_sf: "free floor area", min_clear_side_ft: "shorter side", max_clear_side_ft: "longer side",
-  total_units: "number of homes", max_height_ft: "building height", min_trash_sf: "smallest trash room", min_mail_sf: "smallest mail room",
-  min_laundry_sf: "smallest laundry room", amenity_min_sf: "smallest amenity room", education_sf: "educational space", open_space_pct: "open space share",
-  bcc_share_pct: "share of BCC homes", max_elevators_per_building: "elevators per building", min_egress_routes_per_building: "exit routes per building",
-  max_door_to_lift_ft: "longest walk from a door to the lift", queen_fits: "queen bed fits", two_singles_fits: "two single beds fit"
+  total_units: "number of homes", unit_type_count: "apartment types", bcc_units: "BCC homes", bcc_2plus_br_units: "2+ bedroom BCC homes",
+  max_height_ft: "building height", min_trash_sf: "smallest trash room", a1_trash_sf: "Building A1 trash room", d_trash_sf: "Building D trash room",
+  min_mail_sf: "smallest mail room", a1_mail_sf: "Building A1 mail room", d_mail_sf: "Building D mail room",
+  min_laundry_sf: "smallest laundry room", a1_laundry_sf: "Building A1 laundry room", d_laundry_sf: "Building D laundry room",
+  amenity_count: "amenity spaces", amenity_min_sf: "smallest amenity room", education_sf: "educational space", bike_room_sf: "bike room",
+  open_space_sf: "open outdoor space", open_space_pct: "open space share", bcc_share_pct: "share of BCC homes",
+  a1_elevators: "Building A1 elevators", d_elevators: "Building D elevators", max_elevators_per_building: "elevators per building",
+  a1_egress_stairs: "Building A1 exit stairs", d_egress_stairs: "Building D exit stairs", min_egress_routes_per_building: "exit routes per building",
+  homes_reaching_lift: "homes reaching a lift", max_door_to_lift_ft: "longest walk from a door to the lift",
+  max_door_to_lift_turns: "turns on longest door-to-lift walk", max_uncued_route_stretch_ft: "longest uncued corridor stretch",
+  homes_with_continuous_egress_to_row: "homes with continuous exit to the street", all_units_continuous_egress_to_row: "all homes have continuous exit to the street",
+  queen_fits: "queen bed fits", two_singles_fits: "two single beds fit"
 };
 const TITLE = { total_units: "Number of homes", max_height_ft: "Building height", min_trash_sf: "Parcel D trash room", amenity_min_sf: "Smallest amenity room" };
 const OP = { ">=": "at least", "<=": "at most", ">": "more than", "<": "less than", "==": "exactly", "!=": "anything but" };
@@ -229,8 +253,8 @@ const View = (() => {
   const cv = $("cv"), ctx = cv.getContext("2d"), stage = $("stage"), tip = $("tip");
   const FLOOR = 11, ROOM_H = 8.5;
   const PINS = { v55: { min_trash_sf: { p: [1188.0, 923.0], z: 20, label: "Parcel D trash room, 63 ft²" }, amenity_min_sf: { p: [1250.0, 916.2], z: 20, label: "Open-air room, 456 ft²" },
-                        max_height_ft: { p: [1158.7, 711.9], z: 78.293, label: "Canopy peak, 78.3 ft" } } };
-  let rooms = [], version = null, state = {}, pins = [], yaw = 0.5, pitch = 0.5, auto = !reduceMotion, drag = null, cx = 0, cy = 0, hits = [];
+                        max_height_ft: { p: [1158.7, 711.9], z: 78.293, label: "Canopy peak, 78.293 ft" } } };
+  let rooms = [], version = null, state = {}, pins = [], yaw = 0.5, pitch = 0.5, auto = !reduceMotion, drag = null, cx = 0, cy = 0, hits = [], selected = null, onPick = null, moved = false;
   const COL = { idle: [116, 143, 176], pass: [70, 211, 154], fail: [255, 98, 98], fixed: [95, 180, 255], fresh: [255, 158, 74], dim: [82, 94, 110], play: [140, 134, 184] };
 
   function setRooms(v, list) {
@@ -240,9 +264,10 @@ const View = (() => {
     });
     const xs = rooms.flatMap((r) => r.poly.map((p) => p[0])), ys = rooms.flatMap((r) => r.poly.map((p) => p[1]));
     cx = (Math.min(...xs) + Math.max(...xs)) / 2; cy = (Math.min(...ys) + Math.max(...ys)) / 2;
-    state = {}; pins = []; draw();
+    state = {}; pins = []; selected = null; draw();
   }
-  function paint(map, pinMetrics) { state = map || {}; pins = (pinMetrics || []).map((m) => (PINS[version] || {})[m]).filter(Boolean); draw(); }
+  function paint(map, pinMetrics) { state = map || {}; pins = (pinMetrics || []).map((m) => (PINS[version] || {})[m]).filter(Boolean); selected = null; draw(); }
+  function select(id) { selected = id || null; draw(); }
   function proj(x, y, z) {
     const dx = x - cx, dy = y - cy, c = Math.cos(yaw), s = Math.sin(yaw);
     const rx = dx * c - dy * s, ry = dx * s + dy * c;
@@ -259,7 +284,7 @@ const View = (() => {
     rooms.forEach((r) => r.poly.forEach((p) => pts.push(proj(p[0], p[1], 0))));
     pins.forEach((pn) => pts.push(proj(pn.p[0], pn.p[1], pn.z + 6)));
     const minX = Math.min(...pts.map((p) => p[0])), maxX = Math.max(...pts.map((p) => p[0])), minY = Math.min(...pts.map((p) => p[1])), maxY = Math.max(...pts.map((p) => p[1]));
-    const padX = w < 520 ? 26 : 90, padY = 34;
+    const padX = w < 520 ? 22 : 70, padY = 30;
     const sc = Math.min((w - padX * 2) / (maxX - minX || 1), (h - padY * 2) / (maxY - minY || 1));
     const ox = w / 2 - ((minX + maxX) / 2) * sc, oy = h / 2 + ((minY + maxY) / 2) * sc;
     const S = (p) => [ox + p[0] * sc, oy - p[1] * sc];
@@ -269,28 +294,50 @@ const View = (() => {
     const gx = rooms.flatMap((r) => r.poly.map((p) => p[0])), gy = rooms.flatMap((r) => r.poly.map((p) => p[1]));
     const g = [[Math.min(...gx) - 10, Math.min(...gy) - 10], [Math.max(...gx) + 10, Math.min(...gy) - 10], [Math.max(...gx) + 10, Math.max(...gy) + 10], [Math.min(...gx) - 10, Math.max(...gy) + 10]].map((p) => S(proj(p[0], p[1], 0)));
     ctx.beginPath(); g.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath();
-    ctx.fillStyle = "rgba(160,184,214,.035)"; ctx.fill(); ctx.strokeStyle = "rgba(160,184,214,.14)"; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = "rgba(160,184,214,.04)"; ctx.fill(); ctx.strokeStyle = "rgba(160,184,214,.16)"; ctx.lineWidth = 1; ctx.stroke();
+
+    const hasState = Object.keys(state).length > 0;
+    const stOf = (r) => state[r.id] || (hasState ? "dim" : (r.type === "playroom" ? "play" : "idle"));
+    const isStrong = (st) => st === "fail" || st === "fresh" || st === "fixed";
+    // shadows on the ground: every room's outline at ground level, so the footprint of each building is visible
+    rooms.forEach((r) => {
+      const st = stOf(r), s = r.poly.map((p) => S(proj(p[0], p[1], 0)));
+      ctx.beginPath(); s.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath();
+      ctx.fillStyle = isStrong(st) ? rgba(COL[st], 0.16) : "rgba(160,184,214,.06)"; ctx.fill();
+    });
+    // a thin line from each highlighted room down to its shadow, so its place on the plan is clear
+    rooms.forEach((r) => {
+      const st = stOf(r); if (!isStrong(st) && r.id !== selected) return;
+      const mx = r.poly.reduce((a, p) => a + p[0], 0) / r.poly.length, my = r.poly.reduce((a, p) => a + p[1], 0) / r.poly.length;
+      const a = S(proj(mx, my, 0)), b = S(proj(mx, my, (r.level - 1) * FLOOR));
+      ctx.strokeStyle = r.id === selected ? "rgba(232,237,244,.7)" : rgba(COL[st], 0.35); ctx.lineWidth = 1; ctx.setLineDash([2, 3]);
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.setLineDash([]);
+    });
+    const dAll = pts.map((p) => p[2]), dMin = Math.min(...dAll), dMax = Math.max(...dAll);
+    const fade = (d) => 1 - 0.38 * ((d - dMin) / (dMax - dMin || 1));
 
     const faces = [];
     rooms.forEach((r) => {
-      const st = state[r.id] || (Object.keys(state).length ? "dim" : (r.type === "playroom" ? "play" : "idle"));
-      const col = COL[st] || COL.idle, strong = st === "fail" || st === "fresh" || st === "fixed";
+      const st = stOf(r);
+      const col = COL[st] || COL.idle, strong = isStrong(st);
       const z0 = (r.level - 1) * FLOOR, z1 = z0 + ROOM_H, n = r.poly.length;
       const b = r.poly.map((p) => proj(p[0], p[1], z0)), t = r.poly.map((p) => proj(p[0], p[1], z1));
       for (let i = 0; i < n; i++) {
         const j = (i + 1) % n, q = [b[i], b[j], t[j], t[i]];
         const area = q.reduce((s, p, k) => { const m = q[(k + 1) % 4]; return s + (p[0] * m[1] - m[0] * p[1]); }, 0);
         if (area <= 0) continue;
-        faces.push({ q, d: q.reduce((s, p) => s + p[2], 0) / 4, fill: rgba(col, strong ? 0.62 : st === "dim" ? 0.1 : 0.2), line: rgba(col, strong ? 0.95 : st === "dim" ? 0.25 : 0.5) });
+        const d = q.reduce((s, p) => s + p[2], 0) / 4, k = fade(d), shade = i % 2 ? 0.78 : 1;
+        faces.push({ q, d, fill: rgba(col, (strong ? 0.6 : st === "dim" ? 0.1 : 0.22) * k * shade), line: rgba(col, (strong ? 0.95 : st === "dim" ? 0.25 : 0.55) * k), sel: r.id === selected });
       }
-      faces.push({ q: t, d: t.reduce((s, p) => s + p[2], 0) / n - 0.01, fill: rgba(col, strong ? 0.86 : st === "dim" ? 0.14 : 0.32), line: rgba(col, strong ? 1 : st === "dim" ? 0.3 : 0.7), room: r, st });
+      const dt = t.reduce((s, p) => s + p[2], 0) / n - 0.01, kt = fade(dt);
+      faces.push({ q: t, d: dt, fill: rgba(col, (strong ? 0.88 : st === "dim" ? 0.14 : 0.36) * kt), line: rgba(col, (strong ? 1 : st === "dim" ? 0.3 : 0.75) * kt), room: r, st, sel: r.id === selected });
     });
     faces.sort((a, b) => b.d - a.d);
     hits = [];
     faces.forEach((f) => {
       const s = f.q.map(S);
       ctx.beginPath(); s.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath();
-      ctx.fillStyle = f.fill; ctx.fill(); ctx.strokeStyle = f.line; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = f.fill; ctx.fill(); ctx.strokeStyle = f.sel ? "#ffffff" : f.line; ctx.lineWidth = f.sel ? 2 : 1; ctx.stroke();
       if (f.room) hits.push({ s, room: f.room, st: f.st });
     });
 
@@ -305,7 +352,10 @@ const View = (() => {
     ["A1", "D"].forEach((bname) => {
       const rs = rooms.filter((r) => r.building === bname); if (!rs.length) return;
       const px = rs.flatMap((r) => r.poly.map((p) => p[0])), py = rs.flatMap((r) => r.poly.map((p) => p[1]));
-      label("Building " + bname, S(proj(bname === "A1" ? Math.min(...px) : Math.max(...px), (Math.min(...py) + Math.max(...py)) / 2, 0)), "rgba(160,184,214,.3)", bname === "A1" ? "l" : "r");
+      const anchor = w < 520
+        ? proj((Math.min(...px) + Math.max(...px)) / 2, bname === "A1" ? Math.min(...py) - 22 : Math.max(...py) + 18, 0)
+        : proj(bname === "A1" ? Math.min(...px) : Math.max(...px), (Math.min(...py) + Math.max(...py)) / 2, 0);
+      label("Building " + bname, S(anchor), "rgba(160,184,214,.3)", w < 520 ? null : (bname === "A1" ? "l" : "r"));
     });
     pins.forEach((pn) => {
       const a = S(proj(pn.p[0], pn.p[1], 0)), b = S(proj(pn.p[0], pn.p[1], pn.z));
@@ -319,13 +369,19 @@ const View = (() => {
     });
   }
   const inside = (pt, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a[1] > pt[1]) !== (b[1] > pt[1]) && pt[0] < ((b[0] - a[0]) * (pt[1] - a[1])) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
-  stage.addEventListener("pointerdown", (e) => { auto = false; drag = { x: e.clientX, y: e.clientY, yaw, pitch }; stage.setPointerCapture(e.pointerId); tip.hidden = true; });
-  stage.addEventListener("pointerup", () => { drag = null; });
+  stage.addEventListener("pointerdown", (e) => { auto = false; moved = false; drag = { x: e.clientX, y: e.clientY, yaw, pitch }; stage.setPointerCapture(e.pointerId); tip.hidden = true; });
+  stage.addEventListener("pointerup", (e) => {
+    const wasDrag = moved; drag = null;
+    if (wasDrag || !onPick) return;
+    const rect = stage.getBoundingClientRect(), pt = [e.clientX - rect.left, e.clientY - rect.top];
+    const hit = hits.slice().reverse().find((hh) => inside(pt, hh.s));
+    if (hit) onPick(hit.room.id);
+  });
   stage.addEventListener("pointercancel", () => { drag = null; });
   stage.addEventListener("pointerleave", () => { tip.hidden = true; });
   stage.addEventListener("pointermove", (e) => {
     const rect = stage.getBoundingClientRect(), pt = [e.clientX - rect.left, e.clientY - rect.top];
-    if (drag) { yaw = drag.yaw + (e.clientX - drag.x) * 0.008; pitch = Math.max(0.2, Math.min(1.25, drag.pitch + (e.clientY - drag.y) * 0.006)); draw(); return; }
+    if (drag) { if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 4) moved = true; yaw = drag.yaw + (e.clientX - drag.x) * 0.008; pitch = Math.max(0.2, Math.min(1.25, drag.pitch + (e.clientY - drag.y) * 0.006)); draw(); return; }
     const hit = hits.slice().reverse().find((hh) => inside(pt, hh.s));
     if (!hit) { tip.hidden = true; return; }
     const r = hit.room, word = { fail: "does not meet the rule", pass: "meets the rule", fixed: "fixed in this save", fresh: "new problem in this save", dim: "not part of this rule" }[hit.st] || "";
@@ -335,7 +391,7 @@ const View = (() => {
   new ResizeObserver(draw).observe(stage);
   const t0 = performance.now();
   (function tick(now) { if (auto && rooms.length) { yaw = 0.5 + 0.22 * Math.sin((now - t0) / 4200); draw(); } requestAnimationFrame(tick); })(t0);
-  return { setRooms, paint };
+  return { setRooms, paint, select, onPick(fn) { onPick = fn; } };
 })();
 
 function legend(kind) {
@@ -377,9 +433,15 @@ function verdictOf(rev, mirror) {
   if (!n) return { cls: "pass", text: total ? `All ${total} measured ${targetWord(types[0], total)} meet this rule.` : "Everything measured meets this rule." };
   return { cls: "fail", text: `${n}${total ? " of " + total : ""} ${targetWord(types[0], total || n)} ${n === 1 && !total ? "does" : "do"} not meet this rule.` };
 }
+const fmtN = (v, d) => typeof v === "number" ? (Number.isInteger(v) ? String(v) : v.toFixed(d).replace(/\.?0+$/, "")) : String(v);
+function numPair(a, b) {
+  for (let d = 1; d <= 3; d++) { const x = fmtN(a, d), y = fmtN(b, d); if (x !== y || a === b) return [x, y]; }
+  return [fmtN(a, 3), fmtN(b, 3)];
+}
 function findingLine(f) {
-  const how = f.mode === "flag_if" ? `flagged for being ${OP[f.op] || f.op} ${num(f.threshold)}` : `needs ${OP[f.op] || f.op} ${num(f.threshold)}`;
-  return `${num(f.value)} ${unit(f.unit)}${f.target_type === "building" ? "" : " " + metricName(f.metric)} · ${how}`;
+  const [val, lim] = numPair(f.value, f.threshold);
+  const how = f.mode === "flag_if" ? `flagged for being ${OP[f.op] || f.op} ${lim}` : `needs ${OP[f.op] || f.op} ${lim}`;
+  return `${val} ${unit(f.unit)}${f.target_type === "building" ? "" : " " + metricName(f.metric)} · ${how}`;
 }
 function markButtons(f, version, ruleText) {
   const cur = f.prior_mark && f.prior_mark.mark;
@@ -391,24 +453,29 @@ function renderResult(data) {
   const total = aiMs + codeMs || 1, types = specTypes(rev), roomTypes = types.filter((x) => x !== "building");
   const warn = (mirror.warnings || []).length ? `<div class="notice"><b>Check the reading above.</b> ${esc(mirror.warnings.join(" "))}</div>` : "";
   const inj = (rev.injection_warnings || []).length ? `<div class="notice red"><b>Your rule contained an instruction aimed at the AI. It was ignored.</b> ${esc(rev.injection_warnings.join(" "))}</div>` : "";
-  const rowsHtml = f.map((x, i) => `<div class="row"${i >= 6 ? " hidden data-extra" : ""}><div class="what"><b>${esc(x.target_type === "building" ? (TITLE[x.metric] || metricName(x.metric)) : (x.home || x.id))}${x.room ? ` <span class="muted" style="font-weight:400">· ${esc(String(x.room).toLowerCase())}</span>` : ""}</b><span class="num">${esc(findingLine(x))}</span></div>${markButtons(x, rev.version, rev.rule_text)}</div>`).join("");
+  const tilesHtml = f.map((x, i) => `<button type="button" class="tile${x.prior_mark ? " m-" + esc(x.prior_mark.mark) : ""}" data-tile="${i}" data-fid="${esc(x.id)}" aria-pressed="false"><i aria-hidden="true"></i><b>${esc(findingName(x))}</b><span>${esc(numPair(x.value, x.threshold)[0])} ${esc(unit(x.unit))}</span>${x.room ? `<em>${esc(String(x.room).toLowerCase())}</em>` : ""}</button>`).join("");
+  const nMeasured = mirror.available ? mirror.measured_count : null, missing = (rev.homes_total || 0) - (rev.homes_measured || 0), verLbl = rev.requested_version || rev.version;
+  const statsHtml = (rev.status === "checked" && types.length === 1 && types[0] !== "building" && nMeasured != null)
+    ? `<div class="stats"><span class="stat">${esc(verLbl)}</span><span class="stat good">${nMeasured - f.length} meet it</span><span class="stat${f.length ? " bad" : ""}">${f.length} do not</span>${missing > 0 ? `<span class="stat">${missing} homes not measured</span>` : ""}</div>` : "";
   const stepName = { llm_turn: "reads your sentence and decides what to do", convert_units: "converts the units", run_check: "checks the rule is valid, then measures", evidence_gate: "confirms every finding matches a measured room" };
   const steps = spans.map((s) => `<div class="step"><span class="who ${s.name === "llm_turn" ? "ai" : "code"}">${s.name === "llm_turn" ? "AI" : "Code"}</span><span>${esc(stepName[s.name] || s.name)}</span><span class="ms">${esc(Number(s.duration_ms || 0).toLocaleString())} ms</span></div>`).join("");
   const versions = (BOOT.versions || []).map((x) => x.version), idx = versions.indexOf(rev.requested_version || rev.version), next = versions[idx + 1] || versions[idx - 1];
   $("result").innerHTML = `
-    <div><p class="verdict ${v.cls}">${esc(v.text)}</p>${v.sub ? `<p class="muted" style="margin-top:6px;max-width:70ch">${esc(v.sub)}</p>` : ""}</div>
-    ${mirror.available ? `<div class="read"><span class="answer-k">How your rule was read</span>${((data.plain_specs || []).length > 1 ? data.plain_specs : [mirror.plain_english]).map((s) => `<b>${esc(s)}</b>`).join("")}<span class="muted" style="font-size:13.5px">If this is not what you meant, the answer is wrong even though every number is real. Mark it wrong below.</span></div>` : ""}
+    <div><p class="verdict ${v.cls}">${esc(v.text)}</p>${v.sub ? `<p class="muted" style="margin-top:6px;max-width:70ch">${esc(humanize(v.sub))}</p>` : ""}${statsHtml}</div>
+    ${scopeNotice(rev)}
+    ${mirror.available ? `<div class="read"><span class="answer-k">How the AI read your rule</span>${((data.plain_specs || []).length > 1 ? data.plain_specs : [mirror.plain_english]).map((s) => `<b>${esc(plainRead(s))}</b>`).join("")}${(rev.conversion_notes || []).length ? `<span class="mono muted" style="font-size:12.5px">Converted by code: ${esc([...new Set(rev.conversion_notes)].filter((c) => c.includes("*")).join(" · ") || [...new Set(rev.conversion_notes)][0])}</span>` : ""}<span class="muted" style="font-size:13.5px">${f.length ? "If that is not what you meant, the answer is wrong even though every number is real. Mark it wrong below." : "If that is not what you meant, say the rule another way and check again."}</span></div>` : ""}
     ${warn}${inj}
-    ${f.length ? `<div class="rows">${rowsHtml}${f.length > 6 ? `<button type="button" class="more" id="more">Show all ${f.length}</button>` : ""}</div>` : ""}
-    ${rev.status === "checked" && next && (rev.specs_run || []).length === 1 ? `<div class="compare"><span>Did a later save fix it?</span><select id="cmpTo" aria-label="Save to compare with">${versions.filter((x) => x !== (rev.requested_version || rev.version)).map((x) => `<option${x === next ? " selected" : ""}>${esc(x)}</option>`).join("")}</select><button type="button" class="btn" id="cmpGo">Compare</button></div><div id="cmpOut"></div>` : ""}
+    ${f.length ? `<div class="found"><span class="judge-k">${f.length === 1 ? "The finding. Is it right?" : `The ${f.length} that do not meet it. Pick one, here or in the 3D view, and judge it.`}</span><div class="tiles" id="tiles">${tilesHtml}</div><div class="judge" id="judge"></div></div>` : ""}
+    ${rev.status === "checked" && next && (rev.specs_run || []).length === 1 ? `<div class="compare"><span>${idx < versions.length - 1 ? "Did a later save fix it?" : "Compare with an earlier save:"}</span><select id="cmpTo" aria-label="Save to compare with">${versions.filter((x) => x !== (rev.requested_version || rev.version)).map((x) => `<option${x === next ? " selected" : ""}>${esc(x)}</option>`).join("")}</select><button type="button" class="btn" id="cmpGo">Compare</button></div><div id="cmpOut"></div>` : ""}
     <div class="time"><div class="time-legend"><span>Took ${esc(num(Number(rev.latency_s || total / 1000)))} s</span><span class="mono"><span class="ai">AI reading ${esc(Math.round(aiMs).toLocaleString())} ms</span> · <span class="code">code measuring ${esc(codeMs.toFixed(2))} ms</span></span></div>
       <div class="bar" aria-hidden="true"><span style="width:${(aiMs / total * 100).toFixed(2)}%;background:var(--ai)"></span><span style="width:${(codeMs / total * 100).toFixed(2)}%;background:var(--code)"></span></div></div>
     <details><summary>How it got this answer, step by step</summary><div class="steps">${steps || `<div class="step"><span></span><span class="muted">No timed steps were recorded.</span><span></span></div>`}</div>
       ${(rev.conversion_notes || []).length ? `<div class="small"><b style="color:var(--text)">Unit conversions done by code</b>${[...new Set(rev.conversion_notes)].map((c) => `<span class="mono">${esc(c)}</span>`).join("")}</div>` : ""}
-      ${(rev.assumptions || []).length ? `<div class="small"><b style="color:var(--text)">Assumptions the AI stated</b>${rev.assumptions.map((c) => `<span>${esc(c)}</span>`).join("")}</div>` : ""}
+      ${(rev.assumptions || []).length ? `<div class="small"><b style="color:var(--text)">Assumptions the AI stated</b>${rev.assumptions.map((c) => `<span>${esc(humanize(c))}</span>`).join("")}</div>` : ""}
       <div class="small"><span>${rev.evidence_gate && rev.evidence_gate.passed ? "Evidence check passed: every finding shown matches a room or total the code measured." : "Evidence check did not pass."}</span><span>Measured ${esc(rev.homes_measured)} of ${esc(rev.homes_total)} homes.</span></div></details>`;
   $("empty").hidden = true; $("waiting").hidden = true; $("result").hidden = false;
-  const more = $("more"); if (more) more.addEventListener("click", () => { $("result").querySelectorAll("[data-extra]").forEach((r) => { r.hidden = false; }); more.remove(); });
+  const tiles = $("tiles");
+  if (tiles) { tiles.addEventListener("click", (e) => { const b = e.target.closest("[data-tile]"); if (b) pickFinding(Number(b.dataset.tile)); }); }
   const cg = $("cmpGo"); if (cg) cg.addEventListener("click", runCompare);
 
   // light up the building
@@ -418,7 +485,44 @@ function renderResult(data) {
     View.paint(map, f.filter((x) => x.target_type === "building").flatMap((x) => [x.metric, ...((x.evidence || []).map((e) => e.metric))]));
     legend(roomTypes.length ? "result" : "idle");
   } else { View.paint({}, []); legend("idle"); }
+  if (f.length) pickFinding(0);
 }
+function humanize(s) {
+  let out = String(s || "");
+  Object.keys(METRIC).sort((a, b) => b.length - a.length).forEach((k) => { out = out.split("`" + k + "`").join(METRIC[k]).split(k).join(METRIC[k]); });
+  return out.replace(/\bft2\b/g, "ft²").replace(/\bm2\b/g, "m²");
+}
+// If the rule names one building or one floor, the check still covers every room: say so, with the count for that part.
+function scopeNotice(rev) {
+  const rule = String(rev.rule_text || ""), types = specTypes(rev).filter((x) => x !== "building");
+  if (rev.status !== "checked" || types.length !== 1) return "";
+  const b = rule.match(/\b(?:building|parcel|bldg)\s+(A1|A\.1|D)\b|\bin\s+(A1|D)\s+only\b/i), l = rule.match(/\b(?:level|floor|storey|story)\s+(\d)\b|\bL(\d)\b/i);
+  if (!b && !l) return "";
+  const bName = b ? (b[1] || b[2]).toUpperCase().replace(".", "") : null, lvl = l ? Number(l[1] || l[2]) : null;
+  const inScope = (r) => (!bName || r.building === bName) && (!lvl || r.level === lvl);
+  const pool = (window.ROOMS || []).filter((r) => r.type === types[0] && inScope(r)), ids = new Set(pool.map((r) => r.id));
+  const hits = (rev.findings || []).filter((x) => ids.has(x.id)).length;
+  const where = [bName ? "Building " + bName : "", lvl ? "level " + lvl : ""].filter(Boolean).join(", ");
+  return `<div class="notice red"><b>Your rule names ${esc(where)}, but this check covered every ${esc(types[0])} in the model.</b> The tool cannot limit a room rule to one building or floor yet, so the headline count is for the whole model. In ${esc(where)} alone: <b>${hits} of ${pool.length}</b> measured ${esc(targetWord(types[0], pool.length))} do not meet it.</div>`;
+}
+function findingName(x) { return x.target_type === "building" ? (TITLE[x.metric] || metricName(x.metric)) : (x.home || x.id); }
+// Turn the code's own sentence into everyday wording without changing what it says.
+function plainRead(s) {
+  const t = String(s || "");
+  let m = t.match(/^PASS an? (.+?) when (.+?)\s*\(flag when violated\)\.?$/i); if (m) return `A ${m[1]} passes when ${m[2]}.`;
+  m = t.match(/^FLAG an? (.+?) when (.+?)\s*\(otherwise pass\)\.?$/i); if (m) return `A ${m[1]} is flagged when ${m[2]}.`;
+  return t;
+}
+function pickFinding(i) {
+  const rev = LAST && LAST.review, f = rev && (rev.findings || [])[i]; if (!f) return;
+  document.querySelectorAll("#tiles .tile").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.tile) === i)));
+  $("judge").innerHTML = `<div class="what"><b>${esc(findingName(f))}${f.room ? ` <span class="muted" style="font-weight:400">· ${esc(String(f.room).toLowerCase())}</span>` : ""}</b><span class="num">${esc(findingLine(f))}</span></div>${markButtons(f, rev.version, rev.rule_text)}`;
+  View.select(f.target_type === "building" ? null : f.id);
+}
+View.onPick((roomId) => {
+  const fs = (LAST && LAST.review && LAST.review.findings) || [], i = fs.findIndex((x) => x.id === roomId);
+  if (i >= 0) { pickFinding(i); const b = document.querySelector(`#tiles .tile[data-tile="${i}"]`); if (b) b.scrollIntoView({ block: "nearest" }); }
+});
 
 async function runCheck() {
   const version = $("version").value, rule = $("rule").value.trim();
@@ -438,8 +542,15 @@ async function runCompare() {
     const d = await post("/api/diff", { from_version: from, to_version: to, rule: rev.rule_text });
     const diff = d.diff || d;
     if (diff.comparable === false || d.comparable === false) { $("cmpOut").innerHTML = `<div class="notice">These two saves could not be compared fairly. ${esc(diff.warning || d.warning || "")}</div>`; return; }
-    $("cmpOut").innerHTML = `<div class="diff"><div><b style="color:var(--code)">${diff.fixed_count}</b><span>fixed in ${esc(to)}</span></div><div><b style="color:var(--fail)">${diff.unchanged_count}</b><span>still failing</span></div><div><b style="color:var(--ai)">${diff.new_count}</b><span>new problems</span></div></div><p class="hint">The 3D view now shows ${esc(to)}. The AI read your rule once more for ${esc(from)}; code then ran that same check on ${esc(to)}.${target === "building" ? " For a whole-building number, an older save may not have this measurement, so \"fixed\" there can mean \"not measured\"." : ""}</p>`;
+    const fromCount = (rev.findings || []).length, toCount = diff.unchanged_count + diff.new_count;
+    const topVerdict = $("result").querySelector(".verdict");
+    if (topVerdict) {
+      topVerdict.className = "verdict " + (toCount === 0 ? "pass" : "fail");
+      topVerdict.textContent = `${from}: ${fromCount} failed → ${to}: ${toCount} failed (${diff.fixed_count} fixed)`;
+    }
+    $("cmpOut").innerHTML = `<p style="font-weight:600;font-size:17px">${esc(from)}: ${fromCount} did not meet it → ${esc(to)}: ${toCount}</p><div class="diff"><div><b style="color:var(--code)">${diff.fixed_count}</b><span>fixed in ${esc(to)}</span></div><div><b style="color:var(--fail)">${diff.unchanged_count}</b><span>still failing</span></div><div><b style="color:var(--ai)">${diff.new_count}</b><span>new problems</span></div></div><p class="hint">The 3D view now shows ${esc(to)}. The AI read your rule once more for ${esc(from)}; code then ran that same check on ${esc(to)}.${target === "building" ? " For a whole-building number, an older save may not have this measurement, so \"fixed\" there can mean \"not measured\"." : ""}</p>`;
     await loadVersion(to, true);
+    $("viewerTitle").textContent = `${to} · compared with ${from}`;
     const map = {};
     if (target !== "building") {
       (window.ROOMS || []).forEach((r) => { map[r.id] = r.type !== target ? "dim" : "pass"; });
@@ -463,6 +574,8 @@ document.addEventListener("click", async (e) => {
     const res = await post("/api/mark", { version: b.dataset.version, finding_id: b.dataset.fid, metric: b.dataset.metric || null, mark: b.dataset.mark, note: "", rule_text: b.dataset.rule || null });
     BOOT.counter_metric = res.counter_metric || BOOT.counter_metric; BOOT.v55_findings = res.v55_findings || BOOT.v55_findings; BOOT.user_regressions = res.user_regressions || BOOT.user_regressions;
     b.parentElement.querySelectorAll(".mk").forEach((x) => x.classList.toggle("on", x === b));
+    const lf = ((LAST && LAST.review && LAST.review.findings) || []).find((x) => x.id === b.dataset.fid && LAST.review.version === b.dataset.version);
+    if (lf) { lf.prior_mark = { mark: b.dataset.mark }; document.querySelectorAll("#tiles .tile").forEach((t) => { if (t.dataset.fid === b.dataset.fid) t.className = "tile m-" + b.dataset.mark; }); }
     renderMarksChip(); renderMine();
     toast(`Saved: ${MARK_LABEL[b.dataset.mark]}.` + (res.regression_case ? ` It was added to the regression list as ${res.regression_case.id}.` : ""));
   } catch (err) { toast("Could not save the mark: " + err.message); }
