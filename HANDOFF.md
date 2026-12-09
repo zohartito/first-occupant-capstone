@@ -13,6 +13,7 @@ cd "<REPO_ROOT>/TAC 376/capstone/slice-b"
 # Opens http://127.0.0.1:8777 (strictly loopback-only, 100% local Qwen3.8-27B-4bit, $0 API cost)
 ```
 
+- **Simpler screen (added Dec 8, late):** `python3 workbench_simple.py` → `http://127.0.0.1:8778`. One screen, three moves (pick a save, say the rule, judge the answer), with the building drawn in 3D and failing rooms in red. It is a separate launcher (`workbench_simple.py`, `workbench_simple.html`) on top of the same workbench API; `workbench.py` and `workbench_ui.html` are unchanged, and the original screen is also at `http://127.0.0.1:8778/classic`.
 - **Tab 1 · Live Glass Box Reviewer:** Pick any of the **51 saves** (`v6–v55`), type a plain-English rule (note: bedroom/playroom checks scan all measured rooms of that type across buildings/floors; building-level rules support A1/D fields) or click one-click presets, see the **Plain-English Review Card + Opposite-Reading Mirror Count**, watch the live **AI vs. Code nested span waterfall (`ms`)**, inspect the scaled **L2–L6 floor plan**, and click **Right / Wrong / Change / Accept** to save real marks directly to `store/marks.json`.
 - **Tab 2 · Visual Version Diff:** Compare `v29 → v30` (or any two saves) side-by-side with guaranteed spec comparability.
 - **Tab 3 · v55 Studio Audit & Marks:** Mark all 4 real `v55` findings (`F1–F4`) in 1 click and inspect live auto-regressions.
