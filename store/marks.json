@@ -1,0 +1,117 @@
+{
+  "schema_version": "slice-b.marks/1",
+  "marks": [
+    {
+      "mark_id": "M0001",
+      "timestamp": "2026-12-08T21:43:32-0800",
+      "author": "human",
+      "version": "v55",
+      "finding_id": "building:total_units",
+      "mark": "wrong",
+      "note": "",
+      "rule_text": "You are being asked to design a building (or collection of buildings) to transform campus to village by adding 40 units of housing and 5,000 sf of educational space.",
+      "spec": {
+        "applies_to": "building",
+        "all_of": [
+          {
+            "metric": "total_units",
+            "op": "==",
+            "value": 40
+          },
+          {
+            "metric": "education_sf",
+            "op": "==",
+            "value": 5000
+          }
+        ]
+      },
+      "metric": "total_units",
+      "op": "==",
+      "threshold": 40,
+      "value": 46,
+      "unit": "units",
+      "source_review": "<REPO_ROOT>/TAC 376/capstone/slice-b/runs/r2-v55/store/v55__r3_S036.json"
+    },
+    {
+      "mark_id": "M0002",
+      "timestamp": "2026-12-08T21:43:39-0800",
+      "author": "human",
+      "version": "v55",
+      "finding_id": "building:amenity_min_sf",
+      "mark": "accept",
+      "note": "",
+      "rule_text": "Amenity spaces can vary in size according to use, but should be approximately 600 ft2 each.",
+      "spec": {
+        "applies_to": "building",
+        "metric": "amenity_min_sf",
+        "op": ">=",
+        "value": 600
+      },
+      "metric": "amenity_min_sf",
+      "op": ">=",
+      "threshold": 600,
+      "value": 456.0,
+      "unit": "ft2",
+      "source_review": "<REPO_ROOT>/TAC 376/capstone/slice-b/runs/r2-v55/store/v55__r3_S060.json"
+    },
+    {
+      "mark_id": "M0003",
+      "timestamp": "2026-12-08T21:44:18-0800",
+      "author": "human",
+      "version": "v55",
+      "finding_id": "building:max_height_ft",
+      "mark": "accept",
+      "note": "",
+      "rule_text": "Maximum building height must be at most 75 feet.",
+      "spec": {
+        "applies_to": "building",
+        "metric": "max_height_ft",
+        "op": "<=",
+        "value": 75
+      },
+      "metric": "max_height_ft",
+      "op": "<=",
+      "threshold": 75,
+      "value": 78.293,
+      "unit": "ft",
+      "source_review": "<REPO_ROOT>/TAC 376/capstone/slice-b/store/semester/v55__partner_v54_v55.json"
+    },
+    {
+      "mark_id": "M0004",
+      "timestamp": "2026-12-08T21:44:54-0800",
+      "author": "human",
+      "version": "v55",
+      "finding_id": "building:min_trash_sf",
+      "mark": "right",
+      "note": "",
+      "rule_text": "Every building must have a trash room of at least 100 square feet.",
+      "spec": {
+        "applies_to": "building",
+        "metric": "min_trash_sf",
+        "op": ">=",
+        "value": 100
+      },
+      "metric": "min_trash_sf",
+      "op": ">=",
+      "threshold": 100,
+      "value": 63.0,
+      "unit": "ft2",
+      "source_review": "<REPO_ROOT>/TAC 376/capstone/slice-b/store/semester/v55__partner_v54_v55.json"
+    }
+  ],
+  "counter_metric": {
+    "total_marks": 4,
+    "total_events": 4,
+    "human_marks": 4,
+    "agent_marks": 0,
+    "denominator": "latest_unique_human_findings",
+    "counts": {
+      "right": 1,
+      "wrong": 1,
+      "change": 0,
+      "accept": 2
+    },
+    "wrong_share_pct": 25.0,
+    "status": "1/4 (25.0%) unique human-marked comments marked wrong across 1 version(s) [right=1, wrong=1, change=0, accept=2]"
+  }
+}

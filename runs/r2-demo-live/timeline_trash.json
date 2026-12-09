@@ -1,0 +1,74 @@
+{
+  "label": "trash",
+  "versions_count": 2,
+  "versions": [
+    {
+      "version": "v54",
+      "resolved_version": "v53",
+      "findings_count": 0,
+      "fixed_from_prev": 0,
+      "new_from_prev": 0,
+      "unchanged_from_prev": 0
+    },
+    {
+      "version": "v55",
+      "resolved_version": "v55",
+      "findings_count": 1,
+      "fixed_from_prev": 0,
+      "new_from_prev": 1,
+      "unchanged_from_prev": 0
+    }
+  ],
+  "transitions": [
+    {
+      "from_version": "v54",
+      "from_resolved_version": "v53",
+      "to_version": "v55",
+      "to_resolved_version": "v55",
+      "comparable": true,
+      "fixed_count": 0,
+      "new_count": 1,
+      "unchanged_count": 0,
+      "fixed_ids": [],
+      "new_ids": [
+        "building:min_trash_sf"
+      ],
+      "unchanged_ids": [],
+      "fixed_details": [],
+      "new_details": [
+        {
+          "id": "building:min_trash_sf",
+          "new_value": 63.0,
+          "unit": "ft2"
+        }
+      ],
+      "unchanged_details": []
+    }
+  ],
+  "north_star": {
+    "metric_name": "Findings fixed in the next version (retrospective proxy)",
+    "is_proxy": true,
+    "honesty_note": "Retrospective history proves a measured finding disappeared between N and N+1, NOT that it disappeared because of a comment.",
+    "total_prior_finding_opportunities": 0,
+    "total_fixed_in_next_version": 0,
+    "total_new_findings_introduced": 1,
+    "next_version_fix_rate_pct": 0.0,
+    "counter_metric_name": "Share of comments marked wrong by a human reviewer",
+    "counter_metric_status": "0/1 (0.0%) unique human-marked comments marked wrong across 1 version(s) [right=1, wrong=0, change=0, accept=0]",
+    "counter_metric": {
+      "total_marks": 1,
+      "total_events": 1,
+      "human_marks": 1,
+      "agent_marks": 0,
+      "denominator": "latest_unique_human_findings",
+      "counts": {
+        "right": 1,
+        "wrong": 0,
+        "change": 0,
+        "accept": 0
+      },
+      "wrong_share_pct": 0.0,
+      "status": "0/1 (0.0%) unique human-marked comments marked wrong across 1 version(s) [right=1, wrong=0, change=0, accept=0]"
+    }
+  }
+}

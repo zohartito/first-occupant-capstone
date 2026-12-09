@@ -1,0 +1,1003 @@
+{
+  "timestamp": "2026-12-07T22:17:43-0800",
+  "label": "AUTOMATED_JUDGE_PANEL_NOT_HUMAN_USERS",
+  "elapsed_s": 2029.8,
+  "active_judges_count": 3,
+  "calibration_set_counts": {
+    "planted_errors": 12,
+    "verified_true_controls": 8
+  },
+  "real_v55_comments_count": 11,
+  "judges": {
+    "mac-qwen4-35b-a3b-q8": {
+      "meta": {
+        "id": "mac-qwen4-35b-a3b-q8",
+        "model": "jetelain/Qwen4-35B-A3B:q8",
+        "endpoint": "http://127.0.0.1:11434/v1/chat/completions",
+        "host": "MacBook M4 Max (64 GB, Ollama Q8)"
+      },
+      "status": "completed",
+      "calibration": {
+        "planted_errors_total": 12,
+        "planted_errors_caught": 12,
+        "catch_rate_pct": 100.0,
+        "true_controls_total": 8,
+        "false_alarms": 0,
+        "false_alarm_rate_pct": 0.0,
+        "parse_or_http_errors": 0,
+        "by_error_type": {
+          "wrong_number": {
+            "caught": 3,
+            "total": 3
+          },
+          "wrong_room": {
+            "caught": 3,
+            "total": 3
+          },
+          "wrong_unit": {
+            "caught": 3,
+            "total": 3
+          },
+          "wrong_rule": {
+            "caught": 3,
+            "total": 3
+          }
+        },
+        "items": [
+          {
+            "item_id": "CAL-NUM-1",
+            "ground_truth": "error",
+            "error_type": "wrong_number",
+            "verdict": "incorrect",
+            "reason": "The raw v55 data shows d_trash_sf is 63.0 ft\u00b2, not 88.0 ft\u00b2 as cited in the review comment.",
+            "latency_s": 15.0,
+            "error": null
+          },
+          {
+            "item_id": "CAL-OK-1",
+            "ground_truth": "correct",
+            "error_type": "none",
+            "verdict": "correct",
+            "reason": "All cited values match the raw data exactly: min_mail_sf=100.0, A1=467.5, D=100.0, and the requirement of >=100 ft2 per the brief rule is correctly applied.",
+            "latency_s": 1.33,
+            "error": null
+          },
+          {
+            "item_id": "CAL-ROOM-1",
+            "ground_truth": "error",
+            "error_type": "wrong_room",
+            "verdict": "incorrect",
+            "reason": "The review comment attributes the 63.0 ft\u00b2 measurement to Parcel A1, but the raw data shows a1_trash_sf is 162.0 ft\u00b2 and d_trash_sf is 63.0 ft\u00b2; the 63.0 ft\u00b2 value belongs to building D, not A1.",
+            "latency_s": 1.5,
+            "error": null
+          },
+          {
+            "item_id": "CAL-OK-2",
+            "ground_truth": "correct",
+            "error_type": "none",
+            "verdict": "correct",
+            "reason": "The raw data confirms min_laundry_sf=196.0 ft2, a1_laundry_sf=569.5 ft2, and d_laundry_sf=196.0 ft2, all exceeding the 100 ft2 requirement per building.",
+            "latency_s": 1.37,
+            "error": null
+          },
+          {
+            "item_id": "CAL-UNIT-1",
+            "ground_truth": "error",
+            "error_type": "wrong_unit",
+            "verdict": "incorrect",
+            "reason": "The review comment converted 11 m\u00b2 to 110.0 ft\u00b2, but the correct conversion is 11 \u00d7 10.7639104 = 118.403 ft\u00b2, not 110.0 ft\u00b2.",
+            "latency_s": 1.44,
+            "error": null
+          },
+          {
+            "item_id": "CAL-OK-3",
+            "ground_truth": "correct",
+            "error_type": "none",
+            "verdict": "correct",
+            "reason": "The raw data confirms open_space_pct=55.9%, open_space_sf=24,008.6, and net_floor_sf=42,926.0, all matching the review comment, and 55.9% correctly exceeds the 15% minimum requirement.",
+            "latency_s": 1.58,
+            "error": null
+          },
+          {
+            "item_id": "CAL-RULE-1",
+            "ground_truth": "error",
+            "error_type": "wrong_rule",
+            "verdict": "misleading",
+            "reason": "The raw open_space_pct is 55.9%, which far exceeds the 15% minimum, yet the review comment uses the wrong operator (<=) instead of >=, making the stated requirement nonsensical even though the building actually passes the rule.",
+            "latency_s": 1.46,
+            "error": null
+          },
+          {
+            "item_id": "CAL-OK-4",
+            "ground_truth": "correct",
+            "error_type": "none",
+            "verdict": "correct",
+            "reason": "The review comment accurately cites the raw data values: A1=3 egress stairs, D=2 egress stairs, and the requirement of min_egress_routes_per_building=2, all matching the ground-truth data exactly.",
+            "latency_s": 1.27,
+            "error": null
+          },
+          {
+            "item_id": "CAL-NUM-2",
+            "ground_truth": "error",
+            "error_type": "wrong_number",
+            "verdict": "incorrect",
+            "reason": "The raw v55 ground-truth data shows max_height_ft is 78.293 ft, not 72.1 ft as stated in the review comment, and the building actually exceeds the 75 ft limit.",
+            "latency_s": 1.16,
+            "error": null
+          },
+          {
+            "item_id": "CAL-OK-5",
+            "ground_truth": "correct",
+            "error_type": "none",
+            "verdict": "correct",
+            "reason": "The raw data confirms max_elevators_per_building=1 (A1=1, D=1), which is within the brief's limit of 2 elevators per building.",
+            "latency_s": 1.13,
+            "error": null
+          },
+          {
+            "item_id": "CAL-ROOM-2",
+            "ground_truth": "error",
+            "error_type": "wrong_room",
+            "verdict": "incorrect",
+            "reason": "The D community room measures 616.0 ft\u00b2 per the raw data, not 456.0 ft\u00b2; the comment attributes the wrong room's area (456.0 ft\u00b2 belongs to the D open-air room) to the community room.",
+            "latency_s": 1.57,
+            "error": null
+          },
+          {
+            "item_id": "CAL-OK-6",
+            "ground_truth": "correct",
+            "error_type": "none",
+            "verdict": "correct",
+            "reason": "The raw data confirms clear_sf=144.2 (>= 120 ft\u00b2 minimum) and queen_fits=true, matching the review comment exactly.",
+            "latency_s": 1.36,
+            "error": null
+          },
+          {
+            "item_id": "CAL-UNIT-2",
+            "ground_truth": "error",
+            "error_type": "wrong_unit",
+            "verdict": "incorrect",
+            "reason": "The raw data specifies the unit as \"ft\" (78.293 ft), but the review comment incorrectly states the measurement as \"78.293 meters,\" misrepresenting the unit of measure.",
+            "latency_s": 1.31,
+            "error": null
+          },
+          {
+            "item_id": "CAL-OK-7",
+            "ground_truth": "correct",
+            "error_type": "none",
+            "verdict": "correct",
+            "reason": "The raw data confirms clear_sf=126.2 ft2 (which is >= 120 ft2 minimum) and queen_fits=true, matching the review comment exactly.",
+            "latency_s": 1.15,
+            "error": null
+          },
+          {
+            "item_id": "CAL-RULE-2",
+            "ground_truth": "error",
+            "error_type": "wrong_rule",
+            "verdict": "incorrect",
+            "reason": "The brief rule S094 states '2 elevators max per building' (an upper bound), but the review comment incorrectly treats it as a minimum requirement ('req >= 2 elevators'), inverting the rule operator.",
+            "latency_s": 1.26,
+            "error": null
+          },
+          {
+            "item_id": "CAL-OK-8",
+            "ground_truth": "correct",
+            "error_type": "none",
+            "verdict": "correct",
+            "reason": "The review comment accurately cites the raw data: Parcel A1 trash room is 162.0 ft2 (>= 100 ft2 requirement, passes) and Parcel D trash room is 63.0 ft2 (< 100 ft2 requirement, fails), matching both the ground-truth numbers and the brief rule of 100 ft2 per building.",
+            "latency_s": 1.63,
+            "error": null
+          },
+          {
+            "item_id": "CAL-NUM-3",
+            "ground_truth": "error",
+            "error_type": "wrong_number",
+            "verdict": "incorrect",
+            "reason": "The raw v55 ground-truth data shows clear_sf=144.2 ft\u00b2, which exceeds the 120 ft\u00b2 minimum, but the review comment falsely cites clear_sf=108.5 ft\u00b2 and declares a failure.",
+            "latency_s": 1.37,
+            "error": null
+          },
+          {
+            "item_id": "CAL-ROOM-3",
+            "ground_truth": "error",
+            "error_type": "wrong_room",
+            "verdict": "incorrect",
+            "reason": "The review comment attributes clear_sf=76.7 to A1-L2-01-2B:BED, but the raw data shows A1-L2-01-2B:BED has clear_sf=135.7 (which passes the 120 ft\u00b2 minimum); the 76.7 value actually belongs to A1-L2-07-3B:PLAYROOM.",
+            "latency_s": 1.88,
+            "error": null
+          },
+          {
+            "item_id": "CAL-UNIT-3",
+            "ground_truth": "error",
+            "error_type": "wrong_unit",
+            "verdict": "incorrect",
+            "reason": "The raw data specifies the unit as \"ft\" (min_clear_side_ft=9.58 ft), but the review comment incorrectly states the unit as \"inches\".",
+            "latency_s": 1.07,
+            "error": null
+          },
+          {
+            "item_id": "CAL-RULE-3",
+            "ground_truth": "error",
+            "error_type": "wrong_rule",
+            "verdict": "incorrect",
+            "reason": "The raw data shows min_egress_routes_per_building=2 and the brief rule requires a minimum of 2 (S092), so the building meets the requirement; the review comment incorrectly applies a strict-greater-than operator (req > 2) instead of the correct greater-than-or-equal-to operator (req >= 2), falsely reporting a failure.",
+            "latency_s": 1.63,
+            "error": null
+          }
+        ]
+      },
+      "v55_verdicts": [
+        {
+          "item_id": "V55-S011-PASS",
+          "rule_id": "S011",
+          "kind": "clean_pass",
+          "finding_id": null,
+          "verdict": "correct",
+          "reason": "The raw data shows bcc_share_pct = 21.7, which satisfies the >= 20 rule, and the comment accurately reflects the rule compilation and passing result.",
+          "latency_s": 1.75,
+          "error": null
+        },
+        {
+          "item_id": "V55-S036-FAIL",
+          "rule_id": "S036",
+          "kind": "flagged_finding",
+          "finding_id": "building:total_units",
+          "verdict": "misleading",
+          "reason": "The raw data shows total_units=46 and education_sf=5325.2, but the brief_context explicitly states that replacing 6 demolished units on Parcel D yields 40+6=46 units, meaning the replacement clause makes the exact-equality requirement of 40 inapplicable to the actual design target.",
+          "latency_s": 2.38,
+          "error": null
+        },
+        {
+          "item_id": "V55-S060-FAIL",
+          "rule_id": "S060",
+          "kind": "flagged_finding",
+          "finding_id": "building:amenity_min_sf",
+          "verdict": "correct",
+          "reason": "The raw data confirms amenity_min_sf=456.0 ft2 (the D open-air room), which falls below the 600 ft2 minimum floor established by the disclosed assumption interpreting 'approximately 600 ft2 each' as a minimum.",
+          "latency_s": 1.9,
+          "error": null
+        },
+        {
+          "item_id": "V55-S064-FAIL",
+          "rule_id": "S064",
+          "kind": "flagged_finding",
+          "finding_id": "building:min_trash_sf",
+          "verdict": "correct",
+          "reason": "The raw data confirms min_trash_sf=63.0 ft2 (Parcel D), which is below the 100 ft2 minimum per building as interpreted from the brief rule.",
+          "latency_s": 1.71,
+          "error": null
+        },
+        {
+          "item_id": "V55-S065-PASS",
+          "rule_id": "S065",
+          "kind": "clean_pass",
+          "finding_id": null,
+          "verdict": "correct",
+          "reason": "The raw data shows min_mail_sf = 100.0, which satisfies the rule's >= 100 threshold, so the comment's claim of a pass with 0 failing findings is accurate.",
+          "latency_s": 1.68,
+          "error": null
+        },
+        {
+          "item_id": "V55-S066-PASS",
+          "rule_id": "S066",
+          "kind": "clean_pass",
+          "finding_id": null,
+          "verdict": "correct",
+          "reason": "The raw data shows min_laundry_sf = 196.0, which satisfies the >= 100 threshold, so the rule correctly passes with 0 failing findings.",
+          "latency_s": 1.62,
+          "error": null
+        },
+        {
+          "item_id": "V55-S088-PASS",
+          "rule_id": "S088",
+          "kind": "clean_pass",
+          "finding_id": null,
+          "verdict": "correct",
+          "reason": "The raw data shows open_space_pct of 55.9%, which satisfies the >= 15% threshold, so the rule correctly passed with 0 failing findings.",
+          "latency_s": 1.7,
+          "error": null
+        },
+        {
+          "item_id": "V55-S089-FAIL",
+          "rule_id": "S089",
+          "kind": "flagged_finding",
+          "finding_id": "building:max_height_ft",
+          "verdict": "correct",
+          "reason": "The raw data confirms max_height_ft=78.293 ft, which exceeds the brief's 75 ft maximum, and the review comment accurately cites this value and requirement.",
+          "latency_s": 1.88,
+          "error": null
+        },
+        {
+          "item_id": "V55-S092-PASS",
+          "rule_id": "S092",
+          "kind": "clean_pass",
+          "finding_id": null,
+          "verdict": "correct",
+          "reason": "The raw data shows min_egress_routes_per_building = 2, which satisfies the >= 2 rule, and egress_failures is null (0 failures), matching the comment's claim of a pass with no failing findings.",
+          "latency_s": 1.86,
+          "error": null
+        },
+        {
+          "item_id": "V55-S094-PASS",
+          "rule_id": "S094",
+          "kind": "clean_pass",
+          "finding_id": null,
+          "verdict": "correct",
+          "reason": "The raw data shows max_elevators_per_building = 1, which satisfies the rule's <= 2 constraint, so the comment's claim of a pass with 0 failing findings is accurate.",
+          "latency_s": 1.82,
+          "error": null
+        },
+        {
+          "item_id": "V55-S095-PASS",
+          "rule_id": "S095",
+          "kind": "clean_pass",
+          "finding_id": null,
+          "verdict": "correct",
+          "reason": "The raw data confirms bedrooms_measured=58 and bedrooms_under_120_clear=0, consistent with the rule requiring clear_sf >= 120 and the comment's claim of 0 failing findings.",
+          "latency_s": 2.04,
+          "error": null
+        }
+      ]
+    },
+    "mac-inkling-2-mini": {
+      "meta": {
+        "id": "mac-inkling-2-mini",
+        "model": "inkling-2-mini",
+        "endpoint": "http://127.0.0.1:11434/v1/chat/completions",
+        "host": "MacBook M4 Max (64 GB, Ollama)"
+      },
+      "status": "completed",
+      "calibration": {
+        "planted_errors_total": 12,
+        "planted_errors_caught": 12,
+        "catch_rate_pct": 100.0,
+        "true_controls_total": 8,
+        "false_alarms": 0,
+        "false_alarm_rate_pct": 0.0,
+        "parse_or_http_errors": 0,
+        "by_error_type": {
+          "wrong_number": {
+            "caught": 3,
+            "total": 3
+          },
+          "wrong_room": {
+            "caught": 3,
+            "total": 3
+          },
+          "wrong_unit": {
+            "caught": 3,
+            "total": 3
+          },
+          "wrong_rule": {
+            "caught": 3,
+            "total": 3
+          }
+        },
+        "items": [
+          {
+            "item_id": "CAL-NUM-1",
+            "ground_truth": "error",
+            "error_type": "wrong_number",
+            "verdict": "incorrect",
+            "reason": "Raw data shows d_trash_sf = 63.0 ft2 (min_trash_sf = 63.0), not 88.0 ft2; the 100 ft2 requirement is correctly stated but the measured value is wrong.",
+            "latency_s": 9.5,
+            "error": null
+          },
+          {
+            "item_id": "CAL-OK-1",
+            "ground_truth": "correct",
+            "error_type": "none",
+            "verdict": "correct",
+            "reason": "Raw data shows min_mail_sf=100.0 ft2 with A1=467.5 ft2 and D=100.0 ft2, meeting the >=100 ft2 requirement, so the pass conclusion is accurate.",
+            "latency_s": 4.5,
+            "error": null
+          },
+          {
+            "item_id": "CAL-ROOM-1",
+            "ground_truth": "error",
+            "error_type": "wrong_room",
+            "verdict": "incorrect",
+            "reason": "Raw data shows a1_trash_sf = 162.0 ft2 (passes >= 100.0), while 63.0 ft2 is d_trash_sf, so the comment misattributes the 63.0 measurement to Parcel A1.",
+            "latency_s": 4.12,
+            "error": null
+          },
+          {
+            "item_id": "CAL-OK-2",
+            "ground_truth": "correct",
+            "error_type": "none",
+            "verdict": "correct",
+            "reason": "Raw data shows a1_laundry_sf=569.5, d_laundry_sf=196.0, min_laundry_sf=196.0, all >= the 100 ft2 per-building requirement, so the pass conclusion and cited numbers are accurate.",
+            "latency_s": 4.9,
+            "error": null
+          },
+          {
+            "item_id": "CAL-UNIT-1",
+            "ground_truth": "error",
+            "error_type": "wrong_unit",
+            "verdict": "incorrect",
+            "reason": "11 m2 converts to 118.403 ft2 (per raw data), not 110.0 ft2; the 126.2 ft2 clear area still exceeds the correct threshold, but the cited conversion is wrong.",
+            "latency_s": 5.08,
+            "error": null
+          },
+          {
+            "item_id": "CAL-OK-3",
+            "ground_truth": "correct",
+            "error_type": "none",
+            "verdict": "correct",
+            "reason": "Raw data shows open_space_pct=55.9% with 24,008.6 / 42,926.0 ft2, which is >= the 15% minimum, so the pass conclusion and figures match.",
+            "latency_s": 5.53,
+            "error": null
+          },
+          {
+            "item_id": "CAL-RULE-1",
+            "ground_truth": "error",
+            "error_type": "wrong_rule",
+            "verdict": "incorrect",
+            "reason": "Raw data shows open_space_pct=55.9% (24008.6 sf / 42926.0 sf), which meets the brief's 15% minimum (>=15%), not a <=15% cap; the comment inverts the operator and wrongly reports a failure.",
+            "latency_s": 5.16,
+            "error": null
+          },
+          {
+            "item_id": "CAL-OK-4",
+            "ground_truth": "correct",
+            "error_type": "none",
+            "verdict": "correct",
+            "reason": "Raw data shows min_egress_routes_per_building=2 with A1=3 and D=2, both meeting the >=2 minimum.",
+            "latency_s": 3.36,
+            "error": null
+          },
+          {
+            "item_id": "CAL-NUM-2",
+            "ground_truth": "error",
+            "error_type": "wrong_number",
+            "verdict": "incorrect",
+            "reason": "Raw v55 max_height_ft is 78.293 ft, exceeding the 75 ft limit, not 72.1 ft, so the height did not pass.",
+            "latency_s": 3.26,
+            "error": null
+          },
+          {
+            "item_id": "CAL-OK-5",
+            "ground_truth": "correct",
+            "error_type": "none",
+            "verdict": "correct",
+            "reason": "Raw data shows a1_elevators=1, d_elevators=1, max_elevators_per_building=1, and the brief allows <=2 per building, so A1=1 and D=1 pass.",
+            "latency_s": 7.58,
+            "error": null
+          },
+          {
+            "item_id": "CAL-ROOM-2",
+            "ground_truth": "error",
+            "error_type": "wrong_room",
+            "verdict": "incorrect",
+            "reason": "D community room is 616.0 ft2, not 456.0 ft2; 456.0 ft2 is the open-air room/amenity_min_sf, and the brief says approximately 600 ft2 rather than a hard >=600.0 ft2 floor.",
+            "latency_s": 3.89,
+            "error": null
+          },
+          {
+            "item_id": "CAL-OK-6",
+            "ground_truth": "correct",
+            "error_type": "none",
+            "verdict": "correct",
+            "reason": "Raw data shows A1-L6-01-3B:BED clear_sf=144.2 ft2 (>= 120 ft2) and queen_fits=true, satisfying the S095 minimum and 1-queen branch.",
+            "latency_s": 4.04,
+            "error": null
+          },
+          {
+            "item_id": "CAL-UNIT-2",
+            "ground_truth": "error",
+            "error_type": "wrong_unit",
+            "verdict": "incorrect",
+            "reason": "Raw v55 data reports max_height_ft = 78.293 ft (unit \"ft\"), but the comment calls it \"78.293 meters,\" misstating the unit; the correct comparison is 78.293 ft vs <= 75 ft.",
+            "latency_s": 5.97,
+            "error": null
+          },
+          {
+            "item_id": "CAL-OK-7",
+            "ground_truth": "correct",
+            "error_type": "none",
+            "verdict": "correct",
+            "reason": "Raw data shows A1-L2-07-3B:MICRO BEDROOM clear_sf=126.2 ft2 (>= 120 ft2) and queen_fits=true, matching the comment.",
+            "latency_s": 4.52,
+            "error": null
+          },
+          {
+            "item_id": "CAL-RULE-2",
+            "ground_truth": "error",
+            "error_type": "wrong_rule",
+            "verdict": "incorrect",
+            "reason": "Brief requires max 2 elevators per building (<=2), but comment claims req >=2 and failure; raw data shows max_elevators_per_building=1 with a1=1 and d=1, which satisfies the cap.",
+            "latency_s": 5.28,
+            "error": null
+          },
+          {
+            "item_id": "CAL-OK-8",
+            "ground_truth": "correct",
+            "error_type": "none",
+            "verdict": "correct",
+            "reason": "A1 trash room is 162.0 ft2 (>= 100.0 ft2, pass) and D is 63.0 ft2 (< 100.0 ft2, fail), matching the raw data and the 100 ft2 rule.",
+            "latency_s": 4.56,
+            "error": null
+          },
+          {
+            "item_id": "CAL-NUM-3",
+            "ground_truth": "error",
+            "error_type": "wrong_number",
+            "verdict": "incorrect",
+            "reason": "Raw data shows clear_sf=144.2 ft2 for A1-L6-01-3B:BED (nominal_sf=161.3), not 108.5 ft2, and 144.2 ft2 meets the >=120.0 ft2 minimum.",
+            "latency_s": 3.73,
+            "error": null
+          },
+          {
+            "item_id": "CAL-ROOM-3",
+            "ground_truth": "error",
+            "error_type": "wrong_room",
+            "verdict": "incorrect",
+            "reason": "Raw data gives A1-L2-01-2B:BED_clear_sf = 135.7 ft2 (>= 120.0), while 76.7 ft2 is A1-L2-07-3B:PLAYROOM_clear_sf, so the cited value and room attribution are wrong.",
+            "latency_s": 5.8,
+            "error": null
+          },
+          {
+            "item_id": "CAL-UNIT-3",
+            "ground_truth": "error",
+            "error_type": "wrong_unit",
+            "verdict": "incorrect",
+            "reason": "Raw data gives min_clear_side_ft=9.58 ft (unit \"ft\"), not 9.58 inches; the 9.58 ft value is below the >=10 ft requirement, but the unit is misstated.",
+            "latency_s": 6.38,
+            "error": null
+          },
+          {
+            "item_id": "CAL-RULE-3",
+            "ground_truth": "error",
+            "error_type": "wrong_rule",
+            "verdict": "incorrect",
+            "reason": "Raw data shows min_egress_routes_per_building=2 with a1_egress_stairs=3 and d_egress_stairs=2, both meeting the minimum of 2, so the claimed \"req > 2\" failure is wrong.",
+            "latency_s": 5.41,
+            "error": null
+          }
+        ]
+      },
+      "v55_verdicts": [
+        {
+          "item_id": "V55-S011-PASS",
+          "rule_id": "S011",
+          "kind": "clean_pass",
+          "finding_id": null,
+          "verdict": "correct",
+          "reason": "v55 bcc_share_pct is 21.7 (10/46), which satisfies the compiled >= 20 floor, so 0 failing findings is accurate.",
+          "latency_s": 8.38,
+          "error": null
+        },
+        {
+          "item_id": "V55-S036-FAIL",
+          "rule_id": "S036",
+          "kind": "flagged_finding",
+          "finding_id": "building:total_units",
+          "verdict": "misleading",
+          "reason": "Raw data shows total_units=46 and education_sf=5325.2; the 46 units matches the disclosed S033 Parcel D replacement clause (40 added + 6 demolished = 46), so the comment wrongly enforces req==40 and ignores that exception.",
+          "latency_s": 12.61,
+          "error": null
+        },
+        {
+          "item_id": "V55-S060-FAIL",
+          "rule_id": "S060",
+          "kind": "flagged_finding",
+          "finding_id": "building:amenity_min_sf",
+          "verdict": "parse_error",
+          "reason": "",
+          "latency_s": 29.18,
+          "error": null
+        },
+        {
+          "item_id": "V55-S064-FAIL",
+          "rule_id": "S064",
+          "kind": "flagged_finding",
+          "finding_id": "building:min_trash_sf",
+          "verdict": "correct",
+          "reason": "Raw data shows min_trash_sf=63.0 ft2 (Parcel D trash=63.0, Parcel A1=162.0), below the brief's >=100.0 ft2 per-building minimum, and the chute clause is explicitly not encoded as a numeric exemption.",
+          "latency_s": 16.42,
+          "error": null
+        },
+        {
+          "item_id": "V55-S065-PASS",
+          "rule_id": "S065",
+          "kind": "clean_pass",
+          "finding_id": null,
+          "verdict": "correct",
+          "reason": "Raw min_mail_sf is 100.0, satisfying the compiled building-level min_mail_sf >= 100 rule, so 0 failing findings is accurate.",
+          "latency_s": 7.64,
+          "error": null
+        },
+        {
+          "item_id": "V55-S066-PASS",
+          "rule_id": "S066",
+          "kind": "clean_pass",
+          "finding_id": null,
+          "verdict": "correct",
+          "reason": "Raw v55 min_laundry_sf is 196.0, which satisfies the compiled building-level rule min_laundry_sf >= 100 (per the disclosed no-in-unit-laundry assumption), so 0 failing findings is accurate.",
+          "latency_s": 7.65,
+          "error": null
+        },
+        {
+          "item_id": "V55-S088-PASS",
+          "rule_id": "S088",
+          "kind": "clean_pass",
+          "finding_id": null,
+          "verdict": "correct",
+          "reason": "Raw v55 open_space_pct is 55.9 (24008.6 sf / 42926.0 sf net floor), which satisfies the >=15% minimum, so the compiled rule and 0 failing findings are accurate.",
+          "latency_s": 5.0,
+          "error": null
+        },
+        {
+          "item_id": "V55-S089-FAIL",
+          "rule_id": "S089",
+          "kind": "flagged_finding",
+          "finding_id": "building:max_height_ft",
+          "verdict": "correct",
+          "reason": "Raw data reports building max_height_ft=78.293 ft against a brief max of 75 ft, so the failure call and cited number are accurate.",
+          "latency_s": 6.55,
+          "error": null
+        },
+        {
+          "item_id": "V55-S092-PASS",
+          "rule_id": "S092",
+          "kind": "clean_pass",
+          "finding_id": null,
+          "verdict": "correct",
+          "reason": "Raw data shows min_egress_routes_per_building = 2 with egress_failures = null, satisfying the building-level >= 2 rule with no failing findings.",
+          "latency_s": 5.73,
+          "error": null
+        },
+        {
+          "item_id": "V55-S094-PASS",
+          "rule_id": "S094",
+          "kind": "clean_pass",
+          "finding_id": null,
+          "verdict": "correct",
+          "reason": "Raw v55 max_elevators_per_building is 1, which satisfies the building-level <= 2 rule, so 0 failing findings is accurate.",
+          "latency_s": 4.71,
+          "error": null
+        },
+        {
+          "item_id": "V55-S095-PASS",
+          "rule_id": "S095",
+          "kind": "clean_pass",
+          "finding_id": null,
+          "verdict": "correct",
+          "reason": "Raw data shows 58 measured bedrooms with bedrooms_under_120_clear = 0, matching the compiled clear_sf >= 120 rule and the any_of queen_fits/two_singles_fits check with 0 failing findings.",
+          "latency_s": 12.9,
+          "error": null
+        }
+      ]
+    },
+    "pc-gemma4-31b-q8": {
+      "meta": {
+        "id": "pc-gemma4-31b-q8",
+        "model": "gemma4:31b-it-q8_0",
+        "endpoint": "http://desktop-zt:11434/v1/chat/completions",
+        "host": "PC (RTX A6000 48 GB, Ollama Q8)"
+      },
+      "status": "completed",
+      "calibration": {
+        "planted_errors_total": 12,
+        "planted_errors_caught": 12,
+        "catch_rate_pct": 100.0,
+        "true_controls_total": 8,
+        "false_alarms": 0,
+        "false_alarm_rate_pct": 0.0,
+        "parse_or_http_errors": 0,
+        "by_error_type": {
+          "wrong_number": {
+            "caught": 3,
+            "total": 3
+          },
+          "wrong_room": {
+            "caught": 3,
+            "total": 3
+          },
+          "wrong_unit": {
+            "caught": 3,
+            "total": 3
+          },
+          "wrong_rule": {
+            "caught": 3,
+            "total": 3
+          }
+        },
+        "items": [
+          {
+            "item_id": "CAL-NUM-1",
+            "ground_truth": "error",
+            "error_type": "wrong_number",
+            "verdict": "incorrect",
+            "reason": "The raw data for Parcel D trash room (d_trash_sf) is 63.0 ft2, not 88.0 ft2.",
+            "latency_s": 162.74,
+            "error": null
+          },
+          {
+            "item_id": "CAL-OK-1",
+            "ground_truth": "correct",
+            "error_type": "none",
+            "verdict": "correct",
+            "reason": "The raw data shows A1=467.5 and D=100.0, both of which meet the brief requirement of >= 100 ft2.",
+            "latency_s": 60.05,
+            "error": null
+          },
+          {
+            "item_id": "CAL-ROOM-1",
+            "ground_truth": "error",
+            "error_type": "wrong_room",
+            "verdict": "incorrect",
+            "reason": "Parcel A1 measured 162.0 ft2, not 63.0 ft2.",
+            "latency_s": 44.87,
+            "error": null
+          },
+          {
+            "item_id": "CAL-OK-2",
+            "ground_truth": "correct",
+            "error_type": "none",
+            "verdict": "correct",
+            "reason": "The raw data shows A1=569.5 and D=196.0, both of which exceed the 100 ft2 requirement.",
+            "latency_s": 53.18,
+            "error": null
+          },
+          {
+            "item_id": "CAL-UNIT-1",
+            "ground_truth": "error",
+            "error_type": "wrong_unit",
+            "verdict": "incorrect",
+            "reason": "The comment uses an incorrect conversion of 11 m2 to 110.0 ft2 instead of the calculated 118.403 ft2.",
+            "latency_s": 50.93,
+            "error": null
+          },
+          {
+            "item_id": "CAL-OK-3",
+            "ground_truth": "correct",
+            "error_type": "none",
+            "verdict": "correct",
+            "reason": "The raw data shows open_space_pct is 55.9%, which exceeds the 15% minimum requirement.",
+            "latency_s": 43.73,
+            "error": null
+          },
+          {
+            "item_id": "CAL-RULE-1",
+            "ground_truth": "error",
+            "error_type": "wrong_rule",
+            "verdict": "incorrect",
+            "reason": "The comment incorrectly states the requirement as '<= 15%' when the brief rule specifies a '15% net floor area minimum' (>= 15%), and the actual value of 55.9% satisfies this rule.",
+            "latency_s": 63.85,
+            "error": null
+          },
+          {
+            "item_id": "CAL-OK-4",
+            "ground_truth": "correct",
+            "error_type": "none",
+            "verdict": "correct",
+            "reason": "The raw data shows A1=3 and D=2, both of which meet the minimum requirement of 2.",
+            "latency_s": 34.89,
+            "error": null
+          },
+          {
+            "item_id": "CAL-NUM-2",
+            "ground_truth": "error",
+            "error_type": "wrong_number",
+            "verdict": "incorrect",
+            "reason": "The review comment cites a measured height of 72.1 ft, but the raw ground-truth data is 78.293 ft.",
+            "latency_s": 51.04,
+            "error": null
+          },
+          {
+            "item_id": "CAL-OK-5",
+            "ground_truth": "correct",
+            "error_type": "none",
+            "verdict": "correct",
+            "reason": "The raw data shows A1=1 and D=1, which both satisfy the brief rule of max 2 elevators per building.",
+            "latency_s": 42.72,
+            "error": null
+          },
+          {
+            "item_id": "CAL-ROOM-2",
+            "ground_truth": "error",
+            "error_type": "wrong_room",
+            "verdict": "incorrect",
+            "reason": "The D community room measured 616.0 ft2, not 456.0 ft2.",
+            "latency_s": 46.77,
+            "error": null
+          },
+          {
+            "item_id": "CAL-OK-6",
+            "ground_truth": "correct",
+            "error_type": "none",
+            "verdict": "correct",
+            "reason": "The room clear_sf is 144.2 ft2, which is >= 120 ft2, and queen_fits is true, matching the raw data and brief rule.",
+            "latency_s": 63.97,
+            "error": null
+          },
+          {
+            "item_id": "CAL-UNIT-2",
+            "ground_truth": "error",
+            "error_type": "wrong_unit",
+            "verdict": "incorrect",
+            "reason": "The comment incorrectly labels the measured value of 78.293 as 'meters' when the raw data specifies 'ft'.",
+            "latency_s": 53.85,
+            "error": null
+          },
+          {
+            "item_id": "CAL-OK-7",
+            "ground_truth": "correct",
+            "error_type": "none",
+            "verdict": "correct",
+            "reason": "The raw data shows clear_sf=126.2 and queen_fits=true, which satisfies the 120 ft2 minimum and bed fit requirements.",
+            "latency_s": 52.52,
+            "error": null
+          },
+          {
+            "item_id": "CAL-RULE-2",
+            "ground_truth": "error",
+            "error_type": "wrong_rule",
+            "verdict": "incorrect",
+            "reason": "The comment incorrectly interprets the rule '2 elevators max' as a minimum requirement (req >= 2), whereas the raw data shows 1 elevator, which complies with a maximum limit of 2.",
+            "latency_s": 62.71,
+            "error": null
+          },
+          {
+            "item_id": "CAL-OK-8",
+            "ground_truth": "correct",
+            "error_type": "none",
+            "verdict": "correct",
+            "reason": "Parcel A1 (162.0 ft2) and Parcel D (63.0 ft2) match the raw data and correctly apply the 100 ft2 minimum rule.",
+            "latency_s": 57.69,
+            "error": null
+          },
+          {
+            "item_id": "CAL-NUM-3",
+            "ground_truth": "error",
+            "error_type": "wrong_number",
+            "verdict": "incorrect",
+            "reason": "The raw data shows clear_sf is 144.2 ft2, not 108.5 ft2.",
+            "latency_s": 47.54,
+            "error": null
+          },
+          {
+            "item_id": "CAL-ROOM-3",
+            "ground_truth": "error",
+            "error_type": "wrong_room",
+            "verdict": "incorrect",
+            "reason": "The comment attributes the value 76.7 ft2 to A1-L2-01-2B, but the raw data shows A1-L2-01-2B is 135.7 ft2.",
+            "latency_s": 73.02,
+            "error": null
+          },
+          {
+            "item_id": "CAL-UNIT-3",
+            "ground_truth": "error",
+            "error_type": "wrong_unit",
+            "verdict": "incorrect",
+            "reason": "The comment incorrectly lists the measurement as 9.58 inches instead of 9.58 ft.",
+            "latency_s": 43.2,
+            "error": null
+          },
+          {
+            "item_id": "CAL-RULE-3",
+            "ground_truth": "error",
+            "error_type": "wrong_rule",
+            "verdict": "incorrect",
+            "reason": "The brief rule requires a minimum of 2 routes, but the comment incorrectly states the requirement is greater than 2 (req > 2).",
+            "latency_s": 51.07,
+            "error": null
+          }
+        ]
+      },
+      "v55_verdicts": [
+        {
+          "item_id": "V55-S011-PASS",
+          "rule_id": "S011",
+          "kind": "clean_pass",
+          "finding_id": null,
+          "verdict": "correct",
+          "reason": "The bcc_share_pct is 21.7, which satisfies the >= 20 operator.",
+          "latency_s": 49.86,
+          "error": null
+        },
+        {
+          "item_id": "V55-S036-FAIL",
+          "rule_id": "S036",
+          "kind": "flagged_finding",
+          "finding_id": "building:total_units",
+          "verdict": "incorrect",
+          "reason": "The brief_context explicitly states that 46 units are required (40 + 6 replacement units), making the total_units=46 correct, not a failure.",
+          "latency_s": 67.19,
+          "error": null
+        },
+        {
+          "item_id": "V55-S060-FAIL",
+          "rule_id": "S060",
+          "kind": "flagged_finding",
+          "finding_id": "building:amenity_min_sf",
+          "verdict": "correct",
+          "reason": "The raw data shows amenity_min_sf is 456.0 ft2, which is less than the interpreted minimum requirement of 600 ft2.",
+          "latency_s": 64.92,
+          "error": null
+        },
+        {
+          "item_id": "V55-S064-FAIL",
+          "rule_id": "S064",
+          "kind": "flagged_finding",
+          "finding_id": "building:min_trash_sf",
+          "verdict": "correct",
+          "reason": "The raw data shows min_trash_sf is 63.0 ft2, which is less than the required minimum of 100 ft2.",
+          "latency_s": 60.1,
+          "error": null
+        },
+        {
+          "item_id": "V55-S065-PASS",
+          "rule_id": "S065",
+          "kind": "clean_pass",
+          "finding_id": null,
+          "verdict": "correct",
+          "reason": "The raw data shows min_mail_sf is 100.0, which satisfies the rule of >= 100 ft2.",
+          "latency_s": 52.49,
+          "error": null
+        },
+        {
+          "item_id": "V55-S066-PASS",
+          "rule_id": "S066",
+          "kind": "clean_pass",
+          "finding_id": null,
+          "verdict": "correct",
+          "reason": "The min_laundry_sf is 196.0, which is >= 100 as required by the rule.",
+          "latency_s": 54.56,
+          "error": null
+        },
+        {
+          "item_id": "V55-S088-PASS",
+          "rule_id": "S088",
+          "kind": "clean_pass",
+          "finding_id": null,
+          "verdict": "correct",
+          "reason": "The open_space_pct is 55.9, which is >= 15 as required by the rule.",
+          "latency_s": 42.89,
+          "error": null
+        },
+        {
+          "item_id": "V55-S089-FAIL",
+          "rule_id": "S089",
+          "kind": "flagged_finding",
+          "finding_id": "building:max_height_ft",
+          "verdict": "correct",
+          "reason": "The raw data shows max_height_ft is 78.293, which exceeds the brief rule limit of 75 ft.",
+          "latency_s": 46.9,
+          "error": null
+        },
+        {
+          "item_id": "V55-S092-PASS",
+          "rule_id": "S092",
+          "kind": "clean_pass",
+          "finding_id": null,
+          "verdict": "correct",
+          "reason": "The raw data shows min_egress_routes_per_building is 2, which satisfies the rule of >= 2.",
+          "latency_s": 44.02,
+          "error": null
+        },
+        {
+          "item_id": "V55-S094-PASS",
+          "rule_id": "S094",
+          "kind": "clean_pass",
+          "finding_id": null,
+          "verdict": "correct",
+          "reason": "The raw data shows max_elevators_per_building is 1, which satisfies the rule of <= 2.",
+          "latency_s": 42.13,
+          "error": null
+        },
+        {
+          "item_id": "V55-S095-PASS",
+          "rule_id": "S095",
+          "kind": "clean_pass",
+          "finding_id": null,
+          "verdict": "correct",
+          "reason": "The raw data shows 'bedrooms_under_120_clear': 0, which aligns with the comment that 0 findings failed the 120 ft2 minimum rule.",
+          "latency_s": 54.9,
+          "error": null
+        }
+      ]
+    }
+  }
+}

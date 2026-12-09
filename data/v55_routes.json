@@ -1,0 +1,3652 @@
+{
+ "version": "v55",
+ "source": "2026-11-30-v55/build/variants/v55/v7_input.json",
+ "paths_count": 97,
+ "wayfinding_count": 34,
+ "paths": [
+  {
+   "name": "A1 L2 Melrose porch",
+   "building": "A1",
+   "level": 2,
+   "pts": [
+    [
+     1031.5,
+     741.7
+    ],
+    [
+     1189,
+     741.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 L2 hinge stair threshold",
+   "building": "A1",
+   "level": 2,
+   "pts": [
+    [
+     1187.0718520251216,
+     736.5433402409327
+    ],
+    [
+     1187.0718520251216,
+     741.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 L2 lift threshold",
+   "building": "A1",
+   "level": 2,
+   "pts": [
+    [
+     1186.5,
+     744.2
+    ],
+    [
+     1186.5,
+     741.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 L3 Melrose porch",
+   "building": "A1",
+   "level": 3,
+   "pts": [
+    [
+     1051.0,
+     741.7
+    ],
+    [
+     1189,
+     741.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 L3 hinge stair threshold",
+   "building": "A1",
+   "level": 3,
+   "pts": [
+    [
+     1187.0718520251216,
+     736.5433402409327
+    ],
+    [
+     1187.0718520251216,
+     741.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 L3 lift threshold",
+   "building": "A1",
+   "level": 3,
+   "pts": [
+    [
+     1186.5,
+     744.2
+    ],
+    [
+     1186.5,
+     741.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 L4 Melrose porch",
+   "building": "A1",
+   "level": 4,
+   "pts": [
+    [
+     1081.0,
+     741.7
+    ],
+    [
+     1189,
+     741.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 L4 hinge stair threshold",
+   "building": "A1",
+   "level": 4,
+   "pts": [
+    [
+     1187.0718520251216,
+     736.5433402409327
+    ],
+    [
+     1187.0718520251216,
+     741.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 L4 lift threshold",
+   "building": "A1",
+   "level": 4,
+   "pts": [
+    [
+     1186.5,
+     744.2
+    ],
+    [
+     1186.5,
+     741.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 L5 Melrose porch",
+   "building": "A1",
+   "level": 5,
+   "pts": [
+    [
+     1111.0,
+     741.7
+    ],
+    [
+     1189,
+     741.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 L5 hinge stair threshold",
+   "building": "A1",
+   "level": 5,
+   "pts": [
+    [
+     1187.0718520251216,
+     736.5433402409327
+    ],
+    [
+     1187.0718520251216,
+     741.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 L5 lift threshold",
+   "building": "A1",
+   "level": 5,
+   "pts": [
+    [
+     1186.5,
+     744.2
+    ],
+    [
+     1186.5,
+     741.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 L6 Melrose porch",
+   "building": "A1",
+   "level": 6,
+   "pts": [
+    [
+     1141.0,
+     741.7
+    ],
+    [
+     1189,
+     741.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 L6 hinge stair threshold",
+   "building": "A1",
+   "level": 6,
+   "pts": [
+    [
+     1187.0718520251216,
+     736.5433402409327
+    ],
+    [
+     1187.0718520251216,
+     741.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 L6 lift threshold",
+   "building": "A1",
+   "level": 6,
+   "pts": [
+    [
+     1186.5,
+     744.2
+    ],
+    [
+     1186.5,
+     741.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 L2 dogleg porch",
+   "building": "A1",
+   "level": 2,
+   "pts": [
+    [
+     1161.5,
+     741.7
+    ],
+    [
+     1161.5,
+     816.7
+    ],
+    [
+     1139,
+     816.7
+    ],
+    [
+     1139,
+     824.2
+    ],
+    [
+     1141.5,
+     824.2
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 L3 dogleg porch",
+   "building": "A1",
+   "level": 3,
+   "pts": [
+    [
+     1161.5,
+     741.7
+    ],
+    [
+     1161.5,
+     816.7
+    ],
+    [
+     1139,
+     816.7
+    ],
+    [
+     1139,
+     824.2
+    ],
+    [
+     1141.5,
+     824.2
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 L4 dogleg porch",
+   "building": "A1",
+   "level": 4,
+   "pts": [
+    [
+     1161.5,
+     741.7
+    ],
+    [
+     1161.5,
+     816.7
+    ],
+    [
+     1139,
+     816.7
+    ],
+    [
+     1139,
+     824.2
+    ],
+    [
+     1141.5,
+     824.2
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 L5 dogleg porch",
+   "building": "A1",
+   "level": 5,
+   "pts": [
+    [
+     1161.5,
+     741.7
+    ],
+    [
+     1161.5,
+     773.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 L2 court gap walk (V18 split, courts at the gap)",
+   "building": "A1",
+   "level": 2,
+   "pts": [
+    [
+     1086.0,
+     751.7
+    ],
+    [
+     1086.0,
+     781.2
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 L3 gatehouse porch",
+   "building": "A1",
+   "level": 3,
+   "pts": [
+    [
+     1132.0,
+     783.7
+    ],
+    [
+     1161.5,
+     783.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 L3 bridge-home entry from the north stair",
+   "building": "A1",
+   "level": 3,
+   "pts": [
+    [
+     1139,
+     824.2
+    ],
+    [
+     1139,
+     831.7
+    ],
+    [
+     1150.5,
+     831.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "D L3 bridge-home entry from the D porch",
+   "building": "D",
+   "level": 3,
+   "pts": [
+    [
+     1167.05,
+     930.7
+    ],
+    [
+     1164.55,
+     930.7
+    ],
+    [
+     1164.55,
+     903.7
+    ],
+    [
+     1150.5,
+     903.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "Link L4 gallery - the second layer's walk, yard side (V44D)",
+   "building": "A1",
+   "level": 4,
+   "pts": [
+    [
+     1139,
+     824.2
+    ],
+    [
+     1130.0,
+     824.2
+    ],
+    [
+     1130.0,
+     909.2
+    ],
+    [
+     1164.55,
+     909.2
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "Link L4 gallery - on to D's L4 porch (V44D)",
+   "building": "A1",
+   "level": 4,
+   "pts": [
+    [
+     1164.55,
+     909.2
+    ],
+    [
+     1164.55,
+     930.7
+    ],
+    [
+     1167.05,
+     930.7
+    ]
+   ],
+   "link": true
+  },
+  {
+   "name": "A1 summit landing",
+   "building": "A1",
+   "level": 7,
+   "pts": [
+    [
+     1164.5,
+     741.7
+    ],
+    [
+     1189,
+     741.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 L7 hinge stair threshold",
+   "building": "A1",
+   "level": 7,
+   "pts": [
+    [
+     1187.0718520251216,
+     736.5433402409327
+    ],
+    [
+     1187.0718520251216,
+     741.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 L7 lift threshold",
+   "building": "A1",
+   "level": 7,
+   "pts": [
+    [
+     1186.5,
+     744.2
+    ],
+    [
+     1186.5,
+     741.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "D L2 north porch",
+   "building": "D",
+   "level": 2,
+   "pts": [
+    [
+     1167.05,
+     930.7
+    ],
+    [
+     1302.05,
+     930.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "D L2 west stair threshold",
+   "building": "D",
+   "level": 2,
+   "pts": [
+    [
+     1171.55,
+     930.7
+    ],
+    [
+     1171.55,
+     928.2
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "D L2 lift threshold",
+   "building": "D",
+   "level": 2,
+   "pts": [
+    [
+     1180.55,
+     930.7
+    ],
+    [
+     1180.55,
+     928.2
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "D L2 east stair threshold",
+   "building": "D",
+   "level": 2,
+   "pts": [
+    [
+     1302.05,
+     930.7
+    ],
+    [
+     1302.05,
+     928.2
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "D L3 north porch",
+   "building": "D",
+   "level": 3,
+   "pts": [
+    [
+     1167.05,
+     930.7
+    ],
+    [
+     1302.05,
+     930.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "D L3 west stair threshold",
+   "building": "D",
+   "level": 3,
+   "pts": [
+    [
+     1171.55,
+     930.7
+    ],
+    [
+     1171.55,
+     928.2
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "D L3 lift threshold",
+   "building": "D",
+   "level": 3,
+   "pts": [
+    [
+     1180.55,
+     930.7
+    ],
+    [
+     1180.55,
+     928.2
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "D L3 east stair threshold",
+   "building": "D",
+   "level": 3,
+   "pts": [
+    [
+     1302.05,
+     930.7
+    ],
+    [
+     1302.05,
+     928.2
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "D L4 north porch",
+   "building": "D",
+   "level": 4,
+   "pts": [
+    [
+     1167.05,
+     930.7
+    ],
+    [
+     1302.05,
+     930.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "D L4 west stair threshold",
+   "building": "D",
+   "level": 4,
+   "pts": [
+    [
+     1171.55,
+     930.7
+    ],
+    [
+     1171.55,
+     928.2
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "D L4 lift threshold",
+   "building": "D",
+   "level": 4,
+   "pts": [
+    [
+     1180.55,
+     930.7
+    ],
+    [
+     1180.55,
+     928.2
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "D L4 east stair threshold",
+   "building": "D",
+   "level": 4,
+   "pts": [
+    [
+     1302.05,
+     930.7
+    ],
+    [
+     1302.05,
+     928.2
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "D L5 north porch",
+   "building": "D",
+   "level": 5,
+   "pts": [
+    [
+     1167.05,
+     930.7
+    ],
+    [
+     1275.05,
+     930.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "D L5 west stair threshold",
+   "building": "D",
+   "level": 5,
+   "pts": [
+    [
+     1171.55,
+     930.7
+    ],
+    [
+     1171.55,
+     928.2
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "D L5 lift threshold",
+   "building": "D",
+   "level": 5,
+   "pts": [
+    [
+     1180.55,
+     930.7
+    ],
+    [
+     1180.55,
+     928.2
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "The climb A1 summit-L6 a landing link L7",
+   "building": "A1",
+   "level": 7,
+   "pts": [
+    [
+     1128.0,
+     736.7
+    ],
+    [
+     1128.0,
+     746.7
+    ],
+    [
+     1144.5,
+     746.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "The climb A1 summit-L6 b landing link L6",
+   "building": "A1",
+   "level": 6,
+   "pts": [
+    [
+     1172.0,
+     746.7
+    ],
+    [
+     1172.0,
+     741.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "The climb A1 L6-L5 a landing link L6",
+   "building": "A1",
+   "level": 6,
+   "pts": [
+    [
+     1146.0,
+     741.7
+    ],
+    [
+     1146.0,
+     746.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "The climb A1 L6-L5 b landing link L5",
+   "building": "A1",
+   "level": 5,
+   "pts": [
+    [
+     1116.0,
+     746.7
+    ],
+    [
+     1116.0,
+     741.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "The climb A1 L5-L4 a landing link L5",
+   "building": "A1",
+   "level": 5,
+   "pts": [
+    [
+     1116.0,
+     741.7
+    ],
+    [
+     1116.0,
+     746.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "The climb A1 L5-L4 b landing link L4",
+   "building": "A1",
+   "level": 4,
+   "pts": [
+    [
+     1086.0,
+     746.7
+    ],
+    [
+     1086.0,
+     741.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "The climb A1 L4-L3 a landing link L4",
+   "building": "A1",
+   "level": 4,
+   "pts": [
+    [
+     1086.0,
+     741.7
+    ],
+    [
+     1086.0,
+     746.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "The climb A1 L4-L3 b landing link L3",
+   "building": "A1",
+   "level": 3,
+   "pts": [
+    [
+     1056.0,
+     746.7
+    ],
+    [
+     1056.0,
+     741.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 L3 bridge to the village green",
+   "building": "A1",
+   "level": 3,
+   "pts": [
+    [
+     1056.0,
+     746.7
+    ],
+    [
+     1056.0,
+     756.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "The climb A1 Z1 (green to L2) a landing link L3",
+   "building": "A1",
+   "level": 3,
+   "pts": [
+    [
+     1056.0,
+     751.7
+    ],
+    [
+     1058.5,
+     751.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "The climb A1 Z1 (green to L2) b landing link L2",
+   "building": "A1",
+   "level": 2,
+   "pts": [
+    [
+     1083.5,
+     751.7
+    ],
+    [
+     1086.0,
+     751.7
+    ],
+    [
+     1086.0,
+     741.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "The climb A1 Z2 (L2 to the Melrose gate) a landing link L2",
+   "building": "A1",
+   "level": 2,
+   "pts": [
+    [
+     1086.0,
+     741.7
+    ],
+    [
+     1086.0,
+     746.7
+    ],
+    [
+     1088.5,
+     746.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "The climb A1 Z2 (L2 to the Melrose gate) c landing link L1",
+   "building": "A1",
+   "level": 1,
+   "pts": [
+    [
+     1130.5,
+     746.7
+    ],
+    [
+     1133.0,
+     746.7
+    ],
+    [
+     1133.0,
+     741.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 L2 west stair threshold (test B1)",
+   "building": "A1",
+   "level": 2,
+   "pts": [
+    [
+     1050.0,
+     741.7
+    ],
+    [
+     1050.0,
+     744.2
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 L3 west stair threshold (test B1)",
+   "building": "A1",
+   "level": 3,
+   "pts": [
+    [
+     1050.0,
+     741.7
+    ],
+    [
+     1050.0,
+     744.2
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 L3 Melrose porch run on to the west stair (test B1)",
+   "building": "A1",
+   "level": 3,
+   "pts": [
+    [
+     1050.0,
+     741.7
+    ],
+    [
+     1051.0,
+     741.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 west stair discharge (test B1)",
+   "building": "A1",
+   "level": 1,
+   "pts": [
+    [
+     1050.0,
+     744.2
+    ],
+    [
+     1050.0,
+     741.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "D east stair L5-L4 (open exit stair, V26) landing link L5",
+   "building": "D",
+   "level": 5,
+   "pts": [
+    [
+     1272.55,
+     930.7
+    ],
+    [
+     1272.55,
+     925.7
+    ],
+    [
+     1277.55,
+     925.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "D east stair L5-L4 (open exit stair, V26) landing link L4",
+   "building": "D",
+   "level": 4,
+   "pts": [
+    [
+     1297.55,
+     925.7
+    ],
+    [
+     1302.05,
+     925.7
+    ],
+    [
+     1302.05,
+     928.2
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 hinge stair discharge",
+   "building": "A1",
+   "level": 1,
+   "pts": [
+    [
+     1187.0718520251216,
+     736.5433402409327
+    ],
+    [
+     1187.0718520251216,
+     741.7
+    ],
+    [
+     1134.5,
+     741.7
+    ],
+    [
+     1134.5,
+     702.2
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 lift ground threshold",
+   "building": "A1",
+   "level": 1,
+   "pts": [
+    [
+     1186.5,
+     744.2
+    ],
+    [
+     1186.5,
+     741.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 lift lobby threshold",
+   "building": "A1",
+   "level": 1,
+   "pts": [
+    [
+     1173,
+     744.2
+    ],
+    [
+     1173,
+     741.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "East classroom yard door",
+   "building": "A1",
+   "level": 1,
+   "pts": [
+    [
+     1164,
+     765.0
+    ],
+    [
+     1134.5,
+     765.0
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 north stair discharge (south, through the school ground and the security line gate to Melrose)",
+   "building": "A1",
+   "level": 1,
+   "pts": [
+    [
+     1141.5,
+     824.2
+    ],
+    [
+     1138.5,
+     824.2
+    ],
+    [
+     1138.5,
+     749.6
+    ],
+    [
+     1138.5,
+     712.2
+    ],
+    [
+     1138.5,
+     702.2
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "BCC yard walk to the gate (school use)",
+   "building": "A1",
+   "level": 1,
+   "pts": [
+    [
+     1134.5,
+     800.0
+    ],
+    [
+     1134.5,
+     741.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 hinge stair Melrose door",
+   "building": "A1",
+   "level": 1,
+   "pts": [
+    [
+     1174.1405764746874,
+     718.7449663646838
+    ],
+    [
+     1174.1405764746874,
+     709.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "Village classroom second exit",
+   "building": "A1",
+   "level": 1,
+   "pts": [
+    [
+     1037,
+     757.7
+    ],
+    [
+     1027,
+     757.7
+    ],
+    [
+     1027,
+     702.2
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "East classroom second exit",
+   "building": "A1",
+   "level": 1,
+   "pts": [
+    [
+     1164,
+     800
+    ],
+    [
+     1134.5,
+     800
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 ground gallery",
+   "building": "A1",
+   "level": 1,
+   "pts": [
+    [
+     1027,
+     741.7
+    ],
+    [
+     1134.5,
+     741.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 laundry threshold",
+   "building": "A1",
+   "level": 1,
+   "pts": [
+    [
+     1157.5,
+     739.2
+    ],
+    [
+     1157.5,
+     741.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 west classroom threshold",
+   "building": "A1",
+   "level": 1,
+   "pts": [
+    [
+     1060.0,
+     739.2
+    ],
+    [
+     1060.0,
+     741.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 street service walk",
+   "building": "A1",
+   "level": 1,
+   "pts": [
+    [
+     1045,
+     709.7
+    ],
+    [
+     1196.5,
+     709.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 bikes street threshold",
+   "building": "A1",
+   "level": 1,
+   "pts": [
+    [
+     1081,
+     709.7
+    ],
+    [
+     1081,
+     722.2
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "Gate room door to the gate",
+   "building": "A1",
+   "level": 1,
+   "pts": [
+    [
+     1127.5,
+     731.0
+    ],
+    [
+     1134.5,
+     731.0
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 lobby door to the gate",
+   "building": "A1",
+   "level": 1,
+   "pts": [
+    [
+     1142,
+     720.0
+    ],
+    [
+     1134.5,
+     720.0
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 street threshold 1157.5",
+   "building": "A1",
+   "level": 1,
+   "pts": [
+    [
+     1157.5,
+     709.7
+    ],
+    [
+     1157.5,
+     722.2
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "D ground front walk",
+   "building": "D",
+   "level": 1,
+   "pts": [
+    [
+     1167.05,
+     898.7
+    ],
+    [
+     1317,
+     898.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "D ground threshold 1180.55",
+   "building": "D",
+   "level": 1,
+   "pts": [
+    [
+     1180.55,
+     898.7
+    ],
+    [
+     1180.55,
+     904.2
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "D ground threshold 1196.3",
+   "building": "D",
+   "level": 1,
+   "pts": [
+    [
+     1196.3,
+     898.7
+    ],
+    [
+     1196.3,
+     904.2
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "D ground threshold 1230",
+   "building": "D",
+   "level": 1,
+   "pts": [
+    [
+     1230,
+     898.7
+    ],
+    [
+     1230,
+     904.2
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "D ground threshold 1285",
+   "building": "D",
+   "level": 1,
+   "pts": [
+    [
+     1285,
+     898.7
+    ],
+    [
+     1285,
+     904.2
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "D rear service walk",
+   "building": "D",
+   "level": 1,
+   "pts": [
+    [
+     1317,
+     936.2
+    ],
+    [
+     1172.05,
+     936.2
+    ],
+    [
+     1172.05,
+     943
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "D rear threshold 1171.55",
+   "building": "D",
+   "level": 1,
+   "pts": [
+    [
+     1171.55,
+     928.2
+    ],
+    [
+     1171.55,
+     936.2
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "D rear threshold 1180.55",
+   "building": "D",
+   "level": 1,
+   "pts": [
+    [
+     1180.55,
+     928.2
+    ],
+    [
+     1180.55,
+     936.2
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "D rear threshold 1196.3",
+   "building": "D",
+   "level": 1,
+   "pts": [
+    [
+     1196.3,
+     928.2
+    ],
+    [
+     1196.3,
+     936.2
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "D rear threshold 1230",
+   "building": "D",
+   "level": 1,
+   "pts": [
+    [
+     1230,
+     928.2
+    ],
+    [
+     1230,
+     936.2
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "D rear threshold 1285",
+   "building": "D",
+   "level": 1,
+   "pts": [
+    [
+     1285,
+     928.2
+    ],
+    [
+     1285,
+     936.2
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "D rear threshold 1302.05",
+   "building": "D",
+   "level": 1,
+   "pts": [
+    [
+     1302.05,
+     928.2
+    ],
+    [
+     1302.05,
+     936.2
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "D rear to Madison",
+   "building": "D",
+   "level": 1,
+   "pts": [
+    [
+     1309.5,
+     898.7
+    ],
+    [
+     1309.5,
+     936.2
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 L2 east corner lounge (enclosed, CBC 1021.4, V21) - walk in (a corridor, V21)",
+   "building": "A1",
+   "level": 2,
+   "pts": [
+    [
+     1161.5,
+     801.95
+    ],
+    [
+     1189.5,
+     801.95
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 L3 east corner lounge (enclosed, CBC 1021.4, V21) - walk in (a corridor, V21)",
+   "building": "A1",
+   "level": 3,
+   "pts": [
+    [
+     1161.5,
+     801.95
+    ],
+    [
+     1189.5,
+     801.95
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 L4 east corner lounge (enclosed, CBC 1021.4, V21) - walk in (a corridor, V21)",
+   "building": "A1",
+   "level": 4,
+   "pts": [
+    [
+     1161.5,
+     779.45
+    ],
+    [
+     1189.5,
+     779.45
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "D L3 south lounge (enclosed, CBC 1021.4, V21) - walk in (a corridor, V21)",
+   "building": "D",
+   "level": 3,
+   "pts": [
+    [
+     1258.8,
+     930.7
+    ],
+    [
+     1258.8,
+     902.7
+    ]
+   ],
+   "link": false
+  },
+  {
+   "name": "A1 L1 lantern walk-through (V32)",
+   "building": "A1",
+   "level": 1,
+   "pts": [
+    [
+     1180.402468441436,
+     712.959367567566
+    ],
+    [
+     1192.0,
+     728.9220003268673
+    ]
+   ],
+   "link": false
+  }
+ ],
+ "wayfinding": [
+  {
+   "name": "A1 lift (summit core) arrival",
+   "level": 2,
+   "point": [
+    1186.5,
+    741.7
+   ],
+   "cue": "textured threshold at every lift door; the same timber handrail starts here"
+  },
+  {
+   "name": "A1 lift (summit core) arrival",
+   "level": 3,
+   "point": [
+    1186.5,
+    741.7
+   ],
+   "cue": "textured threshold at every lift door; the same timber handrail starts here"
+  },
+  {
+   "name": "A1 lift (summit core) arrival",
+   "level": 4,
+   "point": [
+    1186.5,
+    741.7
+   ],
+   "cue": "textured threshold at every lift door; the same timber handrail starts here"
+  },
+  {
+   "name": "A1 lift (summit core) arrival",
+   "level": 5,
+   "point": [
+    1186.5,
+    741.7
+   ],
+   "cue": "textured threshold at every lift door; the same timber handrail starts here"
+  },
+  {
+   "name": "A1 lift (summit core) arrival",
+   "level": 6,
+   "point": [
+    1186.5,
+    741.7
+   ],
+   "cue": "textured threshold at every lift door; the same timber handrail starts here"
+  },
+  {
+   "name": "A1 lift (summit core) arrival",
+   "level": 7,
+   "point": [
+    1186.5,
+    741.7
+   ],
+   "cue": "textured threshold at every lift door; the same timber handrail starts here"
+  },
+  {
+   "name": "D lift (summit core) arrival",
+   "level": 2,
+   "point": [
+    1180.55,
+    930.7
+   ],
+   "cue": "textured threshold at every lift door; the same timber handrail starts here"
+  },
+  {
+   "name": "D lift (summit core) arrival",
+   "level": 3,
+   "point": [
+    1180.55,
+    930.7
+   ],
+   "cue": "textured threshold at every lift door; the same timber handrail starts here"
+  },
+  {
+   "name": "D lift (summit core) arrival",
+   "level": 4,
+   "point": [
+    1180.55,
+    930.7
+   ],
+   "cue": "textured threshold at every lift door; the same timber handrail starts here"
+  },
+  {
+   "name": "D lift (summit core) arrival",
+   "level": 5,
+   "point": [
+    1180.55,
+    930.7
+   ],
+   "cue": "textured threshold at every lift door; the same timber handrail starts here"
+  },
+  {
+   "name": "The climb A1 L6-L5 a",
+   "level": 6,
+   "point": [
+    1146.0,
+    746.7
+   ],
+   "cue": "attention strip at every flight top and bottom; handrail texture changes at each landing"
+  },
+  {
+   "name": "The climb A1 L6-L5 a",
+   "level": 5,
+   "point": [
+    1133.5,
+    746.7
+   ],
+   "cue": "attention strip at every flight top and bottom; handrail texture changes at each landing"
+  },
+  {
+   "name": "The climb A1 L6-L5 b",
+   "level": 6,
+   "point": [
+    1128.5,
+    746.7
+   ],
+   "cue": "attention strip at every flight top and bottom; handrail texture changes at each landing"
+  },
+  {
+   "name": "The climb A1 L6-L5 b",
+   "level": 5,
+   "point": [
+    1116.0,
+    741.7
+   ],
+   "cue": "attention strip at every flight top and bottom; handrail texture changes at each landing"
+  },
+  {
+   "name": "The climb A1 L5-L4 a",
+   "level": 5,
+   "point": [
+    1116.0,
+    746.7
+   ],
+   "cue": "attention strip at every flight top and bottom; handrail texture changes at each landing"
+  },
+  {
+   "name": "The climb A1 L5-L4 a",
+   "level": 4,
+   "point": [
+    1103.5,
+    746.7
+   ],
+   "cue": "attention strip at every flight top and bottom; handrail texture changes at each landing"
+  },
+  {
+   "name": "The climb A1 L5-L4 b",
+   "level": 5,
+   "point": [
+    1098.5,
+    746.7
+   ],
+   "cue": "attention strip at every flight top and bottom; handrail texture changes at each landing"
+  },
+  {
+   "name": "The climb A1 L5-L4 b",
+   "level": 4,
+   "point": [
+    1086.0,
+    741.7
+   ],
+   "cue": "attention strip at every flight top and bottom; handrail texture changes at each landing"
+  },
+  {
+   "name": "The climb A1 L4-L3 a",
+   "level": 4,
+   "point": [
+    1086.0,
+    746.7
+   ],
+   "cue": "attention strip at every flight top and bottom; handrail texture changes at each landing"
+  },
+  {
+   "name": "The climb A1 L4-L3 a",
+   "level": 3,
+   "point": [
+    1073.5,
+    746.7
+   ],
+   "cue": "attention strip at every flight top and bottom; handrail texture changes at each landing"
+  },
+  {
+   "name": "The climb A1 L4-L3 b",
+   "level": 4,
+   "point": [
+    1068.5,
+    746.7
+   ],
+   "cue": "attention strip at every flight top and bottom; handrail texture changes at each landing"
+  },
+  {
+   "name": "The climb A1 L4-L3 b",
+   "level": 3,
+   "point": [
+    1056.0,
+    741.7
+   ],
+   "cue": "attention strip at every flight top and bottom; handrail texture changes at each landing"
+  },
+  {
+   "name": "The climb A1 Z1 (green to L2) a",
+   "level": 3,
+   "point": [
+    1058.5,
+    751.7
+   ],
+   "cue": "attention strip at every flight top and bottom; handrail texture changes at each landing"
+  },
+  {
+   "name": "The climb A1 Z1 (green to L2) a",
+   "level": 2,
+   "point": [
+    1068.5,
+    751.7
+   ],
+   "cue": "attention strip at every flight top and bottom; handrail texture changes at each landing"
+  },
+  {
+   "name": "The climb A1 Z1 (green to L2) b",
+   "level": 3,
+   "point": [
+    1073.5,
+    751.7
+   ],
+   "cue": "attention strip at every flight top and bottom; handrail texture changes at each landing"
+  },
+  {
+   "name": "The climb A1 Z1 (green to L2) b",
+   "level": 2,
+   "point": [
+    1086.0,
+    741.7
+   ],
+   "cue": "attention strip at every flight top and bottom; handrail texture changes at each landing"
+  },
+  {
+   "name": "The climb A1 Z2 (L2 to the Melrose gate) a",
+   "level": 2,
+   "point": [
+    1088.5,
+    746.7
+   ],
+   "cue": "attention strip at every flight top and bottom; handrail texture changes at each landing"
+  },
+  {
+   "name": "The climb A1 Z2 (L2 to the Melrose gate) a",
+   "level": 1,
+   "point": [
+    1099.5,
+    746.7
+   ],
+   "cue": "attention strip at every flight top and bottom; handrail texture changes at each landing"
+  },
+  {
+   "name": "The climb A1 Z2 (L2 to the Melrose gate) b",
+   "level": 2,
+   "point": [
+    1104.5,
+    746.7
+   ],
+   "cue": "attention strip at every flight top and bottom; handrail texture changes at each landing"
+  },
+  {
+   "name": "The climb A1 Z2 (L2 to the Melrose gate) b",
+   "level": 1,
+   "point": [
+    1115.5,
+    746.7
+   ],
+   "cue": "attention strip at every flight top and bottom; handrail texture changes at each landing"
+  },
+  {
+   "name": "The climb A1 Z2 (L2 to the Melrose gate) c",
+   "level": 2,
+   "point": [
+    1120.5,
+    746.7
+   ],
+   "cue": "attention strip at every flight top and bottom; handrail texture changes at each landing"
+  },
+  {
+   "name": "The climb A1 Z2 (L2 to the Melrose gate) c",
+   "level": 1,
+   "point": [
+    1133.0,
+    741.7
+   ],
+   "cue": "attention strip at every flight top and bottom; handrail texture changes at each landing"
+  },
+  {
+   "name": "D east stair L5-L4 (open exit stair, V26)",
+   "level": 5,
+   "point": [
+    1277.55,
+    925.7
+   ],
+   "cue": "attention strip at every flight top and bottom; handrail texture changes at each landing"
+  },
+  {
+   "name": "D east stair L5-L4 (open exit stair, V26)",
+   "level": 4,
+   "point": [
+    1302.05,
+    928.2
+   ],
+   "cue": "attention strip at every flight top and bottom; handrail texture changes at each landing"
+  }
+ ],
+ "homes": [
+  {
+   "name": "A1-L6-01-3B",
+   "building": "A1",
+   "level": 6,
+   "kind": "3B",
+   "row": "melrose",
+   "door": [
+    1143.5,
+    725.2
+   ],
+   "entry_route": [
+    [
+     1143.5,
+     725.2
+    ],
+    [
+     1143.5,
+     727.2
+    ],
+    [
+     1143.5,
+     741.7
+    ]
+   ]
+  },
+  {
+   "name": "A1-L5-01-3B",
+   "building": "A1",
+   "level": 5,
+   "kind": "3B",
+   "row": "melrose",
+   "door": [
+    1113.5,
+    725.2
+   ],
+   "entry_route": [
+    [
+     1113.5,
+     725.2
+    ],
+    [
+     1113.5,
+     727.2
+    ],
+    [
+     1113.5,
+     741.7
+    ]
+   ]
+  },
+  {
+   "name": "A1-L4-01-3B",
+   "building": "A1",
+   "level": 4,
+   "kind": "3B",
+   "row": "melrose",
+   "door": [
+    1083.5,
+    725.2
+   ],
+   "entry_route": [
+    [
+     1083.5,
+     725.2
+    ],
+    [
+     1083.5,
+     727.2
+    ],
+    [
+     1083.5,
+     741.7
+    ]
+   ]
+  },
+  {
+   "name": "A1-L3-01-3B",
+   "building": "A1",
+   "level": 3,
+   "kind": "3B",
+   "row": "melrose",
+   "door": [
+    1053.5,
+    725.2
+   ],
+   "entry_route": [
+    [
+     1053.5,
+     725.2
+    ],
+    [
+     1053.5,
+     727.2
+    ],
+    [
+     1053.5,
+     741.7
+    ]
+   ]
+  },
+  {
+   "name": "A1-L2-01-2B",
+   "building": "A1",
+   "level": 2,
+   "kind": "2B",
+   "row": "melrose",
+   "door": [
+    1037.5,
+    731.2
+   ],
+   "entry_route": [
+    [
+     1037.5,
+     731.2
+    ],
+    [
+     1033.5,
+     731.2
+    ],
+    [
+     1033.5,
+     741.7
+    ]
+   ]
+  },
+  {
+   "name": "A1-L5-02-1B",
+   "building": "A1",
+   "level": 5,
+   "kind": "1B",
+   "row": "melrose",
+   "door": [
+    1150.3,
+    737.2
+   ],
+   "entry_route": [
+    [
+     1150.3,
+     737.2
+    ],
+    [
+     1150.3,
+     739.2
+    ],
+    [
+     1150.3,
+     741.7
+    ]
+   ]
+  },
+  {
+   "name": "A1-L4-02-1B",
+   "building": "A1",
+   "level": 4,
+   "kind": "1B",
+   "row": "melrose",
+   "door": [
+    1127.8,
+    737.2
+   ],
+   "entry_route": [
+    [
+     1127.8,
+     737.2
+    ],
+    [
+     1127.8,
+     739.2
+    ],
+    [
+     1127.8,
+     741.7
+    ]
+   ]
+  },
+  {
+   "name": "A1-L4-03-1B",
+   "building": "A1",
+   "level": 4,
+   "kind": "1B",
+   "row": "melrose",
+   "door": [
+    1168.2,
+    737.2
+   ],
+   "entry_route": [
+    [
+     1168.2,
+     737.2
+    ],
+    [
+     1168.2,
+     739.2
+    ],
+    [
+     1168.2,
+     741.7
+    ]
+   ]
+  },
+  {
+   "name": "A1-L3-02-1B",
+   "building": "A1",
+   "level": 3,
+   "kind": "1B",
+   "row": "melrose",
+   "door": [
+    1082.8,
+    737.2
+   ],
+   "entry_route": [
+    [
+     1082.8,
+     737.2
+    ],
+    [
+     1082.8,
+     739.2
+    ],
+    [
+     1082.8,
+     741.7
+    ]
+   ]
+  },
+  {
+   "name": "A1-L3-03-1B",
+   "building": "A1",
+   "level": 3,
+   "kind": "1B",
+   "row": "melrose",
+   "door": [
+    1123.2,
+    737.2
+   ],
+   "entry_route": [
+    [
+     1123.2,
+     737.2
+    ],
+    [
+     1123.2,
+     739.2
+    ],
+    [
+     1123.2,
+     741.7
+    ]
+   ]
+  },
+  {
+   "name": "A1-L3-04-1B",
+   "building": "A1",
+   "level": 3,
+   "kind": "1B",
+   "row": "melrose",
+   "door": [
+    1127.8,
+    737.2
+   ],
+   "entry_route": [
+    [
+     1127.8,
+     737.2
+    ],
+    [
+     1127.8,
+     739.2
+    ],
+    [
+     1127.8,
+     741.7
+    ]
+   ]
+  },
+  {
+   "name": "A1-L3-05-1B",
+   "building": "A1",
+   "level": 3,
+   "kind": "1B",
+   "row": "melrose",
+   "door": [
+    1168.2,
+    737.2
+   ],
+   "entry_route": [
+    [
+     1168.2,
+     737.2
+    ],
+    [
+     1168.2,
+     739.2
+    ],
+    [
+     1168.2,
+     741.7
+    ]
+   ]
+  },
+  {
+   "name": "A1-L2-02-1B",
+   "building": "A1",
+   "level": 2,
+   "kind": "1B",
+   "row": "melrose",
+   "door": [
+    1060.3,
+    737.2
+   ],
+   "entry_route": [
+    [
+     1060.3,
+     737.2
+    ],
+    [
+     1060.3,
+     739.2
+    ],
+    [
+     1060.3,
+     741.7
+    ]
+   ]
+  },
+  {
+   "name": "A1-L2-03-1B",
+   "building": "A1",
+   "level": 2,
+   "kind": "1B",
+   "row": "melrose",
+   "door": [
+    1100.7,
+    737.2
+   ],
+   "entry_route": [
+    [
+     1100.7,
+     737.2
+    ],
+    [
+     1100.7,
+     739.2
+    ],
+    [
+     1100.7,
+     741.7
+    ]
+   ]
+  },
+  {
+   "name": "A1-L2-04-1B",
+   "building": "A1",
+   "level": 2,
+   "kind": "1B",
+   "row": "melrose",
+   "door": [
+    1105.3,
+    737.2
+   ],
+   "entry_route": [
+    [
+     1105.3,
+     737.2
+    ],
+    [
+     1105.3,
+     739.2
+    ],
+    [
+     1105.3,
+     741.7
+    ]
+   ]
+  },
+  {
+   "name": "A1-L2-05-1B",
+   "building": "A1",
+   "level": 2,
+   "kind": "1B",
+   "row": "melrose",
+   "door": [
+    1145.7,
+    737.2
+   ],
+   "entry_route": [
+    [
+     1145.7,
+     737.2
+    ],
+    [
+     1145.7,
+     739.2
+    ],
+    [
+     1145.7,
+     741.7
+    ]
+   ]
+  },
+  {
+   "name": "A1-L2-06-1B",
+   "building": "A1",
+   "level": 2,
+   "kind": "1B",
+   "row": "melrose",
+   "door": [
+    1150.3,
+    737.2
+   ],
+   "entry_route": [
+    [
+     1150.3,
+     737.2
+    ],
+    [
+     1150.3,
+     739.2
+    ],
+    [
+     1150.3,
+     741.7
+    ]
+   ]
+  },
+  {
+   "name": "A1-L2-07-3B",
+   "building": "A1",
+   "level": 2,
+   "kind": "3B",
+   "row": "village",
+   "door": [
+    1077.5,
+    766.7
+   ],
+   "entry_route": [
+    [
+     1077.5,
+     766.7
+    ],
+    [
+     1077.5,
+     769.2
+    ],
+    [
+     1077.5,
+     772.2
+    ],
+    [
+     1086.0,
+     772.2
+    ]
+   ]
+  },
+  {
+   "name": "A1-L2-08-3B",
+   "building": "A1",
+   "level": 2,
+   "kind": "3B",
+   "row": "village",
+   "door": [
+    1094.5,
+    766.7
+   ],
+   "entry_route": [
+    [
+     1094.5,
+     766.7
+    ],
+    [
+     1094.5,
+     769.2
+    ],
+    [
+     1094.5,
+     772.2
+    ],
+    [
+     1086.0,
+     772.2
+    ]
+   ]
+  },
+  {
+   "name": "A1-L3-06-2B",
+   "building": "A1",
+   "level": 3,
+   "kind": "2B",
+   "row": "gatehouse",
+   "door": [
+    1138.5,
+    773.2
+   ],
+   "entry_route": [
+    [
+     1138.5,
+     773.2
+    ],
+    [
+     1134.5,
+     773.2
+    ],
+    [
+     1134.5,
+     783.7
+    ]
+   ]
+  },
+  {
+   "name": "A1-L5-03-3B",
+   "building": "A1",
+   "level": 5,
+   "kind": "3B",
+   "row": "dogleg",
+   "door": [
+    1178.0,
+    771.2
+   ],
+   "entry_route": [
+    [
+     1178.0,
+     771.2
+    ],
+    [
+     1176.0,
+     771.2
+    ],
+    [
+     1161.5,
+     771.2
+    ]
+   ]
+  },
+  {
+   "name": "A1-L4-04-3B",
+   "building": "A1",
+   "level": 4,
+   "kind": "3B",
+   "row": "dogleg",
+   "door": [
+    1178.0,
+    801.2
+   ],
+   "entry_route": [
+    [
+     1178.0,
+     801.2
+    ],
+    [
+     1176.0,
+     801.2
+    ],
+    [
+     1161.5,
+     801.2
+    ]
+   ]
+  },
+  {
+   "name": "A1-L4-05-1B",
+   "building": "A1",
+   "level": 4,
+   "kind": "1B",
+   "row": "dogleg",
+   "door": [
+    1166.0,
+    755.5
+   ],
+   "entry_route": [
+    [
+     1166.0,
+     755.5
+    ],
+    [
+     1164.0,
+     755.5
+    ],
+    [
+     1161.5,
+     755.5
+    ]
+   ]
+  },
+  {
+   "name": "A1-L3-07-1B",
+   "building": "A1",
+   "level": 3,
+   "kind": "1B",
+   "row": "dogleg",
+   "door": [
+    1166.0,
+    755.5
+   ],
+   "entry_route": [
+    [
+     1166.0,
+     755.5
+    ],
+    [
+     1164.0,
+     755.5
+    ],
+    [
+     1161.5,
+     755.5
+    ]
+   ]
+  },
+  {
+   "name": "A1-L3-08-1B",
+   "building": "A1",
+   "level": 3,
+   "kind": "1B",
+   "row": "dogleg",
+   "door": [
+    1166.0,
+    795.9000000000001
+   ],
+   "entry_route": [
+    [
+     1166.0,
+     795.9000000000001
+    ],
+    [
+     1164.0,
+     795.9000000000001
+    ],
+    [
+     1161.5,
+     795.9000000000001
+    ]
+   ]
+  },
+  {
+   "name": "A1-L3-09-1B",
+   "building": "A1",
+   "level": 3,
+   "kind": "1B",
+   "row": "dogleg",
+   "door": [
+    1166.0,
+    808.0
+   ],
+   "entry_route": [
+    [
+     1166.0,
+     808.0
+    ],
+    [
+     1164.0,
+     808.0
+    ],
+    [
+     1161.5,
+     808.0
+    ]
+   ]
+  },
+  {
+   "name": "A1-L2-09-1B",
+   "building": "A1",
+   "level": 2,
+   "kind": "1B",
+   "row": "dogleg",
+   "door": [
+    1166.0,
+    755.5
+   ],
+   "entry_route": [
+    [
+     1166.0,
+     755.5
+    ],
+    [
+     1164.0,
+     755.5
+    ],
+    [
+     1161.5,
+     755.5
+    ]
+   ]
+  },
+  {
+   "name": "A1-L2-10-1B",
+   "building": "A1",
+   "level": 2,
+   "kind": "1B",
+   "row": "dogleg",
+   "door": [
+    1166.0,
+    795.9000000000001
+   ],
+   "entry_route": [
+    [
+     1166.0,
+     795.9000000000001
+    ],
+    [
+     1164.0,
+     795.9000000000001
+    ],
+    [
+     1161.5,
+     795.9000000000001
+    ]
+   ]
+  },
+  {
+   "name": "A1-L2-11-1B",
+   "building": "A1",
+   "level": 2,
+   "kind": "1B",
+   "row": "dogleg",
+   "door": [
+    1166.0,
+    808.0
+   ],
+   "entry_route": [
+    [
+     1166.0,
+     808.0
+    ],
+    [
+     1164.0,
+     808.0
+    ],
+    [
+     1161.5,
+     808.0
+    ]
+   ]
+  },
+  {
+   "name": "D-L4-01-3B",
+   "building": "D",
+   "level": 4,
+   "kind": "3B",
+   "row": "D",
+   "door": [
+    1264.55,
+    927.8000000000001
+   ],
+   "entry_route": [
+    [
+     1262.05,
+     915.2
+    ],
+    [
+     1264.55,
+     925.2
+    ],
+    [
+     1264.55,
+     930.7
+    ]
+   ]
+  },
+  {
+   "name": "D-L3-01-2B",
+   "building": "D",
+   "level": 3,
+   "kind": "2B",
+   "row": "D",
+   "door": [
+    1287.05,
+    927.8000000000001
+   ],
+   "entry_route": [
+    [
+     1285.55,
+     909.2
+    ],
+    [
+     1287.05,
+     925.2
+    ],
+    [
+     1287.05,
+     930.7
+    ]
+   ]
+  },
+  {
+   "name": "D-L5-01-1B",
+   "building": "D",
+   "level": 5,
+   "kind": "1B",
+   "row": "D",
+   "door": [
+    1205.25,
+    926.2
+   ],
+   "entry_route": [
+    [
+     1205.25,
+     926.2
+    ],
+    [
+     1205.25,
+     928.2
+    ],
+    [
+     1205.25,
+     930.7
+    ]
+   ]
+  },
+  {
+   "name": "D-L4-02-1B",
+   "building": "D",
+   "level": 4,
+   "kind": "1B",
+   "row": "D",
+   "door": [
+    1205.25,
+    926.2
+   ],
+   "entry_route": [
+    [
+     1205.25,
+     926.2
+    ],
+    [
+     1205.25,
+     928.2
+    ],
+    [
+     1205.25,
+     930.7
+    ]
+   ]
+  },
+  {
+   "name": "D-L4-03-1B",
+   "building": "D",
+   "level": 4,
+   "kind": "1B",
+   "row": "D",
+   "door": [
+    1209.85,
+    926.2
+   ],
+   "entry_route": [
+    [
+     1209.85,
+     926.2
+    ],
+    [
+     1209.85,
+     928.2
+    ],
+    [
+     1209.85,
+     930.7
+    ]
+   ]
+  },
+  {
+   "name": "D-L3-02-1B",
+   "building": "D",
+   "level": 3,
+   "kind": "1B",
+   "row": "D",
+   "door": [
+    1205.25,
+    926.2
+   ],
+   "entry_route": [
+    [
+     1205.25,
+     926.2
+    ],
+    [
+     1205.25,
+     928.2
+    ],
+    [
+     1205.25,
+     930.7
+    ]
+   ]
+  },
+  {
+   "name": "D-L3-03-1B",
+   "building": "D",
+   "level": 3,
+   "kind": "1B",
+   "row": "D",
+   "door": [
+    1209.85,
+    926.2
+   ],
+   "entry_route": [
+    [
+     1209.85,
+     926.2
+    ],
+    [
+     1209.85,
+     928.2
+    ],
+    [
+     1209.85,
+     930.7
+    ]
+   ]
+  },
+  {
+   "name": "D-L3-04-1B",
+   "building": "D",
+   "level": 3,
+   "kind": "1B",
+   "row": "D",
+   "door": [
+    1250.25,
+    926.2
+   ],
+   "entry_route": [
+    [
+     1250.25,
+     926.2
+    ],
+    [
+     1250.25,
+     928.2
+    ],
+    [
+     1250.25,
+     930.7
+    ]
+   ]
+  },
+  {
+   "name": "D-L2-01-1B",
+   "building": "D",
+   "level": 2,
+   "kind": "1B",
+   "row": "D",
+   "door": [
+    1205.25,
+    926.2
+   ],
+   "entry_route": [
+    [
+     1205.25,
+     926.2
+    ],
+    [
+     1205.25,
+     928.2
+    ],
+    [
+     1205.25,
+     930.7
+    ]
+   ]
+  },
+  {
+   "name": "D-L2-02-1B",
+   "building": "D",
+   "level": 2,
+   "kind": "1B",
+   "row": "D",
+   "door": [
+    1209.85,
+    926.2
+   ],
+   "entry_route": [
+    [
+     1209.85,
+     926.2
+    ],
+    [
+     1209.85,
+     928.2
+    ],
+    [
+     1209.85,
+     930.7
+    ]
+   ]
+  },
+  {
+   "name": "D-L2-03-1B",
+   "building": "D",
+   "level": 2,
+   "kind": "1B",
+   "row": "D",
+   "door": [
+    1250.25,
+    926.2
+   ],
+   "entry_route": [
+    [
+     1250.25,
+     926.2
+    ],
+    [
+     1250.25,
+     928.2
+    ],
+    [
+     1250.25,
+     930.7
+    ]
+   ]
+  },
+  {
+   "name": "D-L2-04-1B",
+   "building": "D",
+   "level": 2,
+   "kind": "1B",
+   "row": "D",
+   "door": [
+    1254.85,
+    926.2
+   ],
+   "entry_route": [
+    [
+     1254.85,
+     926.2
+    ],
+    [
+     1254.85,
+     928.2
+    ],
+    [
+     1254.85,
+     930.7
+    ]
+   ]
+  },
+  {
+   "name": "D-L2-05-1B",
+   "building": "D",
+   "level": 2,
+   "kind": "1B",
+   "row": "D",
+   "door": [
+    1295.25,
+    926.2
+   ],
+   "entry_route": [
+    [
+     1295.25,
+     926.2
+    ],
+    [
+     1295.25,
+     928.2
+    ],
+    [
+     1295.25,
+     930.7
+    ]
+   ]
+  },
+  {
+   "name": "A1-L4-06-2B",
+   "building": "A1",
+   "level": 4,
+   "kind": "2B",
+   "row": "link2",
+   "door": [
+    1140.5,
+    849.7
+   ],
+   "entry_route": [
+    [
+     1140.5,
+     849.7
+    ],
+    [
+     1140.5,
+     853.7
+    ],
+    [
+     1130.0,
+     853.7
+    ]
+   ]
+  },
+  {
+   "name": "A1-L4-07-3B",
+   "building": "A1",
+   "level": 4,
+   "kind": "3B",
+   "row": "link2",
+   "door": [
+    1146.5,
+    879.7
+   ],
+   "entry_route": [
+    [
+     1146.5,
+     879.7
+    ],
+    [
+     1144.5,
+     879.7
+    ],
+    [
+     1130.0,
+     879.7
+    ]
+   ]
+  },
+  {
+   "name": "A1-L3-LINK1-2B",
+   "building": "A1",
+   "level": 3,
+   "kind": "2B",
+   "row": "link",
+   "door": [
+    1150.5,
+    834.2
+   ],
+   "entry_route": [
+    [
+     1150.5,
+     834.2
+    ],
+    [
+     1150.5,
+     831.7
+    ]
+   ]
+  },
+  {
+   "name": "D-L3-LINK2-2B",
+   "building": "D",
+   "level": 3,
+   "kind": "2B",
+   "row": "link",
+   "door": [
+    1150.5,
+    901.2
+   ],
+   "entry_route": [
+    [
+     1150.5,
+     901.2
+    ],
+    [
+     1150.5,
+     903.7
+    ]
+   ]
+  }
+ ],
+ "cores": [
+  {
+   "name": "A1 hinge stair (summit core, turned 36 deg)",
+   "building": "A1",
+   "kind": "stair",
+   "centroid": [
+    1180.606,
+    727.644
+   ]
+  },
+  {
+   "name": "A1 lift (summit core)",
+   "building": "A1",
+   "kind": "elevator",
+   "centroid": [
+    1187.857,
+    746.057
+   ]
+  },
+  {
+   "name": "A1 north stair (dogleg and link)",
+   "building": "A1",
+   "kind": "stair",
+   "centroid": [
+    1152.75,
+    824.2
+   ]
+  },
+  {
+   "name": "D west stair (summit core)",
+   "building": "D",
+   "kind": "stair",
+   "centroid": [
+    1171.55,
+    917.2
+   ]
+  },
+  {
+   "name": "D lift (summit core)",
+   "building": "D",
+   "kind": "elevator",
+   "centroid": [
+    1180.55,
+    923.7
+   ]
+  },
+  {
+   "name": "D east stair (Madison)",
+   "building": "D",
+   "kind": "stair",
+   "centroid": [
+    1302.05,
+    917.2
+   ]
+  },
+  {
+   "name": "A1 west stair (test B1)",
+   "building": "A1",
+   "kind": "stair",
+   "centroid": [
+    1045.25,
+    749.2
+   ]
+  }
+ ],
+ "exits": [
+  {
+   "name": "Link L4 gallery - horizontal exit into D (V44D)",
+   "building": "A1",
+   "level": 4,
+   "point": [
+    1164.55,
+    909.2
+   ],
+   "kind": "horizontal exit (rated)"
+  },
+  {
+   "name": "The climb A1 L6-L5 a (the climb, open stair)",
+   "building": "A1",
+   "level": 6,
+   "point": [
+    1146.0,
+    746.7
+   ],
+   "kind": "climb",
+   "bottom_level": 5,
+   "bottom_point": [
+    1116.0,
+    741.7
+   ]
+  },
+  {
+   "name": "The climb A1 L5-L4 a (the climb, open stair)",
+   "building": "A1",
+   "level": 5,
+   "point": [
+    1116.0,
+    746.7
+   ],
+   "kind": "climb",
+   "bottom_level": 4,
+   "bottom_point": [
+    1086.0,
+    741.7
+   ]
+  },
+  {
+   "name": "The climb A1 L4-L3 a (the climb, open stair)",
+   "building": "A1",
+   "level": 4,
+   "point": [
+    1086.0,
+    746.7
+   ],
+   "kind": "climb",
+   "bottom_level": 3,
+   "bottom_point": [
+    1056.0,
+    741.7
+   ]
+  },
+  {
+   "name": "The climb A1 Z1 (green to L2) a (the climb, open stair)",
+   "building": "A1",
+   "level": 3,
+   "point": [
+    1058.5,
+    751.7
+   ],
+   "kind": "climb",
+   "bottom_level": 2,
+   "bottom_point": [
+    1086.0,
+    741.7
+   ]
+  },
+  {
+   "name": "The climb A1 Z2 (L2 to the Melrose gate) a (the climb, open stair)",
+   "building": "A1",
+   "level": 2,
+   "point": [
+    1088.5,
+    746.7
+   ],
+   "kind": "climb",
+   "bottom_level": 1,
+   "bottom_point": [
+    1133.0,
+    741.7
+   ]
+  },
+  {
+   "name": "D east stair L5-L4 (open exit stair, V26) (the climb, open stair)",
+   "building": "D",
+   "level": 5,
+   "point": [
+    1277.55,
+    925.7
+   ],
+   "kind": "climb",
+   "bottom_level": 4,
+   "bottom_point": [
+    1302.05,
+    928.2
+   ]
+  },
+  {
+   "name": "The climb A1 summit-L6 (exit-access stairway to L6, CBC 1019.3, V21)",
+   "building": "A1",
+   "level": 7,
+   "point": [
+    1144.5,
+    746.7
+   ],
+   "kind": "exit access stair",
+   "bottom_level": 6,
+   "bottom_point": [
+    1172.0,
+    741.7
+   ]
+  }
+ ],
+ "flights": [
+  {
+   "name": "The climb A1 summit-L6 a",
+   "building": "A1",
+   "top_level": 7,
+   "bottom_level": 6,
+   "top_point": [
+    1144.5,
+    746.7
+   ],
+   "bottom_point": [
+    1154.5,
+    746.7
+   ],
+   "start": [
+    1144.5,
+    746.7
+   ],
+   "end": [
+    1154.5,
+    746.7
+   ],
+   "z0": 66.0,
+   "z1": 61.0
+  },
+  {
+   "name": "The climb A1 summit-L6 b",
+   "building": "A1",
+   "top_level": 7,
+   "bottom_level": 6,
+   "top_point": [
+    1159.5,
+    746.7
+   ],
+   "bottom_point": [
+    1172.0,
+    741.7
+   ],
+   "start": [
+    1159.5,
+    746.7
+   ],
+   "end": [
+    1169.5,
+    746.7
+   ],
+   "z0": 61.0,
+   "z1": 56.0
+  },
+  {
+   "name": "The climb A1 L6-L5 a",
+   "building": "A1",
+   "top_level": 6,
+   "bottom_level": 5,
+   "top_point": [
+    1146.0,
+    746.7
+   ],
+   "bottom_point": [
+    1133.5,
+    746.7
+   ],
+   "start": [
+    1143.5,
+    746.7
+   ],
+   "end": [
+    1133.5,
+    746.7
+   ],
+   "z0": 56.0,
+   "z1": 51.0
+  },
+  {
+   "name": "The climb A1 L6-L5 b",
+   "building": "A1",
+   "top_level": 6,
+   "bottom_level": 5,
+   "top_point": [
+    1128.5,
+    746.7
+   ],
+   "bottom_point": [
+    1116.0,
+    741.7
+   ],
+   "start": [
+    1128.5,
+    746.7
+   ],
+   "end": [
+    1118.5,
+    746.7
+   ],
+   "z0": 51.0,
+   "z1": 46.0
+  },
+  {
+   "name": "The climb A1 L5-L4 a",
+   "building": "A1",
+   "top_level": 5,
+   "bottom_level": 4,
+   "top_point": [
+    1116.0,
+    746.7
+   ],
+   "bottom_point": [
+    1103.5,
+    746.7
+   ],
+   "start": [
+    1113.5,
+    746.7
+   ],
+   "end": [
+    1103.5,
+    746.7
+   ],
+   "z0": 46.0,
+   "z1": 41.0
+  },
+  {
+   "name": "The climb A1 L5-L4 b",
+   "building": "A1",
+   "top_level": 5,
+   "bottom_level": 4,
+   "top_point": [
+    1098.5,
+    746.7
+   ],
+   "bottom_point": [
+    1086.0,
+    741.7
+   ],
+   "start": [
+    1098.5,
+    746.7
+   ],
+   "end": [
+    1088.5,
+    746.7
+   ],
+   "z0": 41.0,
+   "z1": 36.0
+  },
+  {
+   "name": "The climb A1 L4-L3 a",
+   "building": "A1",
+   "top_level": 4,
+   "bottom_level": 3,
+   "top_point": [
+    1086.0,
+    746.7
+   ],
+   "bottom_point": [
+    1073.5,
+    746.7
+   ],
+   "start": [
+    1083.5,
+    746.7
+   ],
+   "end": [
+    1073.5,
+    746.7
+   ],
+   "z0": 36.0,
+   "z1": 31.0
+  },
+  {
+   "name": "The climb A1 L4-L3 b",
+   "building": "A1",
+   "top_level": 4,
+   "bottom_level": 3,
+   "top_point": [
+    1068.5,
+    746.7
+   ],
+   "bottom_point": [
+    1056.0,
+    741.7
+   ],
+   "start": [
+    1068.5,
+    746.7
+   ],
+   "end": [
+    1058.5,
+    746.7
+   ],
+   "z0": 31.0,
+   "z1": 26.0
+  },
+  {
+   "name": "The climb A1 Z1 (green to L2) a",
+   "building": "A1",
+   "top_level": 3,
+   "bottom_level": 2,
+   "top_point": [
+    1058.5,
+    751.7
+   ],
+   "bottom_point": [
+    1068.5,
+    751.7
+   ],
+   "start": [
+    1058.5,
+    751.7
+   ],
+   "end": [
+    1068.5,
+    751.7
+   ],
+   "z0": 26.0,
+   "z1": 21.0
+  },
+  {
+   "name": "The climb A1 Z1 (green to L2) b",
+   "building": "A1",
+   "top_level": 3,
+   "bottom_level": 2,
+   "top_point": [
+    1073.5,
+    751.7
+   ],
+   "bottom_point": [
+    1086.0,
+    741.7
+   ],
+   "start": [
+    1073.5,
+    751.7
+   ],
+   "end": [
+    1083.5,
+    751.7
+   ],
+   "z0": 21.0,
+   "z1": 16.0
+  },
+  {
+   "name": "The climb A1 Z2 (L2 to the Melrose gate) a",
+   "building": "A1",
+   "top_level": 2,
+   "bottom_level": 1,
+   "top_point": [
+    1088.5,
+    746.7
+   ],
+   "bottom_point": [
+    1099.5,
+    746.7
+   ],
+   "start": [
+    1088.5,
+    746.7
+   ],
+   "end": [
+    1099.5,
+    746.7
+   ],
+   "z0": 16.0,
+   "z1": 10.5
+  },
+  {
+   "name": "The climb A1 Z2 (L2 to the Melrose gate) b",
+   "building": "A1",
+   "top_level": 2,
+   "bottom_level": 1,
+   "top_point": [
+    1104.5,
+    746.7
+   ],
+   "bottom_point": [
+    1115.5,
+    746.7
+   ],
+   "start": [
+    1104.5,
+    746.7
+   ],
+   "end": [
+    1115.5,
+    746.7
+   ],
+   "z0": 10.5,
+   "z1": 5.0
+  },
+  {
+   "name": "The climb A1 Z2 (L2 to the Melrose gate) c",
+   "building": "A1",
+   "top_level": 2,
+   "bottom_level": 1,
+   "top_point": [
+    1120.5,
+    746.7
+   ],
+   "bottom_point": [
+    1133.0,
+    741.7
+   ],
+   "start": [
+    1120.5,
+    746.7
+   ],
+   "end": [
+    1130.5,
+    746.7
+   ],
+   "z0": 5.0,
+   "z1": 0.0
+  },
+  {
+   "name": "D east stair L5-L4 (open exit stair, V26)",
+   "building": "D",
+   "top_level": 5,
+   "bottom_level": 4,
+   "top_point": [
+    1277.55,
+    925.7
+   ],
+   "bottom_point": [
+    1302.05,
+    928.2
+   ],
+   "start": [
+    1280.05,
+    925.7
+   ],
+   "end": [
+    1297.55,
+    925.7
+   ],
+   "z0": 46.0,
+   "z1": 36.0
+  }
+ ]
+}

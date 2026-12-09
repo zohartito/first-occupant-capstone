@@ -1,0 +1,2907 @@
+{
+ "version": "v25",
+ "date": "2026-11-01",
+ "source_dir": "2026-11-01-v25",
+ "source_model": "P3_MODEL_V25_ZT.3dm",
+ "source_v7_input": "2026-11-01-v25/build/variants/v25/v7_input.json",
+ "extraction_s": 5.85,
+ "homes_total": 46,
+ "homes_measured": 44,
+ "unmeasured_homes": [
+  "A1-L3-LINK1-2B",
+  "D-L3-LINK2-2B"
+ ],
+ "bedrooms_count": 58,
+ "playrooms_count": 10,
+ "bedrooms_under_120_clear": 10,
+ "building": {
+  "total_units": 46,
+  "unit_type_count": 3,
+  "bcc_units": 10,
+  "bcc_2plus_br_units": 10,
+  "bcc_share_pct": 21.7,
+  "max_height_ft": 74.5,
+  "a1_elevators": 1,
+  "d_elevators": 1,
+  "max_elevators_per_building": 1,
+  "a1_egress_stairs": 3,
+  "d_egress_stairs": 2,
+  "min_egress_routes_per_building": 2,
+  "egress_failures": null,
+  "education_sf": 5634.0,
+  "amenity_count": 3,
+  "amenity_min_sf": 522.5,
+  "a1_trash_sf": 162.0,
+  "d_trash_sf": 144.0,
+  "min_trash_sf": 144.0,
+  "a1_mail_sf": 213.8,
+  "d_mail_sf": 303.8,
+  "min_mail_sf": 213.8,
+  "a1_laundry_sf": 327.8,
+  "d_laundry_sf": 303.8,
+  "min_laundry_sf": 303.8,
+  "bike_room_sf": 864.2,
+  "total_measured_bedrooms": 58,
+  "open_space_sf": 24862.9,
+  "net_floor_sf": 43578.0,
+  "open_space_pct": 57.1
+ },
+ "rooms": [
+  {
+   "id": "A1-L6-01-3B:BED",
+   "home": "A1-L6-01-3B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "A1",
+   "level": 6,
+   "kind": "3B",
+   "plan": "3B",
+   "nominal_sf": 162.0,
+   "clear_sf": 144.2,
+   "free_sf": 139.1,
+   "min_clear_side_ft": 11.63,
+   "max_clear_side_ft": 12.67,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    0.67,
+    15.0,
+    13.34,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1157.0,
+     724.2
+    ],
+    [
+     1157.0,
+     712.2
+    ],
+    [
+     1170.5,
+     712.2
+    ],
+    [
+     1170.5,
+     724.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L6-01-3B:MICRO BEDROOM",
+   "home": "A1-L6-01-3B",
+   "room": "MICRO BEDROOM",
+   "type": "bedroom",
+   "building": "A1",
+   "level": 6,
+   "kind": "3B",
+   "plan": "3B",
+   "nominal_sf": 120.0,
+   "clear_sf": 110.7,
+   "free_sf": 110.7,
+   "min_clear_side_ft": 9.63,
+   "max_clear_side_ft": 11.84,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    21.16,
+    17.0,
+    33.0,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1137.5,
+     722.2
+    ],
+    [
+     1137.5,
+     712.2
+    ],
+    [
+     1149.5,
+     712.2
+    ],
+    [
+     1149.5,
+     722.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L6-01-3B:PLAYROOM",
+   "home": "A1-L6-01-3B",
+   "room": "PLAYROOM",
+   "type": "playroom",
+   "building": "A1",
+   "level": 6,
+   "kind": "3B",
+   "plan": "3B",
+   "nominal_sf": 100.0,
+   "clear_sf": 88.3,
+   "free_sf": 81.6,
+   "min_clear_side_ft": 9.33,
+   "max_clear_side_ft": 9.63,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    35.0,
+    17.0,
+    44.33,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1125.5,
+     722.2
+    ],
+    [
+     1125.5,
+     712.2
+    ],
+    [
+     1135.5,
+     712.2
+    ],
+    [
+     1135.5,
+     722.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L5-01-3B:BED",
+   "home": "A1-L5-01-3B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "A1",
+   "level": 5,
+   "kind": "3B",
+   "plan": "3B",
+   "nominal_sf": 162.0,
+   "clear_sf": 147.2,
+   "free_sf": 142.0,
+   "min_clear_side_ft": 11.63,
+   "max_clear_side_ft": 12.93,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    0.41,
+    15.0,
+    13.34,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1127.0,
+     724.2
+    ],
+    [
+     1127.0,
+     712.2
+    ],
+    [
+     1140.5,
+     712.2
+    ],
+    [
+     1140.5,
+     724.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L5-01-3B:MICRO BEDROOM",
+   "home": "A1-L5-01-3B",
+   "room": "MICRO BEDROOM",
+   "type": "bedroom",
+   "building": "A1",
+   "level": 5,
+   "kind": "3B",
+   "plan": "3B",
+   "nominal_sf": 120.0,
+   "clear_sf": 110.7,
+   "free_sf": 110.7,
+   "min_clear_side_ft": 9.63,
+   "max_clear_side_ft": 11.84,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    21.16,
+    17.0,
+    33.0,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1107.5,
+     722.2
+    ],
+    [
+     1107.5,
+     712.2
+    ],
+    [
+     1119.5,
+     712.2
+    ],
+    [
+     1119.5,
+     722.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L5-01-3B:PLAYROOM",
+   "home": "A1-L5-01-3B",
+   "room": "PLAYROOM",
+   "type": "playroom",
+   "building": "A1",
+   "level": 5,
+   "kind": "3B",
+   "plan": "3B",
+   "nominal_sf": 100.0,
+   "clear_sf": 88.3,
+   "free_sf": 81.6,
+   "min_clear_side_ft": 9.33,
+   "max_clear_side_ft": 9.63,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    35.0,
+    17.0,
+    44.33,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1095.5,
+     722.2
+    ],
+    [
+     1095.5,
+     712.2
+    ],
+    [
+     1105.5,
+     712.2
+    ],
+    [
+     1105.5,
+     722.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L4-01-3B:BED",
+   "home": "A1-L4-01-3B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "A1",
+   "level": 4,
+   "kind": "3B",
+   "plan": "3B",
+   "nominal_sf": 162.0,
+   "clear_sf": 147.2,
+   "free_sf": 142.0,
+   "min_clear_side_ft": 11.63,
+   "max_clear_side_ft": 12.93,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    0.41,
+    15.0,
+    13.34,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1097.0,
+     724.2
+    ],
+    [
+     1097.0,
+     712.2
+    ],
+    [
+     1110.5,
+     712.2
+    ],
+    [
+     1110.5,
+     724.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L4-01-3B:MICRO BEDROOM",
+   "home": "A1-L4-01-3B",
+   "room": "MICRO BEDROOM",
+   "type": "bedroom",
+   "building": "A1",
+   "level": 4,
+   "kind": "3B",
+   "plan": "3B",
+   "nominal_sf": 120.0,
+   "clear_sf": 110.7,
+   "free_sf": 110.7,
+   "min_clear_side_ft": 9.63,
+   "max_clear_side_ft": 11.84,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    21.16,
+    17.0,
+    33.0,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1077.5,
+     722.2
+    ],
+    [
+     1077.5,
+     712.2
+    ],
+    [
+     1089.5,
+     712.2
+    ],
+    [
+     1089.5,
+     722.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L4-01-3B:PLAYROOM",
+   "home": "A1-L4-01-3B",
+   "room": "PLAYROOM",
+   "type": "playroom",
+   "building": "A1",
+   "level": 4,
+   "kind": "3B",
+   "plan": "3B",
+   "nominal_sf": 100.0,
+   "clear_sf": 88.3,
+   "free_sf": 81.6,
+   "min_clear_side_ft": 9.33,
+   "max_clear_side_ft": 9.63,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    35.0,
+    17.0,
+    44.33,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1065.5,
+     722.2
+    ],
+    [
+     1065.5,
+     712.2
+    ],
+    [
+     1075.5,
+     712.2
+    ],
+    [
+     1075.5,
+     722.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L3-01-3B:BED",
+   "home": "A1-L3-01-3B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "A1",
+   "level": 3,
+   "kind": "3B",
+   "plan": "3B",
+   "nominal_sf": 162.0,
+   "clear_sf": 144.2,
+   "free_sf": 139.1,
+   "min_clear_side_ft": 11.63,
+   "max_clear_side_ft": 12.67,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    0.67,
+    15.0,
+    13.34,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1067.0,
+     724.2
+    ],
+    [
+     1067.0,
+     712.2
+    ],
+    [
+     1080.5,
+     712.2
+    ],
+    [
+     1080.5,
+     724.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L3-01-3B:MICRO BEDROOM",
+   "home": "A1-L3-01-3B",
+   "room": "MICRO BEDROOM",
+   "type": "bedroom",
+   "building": "A1",
+   "level": 3,
+   "kind": "3B",
+   "plan": "3B",
+   "nominal_sf": 120.0,
+   "clear_sf": 110.7,
+   "free_sf": 110.7,
+   "min_clear_side_ft": 9.63,
+   "max_clear_side_ft": 11.84,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    21.16,
+    17.0,
+    33.0,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1047.5,
+     722.2
+    ],
+    [
+     1047.5,
+     712.2
+    ],
+    [
+     1059.5,
+     712.2
+    ],
+    [
+     1059.5,
+     722.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L3-01-3B:PLAYROOM",
+   "home": "A1-L3-01-3B",
+   "room": "PLAYROOM",
+   "type": "playroom",
+   "building": "A1",
+   "level": 3,
+   "kind": "3B",
+   "plan": "3B",
+   "nominal_sf": 100.0,
+   "clear_sf": 88.3,
+   "free_sf": 81.6,
+   "min_clear_side_ft": 9.33,
+   "max_clear_side_ft": 9.63,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    35.0,
+    17.0,
+    44.33,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1035.5,
+     722.2
+    ],
+    [
+     1035.5,
+     712.2
+    ],
+    [
+     1045.5,
+     712.2
+    ],
+    [
+     1045.5,
+     722.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L2-01-2B:BED",
+   "home": "A1-L2-01-2B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "A1",
+   "level": 2,
+   "kind": "2B",
+   "plan": "2B",
+   "nominal_sf": 146.2,
+   "clear_sf": 135.7,
+   "free_sf": 125.1,
+   "min_clear_side_ft": 10.93,
+   "max_clear_side_ft": 12.63,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    10.16,
+    14.0,
+    21.09,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1046.75,
+     725.2
+    ],
+    [
+     1046.75,
+     712.2
+    ],
+    [
+     1035.5,
+     712.2
+    ],
+    [
+     1035.5,
+     725.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L2-01-2B:BED2",
+   "home": "A1-L2-01-2B",
+   "room": "BED2",
+   "type": "bedroom",
+   "building": "A1",
+   "level": 2,
+   "kind": "2B",
+   "plan": "2B",
+   "nominal_sf": 146.2,
+   "clear_sf": 129.6,
+   "free_sf": 119.0,
+   "min_clear_side_ft": 10.46,
+   "max_clear_side_ft": 12.63,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    21.41,
+    14.0,
+    31.87,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1058.0,
+     725.2
+    ],
+    [
+     1058.0,
+     712.2
+    ],
+    [
+     1046.75,
+     712.2
+    ],
+    [
+     1046.75,
+     725.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L5-02-1B:BED",
+   "home": "A1-L5-02-1B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "A1",
+   "level": 5,
+   "kind": "1B",
+   "plan": "1B",
+   "nominal_sf": 163.3,
+   "clear_sf": 147.7,
+   "free_sf": 142.0,
+   "min_clear_side_ft": 12.17,
+   "max_clear_side_ft": 12.5,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    0.67,
+    12.0,
+    12.84,
+    24.5
+   ],
+   "world_poly_ft": [
+    [
+     1157.5,
+     727.2
+    ],
+    [
+     1157.5,
+     712.2
+    ],
+    [
+     1170.5,
+     712.2
+    ],
+    [
+     1170.5,
+     727.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L4-02-1B:BED",
+   "home": "A1-L4-02-1B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "A1",
+   "level": 4,
+   "kind": "1B",
+   "plan": "1B",
+   "nominal_sf": 163.3,
+   "clear_sf": 147.7,
+   "free_sf": 142.0,
+   "min_clear_side_ft": 12.17,
+   "max_clear_side_ft": 12.5,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    0.67,
+    12.0,
+    12.84,
+    24.5
+   ],
+   "world_poly_ft": [
+    [
+     1135.0,
+     727.2
+    ],
+    [
+     1135.0,
+     712.2
+    ],
+    [
+     1148.0,
+     712.2
+    ],
+    [
+     1148.0,
+     727.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L4-03-1B:BED",
+   "home": "A1-L4-03-1B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "A1",
+   "level": 4,
+   "kind": "1B",
+   "plan": "1B",
+   "nominal_sf": 163.3,
+   "clear_sf": 147.7,
+   "free_sf": 142.0,
+   "min_clear_side_ft": 12.17,
+   "max_clear_side_ft": 12.5,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    0.67,
+    12.0,
+    12.84,
+    24.5
+   ],
+   "world_poly_ft": [
+    [
+     1161.0,
+     727.2
+    ],
+    [
+     1161.0,
+     712.2
+    ],
+    [
+     1148.0,
+     712.2
+    ],
+    [
+     1148.0,
+     727.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L3-02-1B:BED",
+   "home": "A1-L3-02-1B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "A1",
+   "level": 3,
+   "kind": "1B",
+   "plan": "1B",
+   "nominal_sf": 163.3,
+   "clear_sf": 147.7,
+   "free_sf": 142.0,
+   "min_clear_side_ft": 12.17,
+   "max_clear_side_ft": 12.5,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    0.67,
+    12.0,
+    12.84,
+    24.5
+   ],
+   "world_poly_ft": [
+    [
+     1090.0,
+     727.2
+    ],
+    [
+     1090.0,
+     712.2
+    ],
+    [
+     1103.0,
+     712.2
+    ],
+    [
+     1103.0,
+     727.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L3-03-1B:BED",
+   "home": "A1-L3-03-1B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "A1",
+   "level": 3,
+   "kind": "1B",
+   "plan": "1B",
+   "nominal_sf": 163.3,
+   "clear_sf": 147.7,
+   "free_sf": 142.0,
+   "min_clear_side_ft": 12.17,
+   "max_clear_side_ft": 12.5,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    0.67,
+    12.0,
+    12.84,
+    24.5
+   ],
+   "world_poly_ft": [
+    [
+     1116.0,
+     727.2
+    ],
+    [
+     1116.0,
+     712.2
+    ],
+    [
+     1103.0,
+     712.2
+    ],
+    [
+     1103.0,
+     727.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L3-04-1B:BED",
+   "home": "A1-L3-04-1B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "A1",
+   "level": 3,
+   "kind": "1B",
+   "plan": "1B",
+   "nominal_sf": 163.3,
+   "clear_sf": 147.7,
+   "free_sf": 142.0,
+   "min_clear_side_ft": 12.17,
+   "max_clear_side_ft": 12.5,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    0.67,
+    12.0,
+    12.84,
+    24.5
+   ],
+   "world_poly_ft": [
+    [
+     1135.0,
+     727.2
+    ],
+    [
+     1135.0,
+     712.2
+    ],
+    [
+     1148.0,
+     712.2
+    ],
+    [
+     1148.0,
+     727.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L3-05-1B:BED",
+   "home": "A1-L3-05-1B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "A1",
+   "level": 3,
+   "kind": "1B",
+   "plan": "1B",
+   "nominal_sf": 163.3,
+   "clear_sf": 147.7,
+   "free_sf": 142.0,
+   "min_clear_side_ft": 12.17,
+   "max_clear_side_ft": 12.5,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    0.67,
+    12.0,
+    12.84,
+    24.5
+   ],
+   "world_poly_ft": [
+    [
+     1161.0,
+     727.2
+    ],
+    [
+     1161.0,
+     712.2
+    ],
+    [
+     1148.0,
+     712.2
+    ],
+    [
+     1148.0,
+     727.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L2-02-1B:BED",
+   "home": "A1-L2-02-1B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "A1",
+   "level": 2,
+   "kind": "1B",
+   "plan": "1B",
+   "nominal_sf": 163.3,
+   "clear_sf": 147.7,
+   "free_sf": 142.0,
+   "min_clear_side_ft": 12.17,
+   "max_clear_side_ft": 12.5,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    0.67,
+    12.0,
+    12.84,
+    24.5
+   ],
+   "world_poly_ft": [
+    [
+     1067.5,
+     727.2
+    ],
+    [
+     1067.5,
+     712.2
+    ],
+    [
+     1080.5,
+     712.2
+    ],
+    [
+     1080.5,
+     727.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L2-03-1B:BED",
+   "home": "A1-L2-03-1B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "A1",
+   "level": 2,
+   "kind": "1B",
+   "plan": "1B",
+   "nominal_sf": 163.3,
+   "clear_sf": 147.7,
+   "free_sf": 142.0,
+   "min_clear_side_ft": 12.17,
+   "max_clear_side_ft": 12.5,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    0.67,
+    12.0,
+    12.84,
+    24.5
+   ],
+   "world_poly_ft": [
+    [
+     1093.5,
+     727.2
+    ],
+    [
+     1093.5,
+     712.2
+    ],
+    [
+     1080.5,
+     712.2
+    ],
+    [
+     1080.5,
+     727.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L2-04-1B:BED",
+   "home": "A1-L2-04-1B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "A1",
+   "level": 2,
+   "kind": "1B",
+   "plan": "1B",
+   "nominal_sf": 163.3,
+   "clear_sf": 147.7,
+   "free_sf": 142.0,
+   "min_clear_side_ft": 12.17,
+   "max_clear_side_ft": 12.5,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    0.67,
+    12.0,
+    12.84,
+    24.5
+   ],
+   "world_poly_ft": [
+    [
+     1112.5,
+     727.2
+    ],
+    [
+     1112.5,
+     712.2
+    ],
+    [
+     1125.5,
+     712.2
+    ],
+    [
+     1125.5,
+     727.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L2-05-1B:BED",
+   "home": "A1-L2-05-1B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "A1",
+   "level": 2,
+   "kind": "1B",
+   "plan": "1B",
+   "nominal_sf": 163.3,
+   "clear_sf": 147.7,
+   "free_sf": 142.0,
+   "min_clear_side_ft": 12.17,
+   "max_clear_side_ft": 12.5,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    0.67,
+    12.0,
+    12.84,
+    24.5
+   ],
+   "world_poly_ft": [
+    [
+     1138.5,
+     727.2
+    ],
+    [
+     1138.5,
+     712.2
+    ],
+    [
+     1125.5,
+     712.2
+    ],
+    [
+     1125.5,
+     727.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L2-06-1B:BED",
+   "home": "A1-L2-06-1B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "A1",
+   "level": 2,
+   "kind": "1B",
+   "plan": "1B",
+   "nominal_sf": 163.3,
+   "clear_sf": 147.7,
+   "free_sf": 142.0,
+   "min_clear_side_ft": 12.17,
+   "max_clear_side_ft": 12.5,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    0.67,
+    12.0,
+    12.84,
+    24.5
+   ],
+   "world_poly_ft": [
+    [
+     1157.5,
+     727.2
+    ],
+    [
+     1157.5,
+     712.2
+    ],
+    [
+     1170.5,
+     712.2
+    ],
+    [
+     1170.5,
+     727.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L2-07-3B:BED",
+   "home": "A1-L2-07-3B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "A1",
+   "level": 2,
+   "kind": "3B",
+   "plan": "3B_END",
+   "nominal_sf": 162.0,
+   "clear_sf": 141.9,
+   "free_sf": 136.8,
+   "min_clear_side_ft": 11.33,
+   "max_clear_side_ft": 12.67,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    0.67,
+    15.0,
+    13.34,
+    26.33
+   ],
+   "world_poly_ft": [
+    [
+     1052.0,
+     766.2
+    ],
+    [
+     1052.0,
+     754.2
+    ],
+    [
+     1038.5,
+     754.2
+    ],
+    [
+     1038.5,
+     766.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L2-07-3B:MICRO BEDROOM",
+   "home": "A1-L2-07-3B",
+   "room": "MICRO BEDROOM",
+   "type": "bedroom",
+   "building": "A1",
+   "level": 2,
+   "kind": "3B",
+   "plan": "3B_END",
+   "nominal_sf": 120.0,
+   "clear_sf": 112.0,
+   "free_sf": 112.0,
+   "min_clear_side_ft": 9.58,
+   "max_clear_side_ft": 12.0,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    21.0,
+    17.0,
+    33.0,
+    26.58
+   ],
+   "world_poly_ft": [
+    [
+     1071.5,
+     764.2
+    ],
+    [
+     1071.5,
+     754.2
+    ],
+    [
+     1059.5,
+     754.2
+    ],
+    [
+     1059.5,
+     764.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L2-07-3B:PLAYROOM",
+   "home": "A1-L2-07-3B",
+   "room": "PLAYROOM",
+   "type": "playroom",
+   "building": "A1",
+   "level": 2,
+   "kind": "3B",
+   "plan": "3B_END",
+   "nominal_sf": 100.0,
+   "clear_sf": 90.8,
+   "free_sf": 90.8,
+   "min_clear_side_ft": 9.58,
+   "max_clear_side_ft": 9.59,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    35.0,
+    17.0,
+    44.59,
+    26.58
+   ],
+   "world_poly_ft": [
+    [
+     1083.5,
+     764.2
+    ],
+    [
+     1083.5,
+     754.2
+    ],
+    [
+     1073.5,
+     754.2
+    ],
+    [
+     1073.5,
+     764.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L2-08-3B:BED",
+   "home": "A1-L2-08-3B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "A1",
+   "level": 2,
+   "kind": "3B",
+   "plan": "3B_END",
+   "nominal_sf": 162.0,
+   "clear_sf": 145.3,
+   "free_sf": 140.1,
+   "min_clear_side_ft": 11.63,
+   "max_clear_side_ft": 12.83,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    0.67,
+    15.0,
+    13.5,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1120.0,
+     766.2
+    ],
+    [
+     1120.0,
+     754.2
+    ],
+    [
+     1133.5,
+     754.2
+    ],
+    [
+     1133.5,
+     766.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L2-08-3B:MICRO BEDROOM",
+   "home": "A1-L2-08-3B",
+   "room": "MICRO BEDROOM",
+   "type": "bedroom",
+   "building": "A1",
+   "level": 2,
+   "kind": "3B",
+   "plan": "3B_END",
+   "nominal_sf": 120.0,
+   "clear_sf": 112.0,
+   "free_sf": 112.0,
+   "min_clear_side_ft": 9.58,
+   "max_clear_side_ft": 12.0,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    21.0,
+    17.0,
+    33.0,
+    26.58
+   ],
+   "world_poly_ft": [
+    [
+     1100.5,
+     764.2
+    ],
+    [
+     1100.5,
+     754.2
+    ],
+    [
+     1112.5,
+     754.2
+    ],
+    [
+     1112.5,
+     764.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L2-08-3B:PLAYROOM",
+   "home": "A1-L2-08-3B",
+   "room": "PLAYROOM",
+   "type": "playroom",
+   "building": "A1",
+   "level": 2,
+   "kind": "3B",
+   "plan": "3B_END",
+   "nominal_sf": 100.0,
+   "clear_sf": 90.8,
+   "free_sf": 90.8,
+   "min_clear_side_ft": 9.58,
+   "max_clear_side_ft": 9.59,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    35.0,
+    17.0,
+    44.59,
+    26.58
+   ],
+   "world_poly_ft": [
+    [
+     1088.5,
+     764.2
+    ],
+    [
+     1088.5,
+     754.2
+    ],
+    [
+     1098.5,
+     754.2
+    ],
+    [
+     1098.5,
+     764.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L3-06-2B:BED",
+   "home": "A1-L3-06-2B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "A1",
+   "level": 3,
+   "kind": "2B",
+   "plan": "2B",
+   "nominal_sf": 146.2,
+   "clear_sf": 136.2,
+   "free_sf": 125.6,
+   "min_clear_side_ft": 11.25,
+   "max_clear_side_ft": 12.58,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    10.0,
+    14.0,
+    21.25,
+    26.58
+   ],
+   "world_poly_ft": [
+    [
+     1147.75,
+     767.2
+    ],
+    [
+     1147.75,
+     754.2
+    ],
+    [
+     1136.5,
+     754.2
+    ],
+    [
+     1136.5,
+     767.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L3-06-2B:BED2",
+   "home": "A1-L3-06-2B",
+   "room": "BED2",
+   "type": "bedroom",
+   "building": "A1",
+   "level": 3,
+   "kind": "2B",
+   "plan": "2B",
+   "nominal_sf": 146.2,
+   "clear_sf": 129.9,
+   "free_sf": 119.3,
+   "min_clear_side_ft": 10.58,
+   "max_clear_side_ft": 12.58,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    21.25,
+    14.0,
+    31.83,
+    26.58
+   ],
+   "world_poly_ft": [
+    [
+     1159.0,
+     767.2
+    ],
+    [
+     1159.0,
+     754.2
+    ],
+    [
+     1147.75,
+     754.2
+    ],
+    [
+     1147.75,
+     767.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L5-03-3B:BED",
+   "home": "A1-L5-03-3B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "A1",
+   "level": 5,
+   "kind": "3B",
+   "plan": "3B",
+   "nominal_sf": 162.0,
+   "clear_sf": 143.4,
+   "free_sf": 138.3,
+   "min_clear_side_ft": 11.63,
+   "max_clear_side_ft": 12.67,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    0.67,
+    15.0,
+    13.34,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1179.0,
+     784.7
+    ],
+    [
+     1191.0,
+     784.7
+    ],
+    [
+     1191.0,
+     798.2
+    ],
+    [
+     1179.0,
+     798.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L5-03-3B:MICRO BEDROOM",
+   "home": "A1-L5-03-3B",
+   "room": "MICRO BEDROOM",
+   "type": "bedroom",
+   "building": "A1",
+   "level": 5,
+   "kind": "3B",
+   "plan": "3B",
+   "nominal_sf": 80.0,
+   "clear_sf": 72.5,
+   "free_sf": 72.5,
+   "min_clear_side_ft": 8.0,
+   "max_clear_side_ft": 9.37,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    21.0,
+    17.0,
+    29.0,
+    26.37
+   ],
+   "world_poly_ft": [
+    [
+     1181.0,
+     769.2
+    ],
+    [
+     1191.0,
+     769.2
+    ],
+    [
+     1191.0,
+     777.2
+    ],
+    [
+     1181.0,
+     777.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L5-03-3B:PLAYROOM",
+   "home": "A1-L5-03-3B",
+   "room": "PLAYROOM",
+   "type": "playroom",
+   "building": "A1",
+   "level": 5,
+   "kind": "3B",
+   "plan": "3B",
+   "nominal_sf": 140.0,
+   "clear_sf": 125.4,
+   "free_sf": 118.6,
+   "min_clear_side_ft": 9.63,
+   "max_clear_side_ft": 13.33,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    31.0,
+    17.0,
+    44.33,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1181.0,
+     753.2
+    ],
+    [
+     1191.0,
+     753.2
+    ],
+    [
+     1191.0,
+     767.2
+    ],
+    [
+     1181.0,
+     767.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L4-04-3B:BED",
+   "home": "A1-L4-04-3B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "A1",
+   "level": 4,
+   "kind": "3B",
+   "plan": "3B",
+   "nominal_sf": 162.0,
+   "clear_sf": 143.4,
+   "free_sf": 138.3,
+   "min_clear_side_ft": 11.63,
+   "max_clear_side_ft": 12.67,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    0.67,
+    15.0,
+    13.34,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1179.0,
+     814.7
+    ],
+    [
+     1191.0,
+     814.7
+    ],
+    [
+     1191.0,
+     828.2
+    ],
+    [
+     1179.0,
+     828.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L4-04-3B:MICRO BEDROOM",
+   "home": "A1-L4-04-3B",
+   "room": "MICRO BEDROOM",
+   "type": "bedroom",
+   "building": "A1",
+   "level": 4,
+   "kind": "3B",
+   "plan": "3B",
+   "nominal_sf": 80.0,
+   "clear_sf": 72.5,
+   "free_sf": 72.5,
+   "min_clear_side_ft": 8.0,
+   "max_clear_side_ft": 9.37,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    21.0,
+    17.0,
+    29.0,
+    26.37
+   ],
+   "world_poly_ft": [
+    [
+     1181.0,
+     799.2
+    ],
+    [
+     1191.0,
+     799.2
+    ],
+    [
+     1191.0,
+     807.2
+    ],
+    [
+     1181.0,
+     807.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L4-04-3B:PLAYROOM",
+   "home": "A1-L4-04-3B",
+   "room": "PLAYROOM",
+   "type": "playroom",
+   "building": "A1",
+   "level": 4,
+   "kind": "3B",
+   "plan": "3B",
+   "nominal_sf": 140.0,
+   "clear_sf": 125.4,
+   "free_sf": 118.6,
+   "min_clear_side_ft": 9.63,
+   "max_clear_side_ft": 13.33,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    31.0,
+    17.0,
+    44.33,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1181.0,
+     783.2
+    ],
+    [
+     1191.0,
+     783.2
+    ],
+    [
+     1191.0,
+     797.2
+    ],
+    [
+     1181.0,
+     797.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L4-05-1B:BED",
+   "home": "A1-L4-05-1B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "A1",
+   "level": 4,
+   "kind": "1B",
+   "plan": "1B",
+   "nominal_sf": 195.0,
+   "clear_sf": 174.6,
+   "free_sf": 164.0,
+   "min_clear_side_ft": 12.17,
+   "max_clear_side_ft": 14.63,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    0.67,
+    12.0,
+    12.84,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1176.0,
+     762.7
+    ],
+    [
+     1191.0,
+     762.7
+    ],
+    [
+     1191.0,
+     775.7
+    ],
+    [
+     1176.0,
+     775.7
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L3-07-1B:BED",
+   "home": "A1-L3-07-1B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "A1",
+   "level": 3,
+   "kind": "1B",
+   "plan": "1B",
+   "nominal_sf": 195.0,
+   "clear_sf": 174.6,
+   "free_sf": 164.0,
+   "min_clear_side_ft": 12.17,
+   "max_clear_side_ft": 14.63,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    0.67,
+    12.0,
+    12.84,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1176.0,
+     762.7
+    ],
+    [
+     1191.0,
+     762.7
+    ],
+    [
+     1191.0,
+     775.7
+    ],
+    [
+     1176.0,
+     775.7
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L3-08-1B:BED",
+   "home": "A1-L3-08-1B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "A1",
+   "level": 3,
+   "kind": "1B",
+   "plan": "1B",
+   "nominal_sf": 195.0,
+   "clear_sf": 174.6,
+   "free_sf": 164.0,
+   "min_clear_side_ft": 12.17,
+   "max_clear_side_ft": 14.63,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    0.67,
+    12.0,
+    12.84,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1176.0,
+     788.7
+    ],
+    [
+     1191.0,
+     788.7
+    ],
+    [
+     1191.0,
+     775.7
+    ],
+    [
+     1176.0,
+     775.7
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L3-09-1B:BED",
+   "home": "A1-L3-09-1B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "A1",
+   "level": 3,
+   "kind": "1B",
+   "plan": "1B",
+   "nominal_sf": 195.0,
+   "clear_sf": 174.6,
+   "free_sf": 164.0,
+   "min_clear_side_ft": 12.17,
+   "max_clear_side_ft": 14.63,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    0.67,
+    12.0,
+    12.84,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1176.0,
+     815.2
+    ],
+    [
+     1191.0,
+     815.2
+    ],
+    [
+     1191.0,
+     828.2
+    ],
+    [
+     1176.0,
+     828.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L2-09-1B:BED",
+   "home": "A1-L2-09-1B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "A1",
+   "level": 2,
+   "kind": "1B",
+   "plan": "1B",
+   "nominal_sf": 195.0,
+   "clear_sf": 174.6,
+   "free_sf": 164.0,
+   "min_clear_side_ft": 12.17,
+   "max_clear_side_ft": 14.63,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    0.67,
+    12.0,
+    12.84,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1176.0,
+     762.7
+    ],
+    [
+     1191.0,
+     762.7
+    ],
+    [
+     1191.0,
+     775.7
+    ],
+    [
+     1176.0,
+     775.7
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L2-10-1B:BED",
+   "home": "A1-L2-10-1B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "A1",
+   "level": 2,
+   "kind": "1B",
+   "plan": "1B",
+   "nominal_sf": 195.0,
+   "clear_sf": 174.6,
+   "free_sf": 164.0,
+   "min_clear_side_ft": 12.17,
+   "max_clear_side_ft": 14.63,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    0.67,
+    12.0,
+    12.84,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1176.0,
+     788.7
+    ],
+    [
+     1191.0,
+     788.7
+    ],
+    [
+     1191.0,
+     775.7
+    ],
+    [
+     1176.0,
+     775.7
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "A1-L2-11-1B:BED",
+   "home": "A1-L2-11-1B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "A1",
+   "level": 2,
+   "kind": "1B",
+   "plan": "1B",
+   "nominal_sf": 195.0,
+   "clear_sf": 174.6,
+   "free_sf": 164.0,
+   "min_clear_side_ft": 12.17,
+   "max_clear_side_ft": 14.63,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    0.67,
+    12.0,
+    12.84,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1176.0,
+     815.2
+    ],
+    [
+     1191.0,
+     815.2
+    ],
+    [
+     1191.0,
+     828.2
+    ],
+    [
+     1176.0,
+     828.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "D-L6-01-3B:BED",
+   "home": "D-L6-01-3B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "D",
+   "level": 6,
+   "kind": "3B",
+   "plan": "3B",
+   "nominal_sf": 162.0,
+   "clear_sf": 143.4,
+   "free_sf": 138.3,
+   "min_clear_side_ft": 11.63,
+   "max_clear_side_ft": 12.67,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    0.67,
+    15.0,
+    13.34,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1198.55,
+     913.2
+    ],
+    [
+     1198.55,
+     901.2
+    ],
+    [
+     1185.05,
+     901.2
+    ],
+    [
+     1185.05,
+     913.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "D-L6-01-3B:MICRO BEDROOM",
+   "home": "D-L6-01-3B",
+   "room": "MICRO BEDROOM",
+   "type": "bedroom",
+   "building": "D",
+   "level": 6,
+   "kind": "3B",
+   "plan": "3B",
+   "nominal_sf": 80.0,
+   "clear_sf": 72.5,
+   "free_sf": 72.5,
+   "min_clear_side_ft": 8.0,
+   "max_clear_side_ft": 9.37,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    21.0,
+    17.0,
+    29.0,
+    26.37
+   ],
+   "world_poly_ft": [
+    [
+     1214.05,
+     911.2
+    ],
+    [
+     1214.05,
+     901.2
+    ],
+    [
+     1206.05,
+     901.2
+    ],
+    [
+     1206.05,
+     911.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "D-L6-01-3B:PLAYROOM",
+   "home": "D-L6-01-3B",
+   "room": "PLAYROOM",
+   "type": "playroom",
+   "building": "D",
+   "level": 6,
+   "kind": "3B",
+   "plan": "3B",
+   "nominal_sf": 140.0,
+   "clear_sf": 125.4,
+   "free_sf": 118.6,
+   "min_clear_side_ft": 9.63,
+   "max_clear_side_ft": 13.33,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    31.0,
+    17.0,
+    44.33,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1230.05,
+     911.2
+    ],
+    [
+     1230.05,
+     901.2
+    ],
+    [
+     1216.05,
+     901.2
+    ],
+    [
+     1216.05,
+     911.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "D-L5-01-2B:BED",
+   "home": "D-L5-01-2B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "D",
+   "level": 5,
+   "kind": "2B",
+   "plan": "2B",
+   "nominal_sf": 146.2,
+   "clear_sf": 135.7,
+   "free_sf": 125.1,
+   "min_clear_side_ft": 11.09,
+   "max_clear_side_ft": 12.63,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    10.0,
+    14.0,
+    21.09,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1218.8,
+     915.2
+    ],
+    [
+     1218.8,
+     928.2
+    ],
+    [
+     1230.05,
+     928.2
+    ],
+    [
+     1230.05,
+     915.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "D-L5-01-2B:BED2",
+   "home": "D-L5-01-2B",
+   "room": "BED2",
+   "type": "bedroom",
+   "building": "D",
+   "level": 5,
+   "kind": "2B",
+   "plan": "2B",
+   "nominal_sf": 146.2,
+   "clear_sf": 129.0,
+   "free_sf": 118.4,
+   "min_clear_side_ft": 10.42,
+   "max_clear_side_ft": 12.63,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    21.41,
+    14.0,
+    31.83,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1207.55,
+     915.2
+    ],
+    [
+     1207.55,
+     928.2
+    ],
+    [
+     1218.8,
+     928.2
+    ],
+    [
+     1218.8,
+     915.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "D-L4-01-3B:BED",
+   "home": "D-L4-01-3B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "D",
+   "level": 4,
+   "kind": "3B",
+   "plan": "3B",
+   "nominal_sf": 162.0,
+   "clear_sf": 143.4,
+   "free_sf": 138.3,
+   "min_clear_side_ft": 11.63,
+   "max_clear_side_ft": 12.67,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    0.67,
+    15.0,
+    13.34,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1248.55,
+     916.2
+    ],
+    [
+     1248.55,
+     928.2
+    ],
+    [
+     1235.05,
+     928.2
+    ],
+    [
+     1235.05,
+     916.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "D-L4-01-3B:MICRO BEDROOM",
+   "home": "D-L4-01-3B",
+   "room": "MICRO BEDROOM",
+   "type": "bedroom",
+   "building": "D",
+   "level": 4,
+   "kind": "3B",
+   "plan": "3B",
+   "nominal_sf": 80.0,
+   "clear_sf": 72.8,
+   "free_sf": 72.8,
+   "min_clear_side_ft": 8.0,
+   "max_clear_side_ft": 9.6,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    21.0,
+    17.0,
+    29.0,
+    26.6
+   ],
+   "world_poly_ft": [
+    [
+     1264.05,
+     918.2
+    ],
+    [
+     1264.05,
+     928.2
+    ],
+    [
+     1256.05,
+     928.2
+    ],
+    [
+     1256.05,
+     918.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "D-L4-01-3B:PLAYROOM",
+   "home": "D-L4-01-3B",
+   "room": "PLAYROOM",
+   "type": "playroom",
+   "building": "D",
+   "level": 4,
+   "kind": "3B",
+   "plan": "3B",
+   "nominal_sf": 140.0,
+   "clear_sf": 125.4,
+   "free_sf": 118.6,
+   "min_clear_side_ft": 9.63,
+   "max_clear_side_ft": 13.33,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    31.0,
+    17.0,
+    44.33,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1280.05,
+     918.2
+    ],
+    [
+     1280.05,
+     928.2
+    ],
+    [
+     1266.05,
+     928.2
+    ],
+    [
+     1266.05,
+     918.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "D-L3-01-2B:BED",
+   "home": "D-L3-01-2B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "D",
+   "level": 3,
+   "kind": "2B",
+   "plan": "2B",
+   "nominal_sf": 146.2,
+   "clear_sf": 135.7,
+   "free_sf": 125.1,
+   "min_clear_side_ft": 11.09,
+   "max_clear_side_ft": 12.63,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    10.0,
+    14.0,
+    21.09,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1276.3,
+     915.2
+    ],
+    [
+     1276.3,
+     928.2
+    ],
+    [
+     1287.55,
+     928.2
+    ],
+    [
+     1287.55,
+     915.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "D-L3-01-2B:BED2",
+   "home": "D-L3-01-2B",
+   "room": "BED2",
+   "type": "bedroom",
+   "building": "D",
+   "level": 3,
+   "kind": "2B",
+   "plan": "2B",
+   "nominal_sf": 146.2,
+   "clear_sf": 129.0,
+   "free_sf": 118.4,
+   "min_clear_side_ft": 10.42,
+   "max_clear_side_ft": 12.63,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    21.41,
+    14.0,
+    31.83,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1265.05,
+     915.2
+    ],
+    [
+     1265.05,
+     928.2
+    ],
+    [
+     1276.3,
+     928.2
+    ],
+    [
+     1276.3,
+     915.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "D-L5-02-1B:BED",
+   "home": "D-L5-02-1B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "D",
+   "level": 5,
+   "kind": "1B",
+   "plan": "1B",
+   "nominal_sf": 195.0,
+   "clear_sf": 174.6,
+   "free_sf": 164.0,
+   "min_clear_side_ft": 12.17,
+   "max_clear_side_ft": 14.63,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    0.67,
+    12.0,
+    12.84,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1198.05,
+     916.2
+    ],
+    [
+     1198.05,
+     901.2
+    ],
+    [
+     1185.05,
+     901.2
+    ],
+    [
+     1185.05,
+     916.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "D-L4-02-1B:BED",
+   "home": "D-L4-02-1B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "D",
+   "level": 4,
+   "kind": "1B",
+   "plan": "1B",
+   "nominal_sf": 195.0,
+   "clear_sf": 174.6,
+   "free_sf": 164.0,
+   "min_clear_side_ft": 12.17,
+   "max_clear_side_ft": 14.63,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    0.67,
+    12.0,
+    12.84,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1198.05,
+     916.2
+    ],
+    [
+     1198.05,
+     901.2
+    ],
+    [
+     1185.05,
+     901.2
+    ],
+    [
+     1185.05,
+     916.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "D-L4-03-1B:BED",
+   "home": "D-L4-03-1B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "D",
+   "level": 4,
+   "kind": "1B",
+   "plan": "1B",
+   "nominal_sf": 195.0,
+   "clear_sf": 174.6,
+   "free_sf": 164.0,
+   "min_clear_side_ft": 12.17,
+   "max_clear_side_ft": 14.63,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    0.67,
+    12.0,
+    12.84,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1217.05,
+     916.2
+    ],
+    [
+     1217.05,
+     901.2
+    ],
+    [
+     1230.05,
+     901.2
+    ],
+    [
+     1230.05,
+     916.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "D-L3-02-1B:BED",
+   "home": "D-L3-02-1B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "D",
+   "level": 3,
+   "kind": "1B",
+   "plan": "1B",
+   "nominal_sf": 195.0,
+   "clear_sf": 174.6,
+   "free_sf": 164.0,
+   "min_clear_side_ft": 12.17,
+   "max_clear_side_ft": 14.63,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    0.67,
+    12.0,
+    12.84,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1198.05,
+     916.2
+    ],
+    [
+     1198.05,
+     901.2
+    ],
+    [
+     1185.05,
+     901.2
+    ],
+    [
+     1185.05,
+     916.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "D-L3-03-1B:BED",
+   "home": "D-L3-03-1B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "D",
+   "level": 3,
+   "kind": "1B",
+   "plan": "1B",
+   "nominal_sf": 195.0,
+   "clear_sf": 174.6,
+   "free_sf": 164.0,
+   "min_clear_side_ft": 12.17,
+   "max_clear_side_ft": 14.63,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    0.67,
+    12.0,
+    12.84,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1217.05,
+     916.2
+    ],
+    [
+     1217.05,
+     901.2
+    ],
+    [
+     1230.05,
+     901.2
+    ],
+    [
+     1230.05,
+     916.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "D-L3-04-1B:BED",
+   "home": "D-L3-04-1B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "D",
+   "level": 3,
+   "kind": "1B",
+   "plan": "1B",
+   "nominal_sf": 195.0,
+   "clear_sf": 174.6,
+   "free_sf": 164.0,
+   "min_clear_side_ft": 12.17,
+   "max_clear_side_ft": 14.63,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    0.67,
+    12.0,
+    12.84,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1243.05,
+     916.2
+    ],
+    [
+     1243.05,
+     901.2
+    ],
+    [
+     1230.05,
+     901.2
+    ],
+    [
+     1230.05,
+     916.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "D-L2-01-1B:BED",
+   "home": "D-L2-01-1B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "D",
+   "level": 2,
+   "kind": "1B",
+   "plan": "1B",
+   "nominal_sf": 195.0,
+   "clear_sf": 174.6,
+   "free_sf": 164.0,
+   "min_clear_side_ft": 12.17,
+   "max_clear_side_ft": 14.63,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    0.67,
+    12.0,
+    12.84,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1198.05,
+     916.2
+    ],
+    [
+     1198.05,
+     901.2
+    ],
+    [
+     1185.05,
+     901.2
+    ],
+    [
+     1185.05,
+     916.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "D-L2-02-1B:BED",
+   "home": "D-L2-02-1B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "D",
+   "level": 2,
+   "kind": "1B",
+   "plan": "1B",
+   "nominal_sf": 195.0,
+   "clear_sf": 174.6,
+   "free_sf": 164.0,
+   "min_clear_side_ft": 12.17,
+   "max_clear_side_ft": 14.63,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    0.67,
+    12.0,
+    12.84,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1217.05,
+     916.2
+    ],
+    [
+     1217.05,
+     901.2
+    ],
+    [
+     1230.05,
+     901.2
+    ],
+    [
+     1230.05,
+     916.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "D-L2-03-1B:BED",
+   "home": "D-L2-03-1B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "D",
+   "level": 2,
+   "kind": "1B",
+   "plan": "1B",
+   "nominal_sf": 195.0,
+   "clear_sf": 174.6,
+   "free_sf": 164.0,
+   "min_clear_side_ft": 12.17,
+   "max_clear_side_ft": 14.63,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    0.67,
+    12.0,
+    12.84,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1243.05,
+     916.2
+    ],
+    [
+     1243.05,
+     901.2
+    ],
+    [
+     1230.05,
+     901.2
+    ],
+    [
+     1230.05,
+     916.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "D-L2-04-1B:BED",
+   "home": "D-L2-04-1B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "D",
+   "level": 2,
+   "kind": "1B",
+   "plan": "1B",
+   "nominal_sf": 195.0,
+   "clear_sf": 174.6,
+   "free_sf": 164.0,
+   "min_clear_side_ft": 12.17,
+   "max_clear_side_ft": 14.63,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    0.67,
+    12.0,
+    12.84,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1262.05,
+     916.2
+    ],
+    [
+     1262.05,
+     901.2
+    ],
+    [
+     1275.05,
+     901.2
+    ],
+    [
+     1275.05,
+     916.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  },
+  {
+   "id": "D-L2-05-1B:BED",
+   "home": "D-L2-05-1B",
+   "room": "BED",
+   "type": "bedroom",
+   "building": "D",
+   "level": 2,
+   "kind": "1B",
+   "plan": "1B",
+   "nominal_sf": 195.0,
+   "clear_sf": 174.6,
+   "free_sf": 164.0,
+   "min_clear_side_ft": 12.17,
+   "max_clear_side_ft": 14.63,
+   "queen_fits": true,
+   "two_singles_fits": true,
+   "clear_bounds_local_ft": [
+    0.67,
+    12.0,
+    12.84,
+    26.63
+   ],
+   "world_poly_ft": [
+    [
+     1288.05,
+     916.2
+    ],
+    [
+     1288.05,
+     901.2
+    ],
+    [
+     1275.05,
+     901.2
+    ],
+    [
+     1275.05,
+     916.2
+    ]
+   ],
+   "structure_in_clear_sf": 0.0
+  }
+ ]
+}

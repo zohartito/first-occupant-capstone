@@ -1,0 +1,185 @@
+{
+  "saved_at": "2026-12-06T18:44:18-0800",
+  "label": "bedroom_120",
+  "rule_id": "BR-01",
+  "rule_text": "Every bedroom must have at least 120 square feet of clear floor area and fit either 1 queen bed or 2 single beds.",
+  "version": "v35",
+  "requested_version": "v35",
+  "alias_note": null,
+  "status": "checked",
+  "specs_run": [
+    {
+      "applies_to": "bedroom",
+      "all_of": [
+        {
+          "metric": "clear_sf",
+          "op": ">=",
+          "value": 120
+        },
+        {
+          "any_of": [
+            {
+              "metric": "queen_fits",
+              "op": "==",
+              "value": true
+            },
+            {
+              "metric": "two_singles_fits",
+              "op": "==",
+              "value": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "assumptions": [],
+  "conversion_notes": [],
+  "injection_warnings": [],
+  "homes_measured": 44,
+  "homes_total": 46,
+  "unmeasured_homes": [
+    "A1-L3-LINK1-2B",
+    "D-L3-LINK2-2B"
+  ],
+  "findings": [],
+  "tool_trace": [
+    {
+      "turn": 1,
+      "tool": "run_check",
+      "args": {
+        "spec": {
+          "applies_to": "bedroom",
+          "all_of": [
+            {
+              "metric": "clear_sf",
+              "op": ">=",
+              "value": 120
+            },
+            {
+              "any_of": [
+                {
+                  "metric": "queen_fits",
+                  "op": "==",
+                  "value": true
+                },
+                {
+                  "metric": "two_singles_fits",
+                  "op": "==",
+                  "value": true
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "result": {
+        "tool_call_id": "v35-BR-01-0",
+        "version": "v35",
+        "applies_to": "bedroom",
+        "spec": {
+          "applies_to": "bedroom",
+          "all_of": [
+            {
+              "metric": "clear_sf",
+              "op": ">=",
+              "value": 120
+            },
+            {
+              "any_of": [
+                {
+                  "metric": "queen_fits",
+                  "op": "==",
+                  "value": true
+                },
+                {
+                  "metric": "two_singles_fits",
+                  "op": "==",
+                  "value": true
+                }
+              ]
+            }
+          ]
+        },
+        "measured_count": 58,
+        "pass_count": 58,
+        "fail_count": 0,
+        "cannot_eval_count": 0,
+        "homes_measured": 44,
+        "homes_total": 46,
+        "unmeasured_homes": [
+          "A1-L3-LINK1-2B",
+          "D-L3-LINK2-2B"
+        ],
+        "verdicts": {
+          "A1-L6-01-3B:BED": true,
+          "A1-L6-01-3B:MICRO BEDROOM": true,
+          "A1-L5-01-3B:BED": true,
+          "A1-L5-01-3B:MICRO BEDROOM": true,
+          "A1-L4-01-3B:BED": true,
+          "A1-L4-01-3B:MICRO BEDROOM": true,
+          "A1-L3-01-3B:BED": true,
+          "A1-L3-01-3B:MICRO BEDROOM": true,
+          "A1-L2-01-2B:BED": true,
+          "A1-L2-01-2B:BED2": true,
+          "A1-L5-02-1B:BED": true,
+          "A1-L4-02-1B:BED": true,
+          "A1-L4-03-1B:BED": true,
+          "A1-L3-02-1B:BED": true,
+          "A1-L3-03-1B:BED": true,
+          "A1-L3-04-1B:BED": true,
+          "A1-L3-05-1B:BED": true,
+          "A1-L2-02-1B:BED": true,
+          "A1-L2-03-1B:BED": true,
+          "A1-L2-04-1B:BED": true,
+          "A1-L2-05-1B:BED": true,
+          "A1-L2-06-1B:BED": true,
+          "A1-L2-07-3B:BED": true,
+          "A1-L2-07-3B:MICRO BEDROOM": true,
+          "A1-L2-08-3B:BED": true,
+          "A1-L2-08-3B:MICRO BEDROOM": true,
+          "A1-L3-06-2B:BED": true,
+          "A1-L3-06-2B:BED2": true,
+          "A1-L5-03-3B:BED": true,
+          "A1-L5-03-3B:MICRO BEDROOM": true,
+          "A1-L4-04-3B:BED": true,
+          "A1-L4-04-3B:MICRO BEDROOM": true,
+          "A1-L4-05-1B:BED": true,
+          "A1-L3-07-1B:BED": true,
+          "A1-L3-08-1B:BED": true,
+          "A1-L3-09-1B:BED": true,
+          "A1-L2-09-1B:BED": true,
+          "A1-L2-10-1B:BED": true,
+          "A1-L2-11-1B:BED": true,
+          "D-L6-01-3B:BED": true,
+          "D-L6-01-3B:MICRO BEDROOM": true,
+          "D-L5-01-2B:BED": true,
+          "D-L5-01-2B:BED2": true,
+          "D-L4-01-3B:BED": true,
+          "D-L4-01-3B:MICRO BEDROOM": true,
+          "D-L3-01-2B:BED": true,
+          "D-L3-01-2B:BED2": true,
+          "D-L5-02-1B:BED": true,
+          "D-L4-02-1B:BED": true,
+          "D-L4-03-1B:BED": true,
+          "D-L3-02-1B:BED": true,
+          "D-L3-03-1B:BED": true,
+          "D-L3-04-1B:BED": true,
+          "D-L2-01-1B:BED": true,
+          "D-L2-02-1B:BED": true,
+          "D-L2-03-1B:BED": true,
+          "D-L2-04-1B:BED": true,
+          "D-L2-05-1B:BED": true
+        },
+        "findings": []
+      }
+    }
+  ],
+  "evidence_gate": {
+    "passed": true,
+    "checked_comments": 0,
+    "verified_comments": 0,
+    "dropped_unmeasured": 0,
+    "missing_suppressed": []
+  }
+}

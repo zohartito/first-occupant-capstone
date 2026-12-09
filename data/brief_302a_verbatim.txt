@@ -1,0 +1,261 @@
+--- PAGE 1 ---
+USC ARCH 302a
+ARCHITECTURAL DESIGN III
+FALL SEMESTER 2026
+MON, WED, FRI : 2:00PM-5:50PM
+P3:     MID-RISE HOUSING
+A VILLAGE AT THE BLIND CHILDREN”S CENTER
+FACULTY:
+HYE-YOUNG CHUNG
+MARYAM ESKANDARI
+ERIC HAAS
+GHAZAL KHEZRI
+RAYNE LABORDE RUIZ
+WARREN TECHENTIN, COORDINATOR
+SCOTT URIU
+INTRODUCTION:
+We will be working with the Blind Children’s Center (BCC), a Pre-K -2nd grade school in 
+East Hollywood, to provide housing for school families, educators, and/or the broader 
+community. Founded in 1938 and recently renovated, the school serves low-income 
+students with a wide range of disabilities (including visual impairment) through a whole-
+child and whole-family approach at no cost to qualifying families. However, even with free 
+tuition, fewer and fewer families and educators can afford to live in the rapidly gentrifying 
+area. In 2025, BCC announced their intent to address increasing needs for family 
+support and affordable, dignified housing through the “The Village at Blind Children’s 
+Center:” adding housing and additional educational space to the existing school site and 
+neighboring land parcels through a series of mixed-use, small lot, and adaptive re-use/
+renovation projects. When the school has the ability to rent units to their constituents 
+and neighbors directly, the benefits are clear: access to resources, housing stability, and 
+increased relationships between children and families with shared lived experiences. BCC 
+intends the Village approach to be a mission-aligned investment in the school’s future, 
+and a national model for schools interested in addressing the housing crisis.
+SITE (DIGITAL DRAWINGS ON BRIGHTSPACE):
+BCC’s existing campus is located at 4120 W Marathon St, just east of Vermont Ave and 
+north of Melrose Ave. Designed by Paul Revere Williams, the historic educational building 
+is surrounded by playspace (necessary) and surface parking (which can be relocated). BCC 
+had the opportunity, and acquired several surrounding sites, both vacant and occupied. 
+You are being asked to strategically place 40 units of community-oriented housing - 8 of 
+
+
+--- PAGE 2 ---
+which (20%) will be leased as affordable units directly to BCC families. These eight 
+units should be integrated into the larger housing project(s), though they may be 
+organized in proximity with each other to allow proximity between the BCC children’s 
+families. The remaining units may be open to BCC educators, the broader community, 
+or a specific population of your choice. 
+The Rhino model shows all of the land owned by BCC and clarifies areas of potential 
+development.
+[A]__4112-4124 W Marathon St: The original Blind Children’s Center . This 
+property will remain more or less unchanged, though it is possible to place a 
+smaller building here if it does not disrupt the vehicular drop-off of students 
+to the school. The western portion of this lot has a fire lane running through it. 
+Nothing is allowed to be built for 15’-0” in height in this zone.
+[A.1]__4121-2129 Melrose Ave:  The south portion of the Blind Children’s 
+Center campus used for parking, storage, and miscellaneous projects. It doglegs 
+to the north around the children’s playgorund. The western portion of this lot 
+has a fire lane running through it.
+[B]__4108 W Marathon St. An existing 30-unit apartment building directly 
+adjacent to BCC which the Center has the opportunity to acquire. All units 
+are currently 1-bedrooms. The school is interested in converting some to 
+2-bedrooms, however Los Angeles regulations require “no net loss of units” 
+- that means any reduction in units would need to be replaced either on or off-
+site. You can add on to this building if you wish, though you would have to make 
+sure to connect the hallways into a comprehensive fire egress system. Existing 
+units do not count toward the 40 you are required to build.
+[C]__4056 W Marathon St: A vacant lot the school uses for parking. This small 
+lot parcel could support part of the total number of units to be built. The school 
+would like to maintain some parking there, too. 
+[D]__721 N Madison St: An adjacent lot the school may consider acquiring. 
+This parcel should be treated as vacant and could be designed to connect to 
+4108 Marathon St. If using this site, you must replace the 6 existing units which 
+were demolished (requiring 6 additional units somewhere). Also, you may 
+connect directly to 4056, but will need to provide egress through your building. 
+If you do not connect to it, you will need a 10’-0” offset from the existing.
+DESIGN PROBLEM:
+You are being asked to design a building (or collection of buildings) to transform 
+campus to village by adding 40 units of housing and 5,000 sf of educational space. At 
+the moment, you will notice that no urban or architectural articulation of a campus 
+has been made - with the school at the moment being just a collection of infill 
+properties which have potential as a campus. How can you locate and insert program 
+into the overall mix of buildings to reinforce BCC’s mission?
+Increasingly, architecture today is being tasked to engage issues of restoration, repair, 
+and reuse. Here you will need to think about how to engage buildings which are in 
+various states of repair . Will you need to make new entries to the site? The buildings? 
+Can a circulation idea be carried throughout the site to unite the buildings from 
+within? Does the community need a space to gather for larger assemblies? What is 
+missing from the community? And how can you anticipate the future growth of the 
+community as they continue to grow and change?
+You are also asked to accommodate a range of potential users and other people 
+in the orbit of the community into the thinking for your buildings, most explicitly, 
+the visually impaired, blind, and otherwise disabled children who are being directly 
+served by BCC. How do you make spaces for people with visual impairments, and how 
+does experience of the space change? You will need to consider people  of different 
+ages and the possibility that extended families could be living in your building. 
+East Hollywood is one of the densest, most ethnically diverse, and lowest-income 
+
+--- PAGE 3 ---
+neighborhoods in Los Angeles. The resulting projects should serve residents with diverse 
+cultural, demographic, and economic backgrounds while offering variety, openness and 
+adaptability in their organization; incorporating programs and amenities that serve the 
+community beyond the particular building you are designing.
+ABOUT THE BLIND CHILDREN’S CENTER: 
+BCC is a nonprofit early childhood education center founded in 1938 through the financial 
+stewardship of the University of Southern California Delta Gammas. The Center prepares infants, 
+toddlers, and preschoolers of all abilities to thrive through free, inclusive, family-focused early 
+childhood education, with a specialized focus on children who are blind or visually impaired. Each 
+year the Center serves approximately 80 children who are blind or visually impaired and provides 
+an array of support services for more than 300 family members. A model program, BCC has shared 
+more than 750,000 copies of their publications across 75 countries and in 17 languages.
+The Village at Blind Children’s Center’s mission is to “advance BCC’s mission to support young 
+children with visual impairments and other disabilities, their families, and the broader community 
+through integrated early childhood education, family support and housing.”
+PROGRAMMATIC REQUIREMENTS: 
+ * (40) - units: at least two unit types to be determined by your pairing  -- 20% of   
+  total units provided (8 units) must be made available to families of the   
+  Blind Children’s Center . These units must be 2+ bedroom units.
+ * (2) - Amenity spaces of your choosing. Amenity spaces can vary in size according  
+  to use, but should be approximately 600 ft2 each. Amenities could be   
+  open to larger public use but should be carefully considered to provide
+   privacy and security for those who live here.
+ * ~5,000 sf of educational space, on the ground or limited second floor. Entries   
+  and services should remain separate from residential use.
+ * (1) 100 ft2 Trash room per building, multi story  buildings can be serviced by   
+  chutes passing through each story.
+ * (1) 100 ft2 Mail and Package area per residential building.
+ * (1) 100 ft2 Laundry room per building (unless in-unit laundry is provided.)
+PARKING: 
+No residential parking is required for residents. School parking may be undergrounded in 
+1 level, or relocated to the underutilized LACC parking lot to the north. You are to provide 
+2 short term parking stalls to allow for deliveries and maintenance somewhere in your 
+proposal. All parking stalls shall be 9’-0”w x 18’-0”d in dimension and provided with an EV 
+charger in front of the vehicle. Each parking stall requires a 25’-4” back up space behind 
+the vehicle. You will also need to provide two, ADA, van-accessible parking stalls with an 
+8’-0” off-load space somewhere near your buildings.
+SUSTAINABILITY CONSIDERATIONS: 
+All buildings should strive to be environmentally sustainable. Students should consider a 
+variety of methods for building integrated energy production systems into their design as 
+well as passive design strategies to reduce the total heating or cooling loads required. You 
+may want to consider surplus energy capture to account for the community of buildings 
+at the Blind Children’s Center . 
+Here, the model of the ‘2000-Watt Society’ can provide basic guidelines for how you 
+can approach sustainability in design. In industrialized countries, housing and dwelling 
+uses represent between a quarter and a third of a person’s yearly energy consumption, 
+which suggests that a primary way of reducing energy use is the reduction in living area. 
+Reducing total living energy use is an essential part of achieving the stated goals. 
+Based on the 2000 Watt Society, 215 ft2 of individual living area and 35 ft2 of collective 
+living area per person (250 ft2 / 23 m2) has been as a common benchmark for the 
+housing sector. Accordingly – and in addition to general strategies to reduce resource 
+consumption through sustainable building systems and materials – our co-operative 
+housing projects will take the 250 ft2 per person benchmark as the basis for developing 
+respective programs.
+
+--- PAGE 4 ---
+ADDITIONAL DESIGN CRITERIA: 
+Each team will develop a site strategy for the placement of their units. Every building will 
+develop its own distribution, size, and type of dwelling units. The success of your design 
+solution will depend on well-situated, shared resources, all connected by thoughtful 
+circulation, and access to open space. Your project will help articulate both individual 
+privileges and communal opportunity, developing diagrams illustrating these shared 
+elements.
+In addition, your projects will also include the following considerations:
+ * Primary entries with mailboxes must be along the street the building fronts   
+  upon. Are there additional entries to your buildings which serve the   
+  larger community?
+ * Open / Outdoor space: 15% net floor area minimum for all buildings.
+ * Max. building height: 75 ft
+ * All areas of the building must be ADA accessible.
+ * One ADA bathroom req. per unit
+ * 2 egress routes per building minimum. Egress routes must continue from the   
+  door of each unit to a public right of way. 
+ * 2 elevators max per building.
+ * All bedrooms to be 120 ft2 minimum and able to fit 1 queen size bed or 2   
+  single beds.
+ * Min. 1 bicycle rack per bedroom per building to be provided in a bike room.
+ * You are to plant 8 new trees. All street trees to remain with the exception of   
+  those required to be removed for a driveway, parking, or other    
+  essential access to your site.
+ 
+STUDIO READINGS:
+Sustainability Reading:
+2000-Watt Society Minneapolis. Fighting Climate, PDF.  
+Widmer, (P .M.). A Proposal. www.newalliance.earth, 2018
+Blind Children’s School Reading:
+Simran Sharma, “Sound, smell, touch: How an architect designed inclusive school 
+for visually impaired students”, Social Story website: https://yourstory.com/
+socialstory/2024/02/sound-smell-touch-how-an-architect-designed-inclusive-school
+Health and Architecture Reading:
+Steemers & Kohn, “Architecture for Well Being” PDF 2021
+Fitwel Multi-Residential Scorecard PDF
+Ebner,“Integrated Living” in Details, ed. Christian Schittich, PDF
+DELIVERABLES:  
+ Required Drawings (Subject to Change): 
+ For Upload: ARCH D sheets [24 x 36 in.] as a PDF and as req. for your project
+ Final Review to be Presentation for screen
+ 
+ > Diagrams: Figure/Ground, Shared Resources, Circulation, Solar, Wind,      
+                             Geometry, and/or Parti, Water capture, Open Space, Axonometric of 
+  Unit Aggregation
+ > Rendered Site plan showing roof plan. [1/16” = 1’-0”]
+ > Site Section, longitudinal. [1/16” = 1’-0”]
+ > Plans: All Floor plans as necessary [1/16” = 1’-0”]
+ > Sections: 2 Sections [1/16” = 1’-0”minimum]
+ > Elevations: 1 Rendered elevation [1/8” = 1’-0”]
+ > A BCC unit with detail and ‘entourage’ [1/4” = 1’-0”]
+ > Any add’l unit of your choice with detail and ‘entourage’ [1/4” = 1’-0”]
+ > At least 2 Axonometric, Isometric, or Oblique drawings of your project.
+ > 3-D “chunk” with construction information and details.
+ > Renderings: minimum 2 interior and 2 exterior .
+ Models (Subject to Change): 
+
+--- PAGE 5 ---
+ >   Site: 3/32”=1’-0” site model to include sidewalks, roadways, the    
+  portions of the buildings across the streets, and the light rail platform.   
+  Material: open per studio  
+ > ‘Chunk’, 24” inches in width by approximately 12” in depth and at the   
+  height of your building. [3/8” = 1’-0”], Material as required to accurately   
+  model the thickness of the elements. 
+NOTE: All drawings and model should include furniture and scale figures, a measurable 
+graphic scale, and north arrow.
+W08
+Monday, 12OCT_ Intro/Launch P3: MID RISE. Student Pairs Switch             
+              [Lecture - Intro: WT / Overlay Research: RLR]
+Wednesday, 14OCT_ Studio Meetings
+Friday, 16OCT_ Desk Review         [Limited Site Visit by studio section students]                                
+W09
+Monday, 19OCT_ Desk Reviews. 
+Wednesday, 21OCT_ Desk Reviews                                         
+Friday, 23OCT            
+       
+W10
+Monday, 26OCT_ Desk Reviews              [Lecture - Egress: EH, Global Studies Presentation]
+Wednesday 28OCT_ Site Visit?
+Friday, 30OCT_ Desk Reviews     [Lecture  - Case Study Adapt Exhibition Curator]
+W11   
+Monday, 02NOV_ Desk Reviews
+Wednesday, 04NOV_ Desk Reviews
+Friday, 06NOV_ Desk Reviews 
+W12
+Monday, 09NOV_ - MID TERM FOR P3 _ Section Model
+Wednesday, 11NOV_ Veterans Day, No Class
+Friday, 13NOV_Desk Reviews
+       >> Last day to drop class with a mark of “W” (withdraw)
+W13
+Monday, 16NOV_ Desk Reviews
+Wednesday, 18NOV_ Desk Reviews                         
+Friday, 20NOV_ Desk Reviews       (Lecture - Representation: ME)
+W14
+Monday, 23NOV_ Desk Reviews
+Wednesday, 25NOV_Thanksgiving Break No Class
+Friday, 27NOV_ Thanksgiving Break No Class
+
+
+--- PAGE 6 ---
+W15
+Monday, 30NOV_ Desk Reviews
+Wednesday, 02DEC_ Desk Reviews
+Friday, 05DEC_ Last Class, Desk Reviews (Final Upload for P3 due @ 5 PM)
+W16
+Monday, 07DEC_ Begin Study Days Period
+Wednesday, 09DEC_ Final Review (All Day)
+W17
+Monday, 14DEC_ Digital Portfolio Submission Due Date (tentative)

@@ -1,0 +1,459 @@
+{
+  "timestamp": "2026-12-07T17:30:43-0800",
+  "version": "v55",
+  "model": "mlx-community/Qwen3.8-27B-4bit",
+  "endpoint": "http://127.0.0.1:8080/v1/chat/completions",
+  "elapsed_s": 101.99,
+  "checkable_rules_run": 11,
+  "total_findings": 4,
+  "evidence_gate_all_passed": true,
+  "peak_height_geometry": {
+    "max_z_ft": 78.293,
+    "x_ft": 1158.7,
+    "y_ft": 711.9,
+    "layer": "Every fix (V50)::Summit roof piece - the truss rises into a pitched canopy (S4)::Truss (steel)",
+    "object_name": "S4 summit roof piece - the Melrose truss turned up and folded (chords on every fold and edge, a web per facet, the ribs rising from the crown tie, branching struts under the back edge, posts only on t - 2 in members (V55_TRUSS2)",
+    "core_curb_max_z_ft": 75.5,
+    "display_layer_max_z_ft": 79.021
+  },
+  "plan_png": "runs/r2-v55/v55_findings_plan.png",
+  "rules": [
+    {
+      "id": "S011",
+      "section": "SITE (DIGITAL DRAWINGS ON BRIGHTSPACE)",
+      "pdf_page": 1,
+      "text": "You are being asked to strategically place 40 units of community-oriented housing - 8 of which (20%) will be leased as affordable units directly to BCC families.",
+      "status": "checked",
+      "specs_run": [
+        {
+          "applies_to": "building",
+          "metric": "bcc_share_pct",
+          "op": ">=",
+          "value": 20
+        }
+      ],
+      "assumptions": [
+        "Interpreted the 8/40 (20%) affordable BCC allocation as a minimum share: bcc_share_pct must be at least 20%.",
+        "The rule states a target of exactly 20%; I enforced it as a floor (>= 20%) since exceeding the affordable share is generally acceptable. If an exact match (== 20%) is required, let me know."
+      ],
+      "findings": [],
+      "evidence_gate": {
+        "passed": true,
+        "checked_comments": 0,
+        "verified_comments": 0,
+        "dropped_unmeasured": 0,
+        "missing_suppressed": []
+      },
+      "latency_s": 37.861
+    },
+    {
+      "id": "S036",
+      "section": "DESIGN PROBLEM",
+      "pdf_page": 2,
+      "text": "You are being asked to design a building (or collection of buildings) to transform campus to village by adding 40 units of housing and 5,000 sf of educational space.",
+      "status": "checked",
+      "specs_run": [
+        {
+          "applies_to": "building",
+          "all_of": [
+            {
+              "metric": "total_units",
+              "op": "==",
+              "value": 40
+            },
+            {
+              "metric": "education_sf",
+              "op": "==",
+              "value": 5000
+            }
+          ]
+        }
+      ],
+      "assumptions": [
+        "Interpreted 'adding 40 units' as an exact target: total_units must equal 40 (not a minimum).",
+        "Interpreted '5,000 sf of educational space' as an exact target: education_sf must equal 5000 (not a minimum)."
+      ],
+      "findings": [
+        {
+          "id": "building:total_units",
+          "target_type": "building",
+          "version": "v55",
+          "home": null,
+          "room": null,
+          "metric": "total_units",
+          "op": "==",
+          "threshold": 40,
+          "value": 46,
+          "unit": "units",
+          "evidence": [
+            {
+              "metric": "total_units",
+              "op": "==",
+              "threshold": 40,
+              "value": 46,
+              "unit": "units",
+              "passed": false
+            },
+            {
+              "metric": "education_sf",
+              "op": "==",
+              "threshold": 5000,
+              "value": 5325.2,
+              "unit": "ft2",
+              "passed": false
+            }
+          ],
+          "numeric_context": {
+            "total_units": 46
+          },
+          "tool_call_id": "4a2eb895-82f7-45f0-842e-69c2e922c010",
+          "comment": "building:total_units failed: total_units=46 units (req == 40); education_sf=5325.2 ft2 (req == 5000)"
+        }
+      ],
+      "evidence_gate": {
+        "passed": true,
+        "checked_comments": 1,
+        "verified_comments": 1,
+        "dropped_unmeasured": 0,
+        "missing_suppressed": []
+      },
+      "latency_s": 11.815
+    },
+    {
+      "id": "S060",
+      "section": "PROGRAMMATIC REQUIREMENTS",
+      "pdf_page": 3,
+      "text": "Amenity spaces can vary in size according to use, but should be approximately 600 ft2 each.",
+      "status": "checked",
+      "specs_run": [
+        {
+          "applies_to": "building",
+          "metric": "amenity_min_sf",
+          "op": ">=",
+          "value": 600
+        }
+      ],
+      "assumptions": [
+        "Interpreted 'approximately 600 ft2 each' as a minimum floor area of 600 ft2 per amenity space, using the building-level amenity_min_sf field (the smallest amenity space)."
+      ],
+      "findings": [
+        {
+          "id": "building:amenity_min_sf",
+          "target_type": "building",
+          "version": "v55",
+          "home": null,
+          "room": null,
+          "metric": "amenity_min_sf",
+          "op": ">=",
+          "threshold": 600,
+          "value": 456.0,
+          "unit": "ft2",
+          "evidence": [
+            {
+              "metric": "amenity_min_sf",
+              "op": ">=",
+              "threshold": 600,
+              "value": 456.0,
+              "unit": "ft2",
+              "passed": false
+            }
+          ],
+          "numeric_context": {
+            "amenity_min_sf": 456.0
+          },
+          "tool_call_id": "bc700cdb-0d79-46b8-b9eb-fa3f134716ed",
+          "comment": "building:amenity_min_sf failed: amenity_min_sf=456.0 ft2 (req >= 600)"
+        }
+      ],
+      "evidence_gate": {
+        "passed": true,
+        "checked_comments": 1,
+        "verified_comments": 1,
+        "dropped_unmeasured": 0,
+        "missing_suppressed": []
+      },
+      "latency_s": 5.77
+    },
+    {
+      "id": "S064",
+      "section": "PROGRAMMATIC REQUIREMENTS",
+      "pdf_page": 3,
+      "text": "* (1) 100 ft2 Trash room per building, multi story  buildings can be serviced by chutes passing through each story.",
+      "status": "checked",
+      "specs_run": [
+        {
+          "applies_to": "building",
+          "metric": "min_trash_sf",
+          "op": ">=",
+          "value": 100.0
+        }
+      ],
+      "assumptions": [
+        "The rule's 100 ft2 trash room is interpreted as a minimum (>= 100 ft2) per building.",
+        "The chute clause (multi-story buildings may be serviced by chutes passing through each story) is a serviceability note, not a numeric constraint, so it is not encoded as a check."
+      ],
+      "findings": [
+        {
+          "id": "building:min_trash_sf",
+          "target_type": "building",
+          "version": "v55",
+          "home": null,
+          "room": null,
+          "metric": "min_trash_sf",
+          "op": ">=",
+          "threshold": 100.0,
+          "value": 63.0,
+          "unit": "ft2",
+          "evidence": [
+            {
+              "metric": "min_trash_sf",
+              "op": ">=",
+              "threshold": 100.0,
+              "value": 63.0,
+              "unit": "ft2",
+              "passed": false
+            }
+          ],
+          "numeric_context": {
+            "min_trash_sf": 63.0
+          },
+          "tool_call_id": "578dc57d-a0aa-48f2-b005-b310cc91ff9d",
+          "comment": "building:min_trash_sf failed: min_trash_sf=63.0 ft2 (req >= 100.0)"
+        }
+      ],
+      "evidence_gate": {
+        "passed": true,
+        "checked_comments": 1,
+        "verified_comments": 1,
+        "dropped_unmeasured": 0,
+        "missing_suppressed": []
+      },
+      "latency_s": 14.488
+    },
+    {
+      "id": "S065",
+      "section": "PROGRAMMATIC REQUIREMENTS",
+      "pdf_page": 3,
+      "text": "* (1) 100 ft2 Mail and Package area per residential building.",
+      "status": "checked",
+      "specs_run": [
+        {
+          "applies_to": "building",
+          "metric": "min_mail_sf",
+          "op": ">=",
+          "value": 100
+        }
+      ],
+      "assumptions": [],
+      "findings": [],
+      "evidence_gate": {
+        "passed": true,
+        "checked_comments": 0,
+        "verified_comments": 0,
+        "dropped_unmeasured": 0,
+        "missing_suppressed": []
+      },
+      "latency_s": 2.785
+    },
+    {
+      "id": "S066",
+      "section": "PROGRAMMATIC REQUIREMENTS",
+      "pdf_page": 3,
+      "text": "* (1) 100 ft2 Laundry room per building (unless in-unit laundry is provided.)",
+      "status": "checked",
+      "specs_run": [
+        {
+          "applies_to": "building",
+          "metric": "min_laundry_sf",
+          "op": ">=",
+          "value": 100
+        }
+      ],
+      "assumptions": [
+        "Assuming the building does NOT provide in-unit laundry, so the 100 ft2 shared laundry room requirement applies. If in-unit laundry is provided, this requirement would be waived."
+      ],
+      "findings": [],
+      "evidence_gate": {
+        "passed": true,
+        "checked_comments": 0,
+        "verified_comments": 0,
+        "dropped_unmeasured": 0,
+        "missing_suppressed": []
+      },
+      "latency_s": 5.655
+    },
+    {
+      "id": "S088",
+      "section": "ADDITIONAL DESIGN CRITERIA",
+      "pdf_page": 4,
+      "text": "* Open / Outdoor space: 15% net floor area minimum for all buildings.",
+      "status": "checked",
+      "specs_run": [
+        {
+          "applies_to": "building",
+          "metric": "open_space_pct",
+          "op": ">=",
+          "value": 15
+        }
+      ],
+      "assumptions": [],
+      "findings": [],
+      "evidence_gate": {
+        "passed": true,
+        "checked_comments": 0,
+        "verified_comments": 0,
+        "dropped_unmeasured": 0,
+        "missing_suppressed": []
+      },
+      "latency_s": 2.747
+    },
+    {
+      "id": "S089",
+      "section": "ADDITIONAL DESIGN CRITERIA",
+      "pdf_page": 4,
+      "text": "* Max. building height: 75 ft",
+      "status": "checked",
+      "specs_run": [
+        {
+          "applies_to": "building",
+          "metric": "max_height_ft",
+          "op": "<=",
+          "value": 75
+        }
+      ],
+      "assumptions": [],
+      "findings": [
+        {
+          "id": "building:max_height_ft",
+          "target_type": "building",
+          "version": "v55",
+          "home": null,
+          "room": null,
+          "metric": "max_height_ft",
+          "op": "<=",
+          "threshold": 75,
+          "value": 78.293,
+          "unit": "ft",
+          "evidence": [
+            {
+              "metric": "max_height_ft",
+              "op": "<=",
+              "threshold": 75,
+              "value": 78.293,
+              "unit": "ft",
+              "passed": false
+            }
+          ],
+          "numeric_context": {
+            "max_height_ft": 78.293
+          },
+          "tool_call_id": "da076faa-2107-4e75-b14f-8213ba1e372a",
+          "comment": "building:max_height_ft failed: max_height_ft=78.293 ft (req <= 75)"
+        }
+      ],
+      "evidence_gate": {
+        "passed": true,
+        "checked_comments": 1,
+        "verified_comments": 1,
+        "dropped_unmeasured": 0,
+        "missing_suppressed": []
+      },
+      "latency_s": 2.758
+    },
+    {
+      "id": "S092",
+      "section": "ADDITIONAL DESIGN CRITERIA",
+      "pdf_page": 4,
+      "text": "* 2 egress routes per building minimum.",
+      "status": "checked",
+      "specs_run": [
+        {
+          "applies_to": "building",
+          "metric": "min_egress_routes_per_building",
+          "op": ">=",
+          "value": 2
+        }
+      ],
+      "assumptions": [],
+      "findings": [],
+      "evidence_gate": {
+        "passed": true,
+        "checked_comments": 0,
+        "verified_comments": 0,
+        "dropped_unmeasured": 0,
+        "missing_suppressed": []
+      },
+      "latency_s": 2.808
+    },
+    {
+      "id": "S094",
+      "section": "ADDITIONAL DESIGN CRITERIA",
+      "pdf_page": 4,
+      "text": "* 2 elevators max per building.",
+      "status": "checked",
+      "specs_run": [
+        {
+          "applies_to": "building",
+          "metric": "max_elevators_per_building",
+          "op": "<=",
+          "value": 2
+        }
+      ],
+      "assumptions": [],
+      "findings": [],
+      "evidence_gate": {
+        "passed": true,
+        "checked_comments": 0,
+        "verified_comments": 0,
+        "dropped_unmeasured": 0,
+        "missing_suppressed": []
+      },
+      "latency_s": 2.861
+    },
+    {
+      "id": "S095",
+      "section": "ADDITIONAL DESIGN CRITERIA",
+      "pdf_page": 4,
+      "text": "* All bedrooms to be 120 ft2 minimum and able to fit 1 queen size bed or 2 single beds.",
+      "status": "checked",
+      "specs_run": [
+        {
+          "applies_to": "bedroom",
+          "all_of": [
+            {
+              "metric": "clear_sf",
+              "op": ">=",
+              "value": 120
+            },
+            {
+              "any_of": [
+                {
+                  "metric": "queen_fits",
+                  "op": "==",
+                  "value": true
+                },
+                {
+                  "metric": "two_singles_fits",
+                  "op": "==",
+                  "value": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "assumptions": [
+        "The rule states '120 ft2 minimum' without specifying the area basis; I assumed clear_sf (floor area inside finished wall faces). If the intent was nominal_sf or free_sf, the check should be re-run with that field."
+      ],
+      "findings": [],
+      "evidence_gate": {
+        "passed": true,
+        "checked_comments": 0,
+        "verified_comments": 0,
+        "dropped_unmeasured": 0,
+        "missing_suppressed": []
+      },
+      "latency_s": 10.962
+    }
+  ]
+}

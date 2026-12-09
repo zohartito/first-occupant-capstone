@@ -1,0 +1,81 @@
+{
+  "from_version": "v29",
+  "from_resolved_version": "v29",
+  "to_version": "v30",
+  "to_resolved_version": "v30",
+  "comparable": true,
+  "fixed_count": 9,
+  "new_count": 0,
+  "unchanged_count": 1,
+  "fixed_ids": [
+    "BR-01::A1-L2-07-3B:MICRO BEDROOM",
+    "BR-01::A1-L2-08-3B:MICRO BEDROOM",
+    "BR-01::A1-L3-01-3B:MICRO BEDROOM",
+    "BR-01::A1-L4-01-3B:MICRO BEDROOM",
+    "BR-01::A1-L4-04-3B:MICRO BEDROOM",
+    "BR-01::A1-L5-01-3B:MICRO BEDROOM",
+    "BR-01::A1-L5-03-3B:MICRO BEDROOM",
+    "BR-01::D-L4-01-3B:MICRO BEDROOM",
+    "BR-01::D-L6-01-3B:MICRO BEDROOM"
+  ],
+  "new_ids": [],
+  "unchanged_ids": [
+    "BR-01::A1-L6-01-3B:MICRO BEDROOM"
+  ],
+  "fixed_details": [
+    {
+      "id": "BR-01::A1-L2-07-3B:MICRO BEDROOM",
+      "old_value": 112.0,
+      "unit": "ft2"
+    },
+    {
+      "id": "BR-01::A1-L2-08-3B:MICRO BEDROOM",
+      "old_value": 112.0,
+      "unit": "ft2"
+    },
+    {
+      "id": "BR-01::A1-L3-01-3B:MICRO BEDROOM",
+      "old_value": 110.7,
+      "unit": "ft2"
+    },
+    {
+      "id": "BR-01::A1-L4-01-3B:MICRO BEDROOM",
+      "old_value": 110.7,
+      "unit": "ft2"
+    },
+    {
+      "id": "BR-01::A1-L4-04-3B:MICRO BEDROOM",
+      "old_value": 72.5,
+      "unit": "ft2"
+    },
+    {
+      "id": "BR-01::A1-L5-01-3B:MICRO BEDROOM",
+      "old_value": 110.7,
+      "unit": "ft2"
+    },
+    {
+      "id": "BR-01::A1-L5-03-3B:MICRO BEDROOM",
+      "old_value": 72.5,
+      "unit": "ft2"
+    },
+    {
+      "id": "BR-01::D-L4-01-3B:MICRO BEDROOM",
+      "old_value": 72.4,
+      "unit": "ft2"
+    },
+    {
+      "id": "BR-01::D-L6-01-3B:MICRO BEDROOM",
+      "old_value": 109.2,
+      "unit": "ft2"
+    }
+  ],
+  "new_details": [],
+  "unchanged_details": [
+    {
+      "id": "BR-01::A1-L6-01-3B:MICRO BEDROOM",
+      "old_value": 110.7,
+      "new_value": 110.7,
+      "unit": "ft2"
+    }
+  ]
+}

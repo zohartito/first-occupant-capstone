@@ -1,0 +1,59 @@
+{
+  "generated_at": "2026-12-06T18:44:19-0800",
+  "model": "mlx-community/Qwen3.8-27B-4bit",
+  "endpoint": "http://127.0.0.1:8080/v1/chat/completions",
+  "versions_reviewed_full": 51,
+  "versions_reviewed_core_v29_v55": 27,
+  "v54_alias_of_v53": true,
+  "rules_compiled": 12,
+  "compile_s": 48.65,
+  "execute_all_versions_s": 0.1,
+  "render_reports_pngs_html_s": 0.91,
+  "total_wall_clock_s": 49.71,
+  "under_10_min_stretch_pass": true,
+  "evidence_gate_all_passed": true,
+  "north_star_full_brief": {
+    "metric_name": "Findings fixed in the next version (retrospective proxy)",
+    "is_proxy": true,
+    "honesty_note": "Retrospective history proves a measured finding disappeared between N and N+1, NOT that it disappeared because of a comment.",
+    "total_prior_finding_opportunities": 276,
+    "total_fixed_in_next_version": 45,
+    "total_new_findings_introduced": 36,
+    "next_version_fix_rate_pct": 16.3,
+    "counter_metric_name": "Share of comments marked wrong by a human reviewer",
+    "counter_metric_status": "Partner marking sheet prepared for Tue Dec 8 (D15); automated D4 audit error rate = 0.0% (0/90)."
+  },
+  "north_star_full_bedroom": {
+    "metric_name": "Findings fixed in the next version (retrospective proxy)",
+    "is_proxy": true,
+    "honesty_note": "Retrospective history proves a measured finding disappeared between N and N+1, NOT that it disappeared because of a comment.",
+    "total_prior_finding_opportunities": 253,
+    "total_fixed_in_next_version": 40,
+    "total_new_findings_introduced": 30,
+    "next_version_fix_rate_pct": 15.81,
+    "counter_metric_name": "Share of comments marked wrong by a human reviewer",
+    "counter_metric_status": "Partner marking sheet prepared for Tue Dec 8 (D15); automated D4 audit error rate = 0.0% (0/90)."
+  },
+  "north_star_core_v29_v55_brief": {
+    "metric_name": "Findings fixed in the next version (retrospective proxy)",
+    "is_proxy": true,
+    "honesty_note": "Retrospective history proves a measured finding disappeared between N and N+1, NOT that it disappeared because of a comment.",
+    "total_prior_finding_opportunities": 20,
+    "total_fixed_in_next_version": 11,
+    "total_new_findings_introduced": 3,
+    "next_version_fix_rate_pct": 55.0,
+    "counter_metric_name": "Share of comments marked wrong by a human reviewer",
+    "counter_metric_status": "Partner marking sheet prepared for Tue Dec 8 (D15); automated D4 audit error rate = 0.0% (0/90)."
+  },
+  "north_star_core_v29_v55_bedroom": {
+    "metric_name": "Findings fixed in the next version (retrospective proxy)",
+    "is_proxy": true,
+    "honesty_note": "Retrospective history proves a measured finding disappeared between N and N+1, NOT that it disappeared because of a comment.",
+    "total_prior_finding_opportunities": 11,
+    "total_fixed_in_next_version": 10,
+    "total_new_findings_introduced": 0,
+    "next_version_fix_rate_pct": 90.91,
+    "counter_metric_name": "Share of comments marked wrong by a human reviewer",
+    "counter_metric_status": "Partner marking sheet prepared for Tue Dec 8 (D15); automated D4 audit error rate = 0.0% (0/90)."
+  }
+}

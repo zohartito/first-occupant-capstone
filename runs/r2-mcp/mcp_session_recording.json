@@ -1,0 +1,668 @@
+{
+  "timestamp": "2026-12-08T18:31:15-0800",
+  "model": "mlx-community/Qwen3.8-27B-4bit",
+  "endpoint": "http://127.0.0.1:8080/v1/chat/completions",
+  "rule": "Every building must have a trash room of at least 100 square feet.",
+  "rhino_live_status": "not verified in live Rhino (Rhino 9 PID 3897 actively open with Zohar's 302A Wed final review model; zero live attachment attempted)",
+  "headless_rhino3dm_extraction_parity": {
+    "passed": true,
+    "diffs": [],
+    "rooms": 68,
+    "building_keys": 36
+  },
+  "three_way_v55_review_parity": {
+    "passed": true,
+    "cli": {
+      "version": "v55",
+      "status": "checked",
+      "specs_run": [
+        {
+          "applies_to": "building",
+          "metric": "min_trash_sf",
+          "op": ">=",
+          "value": 100
+        }
+      ],
+      "homes_measured": 44,
+      "homes_total": 46,
+      "unmeasured_homes": [
+        "A1-L3-LINK1-2B",
+        "D-L3-LINK2-2B"
+      ],
+      "evidence_gate_passed": true,
+      "marks_matched": 0,
+      "findings": [
+        {
+          "id": "building:min_trash_sf",
+          "target_type": "building",
+          "version": "v55",
+          "metric": "min_trash_sf",
+          "op": ">=",
+          "threshold": 100,
+          "value": 63.0,
+          "unit": "ft2",
+          "comment": "building:min_trash_sf failed: min_trash_sf=63.0 ft2 (req >= 100)",
+          "accepted": false,
+          "nag": true
+        }
+      ]
+    },
+    "rhino": {
+      "version": "v55",
+      "status": "checked",
+      "specs_run": [
+        {
+          "applies_to": "building",
+          "metric": "min_trash_sf",
+          "op": ">=",
+          "value": 100
+        }
+      ],
+      "homes_measured": 44,
+      "homes_total": 46,
+      "unmeasured_homes": [
+        "A1-L3-LINK1-2B",
+        "D-L3-LINK2-2B"
+      ],
+      "evidence_gate_passed": true,
+      "marks_matched": 0,
+      "findings": [
+        {
+          "id": "building:min_trash_sf",
+          "target_type": "building",
+          "version": "v55",
+          "metric": "min_trash_sf",
+          "op": ">=",
+          "threshold": 100,
+          "value": 63.0,
+          "unit": "ft2",
+          "comment": "building:min_trash_sf failed: min_trash_sf=63.0 ft2 (req >= 100)",
+          "accepted": false,
+          "nag": true
+        }
+      ]
+    },
+    "mcp": {
+      "version": "v55",
+      "status": "checked",
+      "specs_run": [
+        {
+          "applies_to": "building",
+          "metric": "min_trash_sf",
+          "op": ">=",
+          "value": 100
+        }
+      ],
+      "homes_measured": 44,
+      "homes_total": 46,
+      "unmeasured_homes": [
+        "A1-L3-LINK1-2B",
+        "D-L3-LINK2-2B"
+      ],
+      "evidence_gate_passed": true,
+      "marks_matched": 0,
+      "findings": [
+        {
+          "id": "building:min_trash_sf",
+          "target_type": "building",
+          "version": "v55",
+          "metric": "min_trash_sf",
+          "op": ">=",
+          "threshold": 100,
+          "value": 63.0,
+          "unit": "ft2",
+          "comment": "building:min_trash_sf failed: min_trash_sf=63.0 ft2 (req >= 100)",
+          "accepted": false,
+          "nag": true
+        }
+      ]
+    }
+  },
+  "mcp_session": {
+    "tools_discovered": [
+      "diff_versions",
+      "mark_finding",
+      "review_version",
+      "timeline"
+    ],
+    "diff_v54_v55": {
+      "from_version": "v54",
+      "from_resolved_version": "v53",
+      "to_version": "v55",
+      "to_resolved_version": "v55",
+      "comparable": true,
+      "fixed_count": 0,
+      "new_count": 1,
+      "unchanged_count": 0,
+      "fixed_ids": [],
+      "new_ids": [
+        "building:min_trash_sf"
+      ],
+      "unchanged_ids": [],
+      "fixed_details": [],
+      "new_details": [
+        {
+          "id": "building:min_trash_sf",
+          "new_value": 63.0,
+          "unit": "ft2"
+        }
+      ],
+      "unchanged_details": []
+    },
+    "mark_finding": {
+      "mark": {
+        "mark_id": "M0001",
+        "timestamp": "2026-12-08T18:31:15-0800",
+        "author": "agent",
+        "version": "v55",
+        "finding_id": "building:min_trash_sf",
+        "mark": "right",
+        "note": "MCP agent session recording: Parcel D trash 63 ft2 < 100 ft2 confirmed",
+        "rule_text": "Every building must have a trash room of at least 100 square feet.",
+        "spec": {
+          "applies_to": "building",
+          "metric": "min_trash_sf",
+          "op": ">=",
+          "value": 100
+        },
+        "metric": "min_trash_sf",
+        "op": ">=",
+        "threshold": 100,
+        "value": 63.0,
+        "unit": "ft2",
+        "source_review": "/private/var/folders/bj/pljp2yvd2q912gpnm0p921k80000gn/T/fo_r5_parity_zr3qbopx/mcp_store/v55__mcp_demo.json"
+      },
+      "marks_path": "/private/var/folders/bj/pljp2yvd2q912gpnm0p921k80000gn/T/fo_r5_parity_zr3qbopx/mcp_store/marks.json",
+      "regression_case": null,
+      "counter_metric": {
+        "total_marks": 0,
+        "total_events": 1,
+        "human_marks": 0,
+        "agent_marks": 1,
+        "denominator": "latest_unique_human_findings",
+        "counts": {
+          "right": 0,
+          "wrong": 0,
+          "change": 0,
+          "accept": 0
+        },
+        "wrong_share_pct": null,
+        "status": "0 human marks recorded (1 agent mark(s) excluded from human share)"
+      }
+    },
+    "timeline": {
+      "label": "mcp_demo",
+      "versions_count": 2,
+      "versions": [
+        {
+          "version": "v54",
+          "resolved_version": "v53",
+          "findings_count": 0,
+          "fixed_from_prev": 0,
+          "new_from_prev": 0,
+          "unchanged_from_prev": 0
+        },
+        {
+          "version": "v55",
+          "resolved_version": "v55",
+          "findings_count": 1,
+          "fixed_from_prev": 0,
+          "new_from_prev": 1,
+          "unchanged_from_prev": 0
+        }
+      ],
+      "transitions": [
+        {
+          "from_version": "v54",
+          "from_resolved_version": "v53",
+          "to_version": "v55",
+          "to_resolved_version": "v55",
+          "comparable": true,
+          "fixed_count": 0,
+          "new_count": 1,
+          "unchanged_count": 0,
+          "fixed_ids": [],
+          "new_ids": [
+            "building:min_trash_sf"
+          ],
+          "unchanged_ids": [],
+          "fixed_details": [],
+          "new_details": [
+            {
+              "id": "building:min_trash_sf",
+              "new_value": 63.0,
+              "unit": "ft2"
+            }
+          ],
+          "unchanged_details": []
+        }
+      ],
+      "north_star": {
+        "metric_name": "Findings fixed in the next version (retrospective proxy)",
+        "is_proxy": true,
+        "honesty_note": "Retrospective history proves a measured finding disappeared between N and N+1, NOT that it disappeared because of a comment.",
+        "total_prior_finding_opportunities": 0,
+        "total_fixed_in_next_version": 0,
+        "total_new_findings_introduced": 1,
+        "next_version_fix_rate_pct": 0.0,
+        "counter_metric_name": "Share of comments marked wrong by a human reviewer",
+        "counter_metric_status": "0 human marks recorded (1 agent mark(s) excluded from human share)",
+        "counter_metric": {
+          "total_marks": 0,
+          "total_events": 1,
+          "human_marks": 0,
+          "agent_marks": 1,
+          "denominator": "latest_unique_human_findings",
+          "counts": {
+            "right": 0,
+            "wrong": 0,
+            "change": 0,
+            "accept": 0
+          },
+          "wrong_share_pct": null,
+          "status": "0 human marks recorded (1 agent mark(s) excluded from human share)"
+        }
+      }
+    },
+    "transcript": [
+      {
+        "step": "list_tools",
+        "tools": [
+          "diff_versions",
+          "mark_finding",
+          "review_version",
+          "timeline"
+        ]
+      },
+      {
+        "step": "call_tool:review_version",
+        "args": {
+          "version": "v54",
+          "rule": "Every building must have a trash room of at least 100 square feet.",
+          "label": "mcp_demo",
+          "store_dir": "/var/folders/bj/pljp2yvd2q912gpnm0p921k80000gn/T/fo_r5_parity_zr3qbopx/mcp_store"
+        },
+        "latency_s": 2.358,
+        "response": {
+          "version": "v54",
+          "resolved_version": "v53",
+          "status": "checked",
+          "specs_run": [
+            {
+              "applies_to": "building",
+              "metric": "min_trash_sf",
+              "op": ">=",
+              "value": 100
+            }
+          ],
+          "findings_count": 0,
+          "findings": [],
+          "evidence_gate": {
+            "passed": true,
+            "checked_comments": 0,
+            "verified_comments": 0,
+            "dropped_unmeasured": 0,
+            "missing_suppressed": []
+          },
+          "marks_summary": {
+            "marks_path": "/private/var/folders/bj/pljp2yvd2q912gpnm0p921k80000gn/T/fo_r5_parity_zr3qbopx/mcp_store/marks.json",
+            "matched_findings": 0,
+            "active_nag_findings": 0,
+            "accepted_muted_findings": 0,
+            "counter_metric": {
+              "total_marks": 0,
+              "total_events": 0,
+              "human_marks": 0,
+              "agent_marks": 0,
+              "denominator": "latest_unique_human_findings",
+              "counts": {
+                "right": 0,
+                "wrong": 0,
+                "change": 0,
+                "accept": 0
+              },
+              "wrong_share_pct": null,
+              "status": "0 human marks recorded in store/marks.json (live counter-metric ready; awaiting Zohar's R3 marks)"
+            }
+          },
+          "spans": [
+            {
+              "name": "llm_turn",
+              "turn": 1,
+              "duration_ms": 2347.0,
+              "status": "tool_calls",
+              "usage": {
+                "prompt_tokens": 1661,
+                "completion_tokens": 56,
+                "total_tokens": 1717,
+                "prompt_tokens_details": {
+                  "cached_tokens": 1660
+                }
+              }
+            },
+            {
+              "name": "run_check",
+              "turn": 1,
+              "duration_ms": 0.09,
+              "status": "ok",
+              "mode": "pass_if"
+            },
+            {
+              "name": "evidence_gate",
+              "turn": 0,
+              "duration_ms": 0.02,
+              "status": "pass"
+            }
+          ],
+          "homes_measured": 44,
+          "homes_total": 46,
+          "unmeasured_homes": [
+            "A1-L3-LINK1-2B",
+            "D-L3-LINK2-2B"
+          ],
+          "assumptions": [],
+          "conversion_notes": [],
+          "injection_warnings": [],
+          "cannot_check_reason": null,
+          "clarification_question": null,
+          "latency_s": 2.347,
+          "saved": "/private/var/folders/bj/pljp2yvd2q912gpnm0p921k80000gn/T/fo_r5_parity_zr3qbopx/mcp_store/v54__mcp_demo.json"
+        }
+      },
+      {
+        "step": "call_tool:review_version",
+        "args": {
+          "version": "v55",
+          "rule": "Every building must have a trash room of at least 100 square feet.",
+          "label": "mcp_demo",
+          "store_dir": "/var/folders/bj/pljp2yvd2q912gpnm0p921k80000gn/T/fo_r5_parity_zr3qbopx/mcp_store"
+        },
+        "latency_s": 2.34,
+        "response": {
+          "version": "v55",
+          "resolved_version": "v55",
+          "status": "checked",
+          "specs_run": [
+            {
+              "applies_to": "building",
+              "metric": "min_trash_sf",
+              "op": ">=",
+              "value": 100
+            }
+          ],
+          "findings_count": 1,
+          "findings": [
+            {
+              "id": "building:min_trash_sf",
+              "target_type": "building",
+              "version": "v55",
+              "home": null,
+              "room": null,
+              "metric": "min_trash_sf",
+              "op": ">=",
+              "threshold": 100,
+              "value": 63.0,
+              "unit": "ft2",
+              "mode": "pass_if",
+              "evidence": [
+                {
+                  "metric": "min_trash_sf",
+                  "op": ">=",
+                  "threshold": 100,
+                  "value": 63.0,
+                  "unit": "ft2",
+                  "passed": false
+                }
+              ],
+              "numeric_context": {
+                "min_trash_sf": 63.0
+              },
+              "tool_call_id": "tc-1-0",
+              "comment": "building:min_trash_sf failed: min_trash_sf=63.0 ft2 (req >= 100)",
+              "accepted": false,
+              "nag": true
+            }
+          ],
+          "evidence_gate": {
+            "passed": true,
+            "checked_comments": 1,
+            "verified_comments": 1,
+            "dropped_unmeasured": 0,
+            "missing_suppressed": []
+          },
+          "marks_summary": {
+            "marks_path": "/private/var/folders/bj/pljp2yvd2q912gpnm0p921k80000gn/T/fo_r5_parity_zr3qbopx/mcp_store/marks.json",
+            "matched_findings": 0,
+            "active_nag_findings": 1,
+            "accepted_muted_findings": 0,
+            "counter_metric": {
+              "total_marks": 0,
+              "total_events": 0,
+              "human_marks": 0,
+              "agent_marks": 0,
+              "denominator": "latest_unique_human_findings",
+              "counts": {
+                "right": 0,
+                "wrong": 0,
+                "change": 0,
+                "accept": 0
+              },
+              "wrong_share_pct": null,
+              "status": "0 human marks recorded in store/marks.json (live counter-metric ready; awaiting Zohar's R3 marks)"
+            }
+          },
+          "spans": [
+            {
+              "name": "llm_turn",
+              "turn": 1,
+              "duration_ms": 2335.0,
+              "status": "tool_calls",
+              "usage": {
+                "prompt_tokens": 1661,
+                "completion_tokens": 56,
+                "total_tokens": 1717,
+                "prompt_tokens_details": {
+                  "cached_tokens": 1660
+                }
+              }
+            },
+            {
+              "name": "run_check",
+              "turn": 1,
+              "duration_ms": 0.03,
+              "status": "ok",
+              "mode": "pass_if"
+            },
+            {
+              "name": "evidence_gate",
+              "turn": 0,
+              "duration_ms": 0.01,
+              "status": "pass"
+            }
+          ],
+          "homes_measured": 44,
+          "homes_total": 46,
+          "unmeasured_homes": [
+            "A1-L3-LINK1-2B",
+            "D-L3-LINK2-2B"
+          ],
+          "assumptions": [],
+          "conversion_notes": [],
+          "injection_warnings": [],
+          "cannot_check_reason": null,
+          "clarification_question": null,
+          "latency_s": 2.335,
+          "saved": "/private/var/folders/bj/pljp2yvd2q912gpnm0p921k80000gn/T/fo_r5_parity_zr3qbopx/mcp_store/v55__mcp_demo.json"
+        }
+      },
+      {
+        "step": "call_tool:diff_versions",
+        "args": {
+          "from_version": "v54",
+          "to_version": "v55",
+          "label": "mcp_demo",
+          "store_dir": "/var/folders/bj/pljp2yvd2q912gpnm0p921k80000gn/T/fo_r5_parity_zr3qbopx/mcp_store"
+        },
+        "latency_s": 0.003,
+        "response": {
+          "from_version": "v54",
+          "from_resolved_version": "v53",
+          "to_version": "v55",
+          "to_resolved_version": "v55",
+          "comparable": true,
+          "fixed_count": 0,
+          "new_count": 1,
+          "unchanged_count": 0,
+          "fixed_ids": [],
+          "new_ids": [
+            "building:min_trash_sf"
+          ],
+          "unchanged_ids": [],
+          "fixed_details": [],
+          "new_details": [
+            {
+              "id": "building:min_trash_sf",
+              "new_value": 63.0,
+              "unit": "ft2"
+            }
+          ],
+          "unchanged_details": []
+        }
+      },
+      {
+        "step": "call_tool:mark_finding",
+        "args": {
+          "version": "v55",
+          "finding_id": "building:min_trash_sf",
+          "mark": "right",
+          "note": "MCP agent session recording: Parcel D trash 63 ft2 < 100 ft2 confirmed",
+          "store_dir": "/var/folders/bj/pljp2yvd2q912gpnm0p921k80000gn/T/fo_r5_parity_zr3qbopx/mcp_store"
+        },
+        "latency_s": 0.003,
+        "response": {
+          "mark": {
+            "mark_id": "M0001",
+            "timestamp": "2026-12-08T18:31:15-0800",
+            "author": "agent",
+            "version": "v55",
+            "finding_id": "building:min_trash_sf",
+            "mark": "right",
+            "note": "MCP agent session recording: Parcel D trash 63 ft2 < 100 ft2 confirmed",
+            "rule_text": "Every building must have a trash room of at least 100 square feet.",
+            "spec": {
+              "applies_to": "building",
+              "metric": "min_trash_sf",
+              "op": ">=",
+              "value": 100
+            },
+            "metric": "min_trash_sf",
+            "op": ">=",
+            "threshold": 100,
+            "value": 63.0,
+            "unit": "ft2",
+            "source_review": "/private/var/folders/bj/pljp2yvd2q912gpnm0p921k80000gn/T/fo_r5_parity_zr3qbopx/mcp_store/v55__mcp_demo.json"
+          },
+          "marks_path": "/private/var/folders/bj/pljp2yvd2q912gpnm0p921k80000gn/T/fo_r5_parity_zr3qbopx/mcp_store/marks.json",
+          "regression_case": null,
+          "counter_metric": {
+            "total_marks": 0,
+            "total_events": 1,
+            "human_marks": 0,
+            "agent_marks": 1,
+            "denominator": "latest_unique_human_findings",
+            "counts": {
+              "right": 0,
+              "wrong": 0,
+              "change": 0,
+              "accept": 0
+            },
+            "wrong_share_pct": null,
+            "status": "0 human marks recorded (1 agent mark(s) excluded from human share)"
+          }
+        }
+      },
+      {
+        "step": "call_tool:timeline",
+        "args": {
+          "label": "mcp_demo",
+          "store_dir": "/var/folders/bj/pljp2yvd2q912gpnm0p921k80000gn/T/fo_r5_parity_zr3qbopx/mcp_store"
+        },
+        "latency_s": 0.002,
+        "response": {
+          "label": "mcp_demo",
+          "versions_count": 2,
+          "versions": [
+            {
+              "version": "v54",
+              "resolved_version": "v53",
+              "findings_count": 0,
+              "fixed_from_prev": 0,
+              "new_from_prev": 0,
+              "unchanged_from_prev": 0
+            },
+            {
+              "version": "v55",
+              "resolved_version": "v55",
+              "findings_count": 1,
+              "fixed_from_prev": 0,
+              "new_from_prev": 1,
+              "unchanged_from_prev": 0
+            }
+          ],
+          "transitions": [
+            {
+              "from_version": "v54",
+              "from_resolved_version": "v53",
+              "to_version": "v55",
+              "to_resolved_version": "v55",
+              "comparable": true,
+              "fixed_count": 0,
+              "new_count": 1,
+              "unchanged_count": 0,
+              "fixed_ids": [],
+              "new_ids": [
+                "building:min_trash_sf"
+              ],
+              "unchanged_ids": [],
+              "fixed_details": [],
+              "new_details": [
+                {
+                  "id": "building:min_trash_sf",
+                  "new_value": 63.0,
+                  "unit": "ft2"
+                }
+              ],
+              "unchanged_details": []
+            }
+          ],
+          "north_star": {
+            "metric_name": "Findings fixed in the next version (retrospective proxy)",
+            "is_proxy": true,
+            "honesty_note": "Retrospective history proves a measured finding disappeared between N and N+1, NOT that it disappeared because of a comment.",
+            "total_prior_finding_opportunities": 0,
+            "total_fixed_in_next_version": 0,
+            "total_new_findings_introduced": 1,
+            "next_version_fix_rate_pct": 0.0,
+            "counter_metric_name": "Share of comments marked wrong by a human reviewer",
+            "counter_metric_status": "0 human marks recorded (1 agent mark(s) excluded from human share)",
+            "counter_metric": {
+              "total_marks": 0,
+              "total_events": 1,
+              "human_marks": 0,
+              "agent_marks": 1,
+              "denominator": "latest_unique_human_findings",
+              "counts": {
+                "right": 0,
+                "wrong": 0,
+                "change": 0,
+                "accept": 0
+              },
+              "wrong_share_pct": null,
+              "status": "0 human marks recorded (1 agent mark(s) excluded from human share)"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

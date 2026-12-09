@@ -1,0 +1,255 @@
+{
+  "timestamp": "2026-12-07T22:41:20-0800",
+  "source_3dm": "P3_MODEL_V55_ZT.3dm",
+  "elapsed_s": 4.76,
+  "gate_passed": true,
+  "max_length_diff_pct": 1.66,
+  "all_turns_exact": true,
+  "three_routes": [
+    {
+      "home": "A1-L2-01-2B",
+      "lift": "A1_L2_lift",
+      "level": 2,
+      "rhino_door_object": "A1-L2-01-2B court face glass door",
+      "rhino_door_layer": "Glass and doors::Windows and doors",
+      "rhino_lift_object": "A1 lift (summit core) door L2",
+      "graph_length_ft": 170.0,
+      "graph_turns": 3,
+      "graph_waypoints": [
+        [
+          1037.5,
+          731.2
+        ],
+        [
+          1033.5,
+          731.2
+        ],
+        [
+          1033.5,
+          741.7
+        ],
+        [
+          1186.5,
+          741.7
+        ],
+        [
+          1186.5,
+          744.2
+        ]
+      ],
+      "rhino_length_ft": 168.21,
+      "rhino_turns": 3,
+      "rhino_waypoints": [
+        [
+          1035.79,
+          731.29
+        ],
+        [
+          1033.5,
+          731.29
+        ],
+        [
+          1033.5,
+          741.7
+        ],
+        [
+          1186.5,
+          741.7
+        ],
+        [
+          1186.5,
+          744.2
+        ]
+      ],
+      "length_diff_ft": 1.79,
+      "length_diff_pct": 1.06,
+      "turns_match": true,
+      "within_5pct": true,
+      "gate_pass": true,
+      "cues_count": 5,
+      "longest_uncued_stretch_ft": 67.0,
+      "cues": [
+        {
+          "name": "The climb A1 Z1 (green to L2) b",
+          "level": 2,
+          "cue": "attention strip at every flight top and bottom; handrail texture changes at each landing",
+          "dist_along_ft": 67.0,
+          "offset_ft": 0.0
+        },
+        {
+          "name": "The climb A1 Z2 (L2 to the Melrose gate) a",
+          "level": 2,
+          "cue": "attention strip at every flight top and bottom; handrail texture changes at each landing",
+          "dist_along_ft": 69.5,
+          "offset_ft": 5.0
+        },
+        {
+          "name": "The climb A1 Z2 (L2 to the Melrose gate) b",
+          "level": 2,
+          "cue": "attention strip at every flight top and bottom; handrail texture changes at each landing",
+          "dist_along_ft": 85.5,
+          "offset_ft": 5.0
+        },
+        {
+          "name": "The climb A1 Z2 (L2 to the Melrose gate) c",
+          "level": 2,
+          "cue": "attention strip at every flight top and bottom; handrail texture changes at each landing",
+          "dist_along_ft": 101.5,
+          "offset_ft": 5.0
+        },
+        {
+          "name": "A1 lift (summit core) arrival",
+          "level": 2,
+          "cue": "textured threshold at every lift door; the same timber handrail starts here",
+          "dist_along_ft": 167.5,
+          "offset_ft": 0.0
+        }
+      ]
+    },
+    {
+      "home": "A1-L4-04-3B",
+      "lift": "A1_L4_lift",
+      "level": 4,
+      "rhino_door_object": "A1-L4-04-3B court face glass door",
+      "rhino_door_layer": "Glass and doors::Windows and doors",
+      "rhino_lift_object": "A1 lift (summit core) door L4",
+      "graph_length_ft": 103.5,
+      "graph_turns": 3,
+      "graph_waypoints": [
+        [
+          1178.0,
+          801.2
+        ],
+        [
+          1161.5,
+          801.2
+        ],
+        [
+          1161.5,
+          741.7
+        ],
+        [
+          1186.5,
+          741.7
+        ],
+        [
+          1186.5,
+          744.2
+        ]
+      ],
+      "rhino_length_ft": 101.81,
+      "rhino_turns": 3,
+      "rhino_waypoints": [
+        [
+          1176.31,
+          801.2
+        ],
+        [
+          1161.5,
+          801.2
+        ],
+        [
+          1161.5,
+          741.7
+        ],
+        [
+          1186.5,
+          741.7
+        ],
+        [
+          1186.5,
+          744.2
+        ]
+      ],
+      "length_diff_ft": 1.69,
+      "length_diff_pct": 1.66,
+      "turns_match": true,
+      "within_5pct": true,
+      "gate_pass": true,
+      "cues_count": 1,
+      "longest_uncued_stretch_ft": 101.0,
+      "cues": [
+        {
+          "name": "A1 lift (summit core) arrival",
+          "level": 4,
+          "cue": "textured threshold at every lift door; the same timber handrail starts here",
+          "dist_along_ft": 101.0,
+          "offset_ft": 0.0
+        }
+      ]
+    },
+    {
+      "home": "D-L4-01-3B",
+      "lift": "D_L4_lift",
+      "level": 4,
+      "rhino_door_object": "D-L4-01-3B north door",
+      "rhino_door_layer": "Glass and doors::Windows and doors",
+      "rhino_lift_object": "D lift (summit core) door L4",
+      "graph_length_ft": 89.4,
+      "graph_turns": 2,
+      "graph_waypoints": [
+        [
+          1264.55,
+          927.8
+        ],
+        [
+          1264.55,
+          930.7
+        ],
+        [
+          1180.55,
+          930.7
+        ],
+        [
+          1180.55,
+          928.2
+        ]
+      ],
+      "rhino_length_ft": 89.37,
+      "rhino_turns": 2,
+      "rhino_waypoints": [
+        [
+          1264.55,
+          927.84
+        ],
+        [
+          1264.55,
+          930.7
+        ],
+        [
+          1180.55,
+          930.7
+        ],
+        [
+          1180.55,
+          928.2
+        ]
+      ],
+      "length_diff_ft": 0.03,
+      "length_diff_pct": 0.03,
+      "turns_match": true,
+      "within_5pct": true,
+      "gate_pass": true,
+      "cues_count": 1,
+      "longest_uncued_stretch_ft": 86.9,
+      "cues": [
+        {
+          "name": "D lift (summit core) arrival",
+          "level": 4,
+          "cue": "textured threshold at every lift door; the same timber handrail starts here",
+          "dist_along_ft": 86.9,
+          "offset_ft": 0.0
+        }
+      ]
+    }
+  ],
+  "v55_building_route_summary": {
+    "homes_total": 46,
+    "homes_reaching_lift": 46,
+    "max_door_to_lift_ft": 213.5,
+    "max_door_to_lift_turns": 8,
+    "max_uncued_route_stretch_ft": 211.0,
+    "homes_with_continuous_egress_to_row": 46,
+    "all_units_continuous_egress_to_row": true
+  }
+}

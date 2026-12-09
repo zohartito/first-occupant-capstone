@@ -1,0 +1,228 @@
+[
+  {
+    "rule_id": "BR-01",
+    "rule_text": "Every bedroom must have at least 120 square feet of clear floor area and fit either 1 queen bed or 2 single beds.",
+    "compile_status": "checked",
+    "specs": [
+      {
+        "applies_to": "bedroom",
+        "all_of": [
+          {
+            "metric": "clear_sf",
+            "op": ">=",
+            "value": 120
+          },
+          {
+            "any_of": [
+              {
+                "metric": "queen_fits",
+                "op": "==",
+                "value": true
+              },
+              {
+                "metric": "two_singles_fits",
+                "op": "==",
+                "value": true
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "assumptions": [],
+    "conversion_notes": [],
+    "compile_latency_s": 16.996,
+    "compile_evidence_gate": true
+  },
+  {
+    "rule_id": "BR-02",
+    "rule_text": "Maximum building height must be at most 75 feet.",
+    "compile_status": "checked",
+    "specs": [
+      {
+        "applies_to": "building",
+        "metric": "max_height_ft",
+        "op": "<=",
+        "value": 75
+      }
+    ],
+    "assumptions": [],
+    "conversion_notes": [],
+    "compile_latency_s": 2.384,
+    "compile_evidence_gate": true
+  },
+  {
+    "rule_id": "BR-03",
+    "rule_text": "Every building must have a trash room of at least 100 square feet.",
+    "compile_status": "checked",
+    "specs": [
+      {
+        "applies_to": "building",
+        "metric": "min_trash_sf",
+        "op": ">=",
+        "value": 100
+      }
+    ],
+    "assumptions": [],
+    "conversion_notes": [],
+    "compile_latency_s": 2.455,
+    "compile_evidence_gate": true
+  },
+  {
+    "rule_id": "BR-04",
+    "rule_text": "Every building must have a mail and package area of at least 100 square feet.",
+    "compile_status": "checked",
+    "specs": [
+      {
+        "applies_to": "building",
+        "metric": "min_mail_sf",
+        "op": ">=",
+        "value": 100
+      }
+    ],
+    "assumptions": [],
+    "conversion_notes": [],
+    "compile_latency_s": 2.412,
+    "compile_evidence_gate": true
+  },
+  {
+    "rule_id": "BR-05",
+    "rule_text": "Every building must have a laundry room of at least 100 square feet.",
+    "compile_status": "checked",
+    "specs": [
+      {
+        "applies_to": "building",
+        "metric": "min_laundry_sf",
+        "op": ">=",
+        "value": 100
+      }
+    ],
+    "assumptions": [],
+    "conversion_notes": [],
+    "compile_latency_s": 2.446,
+    "compile_evidence_gate": true
+  },
+  {
+    "rule_id": "BR-06",
+    "rule_text": "Educational space must be at least 5000 square feet.",
+    "compile_status": "checked",
+    "specs": [
+      {
+        "applies_to": "building",
+        "metric": "education_sf",
+        "op": ">=",
+        "value": 5000
+      }
+    ],
+    "assumptions": [],
+    "conversion_notes": [],
+    "compile_latency_s": 2.411,
+    "compile_evidence_gate": true
+  },
+  {
+    "rule_id": "BR-07",
+    "rule_text": "Open and outdoor space must be at least 15 percent of net floor area.",
+    "compile_status": "checked",
+    "specs": [
+      {
+        "applies_to": "building",
+        "metric": "open_space_pct",
+        "op": ">=",
+        "value": 15
+      }
+    ],
+    "assumptions": [],
+    "conversion_notes": [],
+    "compile_latency_s": 2.378,
+    "compile_evidence_gate": true
+  },
+  {
+    "rule_id": "BR-08",
+    "rule_text": "Provide at least 46 total housing units when Parcel D's 6 replacement units are included.",
+    "compile_status": "checked",
+    "specs": [
+      {
+        "applies_to": "building",
+        "metric": "total_units",
+        "op": ">=",
+        "value": 46
+      }
+    ],
+    "assumptions": [
+      "Assuming the 6 replacement units on Parcel D are already counted in the building's total_units field, so the check is simply total_units >= 46."
+    ],
+    "conversion_notes": [],
+    "compile_latency_s": 4.112,
+    "compile_evidence_gate": true
+  },
+  {
+    "rule_id": "BR-09",
+    "rule_text": "Provide at least 8 affordable 2+ bedroom units for Blind Children's Center families.",
+    "compile_status": "checked",
+    "specs": [
+      {
+        "applies_to": "building",
+        "metric": "bcc_2plus_br_units",
+        "op": ">=",
+        "value": 8
+      }
+    ],
+    "assumptions": [
+      "Interpreting 'affordable 2+ bedroom units for Blind Children's Center families' as the building-level count of 2+ bedroom units designated for BCC (bcc_2plus_br_units)."
+    ],
+    "conversion_notes": [],
+    "compile_latency_s": 5.695,
+    "compile_evidence_gate": true
+  },
+  {
+    "rule_id": "BR-10",
+    "rule_text": "Provide at least 2 amenity spaces.",
+    "compile_status": "checked",
+    "specs": [
+      {
+        "applies_to": "building",
+        "metric": "amenity_count",
+        "op": ">=",
+        "value": 2
+      }
+    ],
+    "assumptions": [],
+    "conversion_notes": [],
+    "compile_latency_s": 2.37,
+    "compile_evidence_gate": true
+  },
+  {
+    "rule_id": "BR-11",
+    "rule_text": "Each building must have at most 2 elevators.",
+    "compile_status": "checked",
+    "specs": [
+      {
+        "applies_to": "building",
+        "metric": "max_elevators_per_building",
+        "op": "<=",
+        "value": 2
+      }
+    ],
+    "assumptions": [],
+    "conversion_notes": [],
+    "compile_latency_s": 2.488,
+    "compile_evidence_gate": true
+  },
+  {
+    "rule_id": "BR-12",
+    "rule_text": "Each building must have at least 2 egress stair routes.",
+    "compile_status": "checked",
+    "specs": [
+      {
+        "applies_to": "building",
+        "metric": "min_egress_routes_per_building",
+        "op": ">=",
+        "value": 2
+      }
+    ],
+    "assumptions": [],
+    "conversion_notes": [],
+    "compile_latency_s": 2.496,
+    "compile_evidence_gate": true
+  }
+]

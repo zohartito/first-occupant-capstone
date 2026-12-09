@@ -1,0 +1,10 @@
+# Track generated architectural plan & harness PNGs inside slice-b so fresh worktrees/clones pass verify_all.py
+!*.png
+# Keep scratch Rhino copies, archives, and caches strictly untracked
+tmp/
+*.3dm
+*.zip
+__pycache__/
+*.pyc
+*.lock
+.DS_Store

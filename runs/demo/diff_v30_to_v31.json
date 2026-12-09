@@ -1,0 +1,24 @@
+{
+  "from_version": "v30",
+  "from_resolved_version": "v30",
+  "to_version": "v31",
+  "to_resolved_version": "v31",
+  "comparable": true,
+  "fixed_count": 1,
+  "new_count": 0,
+  "unchanged_count": 0,
+  "fixed_ids": [
+    "A1-L6-01-3B:MICRO BEDROOM"
+  ],
+  "new_ids": [],
+  "unchanged_ids": [],
+  "fixed_details": [
+    {
+      "id": "A1-L6-01-3B:MICRO BEDROOM",
+      "old_value": 110.7,
+      "unit": "ft2"
+    }
+  ],
+  "new_details": [],
+  "unchanged_details": []
+}

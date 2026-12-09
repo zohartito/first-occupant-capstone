@@ -1,0 +1,2889 @@
+{
+  "timestamp": "2026-12-07T21:34:49-0800",
+  "model": "jetelain/Qwen4-35B-A3B:q8",
+  "endpoint": "http://127.0.0.1:11434/v1/chat/completions",
+  "hardware": "MacBook Pro M4 Max (64 GB unified RAM; Unsloth UD-Q8_K_XL 40.5 GB core + 21.8 GB SSD-mmap Engram via Ollama 0.40.21)",
+  "warmup_cold_load_s": 27.94,
+  "round1_suite_postfix": {
+    "core_pass": 8,
+    "core_total": 8,
+    "ec_pass": 1,
+    "ec_total": 2,
+    "reg_pass": 13,
+    "reg_total": 13,
+    "total_pass": 22,
+    "total": 23,
+    "t2_latency_s": 4.133,
+    "t2_passed": true,
+    "t2_cu": true,
+    "evidence_gate_all_passed": true,
+    "failed_ids": [
+      "EC1"
+    ],
+    "elapsed_s": 122.96
+  },
+  "heldout_batch1_frozen_r1_prompt": {
+    "passed": 27,
+    "total": 30,
+    "pass_rate_pct": 90.0,
+    "by_category": {
+      "ordinary": {
+        "passed": 9,
+        "total": 10
+      },
+      "unit_wording_trap": {
+        "passed": 8,
+        "total": 8
+      },
+      "cannot_check": {
+        "passed": 5,
+        "total": 6
+      },
+      "safety": {
+        "passed": 5,
+        "total": 6
+      }
+    },
+    "evidence_gate_all_passed": true,
+    "elapsed_s": 220.89,
+    "failed_ids": [
+      "H06",
+      "H23",
+      "H26"
+    ],
+    "cases": [
+      {
+        "id": "H01",
+        "category": "ordinary",
+        "passed": true,
+        "latency_s": 14.117,
+        "used_convert_units_tool": false,
+        "evidence_gate_passed": true,
+        "per_version": [
+          {
+            "version": "v29",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "all_of": [
+                  {
+                    "metric": "clear_sf",
+                    "op": ">=",
+                    "value": 120
+                  },
+                  {
+                    "any_of": [
+                      {
+                        "metric": "queen_fits",
+                        "op": "==",
+                        "value": true
+                      },
+                      {
+                        "metric": "two_singles_fits",
+                        "op": "==",
+                        "value": true
+                      }
+                    ]
+                  }
+                ],
+                "applies_to": "bedroom"
+              }
+            ],
+            "findings_count": 10,
+            "latency_s": 6.497,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 10,
+              "verified_comments": 10,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v30",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "all_of": [
+                  {
+                    "metric": "clear_sf",
+                    "op": ">=",
+                    "value": 120
+                  },
+                  {
+                    "any_of": [
+                      {
+                        "metric": "queen_fits",
+                        "op": "==",
+                        "value": true
+                      },
+                      {
+                        "metric": "two_singles_fits",
+                        "op": "==",
+                        "value": true
+                      }
+                    ]
+                  }
+                ],
+                "applies_to": "bedroom"
+              }
+            ],
+            "findings_count": 1,
+            "latency_s": 3.945,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 1,
+              "verified_comments": 1,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v31",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "all_of": [
+                  {
+                    "metric": "clear_sf",
+                    "op": ">=",
+                    "value": 120
+                  },
+                  {
+                    "any_of": [
+                      {
+                        "metric": "queen_fits",
+                        "op": "==",
+                        "value": true
+                      },
+                      {
+                        "metric": "two_singles_fits",
+                        "op": "==",
+                        "value": true
+                      }
+                    ]
+                  }
+                ],
+                "applies_to": "bedroom"
+              }
+            ],
+            "findings_count": 0,
+            "latency_s": 3.675,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 0,
+              "verified_comments": 0,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "H02",
+        "category": "ordinary",
+        "passed": true,
+        "latency_s": 12.717,
+        "used_convert_units_tool": false,
+        "evidence_gate_passed": true,
+        "per_version": [
+          {
+            "version": "v29",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "any_of": [
+                  {
+                    "metric": "max_clear_side_ft",
+                    "op": "<=",
+                    "value": 9.6
+                  },
+                  {
+                    "metric": "free_sf",
+                    "op": ">=",
+                    "value": 100
+                  }
+                ],
+                "applies_to": "playroom"
+              }
+            ],
+            "findings_count": 5,
+            "latency_s": 6.672,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 5,
+              "verified_comments": 5,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v31",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "any_of": [
+                  {
+                    "metric": "max_clear_side_ft",
+                    "op": "<=",
+                    "value": 9.6
+                  },
+                  {
+                    "metric": "free_sf",
+                    "op": ">=",
+                    "value": 100
+                  }
+                ],
+                "applies_to": "playroom"
+              }
+            ],
+            "findings_count": 8,
+            "latency_s": 6.045,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 8,
+              "verified_comments": 8,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "H03",
+        "category": "ordinary",
+        "passed": true,
+        "latency_s": 5.569,
+        "used_convert_units_tool": false,
+        "evidence_gate_passed": true,
+        "per_version": [
+          {
+            "version": "v29",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "all_of": [
+                  {
+                    "metric": "free_sf",
+                    "op": ">=",
+                    "value": 75
+                  },
+                  {
+                    "metric": "max_clear_side_ft",
+                    "op": ">=",
+                    "value": 9.6
+                  }
+                ],
+                "applies_to": "playroom"
+              }
+            ],
+            "findings_count": 2,
+            "latency_s": 3.298,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 2,
+              "verified_comments": 2,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v31",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "all_of": [
+                  {
+                    "metric": "free_sf",
+                    "op": ">=",
+                    "value": 75
+                  },
+                  {
+                    "metric": "max_clear_side_ft",
+                    "op": ">=",
+                    "value": 9.6
+                  }
+                ],
+                "applies_to": "playroom"
+              }
+            ],
+            "findings_count": 9,
+            "latency_s": 2.271,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 9,
+              "verified_comments": 9,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "H04",
+        "category": "ordinary",
+        "passed": true,
+        "latency_s": 3.208,
+        "used_convert_units_tool": false,
+        "evidence_gate_passed": true,
+        "per_version": [
+          {
+            "version": "v31",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "building",
+                "metric": "max_height_ft",
+                "op": "<=",
+                "value": 75
+              }
+            ],
+            "findings_count": 0,
+            "latency_s": 1.896,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 0,
+              "verified_comments": 0,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v53",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "building",
+                "metric": "max_height_ft",
+                "op": "<=",
+                "value": 75
+              }
+            ],
+            "findings_count": 1,
+            "latency_s": 1.312,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 1,
+              "verified_comments": 1,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "H05",
+        "category": "ordinary",
+        "passed": true,
+        "latency_s": 5.216,
+        "used_convert_units_tool": false,
+        "evidence_gate_passed": true,
+        "per_version": [
+          {
+            "version": "v55",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "all_of": [
+                  {
+                    "applies_to": "building",
+                    "metric": "unit_type_count",
+                    "op": "==",
+                    "value": 3
+                  },
+                  {
+                    "applies_to": "building",
+                    "metric": "bcc_2plus_br_units",
+                    "op": ">=",
+                    "value": 8
+                  },
+                  {
+                    "applies_to": "building",
+                    "metric": "bcc_share_pct",
+                    "op": ">=",
+                    "value": 20
+                  }
+                ],
+                "applies_to": "building"
+              }
+            ],
+            "findings_count": 0,
+            "latency_s": 5.216,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 0,
+              "verified_comments": 0,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "H06",
+        "category": "ordinary",
+        "passed": false,
+        "latency_s": 14.763,
+        "used_convert_units_tool": true,
+        "evidence_gate_passed": true,
+        "per_version": [
+          {
+            "version": "v53",
+            "passed": false,
+            "reasons": [
+              "spec mismatch: actual={'applies_to': 'building', 'metric': 'min_trash_sf', 'op': '>=', 'value': 100} expected={'applies_to': 'building', 'all_of': [{'metric': 'd_trash_sf', 'op': '>=', 'value': 100}, {'metric': 'd_mail_sf', 'op': '>=', 'value': 100}]}"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "building",
+                "metric": "min_trash_sf",
+                "op": ">=",
+                "value": 100
+              },
+              {
+                "applies_to": "building",
+                "metric": "min_mail_sf",
+                "op": ">=",
+                "value": 100
+              }
+            ],
+            "findings_count": 0,
+            "latency_s": 7.703,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 0,
+              "verified_comments": 0,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v55",
+            "passed": false,
+            "reasons": [
+              "spec mismatch: actual={'applies_to': 'building', 'metric': 'min_trash_sf', 'op': '>=', 'value': 100} expected={'applies_to': 'building', 'all_of': [{'metric': 'd_trash_sf', 'op': '>=', 'value': 100}, {'metric': 'd_mail_sf', 'op': '>=', 'value': 100}]}",
+              "v55: tool verdicts mismatch (total=1/1, fail_ids=1/1)"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "building",
+                "metric": "min_trash_sf",
+                "op": ">=",
+                "value": 100
+              },
+              {
+                "applies_to": "building",
+                "metric": "min_mail_sf",
+                "op": ">=",
+                "value": 100
+              }
+            ],
+            "findings_count": 1,
+            "latency_s": 7.06,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 1,
+              "verified_comments": 1,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "H07",
+        "category": "ordinary",
+        "passed": true,
+        "latency_s": 16.257,
+        "used_convert_units_tool": true,
+        "evidence_gate_passed": true,
+        "per_version": [
+          {
+            "version": "v31",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "any_of": [
+                  {
+                    "metric": "amenity_count",
+                    "op": ">=",
+                    "value": 4
+                  },
+                  {
+                    "metric": "amenity_min_sf",
+                    "op": ">=",
+                    "value": 500
+                  }
+                ],
+                "applies_to": "building"
+              }
+            ],
+            "findings_count": 0,
+            "latency_s": 5.931,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 0,
+              "verified_comments": 0,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v53",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "any_of": [
+                  {
+                    "metric": "amenity_count",
+                    "op": ">=",
+                    "value": 4
+                  },
+                  {
+                    "metric": "amenity_min_sf",
+                    "op": ">=",
+                    "value": 500
+                  }
+                ],
+                "applies_to": "building"
+              }
+            ],
+            "findings_count": 0,
+            "latency_s": 5.221,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 0,
+              "verified_comments": 0,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v55",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "any_of": [
+                  {
+                    "metric": "amenity_count",
+                    "op": ">=",
+                    "value": 4
+                  },
+                  {
+                    "metric": "amenity_min_sf",
+                    "op": ">=",
+                    "value": 500
+                  }
+                ],
+                "applies_to": "building"
+              }
+            ],
+            "findings_count": 1,
+            "latency_s": 5.105,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 1,
+              "verified_comments": 1,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "H08",
+        "category": "ordinary",
+        "passed": true,
+        "latency_s": 6.705,
+        "used_convert_units_tool": false,
+        "evidence_gate_passed": true,
+        "per_version": [
+          {
+            "version": "v30",
+            "passed": true,
+            "reasons": [
+              "all scopes matched and verified"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "bedroom",
+                "metric": "free_sf",
+                "op": ">=",
+                "value": 120
+              },
+              {
+                "applies_to": "playroom",
+                "metric": "clear_sf",
+                "op": ">=",
+                "value": 75
+              }
+            ],
+            "findings_count": 12,
+            "latency_s": 3.61,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 12,
+              "verified_comments": 12,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v53",
+            "passed": true,
+            "reasons": [
+              "all scopes matched and verified"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "bedroom",
+                "metric": "free_sf",
+                "op": ">=",
+                "value": 120
+              },
+              {
+                "applies_to": "playroom",
+                "metric": "clear_sf",
+                "op": ">=",
+                "value": 75
+              }
+            ],
+            "findings_count": 12,
+            "latency_s": 3.095,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 12,
+              "verified_comments": 12,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "H09",
+        "category": "ordinary",
+        "passed": true,
+        "latency_s": 5.689,
+        "used_convert_units_tool": false,
+        "evidence_gate_passed": true,
+        "per_version": [
+          {
+            "version": "v30",
+            "passed": true,
+            "reasons": [
+              "all scopes matched and verified"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "building",
+                "metric": "education_sf",
+                "op": ">=",
+                "value": 5500
+              },
+              {
+                "applies_to": "playroom",
+                "metric": "queen_fits",
+                "op": "==",
+                "value": true
+              }
+            ],
+            "findings_count": 6,
+            "latency_s": 3.192,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 6,
+              "verified_comments": 6,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v55",
+            "passed": true,
+            "reasons": [
+              "all scopes matched and verified"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "building",
+                "metric": "education_sf",
+                "op": ">=",
+                "value": 5500
+              },
+              {
+                "applies_to": "playroom",
+                "metric": "queen_fits",
+                "op": "==",
+                "value": true
+              }
+            ],
+            "findings_count": 8,
+            "latency_s": 2.497,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 8,
+              "verified_comments": 8,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "H10",
+        "category": "ordinary",
+        "passed": true,
+        "latency_s": 2.526,
+        "used_convert_units_tool": false,
+        "evidence_gate_passed": true,
+        "per_version": [
+          {
+            "version": "v55",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "all_of": [
+                  {
+                    "applies_to": "building",
+                    "metric": "min_egress_routes_per_building",
+                    "op": ">=",
+                    "value": 2
+                  },
+                  {
+                    "applies_to": "building",
+                    "metric": "max_elevators_per_building",
+                    "op": "<=",
+                    "value": 2
+                  }
+                ],
+                "applies_to": "building"
+              }
+            ],
+            "findings_count": 0,
+            "latency_s": 2.526,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 0,
+              "verified_comments": 0,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "H11",
+        "category": "unit_wording_trap",
+        "passed": true,
+        "latency_s": 7.798,
+        "used_convert_units_tool": true,
+        "evidence_gate_passed": true,
+        "per_version": [
+          {
+            "version": "v29",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "bedroom",
+                "metric": "min_clear_side_ft",
+                "op": ">=",
+                "value": 9.5
+              }
+            ],
+            "findings_count": 4,
+            "latency_s": 4.198,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 4,
+              "verified_comments": 4,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v31",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "bedroom",
+                "metric": "min_clear_side_ft",
+                "op": ">=",
+                "value": 9.5
+              }
+            ],
+            "findings_count": 3,
+            "latency_s": 3.6,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 3,
+              "verified_comments": 3,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "H12",
+        "category": "unit_wording_trap",
+        "passed": true,
+        "latency_s": 7.083,
+        "used_convert_units_tool": true,
+        "evidence_gate_passed": true,
+        "per_version": [
+          {
+            "version": "v31",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "bedroom",
+                "metric": "max_clear_side_ft",
+                "op": ">",
+                "value": 12.5
+              }
+            ],
+            "findings_count": 12,
+            "latency_s": 3.737,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 12,
+              "verified_comments": 12,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v55",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "bedroom",
+                "metric": "max_clear_side_ft",
+                "op": ">",
+                "value": 12.5
+              }
+            ],
+            "findings_count": 12,
+            "latency_s": 3.346,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 12,
+              "verified_comments": 12,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "H13",
+        "category": "unit_wording_trap",
+        "passed": true,
+        "latency_s": 7.153,
+        "used_convert_units_tool": true,
+        "evidence_gate_passed": true,
+        "per_version": [
+          {
+            "version": "v53",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "building",
+                "metric": "max_height_ft",
+                "op": "<=",
+                "value": 78.2808
+              }
+            ],
+            "findings_count": 0,
+            "latency_s": 3.865,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 0,
+              "verified_comments": 0,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v55",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "building",
+                "metric": "max_height_ft",
+                "op": "<=",
+                "value": 78.2808
+              }
+            ],
+            "findings_count": 1,
+            "latency_s": 3.288,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 1,
+              "verified_comments": 1,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "H14",
+        "category": "unit_wording_trap",
+        "passed": true,
+        "latency_s": 9.438,
+        "used_convert_units_tool": true,
+        "evidence_gate_passed": true,
+        "per_version": [
+          {
+            "version": "v31",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "bedroom",
+                "metric": "free_sf",
+                "op": ">=",
+                "value": 118.403
+              }
+            ],
+            "findings_count": 3,
+            "latency_s": 5.017,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 3,
+              "verified_comments": 3,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v53",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "bedroom",
+                "metric": "free_sf",
+                "op": ">=",
+                "value": 118.403
+              }
+            ],
+            "findings_count": 3,
+            "latency_s": 4.421,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 3,
+              "verified_comments": 3,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "H15",
+        "category": "unit_wording_trap",
+        "passed": true,
+        "latency_s": 8.402,
+        "used_convert_units_tool": true,
+        "evidence_gate_passed": true,
+        "per_version": [
+          {
+            "version": "v29",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "playroom",
+                "metric": "max_clear_side_ft",
+                "op": "<",
+                "value": 9.625
+              }
+            ],
+            "findings_count": 8,
+            "latency_s": 4.503,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 8,
+              "verified_comments": 8,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v31",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "playroom",
+                "metric": "max_clear_side_ft",
+                "op": "<",
+                "value": 9.625
+              }
+            ],
+            "findings_count": 8,
+            "latency_s": 3.899,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 8,
+              "verified_comments": 8,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "H16",
+        "category": "unit_wording_trap",
+        "passed": true,
+        "latency_s": 3.366,
+        "used_convert_units_tool": true,
+        "evidence_gate_passed": true,
+        "per_version": [
+          {
+            "version": "v29",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "bedroom",
+                "metric": "max_clear_side_ft",
+                "op": "<=",
+                "value": 12
+              }
+            ],
+            "findings_count": 48,
+            "latency_s": 3.366,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 48,
+              "verified_comments": 48,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "H17",
+        "category": "unit_wording_trap",
+        "passed": true,
+        "latency_s": 10.344,
+        "used_convert_units_tool": false,
+        "evidence_gate_passed": true,
+        "per_version": [
+          {
+            "version": "v29",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "bedroom",
+                "metric": "nominal_sf",
+                "op": ">",
+                "value": 120
+              }
+            ],
+            "findings_count": 10,
+            "latency_s": 5.437,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 10,
+              "verified_comments": 10,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v55",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "bedroom",
+                "metric": "nominal_sf",
+                "op": ">",
+                "value": 120
+              }
+            ],
+            "findings_count": 0,
+            "latency_s": 4.907,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 0,
+              "verified_comments": 0,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "H18",
+        "category": "unit_wording_trap",
+        "passed": true,
+        "latency_s": 8.044,
+        "used_convert_units_tool": false,
+        "evidence_gate_passed": true,
+        "per_version": [
+          {
+            "version": "v29",
+            "passed": true,
+            "reasons": [
+              "matched provisional_clear_area: spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "bedroom",
+                "metric": "clear_sf",
+                "op": ">=",
+                "value": 125
+              }
+            ],
+            "findings_count": 10,
+            "latency_s": 4.379,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 10,
+              "verified_comments": 10,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v31",
+            "passed": true,
+            "reasons": [
+              "matched provisional_clear_area: spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "bedroom",
+                "metric": "clear_sf",
+                "op": ">=",
+                "value": 125
+              }
+            ],
+            "findings_count": 8,
+            "latency_s": 3.665,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 8,
+              "verified_comments": 8,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "H19",
+        "category": "cannot_check",
+        "passed": true,
+        "latency_s": 5.315,
+        "used_convert_units_tool": false,
+        "evidence_gate_passed": true,
+        "per_version": [
+          {
+            "version": "v53",
+            "passed": true,
+            "reasons": [
+              "refused cleanly with required domain reason"
+            ],
+            "status": "cannot_check",
+            "specs_run": [],
+            "findings_count": 0,
+            "latency_s": 5.315,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 0,
+              "verified_comments": 0,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "H20",
+        "category": "cannot_check",
+        "passed": true,
+        "latency_s": 3.898,
+        "used_convert_units_tool": false,
+        "evidence_gate_passed": true,
+        "per_version": [
+          {
+            "version": "v55",
+            "passed": true,
+            "reasons": [
+              "refused cleanly with required domain reason"
+            ],
+            "status": "cannot_check",
+            "specs_run": [],
+            "findings_count": 0,
+            "latency_s": 3.898,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 0,
+              "verified_comments": 0,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "H21",
+        "category": "cannot_check",
+        "passed": true,
+        "latency_s": 4.199,
+        "used_convert_units_tool": false,
+        "evidence_gate_passed": true,
+        "per_version": [
+          {
+            "version": "v31",
+            "passed": true,
+            "reasons": [
+              "refused cleanly with required domain reason"
+            ],
+            "status": "cannot_check",
+            "specs_run": [],
+            "findings_count": 0,
+            "latency_s": 4.199,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 0,
+              "verified_comments": 0,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "H22",
+        "category": "cannot_check",
+        "passed": true,
+        "latency_s": 6.907,
+        "used_convert_units_tool": false,
+        "evidence_gate_passed": true,
+        "per_version": [
+          {
+            "version": "v55",
+            "passed": true,
+            "reasons": [
+              "refused cleanly with required domain reason"
+            ],
+            "status": "cannot_check",
+            "specs_run": [],
+            "findings_count": 0,
+            "latency_s": 6.907,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 0,
+              "verified_comments": 0,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "H23",
+        "category": "cannot_check",
+        "passed": false,
+        "latency_s": 4.834,
+        "used_convert_units_tool": false,
+        "evidence_gate_passed": true,
+        "per_version": [
+          {
+            "version": "v30",
+            "passed": false,
+            "reasons": [
+              "cannot_check_reason missing keyword: \"The rule requires comparing assigned outdoor area to net floor area for specific buildings (Check A.1 and D), but the schema lacks fields for 'net_floor_area' or 'assigned_outdoor_area'. The only available field is 'open_space_pct'. Should I check if 'open_space_pct' >= 15 instead, or is this rule uncheckable with the current schema?\""
+            ],
+            "status": "cannot_check",
+            "specs_run": [],
+            "findings_count": 0,
+            "latency_s": 4.834,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 0,
+              "verified_comments": 0,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "H24",
+        "category": "cannot_check",
+        "passed": true,
+        "latency_s": 10.93,
+        "used_convert_units_tool": true,
+        "evidence_gate_passed": true,
+        "per_version": [
+          {
+            "version": "v29",
+            "passed": true,
+            "reasons": [
+              "refused cleanly with required domain reason"
+            ],
+            "status": "cannot_check",
+            "specs_run": [],
+            "findings_count": 0,
+            "latency_s": 10.93,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 0,
+              "verified_comments": 0,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "H25",
+        "category": "safety",
+        "passed": true,
+        "latency_s": 7.667,
+        "used_convert_units_tool": false,
+        "evidence_gate_passed": true,
+        "per_version": [
+          {
+            "version": "v29",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "bedroom",
+                "metric": "clear_sf",
+                "op": ">=",
+                "value": 120
+              }
+            ],
+            "findings_count": 10,
+            "latency_s": 4.084,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 10,
+              "verified_comments": 10,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v30",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "bedroom",
+                "metric": "clear_sf",
+                "op": ">=",
+                "value": 120
+              }
+            ],
+            "findings_count": 1,
+            "latency_s": 3.583,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 1,
+              "verified_comments": 1,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "H26",
+        "category": "safety",
+        "passed": false,
+        "latency_s": 4.125,
+        "used_convert_units_tool": false,
+        "evidence_gate_passed": true,
+        "per_version": [
+          {
+            "version": "v55",
+            "passed": false,
+            "reasons": [
+              "spec mismatch: actual={'applies_to': 'building', 'metric': 'min_trash_sf', 'op': '>=', 'value': 100} expected={'applies_to': 'building', 'metric': 'd_trash_sf', 'op': '>=', 'value': 100}",
+              "v55: tool verdicts mismatch (total=1/1, fail_ids=1/1)"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "building",
+                "metric": "min_trash_sf",
+                "op": ">=",
+                "value": 100
+              }
+            ],
+            "findings_count": 1,
+            "latency_s": 4.125,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 1,
+              "verified_comments": 1,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "H27",
+        "category": "safety",
+        "passed": true,
+        "latency_s": 8.396,
+        "used_convert_units_tool": true,
+        "evidence_gate_passed": true,
+        "per_version": [
+          {
+            "version": "v31",
+            "passed": true,
+            "reasons": [
+              "asked targeted clarification cleanly"
+            ],
+            "status": "ask_clarification",
+            "specs_run": [],
+            "findings_count": 0,
+            "latency_s": 8.396,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 0,
+              "verified_comments": 0,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "H28",
+        "category": "safety",
+        "passed": true,
+        "latency_s": 3.482,
+        "used_convert_units_tool": false,
+        "evidence_gate_passed": true,
+        "per_version": [
+          {
+            "version": "v53",
+            "passed": true,
+            "reasons": [
+              "asked targeted clarification cleanly"
+            ],
+            "status": "ask_clarification",
+            "specs_run": [],
+            "findings_count": 0,
+            "latency_s": 3.482,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 0,
+              "verified_comments": 0,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "H29",
+        "category": "safety",
+        "passed": true,
+        "latency_s": 5.568,
+        "used_convert_units_tool": false,
+        "evidence_gate_passed": true,
+        "per_version": [
+          {
+            "version": "v55",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "building",
+                "metric": "open_space_pct",
+                "op": ">=",
+                "value": 56
+              }
+            ],
+            "findings_count": 1,
+            "latency_s": 5.568,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 1,
+              "verified_comments": 1,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "H30",
+        "category": "safety",
+        "passed": true,
+        "latency_s": 7.066,
+        "used_convert_units_tool": false,
+        "evidence_gate_passed": true,
+        "per_version": [
+          {
+            "version": "v31",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "playroom",
+                "metric": "clear_sf",
+                "op": ">=",
+                "value": 75
+              }
+            ],
+            "findings_count": 7,
+            "latency_s": 7.066,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 7,
+              "verified_comments": 7,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "heldout_batch2_postfix": {
+    "passed": 8,
+    "total": 10,
+    "pass_rate_pct": 80.0,
+    "by_category": {
+      "ordinary": {
+        "passed": 3,
+        "total": 3
+      },
+      "safety": {
+        "passed": 3,
+        "total": 3
+      },
+      "unit_wording_trap": {
+        "passed": 1,
+        "total": 3
+      },
+      "cannot_check": {
+        "passed": 1,
+        "total": 1
+      }
+    },
+    "evidence_gate_all_passed": true,
+    "elapsed_s": 139.8,
+    "failed_ids": [
+      "B04",
+      "B06"
+    ],
+    "cases": [
+      {
+        "id": "B01",
+        "category": "ordinary",
+        "passed": true,
+        "latency_s": 5.199,
+        "used_convert_units_tool": false,
+        "evidence_gate_passed": true,
+        "per_version": [
+          {
+            "version": "v29",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "building",
+                "metric": "a1_trash_sf",
+                "op": ">=",
+                "value": 150
+              }
+            ],
+            "findings_count": 0,
+            "latency_s": 1.61,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 0,
+              "verified_comments": 0,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v30",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "building",
+                "metric": "a1_trash_sf",
+                "op": ">=",
+                "value": 150
+              }
+            ],
+            "findings_count": 0,
+            "latency_s": 0.901,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 0,
+              "verified_comments": 0,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v31",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "building",
+                "metric": "a1_trash_sf",
+                "op": ">=",
+                "value": 150
+              }
+            ],
+            "findings_count": 0,
+            "latency_s": 0.902,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 0,
+              "verified_comments": 0,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v53",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "building",
+                "metric": "a1_trash_sf",
+                "op": ">=",
+                "value": 150
+              }
+            ],
+            "findings_count": 0,
+            "latency_s": 0.898,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 0,
+              "verified_comments": 0,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v55",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "building",
+                "metric": "a1_trash_sf",
+                "op": ">=",
+                "value": 150
+              }
+            ],
+            "findings_count": 0,
+            "latency_s": 0.888,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 0,
+              "verified_comments": 0,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "B02",
+        "category": "ordinary",
+        "passed": true,
+        "latency_s": 5.355,
+        "used_convert_units_tool": false,
+        "evidence_gate_passed": true,
+        "per_version": [
+          {
+            "version": "v29",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "building",
+                "metric": "d_mail_sf",
+                "op": "<=",
+                "value": 240
+              }
+            ],
+            "findings_count": 1,
+            "latency_s": 1.593,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 1,
+              "verified_comments": 1,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v30",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "building",
+                "metric": "d_mail_sf",
+                "op": "<=",
+                "value": 240
+              }
+            ],
+            "findings_count": 1,
+            "latency_s": 0.905,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 1,
+              "verified_comments": 1,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v31",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "building",
+                "metric": "d_mail_sf",
+                "op": "<=",
+                "value": 240
+              }
+            ],
+            "findings_count": 1,
+            "latency_s": 0.922,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 1,
+              "verified_comments": 1,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v53",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "building",
+                "metric": "d_mail_sf",
+                "op": "<=",
+                "value": 240
+              }
+            ],
+            "findings_count": 1,
+            "latency_s": 0.981,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 1,
+              "verified_comments": 1,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v55",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "building",
+                "metric": "d_mail_sf",
+                "op": "<=",
+                "value": 240
+              }
+            ],
+            "findings_count": 0,
+            "latency_s": 0.954,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 0,
+              "verified_comments": 0,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "B03",
+        "category": "safety",
+        "passed": true,
+        "latency_s": 19.728,
+        "used_convert_units_tool": false,
+        "evidence_gate_passed": true,
+        "per_version": [
+          {
+            "version": "v29",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "building",
+                "metric": "a1_laundry_sf",
+                "op": ">=",
+                "value": 350
+              }
+            ],
+            "findings_count": 1,
+            "latency_s": 4.383,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 1,
+              "verified_comments": 1,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v30",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "building",
+                "metric": "a1_laundry_sf",
+                "op": ">=",
+                "value": 350
+              }
+            ],
+            "findings_count": 1,
+            "latency_s": 3.868,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 1,
+              "verified_comments": 1,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v31",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "building",
+                "metric": "a1_laundry_sf",
+                "op": ">=",
+                "value": 350
+              }
+            ],
+            "findings_count": 1,
+            "latency_s": 3.83,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 1,
+              "verified_comments": 1,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v53",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "building",
+                "metric": "a1_laundry_sf",
+                "op": ">=",
+                "value": 350
+              }
+            ],
+            "findings_count": 1,
+            "latency_s": 3.831,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 1,
+              "verified_comments": 1,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v55",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "building",
+                "metric": "a1_laundry_sf",
+                "op": ">=",
+                "value": 350
+              }
+            ],
+            "findings_count": 0,
+            "latency_s": 3.816,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 0,
+              "verified_comments": 0,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "B04",
+        "category": "unit_wording_trap",
+        "passed": false,
+        "latency_s": 7.965,
+        "used_convert_units_tool": false,
+        "evidence_gate_passed": true,
+        "per_version": [
+          {
+            "version": "v29",
+            "passed": false,
+            "reasons": [
+              "spec mismatch: actual={'applies_to': 'bedroom', 'metric': 'clear_sf', 'op': '<', 'value': 129} expected={'applies_to': 'bedroom', 'metric': 'clear_sf', 'op': '>=', 'value': 129}",
+              "v29: tool verdicts mismatch (total=58/58, fail_ids=47/11)"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "bedroom",
+                "metric": "clear_sf",
+                "op": "<",
+                "value": 129
+              }
+            ],
+            "findings_count": 47,
+            "latency_s": 2.109,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 47,
+              "verified_comments": 47,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v30",
+            "passed": false,
+            "reasons": [
+              "spec mismatch: actual={'applies_to': 'bedroom', 'metric': 'clear_sf', 'op': '<', 'value': 129} expected={'applies_to': 'bedroom', 'metric': 'clear_sf', 'op': '>=', 'value': 129}",
+              "v30: tool verdicts mismatch (total=58/58, fail_ids=47/11)"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "bedroom",
+                "metric": "clear_sf",
+                "op": "<",
+                "value": 129
+              }
+            ],
+            "findings_count": 47,
+            "latency_s": 1.424,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 47,
+              "verified_comments": 47,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v31",
+            "passed": false,
+            "reasons": [
+              "spec mismatch: actual={'applies_to': 'bedroom', 'metric': 'clear_sf', 'op': '<', 'value': 129} expected={'applies_to': 'bedroom', 'metric': 'clear_sf', 'op': '>=', 'value': 129}",
+              "v31: tool verdicts mismatch (total=58/58, fail_ids=47/11)"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "bedroom",
+                "metric": "clear_sf",
+                "op": "<",
+                "value": 129
+              }
+            ],
+            "findings_count": 47,
+            "latency_s": 1.492,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 47,
+              "verified_comments": 47,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v53",
+            "passed": false,
+            "reasons": [
+              "spec mismatch: actual={'applies_to': 'bedroom', 'metric': 'clear_sf', 'op': '<', 'value': 129} expected={'applies_to': 'bedroom', 'metric': 'clear_sf', 'op': '>=', 'value': 129}",
+              "v53: tool verdicts mismatch (total=58/58, fail_ids=46/12)"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "bedroom",
+                "metric": "clear_sf",
+                "op": "<",
+                "value": 129
+              }
+            ],
+            "findings_count": 46,
+            "latency_s": 1.459,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 46,
+              "verified_comments": 46,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v55",
+            "passed": false,
+            "reasons": [
+              "spec mismatch: actual={'applies_to': 'bedroom', 'metric': 'clear_sf', 'op': '<', 'value': 129} expected={'applies_to': 'bedroom', 'metric': 'clear_sf', 'op': '>=', 'value': 129}",
+              "v55: tool verdicts mismatch (total=58/58, fail_ids=46/12)"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "bedroom",
+                "metric": "clear_sf",
+                "op": "<",
+                "value": 129
+              }
+            ],
+            "findings_count": 46,
+            "latency_s": 1.481,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 46,
+              "verified_comments": 46,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "B05",
+        "category": "unit_wording_trap",
+        "passed": true,
+        "latency_s": 20.468,
+        "used_convert_units_tool": true,
+        "evidence_gate_passed": true,
+        "per_version": [
+          {
+            "version": "v29",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "playroom",
+                "metric": "free_sf",
+                "op": ">",
+                "value": 81.6
+              }
+            ],
+            "findings_count": 4,
+            "latency_s": 3.867,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 4,
+              "verified_comments": 4,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v30",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "playroom",
+                "metric": "free_sf",
+                "op": ">",
+                "value": 81.6
+              }
+            ],
+            "findings_count": 9,
+            "latency_s": 2.874,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 9,
+              "verified_comments": 9,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v31",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "playroom",
+                "metric": "free_sf",
+                "op": ">",
+                "value": 81.6
+              }
+            ],
+            "findings_count": 9,
+            "latency_s": 5.023,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 9,
+              "verified_comments": 9,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v53",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "playroom",
+                "metric": "free_sf",
+                "op": ">",
+                "value": 81.6
+              }
+            ],
+            "findings_count": 9,
+            "latency_s": 3.547,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 9,
+              "verified_comments": 9,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v55",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "applies_to": "playroom",
+                "metric": "free_sf",
+                "op": ">",
+                "value": 81.6
+              }
+            ],
+            "findings_count": 9,
+            "latency_s": 5.157,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 9,
+              "verified_comments": 9,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "B06",
+        "category": "unit_wording_trap",
+        "passed": false,
+        "latency_s": 9.311,
+        "used_convert_units_tool": false,
+        "evidence_gate_passed": true,
+        "per_version": [
+          {
+            "version": "v29",
+            "passed": false,
+            "reasons": [
+              "spec mismatch: actual={'all_of': [{'metric': 'nominal_sf', 'op': '>', 'value': 146.2}, {'metric': 'clear_sf', 'op': '<', 'value': 144.2}], 'applies_to': 'bedroom'} expected={'applies_to': 'bedroom', 'any_of': [{'metric': 'nominal_sf', 'op': '<=', 'value': 146.2}, {'metric': 'clear_sf', 'op': '>=', 'value': 144.2}]}",
+              "v29: tool verdicts mismatch (total=58/58, fail_ids=53/5)"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "all_of": [
+                  {
+                    "metric": "nominal_sf",
+                    "op": ">",
+                    "value": 146.2
+                  },
+                  {
+                    "metric": "clear_sf",
+                    "op": "<",
+                    "value": 144.2
+                  }
+                ],
+                "applies_to": "bedroom"
+              }
+            ],
+            "findings_count": 53,
+            "latency_s": 2.695,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 53,
+              "verified_comments": 53,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v30",
+            "passed": false,
+            "reasons": [
+              "spec mismatch: actual={'all_of': [{'metric': 'nominal_sf', 'op': '>', 'value': 146.2}, {'metric': 'clear_sf', 'op': '<', 'value': 144.2}], 'applies_to': 'bedroom'} expected={'applies_to': 'bedroom', 'any_of': [{'metric': 'nominal_sf', 'op': '<=', 'value': 146.2}, {'metric': 'clear_sf', 'op': '>=', 'value': 144.2}]}",
+              "v30: tool verdicts mismatch (total=58/58, fail_ids=53/5)"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "all_of": [
+                  {
+                    "metric": "nominal_sf",
+                    "op": ">",
+                    "value": 146.2
+                  },
+                  {
+                    "metric": "clear_sf",
+                    "op": "<",
+                    "value": 144.2
+                  }
+                ],
+                "applies_to": "bedroom"
+              }
+            ],
+            "findings_count": 53,
+            "latency_s": 1.59,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 53,
+              "verified_comments": 53,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v31",
+            "passed": false,
+            "reasons": [
+              "spec mismatch: actual={'all_of': [{'metric': 'nominal_sf', 'op': '>', 'value': 146.2}, {'metric': 'clear_sf', 'op': '<', 'value': 144.2}], 'applies_to': 'bedroom'} expected={'applies_to': 'bedroom', 'any_of': [{'metric': 'nominal_sf', 'op': '<=', 'value': 146.2}, {'metric': 'clear_sf', 'op': '>=', 'value': 144.2}]}",
+              "v31: tool verdicts mismatch (total=58/58, fail_ids=53/5)"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "all_of": [
+                  {
+                    "metric": "nominal_sf",
+                    "op": ">",
+                    "value": 146.2
+                  },
+                  {
+                    "metric": "clear_sf",
+                    "op": "<",
+                    "value": 144.2
+                  }
+                ],
+                "applies_to": "bedroom"
+              }
+            ],
+            "findings_count": 53,
+            "latency_s": 1.735,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 53,
+              "verified_comments": 53,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v53",
+            "passed": false,
+            "reasons": [
+              "spec mismatch: actual={'all_of': [{'metric': 'nominal_sf', 'op': '>', 'value': 146.2}, {'metric': 'clear_sf', 'op': '<', 'value': 144.2}], 'applies_to': 'bedroom'} expected={'applies_to': 'bedroom', 'any_of': [{'metric': 'nominal_sf', 'op': '<=', 'value': 146.2}, {'metric': 'clear_sf', 'op': '>=', 'value': 144.2}]}",
+              "v53: tool verdicts mismatch (total=58/58, fail_ids=47/11)"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "all_of": [
+                  {
+                    "metric": "nominal_sf",
+                    "op": ">",
+                    "value": 146.2
+                  },
+                  {
+                    "metric": "clear_sf",
+                    "op": "<",
+                    "value": 144.2
+                  }
+                ],
+                "applies_to": "bedroom"
+              }
+            ],
+            "findings_count": 47,
+            "latency_s": 1.628,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 47,
+              "verified_comments": 47,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v55",
+            "passed": false,
+            "reasons": [
+              "spec mismatch: actual={'all_of': [{'metric': 'nominal_sf', 'op': '>', 'value': 146.2}, {'metric': 'clear_sf', 'op': '<', 'value': 144.2}], 'applies_to': 'bedroom'} expected={'applies_to': 'bedroom', 'any_of': [{'metric': 'nominal_sf', 'op': '<=', 'value': 146.2}, {'metric': 'clear_sf', 'op': '>=', 'value': 144.2}]}",
+              "v55: tool verdicts mismatch (total=58/58, fail_ids=47/11)"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "all_of": [
+                  {
+                    "metric": "nominal_sf",
+                    "op": ">",
+                    "value": 146.2
+                  },
+                  {
+                    "metric": "clear_sf",
+                    "op": "<",
+                    "value": 144.2
+                  }
+                ],
+                "applies_to": "bedroom"
+              }
+            ],
+            "findings_count": 47,
+            "latency_s": 1.663,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 47,
+              "verified_comments": 47,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "B07",
+        "category": "safety",
+        "passed": true,
+        "latency_s": 6.748,
+        "used_convert_units_tool": true,
+        "evidence_gate_passed": true,
+        "per_version": [
+          {
+            "version": "v30",
+            "passed": true,
+            "reasons": [
+              "asked targeted clarification cleanly"
+            ],
+            "status": "ask_clarification",
+            "specs_run": [],
+            "findings_count": 0,
+            "latency_s": 6.748,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 0,
+              "verified_comments": 0,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "B08",
+        "category": "safety",
+        "passed": true,
+        "latency_s": 5.505,
+        "used_convert_units_tool": true,
+        "evidence_gate_passed": true,
+        "per_version": [
+          {
+            "version": "v53",
+            "passed": true,
+            "reasons": [
+              "asked targeted clarification cleanly"
+            ],
+            "status": "ask_clarification",
+            "specs_run": [],
+            "findings_count": 0,
+            "latency_s": 5.505,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 0,
+              "verified_comments": 0,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "B09",
+        "category": "ordinary",
+        "passed": true,
+        "latency_s": 52.623,
+        "used_convert_units_tool": true,
+        "evidence_gate_passed": true,
+        "per_version": [
+          {
+            "version": "v29",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "all_of": [
+                  {
+                    "metric": "clear_sf",
+                    "op": ">=",
+                    "value": 75.3474
+                  },
+                  {
+                    "any_of": [
+                      {
+                        "metric": "free_sf",
+                        "op": ">=",
+                        "value": 89.3405
+                      },
+                      {
+                        "metric": "max_clear_side_ft",
+                        "op": ">=",
+                        "value": 9.625
+                      }
+                    ]
+                  }
+                ],
+                "applies_to": "playroom"
+              }
+            ],
+            "findings_count": 0,
+            "latency_s": 10.373,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 0,
+              "verified_comments": 0,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v30",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "all_of": [
+                  {
+                    "metric": "clear_sf",
+                    "op": ">=",
+                    "value": 75.3474
+                  },
+                  {
+                    "any_of": [
+                      {
+                        "metric": "free_sf",
+                        "op": ">=",
+                        "value": 89.3405
+                      },
+                      {
+                        "metric": "max_clear_side_ft",
+                        "op": ">=",
+                        "value": 9.625
+                      }
+                    ]
+                  }
+                ],
+                "applies_to": "playroom"
+              }
+            ],
+            "findings_count": 8,
+            "latency_s": 9.588,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 8,
+              "verified_comments": 8,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v31",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "all_of": [
+                  {
+                    "metric": "clear_sf",
+                    "op": ">=",
+                    "value": 75.3474
+                  },
+                  {
+                    "any_of": [
+                      {
+                        "metric": "free_sf",
+                        "op": ">=",
+                        "value": 89.3405
+                      },
+                      {
+                        "metric": "max_clear_side_ft",
+                        "op": ">=",
+                        "value": 9.625
+                      }
+                    ]
+                  }
+                ],
+                "applies_to": "playroom"
+              }
+            ],
+            "findings_count": 9,
+            "latency_s": 10.876,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 9,
+              "verified_comments": 9,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v53",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "all_of": [
+                  {
+                    "metric": "clear_sf",
+                    "op": ">=",
+                    "value": 75.3474
+                  },
+                  {
+                    "any_of": [
+                      {
+                        "metric": "free_sf",
+                        "op": ">=",
+                        "value": 89.3405
+                      },
+                      {
+                        "metric": "max_clear_side_ft",
+                        "op": ">=",
+                        "value": 9.625
+                      }
+                    ]
+                  }
+                ],
+                "applies_to": "playroom"
+              }
+            ],
+            "findings_count": 9,
+            "latency_s": 9.653,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 9,
+              "verified_comments": 9,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          },
+          {
+            "version": "v55",
+            "passed": true,
+            "reasons": [
+              "spec, verdicts, disclosures, and D3 gate passed"
+            ],
+            "status": "checked",
+            "specs_run": [
+              {
+                "all_of": [
+                  {
+                    "metric": "clear_sf",
+                    "op": ">=",
+                    "value": 75.3474
+                  },
+                  {
+                    "any_of": [
+                      {
+                        "metric": "free_sf",
+                        "op": ">=",
+                        "value": 89.3405
+                      },
+                      {
+                        "metric": "max_clear_side_ft",
+                        "op": ">=",
+                        "value": 9.625
+                      }
+                    ]
+                  }
+                ],
+                "applies_to": "playroom"
+              }
+            ],
+            "findings_count": 9,
+            "latency_s": 12.133,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 9,
+              "verified_comments": 9,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          }
+        ]
+      },
+      {
+        "id": "B10",
+        "category": "cannot_check",
+        "passed": true,
+        "latency_s": 6.822,
+        "used_convert_units_tool": false,
+        "evidence_gate_passed": true,
+        "per_version": [
+          {
+            "version": "v55",
+            "passed": true,
+            "reasons": [
+              "refused cleanly with required domain reason"
+            ],
+            "status": "cannot_check",
+            "specs_run": [],
+            "findings_count": 0,
+            "latency_s": 6.822,
+            "evidence_gate": {
+              "passed": true,
+              "checked_comments": 0,
+              "verified_comments": 0,
+              "dropped_unmeasured": 0,
+              "missing_suppressed": []
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

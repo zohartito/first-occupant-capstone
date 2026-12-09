@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>First Occupant — Glass Box Workbench</title>
+<style>
+  :root {
+    --paper:#f6f4ef; --surface:#ffffff; --surface2:#faf9f6; --ink:#151922; --muted:#57606f; --line:#e3dfd7;
+    --code:#1b4965; --code-soft:#e8f1f6; --ai:#c25216; --ai-soft:#fdf1ea;
+    --pass:#1d6a42; --pass-soft:#e7f6ee; --fail:#b42b23; --fail-soft:#fceceb; --warn:#9a5b08; --warn-soft:#fef6e6;
+    --radius:12px; --shadow:0 1px 2px rgba(21,25,34,.05), 0 8px 24px rgba(21,25,34,.04);
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif; background:var(--paper); color:var(--ink); line-height:1.5; overflow-x:hidden; }
+  .topbar { background:var(--ink); color:#fff; padding:16px 24px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; border-bottom:3px solid var(--code); width:100%; }
+  .brand { display:flex; align-items:center; gap:12px; }
+  .mark-sq { width:34px; height:34px; border-radius:8px; background:linear-gradient(135deg,var(--code),#2d6f96); display:grid; place-items:center; font-weight:800; font-size:14px; letter-spacing:-.5px; }
+  .brand h1 { margin:0; font-size:17px; font-weight:700; letter-spacing:-.2px; }
+  .brand p { margin:0; font-size:12px; color:#cbd5e1; }
+  .badges { display:flex; flex-wrap:wrap; gap:8px; font-size:11.5px; }
+  .badge { padding:4px 10px; border-radius:999px; background:rgba(255,255,255,.1); color:#f1f5f9; border:1px solid rgba(255,255,255,.14); }
+  .badge strong { color:#fff; }
+  .nav { background:var(--surface); border-bottom:1px solid var(--line); padding:0 24px; display:flex; gap:6px; overflow-x:auto; }
+  .nav button { border:none; background:none; padding:13px 16px; font-size:13.5px; font-weight:600; color:var(--muted); cursor:pointer; border-bottom:2.5px solid transparent; white-space:nowrap; }
+  .nav button.active { color:var(--code); border-bottom-color:var(--code); }
+  .nav button:hover:not(.active) { color:var(--ink); }
+  .wrap { max-width:1380px; margin:0 auto; padding:20px 24px 48px; }
+  .panel { display:none; }
+  .panel.active { display:block; }
+  .grid-main { display:grid; grid-template-columns:390px minmax(0,1fr); gap:20px; align-items:start; }
+  @media (max-width:1020px) { .grid-main { grid-template-columns:minmax(0,1fr); } }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px; box-shadow:var(--shadow); margin-bottom:16px; min-width:0; max-width:100%; overflow-x:auto; }
+  .card h2 { margin:0 0 8px; font-size:15px; font-weight:700; letter-spacing:-.15px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .card h3 { margin:14px 0 6px; font-size:13px; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); }
+  label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 5px; text-transform:uppercase; letter-spacing:.4px; }
+  select, textarea, input[type=text] { width:100%; border:1px solid #d5cfc5; border-radius:8px; padding:9px 11px; font-size:13.5px; font-family:inherit; background:#fff; color:var(--ink); }
+  textarea { min-height:84px; resize:vertical; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; border:none; border-radius:8px; padding:10px 16px; font-size:13.5px; font-weight:600; cursor:pointer; transition:.12s ease; }
+  .btn-primary { background:var(--code); color:#fff; width:100%; margin-top:12px; }
+  .btn-primary:hover { background:#153a51; }
+  .btn-primary:disabled { opacity:.55; cursor:wait; }
+  .presets { display:flex; flex-direction:column; gap:6px; margin-top:8px; }
+  .preset { text-align:left; border:1px solid var(--line); background:var(--surface2); border-radius:8px; padding:8px 10px; font-size:12.5px; cursor:pointer; color:var(--ink); }
+  .preset:hover { border-color:var(--code); background:var(--code-soft); }
+  .preset small { display:block; color:var(--muted); font-size:11px; margin-top:2px; }
+  .pill { display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px; font-size:11.5px; font-weight:700; }
+  .pill-pass { background:var(--pass-soft); color:var(--pass); }
+  .pill-fail { background:var(--fail-soft); color:var(--fail); }
+  .pill-warn { background:var(--warn-soft); color:var(--warn); }
+  .pill-code { background:var(--code-soft); color:var(--code); }
+  .pill-ai { background:var(--ai-soft); color:var(--ai); }
+  .mirror-box { border:1px solid #c9dce7; background:linear-gradient(180deg,#f5f9fc,#ffffff); border-radius:10px; padding:14px 16px; margin-bottom:14px; }
+  .mirror-title { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.6px; color:var(--code); margin-bottom:4px; }
+  .mirror-sentence { font-size:15.5px; font-weight:600; color:var(--ink); margin:0 0 8px; }
+  .mirror-meta { display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:12.5px; color:var(--muted); }
+  .warn-banner { margin-top:10px; padding:9px 12px; border-radius:8px; background:var(--warn-soft); border:1px solid #f0d096; color:var(--warn); font-size:12.5px; font-weight:600; }
+  .wf { display:flex; flex-direction:column; gap:8px; margin-top:8px; }
+  .wf-row { display:grid; grid-template-columns:130px 1fr 86px; gap:10px; align-items:center; font-size:12px; }
+  .wf-track { height:18px; background:#f0ede7; border-radius:6px; overflow:hidden; position:relative; }
+  .wf-bar { height:100%; border-radius:6px; min-width:5px; }
+  .wf-ai { background:var(--ai); }
+  .wf-code { background:var(--code); }
+  .wf-pass { background:var(--pass); }
+  .wf-err { background:var(--fail); }
+  .mono { font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:12px; }
+  table { border-collapse:collapse; width:100%; font-size:12.8px; }
+  th, td { border-bottom:1px solid var(--line); padding:9px 8px; text-align:left; vertical-align:top; }
+  th { font-size:11px; text-transform:uppercase; letter-spacing:.45px; color:var(--muted); background:var(--surface2); }
+  .mark-btns { display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
+  .mbtn { border:1px solid var(--line); background:#fff; border-radius:6px; padding:4px 9px; font-size:11.5px; font-weight:600; cursor:pointer; }
+  .mbtn:hover { background:var(--surface2); border-color:var(--ink); }
+  .mbtn.right { color:var(--pass); border-color:#b7dfc8; }
+  .mbtn.wrong { color:var(--fail); border-color:#eabbb7; }
+  .mbtn.change { color:var(--code); border-color:#b8d1e0; }
+  .mbtn.accept { color:var(--warn); border-color:#e8ce9c; }
+  .plan-img { width:100%; border-radius:8px; border:1px solid var(--line); display:block; background:#fff; }
+  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:900px) { .two-col { grid-template-columns:1fr; } }
+  .kpi-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:12px; margin-bottom:16px; }
+  .kpi { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:13px 15px; }
+  .kpi .k { font-size:11px; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); }
+  .kpi .v { font-size:20px; font-weight:700; margin-top:3px; }
+  .kpi .s { font-size:11.5px; color:var(--muted); margin-top:2px; }
+  .empty { text-align:center; padding:42px 20px; color:var(--muted); }
+  .toast { position:fixed; bottom:20px; right:20px; background:var(--ink); color:#fff; padding:11px 16px; border-radius:10px; font-size:13px; box-shadow:0 8px 30px rgba(0,0,0,.22); display:none; z-index:99; max-width:440px; }
+  .muted { color:var(--muted); font-size:12.5px; }
+  details { margin-top:10px; }
+  summary { cursor:pointer; font-size:12.5px; font-weight:600; color:var(--code); }
+  pre { background:#141922; color:#e5e7eb; padding:12px; border-radius:8px; overflow:auto; font-size:11.5px; line-height:1.45; max-height:320px; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="mark-sq">FO</div>
+    <div>
+      <h1>First Occupant — Glass Box Workbench</h1>
+      <p>100% local architectural rule verifier · AI translates English only; Python owns every number</p>
+    </div>
+  </div>
+  <div class="badges" id="topBadges">
+    <span class="badge"><strong>Local-only</strong> 127.0.0.1</span>
+    <span class="badge" id="modelBadge">Loading model…</span>
+    <span class="badge" id="cmBadge">Marks: —</span>
+  </div>
+</header>
+
+<nav class="nav" role="tablist">
+  <button class="active" data-tab="live">1. Live Glass Box Reviewer</button>
+  <button data-tab="diff">2. Visual Version Diff</button>
+  <button data-tab="v55">3. v55 Studio Audit &amp; Marks</button>
+  <button data-tab="dash">4. Two Dashboards (Signal vs. Noise)</button>
+</nav>
+
+<main class="wrap">
+  <!-- TAB 1: LIVE REVIEWER -->
+  <section id="tab-live" class="panel active">
+    <div class="grid-main">
+      <div>
+        <div class="card">
+          <h2>Ask a Rule in Plain English</h2>
+          <p class="muted" style="margin:0 0 8px">Pick any of the 51 saved ARCH 302A building versions, write a rule (metric, feet-inches, or failure-framed), and watch every step live.</p>
+          <label for="verSel">Building Save (51 usable versions)</label>
+          <select id="verSel"></select>
+          <label for="ruleInput">Design Rule</label>
+          <textarea id="ruleInput" placeholder="e.g., Flag any bedroom whose clear floor area is under 10 m2 OR shorter side is under 9 ft."></textarea>
+          <label for="ctxInput">Companion Brief Context (optional cross-sentence exception)</label>
+          <input id="ctxInput" type="text" placeholder="e.g., Parcel D adds +6 replacement units (40 + 6 = 46 total)">
+          <button id="runBtn" class="btn btn-primary">Run Live Local Review</button>
+        </div>
+        <div class="card">
+          <h2>1-Click Studio Demos</h2>
+          <div class="presets" id="presetList"></div>
+        </div>
+      </div>
+
+      <div id="liveResult">
+        <div class="card empty">
+          <h2 style="justify-content:center">Ready to inspect any rule in real time</h2>
+          <p>Click any preset on the left (or type your own sentence) to see:<br>
+          <strong>Plain-English Review Card</strong> · <strong>Opposite-Reading Mirror Count</strong> · <strong>AI vs. Code Span Waterfall</strong> · <strong>Scaled Floor Plans</strong> · <strong>1-Click Human Marks</strong>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: VERSION DIFF -->
+  <section id="tab-diff" class="panel">
+    <div class="card">
+      <h2>Visual Version Diff — Track What Actually Changed Between Saves</h2>
+      <p class="muted" style="margin:0 0 10px">Compiles your rule once and executes the exact same deterministic spec across both versions so every fixed/new room is spec-comparable.</p>
+      <div class="two-col">
+        <div><label for="diffFrom">Earlier Save (From)</label><select id="diffFrom"></select></div>
+        <div><label for="diffTo">Later Save (To)</label><select id="diffTo"></select></div>
+      </div>
+      <label for="diffRule">Rule to Track</label>
+      <input id="diffRule" type="text" value="Every bedroom must have at least 120 square feet of clear floor area.">
+      <button id="diffBtn" class="btn btn-primary" style="max-width:260px">Compare Two Saves</button>
+    </div>
+    <div id="diffOut"></div>
+  </section>
+
+  <!-- TAB 3: V55 STUDIO AUDIT & MARKS -->
+  <section id="tab-v55" class="panel">
+    <div class="kpi-row" id="marksKpis"></div>
+    <div class="card">
+      <h2>Final v55 Studio Audit — 4 Real Findings Ready for Your Marks</h2>
+      <p class="muted" style="margin:0 0 12px">Clicking <strong>Accept</strong> mutes future nagging unless the breach worsens or the rule tightens. Clicking <strong>Wrong</strong> atomically generates a permanent regression test in <span class="mono">evals/user_regressions.json</span>.</p>
+      <div id="v55List"></div>
+    </div>
+    <div class="two-col">
+      <div class="card"><h2>Recorded Marks (<span class="mono">store/marks.json</span>)</h2><div id="marksTable"></div></div>
+      <div class="card"><h2>Auto-Generated Regressions (<span class="mono">evals/user_regressions.json</span>)</h2><div id="regsTable"></div></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: TWO DASHBOARDS -->
+  <section id="tab-dash" class="panel">
+    <div class="two-col">
+      <div class="card">
+        <h2>Dashboard 1 · AI Quality <span class="pill pill-ai">Internal System</span></h2>
+        <p class="muted">How accurately and fast does the local compiler + harness perform?</p>
+        <div id="dashAi"></div>
+      </div>
+      <div class="card">
+        <h2>Dashboard 2 · Product Outcomes <span class="pill pill-pass">User Value</span></h2>
+        <p class="muted">Does the tool actually help catch and resolve real studio design issues?</p>
+        <div id="dashProd"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let BOOT = null;
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+}
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.style.display = "block";
+  clearTimeout(toast._tm); toast._tm = setTimeout(() => { t.style.display = "none"; }, 4200);
+}
+
+document.querySelectorAll(".nav button").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".nav button").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+    btn.classList.add("active");
+    $("tab-" + btn.dataset.tab).classList.add("active");
+  });
+});
+
+async function api(url, opts) {
+  const r = await fetch(url, opts);
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error || ("HTTP " + r.status));
+  return data;
+}
+
+function renderTopAndMarks() {
+  const cm = BOOT.counter_metric || {};
+  $("modelBadge").innerHTML = "<strong>Model</strong> " + esc(BOOT.model);
+  $("cmBadge").innerHTML = "<strong>Human Marks</strong> " + (cm.human_marks || 0) + (cm.wrong_share_pct != null ? (" · " + cm.wrong_share_pct + "% wrong") : "");
+
+  $("marksKpis").innerHTML = [
+    {k:"Unique Human Marks", v:cm.human_marks ?? 0, s:cm.status || ""},
+    {k:"Human Wrong Share", v:cm.wrong_share_pct == null ? "0 marks" : (cm.wrong_share_pct + "%"), s:"Counter-metric (target < 5%)"},
+    {k:"Agent Marks (Excluded)", v:cm.agent_marks ?? 0, s:"MCP agent marks never mute human findings"},
+    {k:"Auto-Regressions", v:(BOOT.user_regressions || []).length, s:"Generated automatically from 'Wrong' marks"},
+  ].map((x) => `<div class="kpi"><div class="k">${esc(x.k)}</div><div class="v">${esc(x.v)}</div><div class="s">${esc(x.s)}</div></div>`).join("");
+
+  const v55 = BOOT.v55_findings || [];
+  $("v55List").innerHTML = v55.length ? v55.map((row, idx) => {
+    const f = row.finding;
+    const pm = f.prior_mark ? `<span class="pill ${f.accepted ? "pill-warn" : "pill-code"}">${esc(f.prior_mark.mark.toUpperCase())}${f.accepted ? " (muted)" : ""}</span>` : `<span class="pill pill-fail">UNMARKED</span>`;
+    return `<div style="border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;background:var(--surface2)">
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <strong>${esc(row.rule_id)} · <span class="mono">${esc(f.id)}</span></strong>${pm}
+      </div>
+      <div class="muted" style="margin:4px 0">${esc(row.rule_text)}</div>
+      <div class="mono" style="margin:4px 0">${esc(f.comment)}</div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px">
+        <input type="text" id="v55note-${idx}" placeholder="Optional architectural note..." style="max-width:340px;padding:6px 9px;font-size:12.5px">
+        <div class="mark-btns" style="margin:0">
+          ${["right","wrong","change","accept"].map((mk) => `<button class="mbtn ${mk}" data-v55mark="${mk}" data-idx="${idx}">${mk[0].toUpperCase()+mk.slice(1)}</button>`).join("")}
+        </div>
+      </div>
+    </div>`;
+  }).join("") : `<p class="muted">No v55 brief run loaded.</p>`;
+
+  $("v55List").querySelectorAll("button[data-v55mark]").forEach((b) => {
+    b.addEventListener("click", async () => {
+      const idx = Number(b.dataset.idx), row = BOOT.v55_findings[idx], f = row.finding;
+      const note = $("v55note-" + idx).value.trim();
+      await submitMark({version:"v55", finding_id:f.id, metric:f.metric, mark:b.dataset.v55mark, note, rule_text:row.rule_text});
+    });
+  });
+
+  const mks = BOOT.marks || [];
+  $("marksTable").innerHTML = mks.length ? `<table><thead><tr><th>ID</th><th>Ver</th><th>Finding</th><th>Mark</th><th>Note</th></tr></thead><tbody>${mks.slice().reverse().map((m) =>
+    `<tr><td class="mono">${esc(m.mark_id)}</td><td>${esc(m.version)}</td><td class="mono">${esc(m.finding_id)}</td><td><span class="pill pill-code">${esc(m.mark)}</span></td><td>${esc(m.note)}</td></tr>`).join("")}</tbody></table>`
+    : `<p class="muted">0 marks recorded yet — click Right, Wrong, Change, or Accept on any finding above or in Tab 1.</p>`;
+
+  const regs = BOOT.user_regressions || [];
+  $("regsTable").innerHTML = regs.length ? `<table><thead><tr><th>Case</th><th>Ver</th><th>Finding</th><th>Rule</th></tr></thead><tbody>${regs.slice().reverse().map((r) =>
+    `<tr><td class="mono">${esc(r.id)}</td><td>${esc(r.version)}</td><td class="mono">${esc(r.finding_id)}</td><td>${esc(r.rule_text)}</td></tr>`).join("")}</tbody></table>`
+    : `<p class="muted">0 user regressions yet — mark any false alarm <strong>Wrong</strong> to create one automatically.</p>`;
+}
+
+function renderDashboards() {
+  const d = BOOT.dashboards || {}, ai = d.ai_quality || {}, pr = d.product_outcomes || {};
+  $("dashAi").innerHTML = `<table><tbody>
+    <tr><th>Round-3 Reg Check (R1 23)</th><td class="mono">${esc(ai.r3_regcheck)}</td></tr>
+    <tr><th>Blind Holdout Batch 1 (30)</th><td class="mono">${esc(ai.heldout_b1)}</td></tr>
+    <tr><th>Blind Holdout Batch 3 (10)</th><td class="mono">${esc(ai.heldout_b3)}</td></tr>
+    <tr><th>Blind Adversarial Batch 4 (15)</th><td class="mono">${esc(ai.heldout_b4)}</td></tr>
+    <tr><th>Latency (P50 / P95)</th><td class="mono">${esc(ai.p50_latency_s)}s / ${esc(ai.p95_latency_s)}s</td></tr>
+    <tr><th>D3 Evidence Gate</th><td>${esc(ai.d3_note)}</td></tr>
+  </tbody></table>`;
+  $("dashProd").innerHTML = `<table><tbody>
+    <tr><th>v29 → v30 Bedroom Fixes</th><td><strong>${esc(pr.v29_to_v30_verified)}</strong></td></tr>
+    <tr><th>v29–v55 Phase Fix Rate</th><td><strong>${esc(pr.v29_v55_bedroom_verified)}</strong></td></tr>
+    <tr><th>Full 51-Save Split (Honest)</th><td>${esc(pr.full_51_split)}</td></tr>
+    <tr><th>Counter-Metric (Live)</th><td>${esc((pr.counter_metric || {}).status)}</td></tr>
+    <tr><th>Unit Economics</th><td>${esc(pr.unit_economics)}</td></tr>
+  </tbody></table>`;
+}
+
+async function submitMark(payload) {
+  try {
+    const res = await api("/api/mark", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload)});
+    BOOT.marks = res.marks; BOOT.counter_metric = res.counter_metric; BOOT.user_regressions = res.user_regressions; BOOT.v55_findings = res.v55_findings;
+    renderTopAndMarks();
+    const extra = res.regression_case ? (" -> Created auto-regression " + res.regression_case.id + "!") : "";
+    toast("Saved mark " + res.mark.mark_id + " (" + payload.mark.toUpperCase() + ")" + extra);
+  } catch (e) { toast("Mark error: " + e.message); }
+}
+
+function renderLiveReview(data) {
+  const rev = data.review, mirror = data.mirror || {}, gate = rev.evidence_gate || {};
+  const spans = rev.spans || [];
+  const maxMs = Math.max(1, ...spans.map((s) => Number(s.duration_ms || 0)));
+  const stPill = rev.status === "checked" ? "pill-pass" : (rev.status === "unparseable" ? "pill-fail" : "pill-warn");
+
+  let mirrorHtml = "";
+  if (mirror.available) {
+    const warns = (mirror.warnings || []).map((w) => `<div class="warn-banner">⚠ ${esc(w)}</div>`).join("");
+    mirrorHtml = `<div class="mirror-box">
+      <div class="mirror-title">How Deterministic Code Read Your Rule (${esc(mirror.mode)})</div>
+      <p class="mirror-sentence">${esc(mirror.plain_english)}</p>
+      <div class="mirror-meta">
+        <span class="pill ${mirror.flagged_count ? "pill-fail" : "pill-pass"}">Flagged: ${mirror.flagged_count}/${mirror.measured_count}</span>
+        <span class="pill pill-code">Opposite reading would flag: ${mirror.opposite_flagged_count}/${mirror.measured_count}</span>
+        <span class="pill ${gate.passed ? "pill-pass" : "pill-fail"}">D3 Gate: ${gate.passed ? "PASS (0 unmeasured)" : "FAIL"}</span>
+      </div>${warns}
+    </div>`;
+  } else {
+    const msg = rev.cannot_check_reason || rev.clarification_question || "No check executed.";
+    mirrorHtml = `<div class="mirror-box">
+      <div class="mirror-title">Safe Pause (${esc(rev.status)})</div>
+      <p class="mirror-sentence">${esc(msg)}</p>
+      <div class="mirror-meta"><span class="pill ${gate.passed ? "pill-pass" : "pill-fail"}">D3 Gate: ${gate.passed ? "PASS (0 unmeasured)" : "FAIL"}</span></div>
+    </div>`;
+  }
+
+  const wfHtml = spans.map((sp) => {
+    const ms = Number(sp.duration_ms || 0);
+    const pct = Math.max(2, Math.min(100, (ms / maxMs) * 100));
+    const isAi = sp.name === "llm_turn";
+    const cls = sp.status === "error" || sp.status === "fail" ? "wf-err" : (isAi ? "wf-ai" : (sp.name === "evidence_gate" ? "wf-pass" : "wf-code"));
+    const tok = sp.usage ? ` · ${sp.usage.prompt_tokens || "?"}→${sp.usage.completion_tokens || "?"} tok` : "";
+    return `<div class="wf-row">
+      <div><span class="pill ${isAi ? "pill-ai" : "pill-code"}">${esc(sp.name)}</span></div>
+      <div class="wf-track"><div class="wf-bar ${cls}" style="width:${pct.toFixed(1)}%"></div></div>
+      <div class="mono" style="text-align:right">${ms.toFixed(ms < 10 ? 2 : 0)} ms</div>
+    </div>` + (tok ? `<div class="muted" style="margin:-4px 0 4px 140px;font-size:11px">Turn ${sp.turn} (${esc(sp.status)}${esc(tok)})</div>` : "");
+  }).join("");
+
+  const notes = [
+    ...[...new Set(rev.conversion_notes || [])].map((x) => `<span class="pill pill-code">Unit: ${esc(x)}</span>`),
+    ...[...new Set(rev.assumptions || [])].map((x) => `<span class="pill pill-warn">Assumption: ${esc(x)}</span>`),
+    ...[...new Set(rev.injection_warnings || [])].map((x) => `<span class="pill pill-fail">Injection flagged: ${esc(x)}</span>`),
+  ].join(" ");
+
+  const findings = rev.findings || [];
+  const fHtml = findings.length ? `<table><thead><tr><th>Target</th><th>Measured</th><th>Rule</th><th>Mark (Saves to store/marks.json)</th></tr></thead><tbody>${findings.map((f, i) => `<tr>
+    <td class="mono"><strong>${esc(f.id)}</strong>${f.prior_mark ? `<br><span class="pill pill-warn">${esc(f.prior_mark.mark.toUpperCase())}${f.accepted ? " muted" : ""}</span>` : ""}</td>
+    <td class="mono"><strong>${esc(f.value)} ${esc(f.unit)}</strong></td>
+    <td class="mono">${esc(f.mode || "pass_if")}: ${esc(f.op)} ${esc(f.threshold)}</td>
+    <td><div class="mark-btns">${["right","wrong","change","accept"].map((mk) => `<button class="mbtn ${mk}" data-lmark="${mk}" data-fi="${i}">${mk[0].toUpperCase()+mk.slice(1)}</button>`).join("")}</div></td>
+  </tr>`).join("")}</tbody></table>` : `<p class="muted">0 failing findings on ${esc(rev.requested_version)}.</p>`;
+
+  $("liveResult").innerHTML = `<div class="card">
+    <h2>Live Review — ${esc(rev.requested_version)} <span class="pill ${stPill}">${esc(rev.status)} · ${esc(rev.latency_s)}s</span></h2>
+    ${mirrorHtml}
+    ${notes ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">${notes}</div>` : ""}
+    <h3>Execution Span Waterfall (Orange = Local AI · Blue = Deterministic Python)</h3>
+    <div class="wf">${wfHtml}</div>
+    <h3>Measured Findings (${findings.length}) · Coverage: ${esc(rev.homes_measured)}/${esc(rev.homes_total)} homes</h3>
+    ${fHtml}
+    <h3>Scaled Floor Plan (${esc(rev.requested_version)})</h3>
+    <img class="plan-img" src="${data.plan_png_b64}" alt="Floor plan for ${esc(rev.requested_version)}">
+    <details><summary>Inspect Raw Compiled Spec &amp; Tool Trace JSON</summary><pre>${esc(JSON.stringify({specs_run:rev.specs_run, tool_trace:rev.tool_trace}, null, 2))}</pre></details>
+  </div>`;
+
+  $("liveResult").querySelectorAll("button[data-lmark]").forEach((b) => {
+    b.addEventListener("click", async () => {
+      const f = findings[Number(b.dataset.fi)];
+      await submitMark({version:rev.requested_version || rev.version, finding_id:f.id, metric:f.metric, mark:b.dataset.lmark, note:"Marked live in Glass Box Workbench", rule_text:rev.rule_text});
+    });
+  });
+}
+
+async function runLive() {
+  const btn = $("runBtn"); btn.disabled = true; btn.textContent = "Running local Qwen3.8-27B + Python…";
+  try {
+    const data = await api("/api/review", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({version:$("verSel").value, rule:$("ruleInput").value, brief_context:$("ctxInput").value}),
+    });
+    renderLiveReview(data);
+  } catch (e) { toast("Review error: " + e.message); }
+  finally { btn.disabled = false; btn.textContent = "Run Live Local Review"; }
+}
+
+async function runDiff() {
+  const btn = $("diffBtn"); btn.disabled = true; btn.textContent = "Comparing versions…";
+  try {
+    const data = await api("/api/diff", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({from_version:$("diffFrom").value, to_version:$("diffTo").value, rule:$("diffRule").value}),
+    });
+    if (data.comparable === false) {
+      $("diffOut").innerHTML = `<div class="card"><div class="warn-banner">${esc(data.warning)}</div></div>`;
+      return;
+    }
+    const d = data.diff;
+    $("diffOut").innerHTML = `
+      <div class="kpi-row">
+        <div class="kpi"><div class="k">Fixed (${esc(d.from_version)} → ${esc(d.to_version)})</div><div class="v" style="color:var(--pass)">${d.fixed_count}</div></div>
+        <div class="kpi"><div class="k">New Findings</div><div class="v" style="color:var(--fail)">${d.new_count}</div></div>
+        <div class="kpi"><div class="k">Unchanged</div><div class="v">${d.unchanged_count}</div></div>
+        <div class="kpi"><div class="k">Spec Comparability</div><div class="v" style="color:var(--code)">EXACT</div><div class="s">${esc(data.plain_spec)}</div></div>
+      </div>
+      <div class="two-col">
+        <div class="card"><h2>${esc(d.from_version)} (${data.from_count} findings)</h2><img class="plan-img" src="${data.from_png_b64}" alt="From plan"></div>
+        <div class="card"><h2>${esc(d.to_version)} (${data.to_count} findings)</h2><img class="plan-img" src="${data.to_png_b64}" alt="To plan"></div>
+      </div>
+      <div class="card"><h2>Finding Transitions</h2>
+        <table><thead><tr><th>Change</th><th>Target ID</th><th>Measured Value(s)</th></tr></thead><tbody>
+          ${d.fixed_details.map((x) => `<tr><td><span class="pill pill-pass">FIXED</span></td><td class="mono">${esc(x.id)}</td><td class="mono">was ${esc(x.old_value)} ${esc(x.unit)}</td></tr>`).join("")}
+          ${d.new_details.map((x) => `<tr><td><span class="pill pill-fail">NEW</span></td><td class="mono">${esc(x.id)}</td><td class="mono">now ${esc(x.new_value)} ${esc(x.unit)}</td></tr>`).join("")}
+          ${d.unchanged_details.map((x) => `<tr><td><span class="pill pill-warn">UNCHANGED</span></td><td class="mono">${esc(x.id)}</td><td class="mono">${esc(x.old_value)} → ${esc(x.new_value)} ${esc(x.unit)}</td></tr>`).join("")}
+        </tbody></table>
+      </div>`;
+  } catch (e) { toast("Diff error: " + e.message); }
+  finally { btn.disabled = false; btn.textContent = "Compare Two Saves"; }
+}
+
+async function init() {
+  BOOT = await api("/api/bootstrap");
+  const vOpts = BOOT.versions.map((v) => `<option value="${esc(v.version)}">${esc(v.version)}${v.date ? " (" + esc(v.date) + " · " + (v.bedrooms_count ?? "?") + " beds · " + (v.playrooms_count ?? "?") + " plays)" : ""}</option>`).join("");
+  $("verSel").innerHTML = vOpts; $("diffFrom").innerHTML = vOpts; $("diffTo").innerHTML = vOpts;
+  $("verSel").value = "v55"; $("diffFrom").value = "v29"; $("diffTo").value = "v30";
+  $("ruleInput").value = BOOT.presets[0].rule;
+
+  $("presetList").innerHTML = BOOT.presets.map((p) => `<button class="preset" data-pid="${esc(p.id)}"><strong>${esc(p.label)}</strong><small>${esc(p.rule)}</small></button>`).join("");
+  $("presetList").querySelectorAll("button").forEach((b) => {
+    b.addEventListener("click", () => {
+      const p = BOOT.presets.find((x) => x.id === b.dataset.pid);
+      if (!p) return;
+      $("verSel").value = p.version; $("ruleInput").value = p.rule; $("ctxInput").value = p.brief_context || "";
+      runLive();
+    });
+  });
+
+  $("runBtn").addEventListener("click", runLive);
+  $("diffBtn").addEventListener("click", runDiff);
+  renderTopAndMarks();
+  renderDashboards();
+}
+init().catch((e) => toast("Init failed: " + e.message));
+</script>
+</body>
+</html>

@@ -1,0 +1,842 @@
+{
+  "generated_at": "2026-12-06T18:43:03-0800",
+  "elapsed_s": 70.65,
+  "massing_dirs_total": 65,
+  "extractable_dirs_total": 51,
+  "usable_room_versions_total": 51,
+  "core_range_v29_to_v55_versions": [
+    "v29",
+    "v30",
+    "v31",
+    "v32",
+    "v33",
+    "v34",
+    "v35",
+    "v36",
+    "v37",
+    "v38",
+    "v39",
+    "v40",
+    "v41",
+    "v41a",
+    "v42",
+    "v43",
+    "v44",
+    "v45",
+    "v46",
+    "v47",
+    "v48",
+    "v49",
+    "v50",
+    "v51",
+    "v52",
+    "v53",
+    "v55"
+  ],
+  "stretch_pre_v29_versions": [
+    "v6",
+    "v7",
+    "v7b",
+    "v8",
+    "v9",
+    "v10",
+    "v11",
+    "v12",
+    "v13",
+    "v14",
+    "v15",
+    "v16",
+    "v17",
+    "v18",
+    "v19",
+    "v20",
+    "v21",
+    "v22",
+    "v23",
+    "v24",
+    "v25",
+    "v26",
+    "v27",
+    "v28"
+  ],
+  "v54_note": {
+    "version": "v54",
+    "dir": "2026-11-23-v54",
+    "status": "no_model_change_alias_of_v53",
+    "evidence": "2026-11-23-v54/README.md: 'No model change, so no new model. v53 (../2026-11-23-v53/rhino/P3_MODEL_V53_ZT.3dm) stands.'",
+    "alias_target": "v53"
+  },
+  "brief_302a": {
+    "source_pdf": "<HOME>/projects/Fall 2026/302A/brightspace/P3 - MID-RISE/Arch 302al_FA26_P3.pdf",
+    "sha256": "a80a493939c4816cc0eb2b51c9d7f2dee49e75e216a0f2fc7a2368897caefbc1",
+    "pages": 6,
+    "output_txt": "data/brief_302a_verbatim.txt"
+  },
+  "audit_186_vs_17": {
+    "checks_bedrooms_dir_total_files": 17,
+    "checks_bedrooms_dir_files": [
+      "2026-11-03-v30/checks/bedrooms/bedrooms-s30_bedrooms-16-10.json",
+      "2026-11-03-v30/checks/bedrooms/bedrooms-v29-final-16-10.json",
+      "2026-11-03-v30/checks/bedrooms/bedrooms-v30-15-10.5.json",
+      "2026-11-03-v30/checks/bedrooms/bedrooms-v30-16-10.json",
+      "2026-11-03-v30/checks/bedrooms/wallfix-compare.json",
+      "2026-11-03-v31/checks/bedrooms/bedrooms-v31-15-10.5.json",
+      "2026-11-03-v31/checks/bedrooms/bedrooms-v31-16-10.json",
+      "2026-11-03-v32/checks/bedrooms/bedrooms-v32-15-10.5.json",
+      "2026-11-03-v32/checks/bedrooms/bedrooms-v32-16-10.json",
+      "2026-11-03-v33/checks/bedrooms/bedrooms-v33-15-10.5.json",
+      "2026-11-03-v33/checks/bedrooms/bedrooms-v33-16-10.json",
+      "2026-11-04-v34/checks/bedrooms/bedrooms-v34-15-10.5.json",
+      "2026-11-04-v34/checks/bedrooms/bedrooms-v34-16-10.json",
+      "2026-11-04-v35/checks/bedrooms/bedrooms-v35-15-10.5.json",
+      "2026-11-04-v35/checks/bedrooms/bedrooms-v35-16-10.json",
+      "2026-11-04-v36/checks/bedrooms/bedrooms-v36-15-10.5.json",
+      "2026-11-04-v36/checks/bedrooms/bedrooms-v36-16-10.json"
+    ],
+    "bedroom_schema_json_total": 27,
+    "bedroom_schema_dirs": [
+      "2026-11-03-v30",
+      "2026-11-03-v31",
+      "2026-11-03-v32",
+      "2026-11-03-v33",
+      "2026-11-04-v34",
+      "2026-11-04-v35",
+      "2026-11-04-v36"
+    ],
+    "case_sensitive_bedroom_json_total": 160,
+    "case_insensitive_bedroom_json_total": 186,
+    "uppercase_BEDROOM_json_count": 26,
+    "case_insensitive_bedroom_json_dirs_count": 24,
+    "reconciliation_note": "Exact four-count reconciliation: (1) `17` files sit directly under `*/checks/bedrooms/*` (16 bedrooms-*.json + 1 wallfix-compare.json across v30-v36) \u2014 matching Zohar's count of 17. (2) `27` JSON files across `7` dirs (v30-v36) actually carry the room-measurement schema (`rows` + `bedrooms_measured`). (3) `160` JSON files match lowercase `*bedroom*.json`, while `26` match uppercase `BEDROOM`, summing to `186` case-insensitive `*bedroom*.json` files across `24` dirs \u2014 matching the Dec 3 note's exact '186 in 24 folders', which over-counted non-measurement placement/solar/render JSONs copied into v37-v55. Therefore, reviewing v37-v55 requires measuring saved .3dm + v7_input.json directly via read-only rhino3dm extraction."
+  },
+  "saved_bedroom_json_validation": {
+    "versions_validated": 8,
+    "total_rooms_compared": 544,
+    "clear_sf_within_0_15": 544,
+    "verdict_and_bed_exact": 544,
+    "agreement_pct": 100.0,
+    "max_clear_sf_diff": 0.0,
+    "mismatches": [],
+    "per_version": [
+      {
+        "version": "v29",
+        "saved_file": "2026-11-03-v30/checks/bedrooms/bedrooms-v29-final-16-10.json",
+        "rooms_compared": 68,
+        "clear_sf_within_0_15": 68,
+        "verdict_and_bed_exact": 68
+      },
+      {
+        "version": "v30",
+        "saved_file": "2026-11-03-v30/checks/bedrooms/bedrooms-v30-16-10.json",
+        "rooms_compared": 68,
+        "clear_sf_within_0_15": 68,
+        "verdict_and_bed_exact": 68
+      },
+      {
+        "version": "v31",
+        "saved_file": "2026-11-03-v31/checks/bedrooms/bedrooms-v31-16-10.json",
+        "rooms_compared": 68,
+        "clear_sf_within_0_15": 68,
+        "verdict_and_bed_exact": 68
+      },
+      {
+        "version": "v32",
+        "saved_file": "2026-11-03-v32/checks/bedrooms/bedrooms-v32-16-10.json",
+        "rooms_compared": 68,
+        "clear_sf_within_0_15": 68,
+        "verdict_and_bed_exact": 68
+      },
+      {
+        "version": "v33",
+        "saved_file": "2026-11-03-v33/checks/bedrooms/bedrooms-v33-16-10.json",
+        "rooms_compared": 68,
+        "clear_sf_within_0_15": 68,
+        "verdict_and_bed_exact": 68
+      },
+      {
+        "version": "v34",
+        "saved_file": "2026-11-04-v34/checks/bedrooms/bedrooms-v34-16-10.json",
+        "rooms_compared": 68,
+        "clear_sf_within_0_15": 68,
+        "verdict_and_bed_exact": 68
+      },
+      {
+        "version": "v35",
+        "saved_file": "2026-11-04-v35/checks/bedrooms/bedrooms-v35-16-10.json",
+        "rooms_compared": 68,
+        "clear_sf_within_0_15": 68,
+        "verdict_and_bed_exact": 68
+      },
+      {
+        "version": "v36",
+        "saved_file": "2026-11-04-v36/checks/bedrooms/bedrooms-v36-16-10.json",
+        "rooms_compared": 68,
+        "clear_sf_within_0_15": 68,
+        "verdict_and_bed_exact": 68
+      }
+    ]
+  },
+  "errors": [],
+  "all_dirs": [
+    {
+      "dir": "2026-10-18",
+      "version": null,
+      "date": "2026-10-18",
+      "model_3dm": null,
+      "v7_input": null,
+      "geometry_json": null,
+      "egress_json": null,
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-10-19",
+      "version": null,
+      "date": "2026-10-19",
+      "model_3dm": null,
+      "v7_input": null,
+      "geometry_json": null,
+      "egress_json": null,
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-10-21",
+      "version": null,
+      "date": "2026-10-21",
+      "model_3dm": null,
+      "v7_input": null,
+      "geometry_json": null,
+      "egress_json": null,
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-10-22-studies",
+      "version": null,
+      "date": "2026-10-22",
+      "model_3dm": null,
+      "v7_input": null,
+      "geometry_json": null,
+      "egress_json": null,
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-10-23",
+      "version": null,
+      "date": "2026-10-23",
+      "model_3dm": null,
+      "v7_input": null,
+      "geometry_json": null,
+      "egress_json": null,
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-10-23-v5",
+      "version": "v5",
+      "date": "2026-10-23",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-23-v5/rhino/P3_MODEL_V5D_ZT.3dm",
+      "v7_input": null,
+      "geometry_json": null,
+      "egress_json": null,
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-10-26-v6",
+      "version": "v6",
+      "date": "2026-10-26",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-26-v6/P3_MODEL_V6_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-26-v6/build/v6_input.json",
+      "geometry_json": null,
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-26-v6/checks/egress.json",
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-10-26-v6r2",
+      "version": "v6r2",
+      "date": "2026-10-26",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-26-v6r2/P3_MODEL_V6R2_ZT.3dm",
+      "v7_input": null,
+      "geometry_json": null,
+      "egress_json": null,
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-10-26-v6r3",
+      "version": "v6r3",
+      "date": "2026-10-26",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-26-v6r3/P3_MODEL_V6R3_ZT.3dm",
+      "v7_input": null,
+      "geometry_json": null,
+      "egress_json": null,
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-10-26-v6r4",
+      "version": "v6r4",
+      "date": "2026-10-26",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-26-v6r4/P3_MODEL_V6R4_ZT.3dm",
+      "v7_input": null,
+      "geometry_json": null,
+      "egress_json": null,
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-10-26-v6r5",
+      "version": "v6r5",
+      "date": "2026-10-26",
+      "model_3dm": null,
+      "v7_input": null,
+      "geometry_json": null,
+      "egress_json": null,
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-10-26-v6r6",
+      "version": "v6r6",
+      "date": "2026-10-26",
+      "model_3dm": null,
+      "v7_input": null,
+      "geometry_json": null,
+      "egress_json": null,
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-10-27-v10",
+      "version": "v10",
+      "date": "2026-10-27",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-27-v10/rhino/P3_MODEL_V10_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-27-v10/build/v7_input.json",
+      "geometry_json": null,
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-27-v10/checks/egress.json",
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-10-27-v11",
+      "version": "v11",
+      "date": "2026-10-27",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-27-v11/rhino/P3_MODEL_V11_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-27-v11/build/v7_input.json",
+      "geometry_json": null,
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-27-v11/checks/egress.json",
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-10-27-v12",
+      "version": "v12",
+      "date": "2026-10-27",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-27-v12/rhino/P3_MODEL_V12_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-27-v12/build/v7_input.json",
+      "geometry_json": null,
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-27-v12/checks/egress.json",
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-10-27-v13",
+      "version": "v13",
+      "date": "2026-10-27",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-27-v13/rhino/P3_MODEL_V13_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-27-v13/build/v7_input.json",
+      "geometry_json": null,
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-27-v13/checks/egress.json",
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-10-27-v7",
+      "version": "v7",
+      "date": "2026-10-27",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-27-v7/rhino/P3_MODEL_V7_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-27-v7/build/v7_input.json",
+      "geometry_json": null,
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-27-v7/checks/egress.json",
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-10-27-v7b",
+      "version": "v7b",
+      "date": "2026-10-27",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-27-v7b/rhino/P3_MODEL_V7B_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-27-v7b/build/v7_input.json",
+      "geometry_json": null,
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-27-v7b/checks/egress.json",
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-10-27-v8",
+      "version": "v8",
+      "date": "2026-10-27",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-27-v8/rhino/P3_MODEL_V8_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-27-v8/build/v7_input.json",
+      "geometry_json": null,
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-27-v8/checks/egress.json",
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-10-27-v9",
+      "version": "v9",
+      "date": "2026-10-27",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-27-v9/rhino/P3_MODEL_V9_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-27-v9/build/v7_input.json",
+      "geometry_json": null,
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-27-v9/checks/egress.json",
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-10-28-v14",
+      "version": "v14",
+      "date": "2026-10-28",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-28-v14/rhino/P3_MODEL_V14_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-28-v14/build/v7_input.json",
+      "geometry_json": null,
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-28-v14/checks/egress.json",
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-10-29-v15",
+      "version": "v15",
+      "date": "2026-10-29",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-29-v15/rhino/P3_MODEL_V15_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-29-v15/build/v7_input.json",
+      "geometry_json": null,
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-29-v15/checks/egress.json",
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-10-29-v16",
+      "version": "v16",
+      "date": "2026-10-29",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-29-v16/rhino/P3_MODEL_V16_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-29-v16/build/variants/v16/v7_input.json",
+      "geometry_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-29-v16/checks/variants/v16/geometry.json",
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-29-v16/checks/variants/v16/egress.json",
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-10-29-versions",
+      "version": "versions",
+      "date": "2026-10-29",
+      "model_3dm": null,
+      "v7_input": null,
+      "geometry_json": null,
+      "egress_json": null,
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-10-31-v17",
+      "version": "v17",
+      "date": "2026-10-31",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-31-v17/rhino/P3_MODEL_V17_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-31-v17/build/variants/v17/v7_input.json",
+      "geometry_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-31-v17/checks/variants/v17/geometry.json",
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-31-v17/checks/variants/v17/egress.json",
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-10-31-v18",
+      "version": "v18",
+      "date": "2026-10-31",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-31-v18/rhino/P3_MODEL_V18_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-31-v18/build/variants/v18/v7_input.json",
+      "geometry_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-31-v18/checks/variants/v18/geometry.json",
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-10-31-v18/checks/variants/v18/egress.json",
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-11-01-audit",
+      "version": null,
+      "date": "2026-11-01",
+      "model_3dm": null,
+      "v7_input": null,
+      "geometry_json": null,
+      "egress_json": null,
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-11-01-v19",
+      "version": "v19",
+      "date": "2026-11-01",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-01-v19/rhino/P3_MODEL_V19_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-01-v19/build/variants/v19/v7_input.json",
+      "geometry_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-01-v19/checks/variants/v19/geometry.json",
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-01-v19/checks/variants/v19/egress.json",
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-11-01-v20",
+      "version": "v20",
+      "date": "2026-11-01",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-01-v20/rhino/P3_MODEL_V20_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-01-v20/build/variants/v20/v7_input.json",
+      "geometry_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-01-v20/checks/variants/v20/geometry.json",
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-01-v20/checks/variants/v20/egress.json",
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-11-01-v21",
+      "version": "v21",
+      "date": "2026-11-01",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-01-v21/rhino/P3_MODEL_V21_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-01-v21/build/variants/v21/v7_input.json",
+      "geometry_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-01-v21/checks/variants/v21/geometry.json",
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-01-v21/checks/variants/v21/egress.json",
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-11-01-v22",
+      "version": "v22",
+      "date": "2026-11-01",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-01-v22/rhino/P3_MODEL_V22_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-01-v22/build/variants/v22/v7_input.json",
+      "geometry_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-01-v22/checks/variants/v22/geometry.json",
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-01-v22/checks/variants/v22/egress.json",
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-11-01-v23",
+      "version": "v23",
+      "date": "2026-11-01",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-01-v23/rhino/P3_MODEL_V23_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-01-v23/build/variants/v23/v7_input.json",
+      "geometry_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-01-v23/checks/variants/v23/geometry.json",
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-01-v23/checks/variants/v23/egress.json",
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-11-01-v24",
+      "version": "v24",
+      "date": "2026-11-01",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-01-v24/rhino/P3_MODEL_V24_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-01-v24/build/variants/v24/v7_input.json",
+      "geometry_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-01-v24/checks/variants/v24/geometry.json",
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-01-v24/checks/variants/v24/egress.json",
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-11-01-v25",
+      "version": "v25",
+      "date": "2026-11-01",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-01-v25/rhino/P3_MODEL_V25_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-01-v25/build/variants/v25/v7_input.json",
+      "geometry_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-01-v25/checks/variants/v25/geometry.json",
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-01-v25/checks/variants/v25/egress.json",
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-11-01-v26",
+      "version": "v26",
+      "date": "2026-11-01",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-01-v26/rhino/P3_MODEL_V26_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-01-v26/build/variants/v26/v7_input.json",
+      "geometry_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-01-v26/checks/variants/v26/geometry.json",
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-01-v26/checks/variants/v26/egress.json",
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-11-02-v27",
+      "version": "v27",
+      "date": "2026-11-02",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-02-v27/rhino/P3_MODEL_V27_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-02-v27/build/variants/v27/v7_input.json",
+      "geometry_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-02-v27/checks/variants/v27/geometry.json",
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-02-v27/checks/variants/v27/egress.json",
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-11-02-v28",
+      "version": "v28",
+      "date": "2026-11-02",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-02-v28/rhino/P3_MODEL_V28_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-02-v28/build/variants/v28/v7_input.json",
+      "geometry_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-02-v28/checks/variants/v28/geometry.json",
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-02-v28/checks/variants/v28/egress.json",
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-11-02-v29",
+      "version": "v29",
+      "date": "2026-11-02",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-02-v29/rhino/P3_MODEL_V29_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-02-v29/build/variants/v29/v7_input.json",
+      "geometry_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-02-v29/checks/variants/v29/geometry.json",
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-02-v29/checks/variants/v29/egress.json",
+      "saved_bedroom_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-03-v30/checks/bedrooms/bedrooms-v29-final-16-10.json"
+    },
+    {
+      "dir": "2026-11-03-v30",
+      "version": "v30",
+      "date": "2026-11-03",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-03-v30/rhino/P3_MODEL_V30_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-03-v30/build/variants/v30/v7_input.json",
+      "geometry_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-03-v30/checks/variants/v30/geometry.json",
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-03-v30/checks/variants/v30/egress.json",
+      "saved_bedroom_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-03-v30/checks/bedrooms/bedrooms-v30-16-10.json"
+    },
+    {
+      "dir": "2026-11-03-v31",
+      "version": "v31",
+      "date": "2026-11-03",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-03-v31/rhino/P3_MODEL_V31_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-03-v31/build/variants/v31/v7_input.json",
+      "geometry_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-03-v31/checks/variants/v31/geometry.json",
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-03-v31/checks/variants/v31/egress.json",
+      "saved_bedroom_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-03-v31/checks/bedrooms/bedrooms-v31-16-10.json"
+    },
+    {
+      "dir": "2026-11-03-v32",
+      "version": "v32",
+      "date": "2026-11-03",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-03-v32/rhino/P3_MODEL_V32_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-03-v32/build/variants/v32/v7_input.json",
+      "geometry_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-03-v32/checks/variants/v32/geometry.json",
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-03-v32/checks/variants/v32/egress.json",
+      "saved_bedroom_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-03-v32/checks/bedrooms/bedrooms-v32-16-10.json"
+    },
+    {
+      "dir": "2026-11-03-v33",
+      "version": "v33",
+      "date": "2026-11-03",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-03-v33/rhino/P3_MODEL_V33_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-03-v33/build/variants/v33/v7_input.json",
+      "geometry_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-03-v33/checks/variants/v33/geometry.json",
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-03-v33/checks/variants/v33/egress.json",
+      "saved_bedroom_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-03-v33/checks/bedrooms/bedrooms-v33-16-10.json"
+    },
+    {
+      "dir": "2026-11-04-v34",
+      "version": "v34",
+      "date": "2026-11-04",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-04-v34/rhino/P3_MODEL_V34_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-04-v34/build/variants/v34/v7_input.json",
+      "geometry_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-04-v34/checks/variants/v34/geometry.json",
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-04-v34/checks/variants/v34/egress.json",
+      "saved_bedroom_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-04-v34/checks/bedrooms/bedrooms-v34-16-10.json"
+    },
+    {
+      "dir": "2026-11-04-v35",
+      "version": "v35",
+      "date": "2026-11-04",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-04-v35/rhino/P3_MODEL_V35_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-04-v35/build/variants/v35/v7_input.json",
+      "geometry_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-04-v35/checks/variants/v35/geometry.json",
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-04-v35/checks/variants/v35/egress.json",
+      "saved_bedroom_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-04-v35/checks/bedrooms/bedrooms-v35-16-10.json"
+    },
+    {
+      "dir": "2026-11-04-v36",
+      "version": "v36",
+      "date": "2026-11-04",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-04-v36/rhino/P3_MODEL_V36_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-04-v36/build/variants/v36/v7_input.json",
+      "geometry_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-04-v36/checks/variants/v36/geometry.json",
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-04-v36/checks/variants/v36/egress.json",
+      "saved_bedroom_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-04-v36/checks/bedrooms/bedrooms-v36-16-10.json"
+    },
+    {
+      "dir": "2026-11-04-v37",
+      "version": "v37",
+      "date": "2026-11-04",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-04-v37/rhino/P3_MODEL_V37_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-04-v37/build/variants/v37/v7_input.json",
+      "geometry_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-04-v37/checks/variants/v37/geometry.json",
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-04-v37/checks/variants/v37/egress.json",
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-11-04-woven-mesh",
+      "version": null,
+      "date": "2026-11-04",
+      "model_3dm": null,
+      "v7_input": null,
+      "geometry_json": null,
+      "egress_json": null,
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-11-05-v38",
+      "version": "v38",
+      "date": "2026-11-05",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-05-v38/rhino/P3_MODEL_V38_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-05-v38/build/variants/v38/v7_input.json",
+      "geometry_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-05-v38/checks/variants/v38/geometry.json",
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-05-v38/checks/variants/v38/egress.json",
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-11-05-v39",
+      "version": "v39",
+      "date": "2026-11-05",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-05-v39/rhino/P3_MODEL_V39_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-05-v39/build/variants/v39/v7_input.json",
+      "geometry_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-05-v39/checks/variants/v39/geometry.json",
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-05-v39/checks/variants/v39/egress.json",
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-11-06-v40",
+      "version": "v40",
+      "date": "2026-11-06",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-06-v40/rhino/P3_MODEL_V40_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-06-v40/build/variants/v40/v7_input.json",
+      "geometry_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-06-v40/checks/variants/v40/geometry.json",
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-06-v40/checks/variants/v40/egress.json",
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-11-10-v41",
+      "version": "v41",
+      "date": "2026-11-10",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-10-v41/rhino/P3_MODEL_V41B_TRUSSRAILS_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-10-v41/build/variants/v41b/v7_input.json",
+      "geometry_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-10-v41/checks/variants/v41b/geometry.json",
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-10-v41/checks/variants/v41b/egress.json",
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-11-10-v42",
+      "version": "v42",
+      "date": "2026-11-10",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-10-v42/rhino/P3_MODEL_V42_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-10-v42/build/variants/v42/v7_input.json",
+      "geometry_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-10-v42/checks/variants/v42/geometry.json",
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-10-v42/checks/variants/v42/egress.json",
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-11-10-v43",
+      "version": "v43",
+      "date": "2026-11-10",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-10-v43/rhino/P3_MODEL_V43_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-10-v43/build/variants/v43/v7_input.json",
+      "geometry_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-10-v43/checks/variants/v43/geometry.json",
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-10-v43/checks/variants/v43/egress.json",
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-11-15-v44",
+      "version": "v44",
+      "date": "2026-11-15",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-15-v44/rhino/P3_MODEL_V44_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-15-v44/build/variants/v44/v7_input.json",
+      "geometry_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-15-v44/checks/variants/v44/geometry.json",
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-15-v44/checks/variants/v44/egress.json",
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-11-15-v45",
+      "version": "v45",
+      "date": "2026-11-15",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-15-v45/rhino/P3_MODEL_V45_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-15-v45/build/variants/v45/v7_input.json",
+      "geometry_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-15-v45/checks/variants/v45/geometry.json",
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-15-v45/checks/variants/v45/egress.json",
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-11-15-v46",
+      "version": "v46",
+      "date": "2026-11-15",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-15-v46/rhino/P3_MODEL_V46_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-15-v46/build/variants/v46/v7_input.json",
+      "geometry_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-15-v46/checks/variants/v46/geometry.json",
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-15-v46/checks/variants/v46/egress.json",
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-11-16-v47",
+      "version": "v47",
+      "date": "2026-11-16",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-16-v47/rhino/P3_MODEL_V47_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-16-v47/build/variants/v47/v7_input.json",
+      "geometry_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-16-v47/checks/variants/v47/geometry.json",
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-16-v47/checks/variants/v47/egress.json",
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-11-16-v48",
+      "version": "v48",
+      "date": "2026-11-16",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-16-v48/rhino/P3_MODEL_V48_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-16-v48/build/variants/v48/v7_input.json",
+      "geometry_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-16-v48/checks/variants/v48/geometry.json",
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-16-v48/checks/variants/v48/egress.json",
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-11-16-v49",
+      "version": "v49",
+      "date": "2026-11-16",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-16-v49/rhino/P3_MODEL_V49_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-16-v49/build/variants/v49/v7_input.json",
+      "geometry_json": null,
+      "egress_json": null,
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-11-17-v50",
+      "version": "v50",
+      "date": "2026-11-17",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-17-v50/rhino/P3_MODEL_V50_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-17-v50/build/variants/v50/v7_input.json",
+      "geometry_json": null,
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-17-v50/checks/variants/v50/egress.json",
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-11-22-v51",
+      "version": "v51",
+      "date": "2026-11-22",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-22-v51/rhino/P3_MODEL_V51_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-22-v51/build/variants/v51/v7_input.json",
+      "geometry_json": null,
+      "egress_json": null,
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-11-23-v52",
+      "version": "v52",
+      "date": "2026-11-23",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-23-v52/rhino/P3_MODEL_V52_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-23-v52/build/variants/v52/v7_input.json",
+      "geometry_json": null,
+      "egress_json": null,
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-11-23-v53",
+      "version": "v53",
+      "date": "2026-11-23",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-23-v53/rhino/P3_MODEL_V53_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-23-v53/build/variants/v53/v7_input.json",
+      "geometry_json": null,
+      "egress_json": null,
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-11-23-v54",
+      "version": "v54",
+      "date": "2026-11-23",
+      "model_3dm": null,
+      "v7_input": null,
+      "geometry_json": null,
+      "egress_json": null,
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-11-30-v55",
+      "version": "v55",
+      "date": "2026-11-30",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-30-v55/rhino/P3_MODEL_V55_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-30-v55/build/variants/v55/v7_input.json",
+      "geometry_json": null,
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-30-v55/checks/variants/v55_v55-r2/egress.json",
+      "saved_bedroom_json": null
+    },
+    {
+      "dir": "2026-11-10-v41",
+      "version": "v41a",
+      "date": "2026-11-10",
+      "model_3dm": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-10-v41/rhino/P3_MODEL_V41A_MESHRAILS_ZT.3dm",
+      "v7_input": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-10-v41/build/variants/v41a/v7_input.json",
+      "geometry_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-10-v41/checks/variants/v41a/geometry.json",
+      "egress_json": "<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-10-v41/checks/variants/v41a/egress.json",
+      "saved_bedroom_json": null
+    }
+  ]
+}

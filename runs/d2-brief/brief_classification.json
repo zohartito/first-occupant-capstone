@@ -1,0 +1,2609 @@
+{
+  "generated_at": "2026-12-06T18:16:08-0800",
+  "source_brief": "data/brief_302a_verbatim.txt (Arch 302al_FA26_P3.pdf, 6 pages)",
+  "model": "mlx-community/Qwen3.8-27B-4bit",
+  "endpoint": "http://127.0.0.1:8080/v1/chat/completions",
+  "elapsed_s": 751.5,
+  "total_sentences": 149,
+  "classified_count": 149,
+  "classified_pct": 100.0,
+  "silent_choices_count": 0,
+  "counts": {
+    "checkable": 11,
+    "cannot_check": 93,
+    "needs_clarification": 45
+  },
+  "evidence_gate_all_passed": true,
+  "checkable_specs": [
+    {
+      "sentence_id": "S011",
+      "section": "SITE (DIGITAL DRAWINGS ON BRIGHTSPACE)",
+      "text": "You are being asked to strategically place 40 units of community-oriented housing - 8 of which (20%) will be leased as affordable units directly to BCC families.",
+      "specs": [
+        {
+          "applies_to": "building",
+          "metric": "total_units",
+          "op": "==",
+          "value": 40
+        },
+        {
+          "applies_to": "building",
+          "metric": "bcc_units",
+          "op": "==",
+          "value": 8
+        },
+        {
+          "applies_to": "building",
+          "metric": "bcc_share_pct",
+          "op": "==",
+          "value": 20
+        }
+      ],
+      "assumptions": [],
+      "conversion_notes": []
+    },
+    {
+      "sentence_id": "S036",
+      "section": "DESIGN PROBLEM",
+      "text": "You are being asked to design a building (or collection of buildings) to transform campus to village by adding 40 units of housing and 5,000 sf of educational space.",
+      "specs": [
+        {
+          "applies_to": "building",
+          "all_of": [
+            {
+              "metric": "total_units",
+              "op": "==",
+              "value": 40
+            },
+            {
+              "metric": "education_sf",
+              "op": "==",
+              "value": 5000
+            }
+          ]
+        }
+      ],
+      "assumptions": [
+        "Interpreted 'adding 40 units' as an exact target: total_units must equal 40 (not a minimum).",
+        "Interpreted '5,000 sf of educational space' as an exact target: education_sf must equal 5000 (not a minimum)."
+      ],
+      "conversion_notes": []
+    },
+    {
+      "sentence_id": "S060",
+      "section": "PROGRAMMATIC REQUIREMENTS",
+      "text": "Amenity spaces can vary in size according to use, but should be approximately 600 ft2 each.",
+      "specs": [
+        {
+          "applies_to": "building",
+          "metric": "amenity_min_sf",
+          "op": ">=",
+          "value": 600
+        }
+      ],
+      "assumptions": [
+        "Interpreted 'approximately 600 ft2 each' as a minimum floor area of 600 ft2 per amenity space, using the building-level amenity_min_sf field (the only per-amenity size metric in the schema)."
+      ],
+      "conversion_notes": []
+    },
+    {
+      "sentence_id": "S064",
+      "section": "PROGRAMMATIC REQUIREMENTS",
+      "text": "* (1) 100 ft2 Trash room per building, multi story  buildings can be serviced by chutes passing through each story.",
+      "specs": [
+        {
+          "applies_to": "building",
+          "metric": "min_trash_sf",
+          "op": ">=",
+          "value": 100
+        }
+      ],
+      "assumptions": [
+        "The rule's '100 ft2 trash room per building' is interpreted as a minimum dedicated trash room area of 100 ft2 per building (min_trash_sf >= 100).",
+        "The clause about multi-story buildings being serviceable by chutes passing through each story is a serviceability/design note, not a quantifiable metric in the schema (no chute field exists), so it is not encoded as a check."
+      ],
+      "conversion_notes": []
+    },
+    {
+      "sentence_id": "S065",
+      "section": "PROGRAMMATIC REQUIREMENTS",
+      "text": "* (1) 100 ft2 Mail and Package area per residential building.",
+      "specs": [
+        {
+          "applies_to": "building",
+          "metric": "min_mail_sf",
+          "op": ">=",
+          "value": 100
+        }
+      ],
+      "assumptions": [],
+      "conversion_notes": []
+    },
+    {
+      "sentence_id": "S066",
+      "section": "PROGRAMMATIC REQUIREMENTS",
+      "text": "* (1) 100 ft2 Laundry room per building (unless in-unit laundry is provided.)",
+      "specs": [
+        {
+          "applies_to": "building",
+          "metric": "min_laundry_sf",
+          "op": ">=",
+          "value": 100
+        }
+      ],
+      "assumptions": [
+        "Assuming the building does NOT provide in-unit laundry, so the 100 ft2 shared laundry room requirement applies. If in-unit laundry is provided, this check should be waived."
+      ],
+      "conversion_notes": []
+    },
+    {
+      "sentence_id": "S088",
+      "section": "ADDITIONAL DESIGN CRITERIA",
+      "text": "* Open / Outdoor space: 15% net floor area minimum for all buildings.",
+      "specs": [
+        {
+          "applies_to": "building",
+          "metric": "open_space_pct",
+          "op": ">=",
+          "value": 15
+        }
+      ],
+      "assumptions": [],
+      "conversion_notes": []
+    },
+    {
+      "sentence_id": "S089",
+      "section": "ADDITIONAL DESIGN CRITERIA",
+      "text": "* Max. building height: 75 ft",
+      "specs": [
+        {
+          "applies_to": "building",
+          "metric": "max_height_ft",
+          "op": "<=",
+          "value": 75
+        }
+      ],
+      "assumptions": [],
+      "conversion_notes": []
+    },
+    {
+      "sentence_id": "S092",
+      "section": "ADDITIONAL DESIGN CRITERIA",
+      "text": "* 2 egress routes per building minimum.",
+      "specs": [
+        {
+          "applies_to": "building",
+          "metric": "min_egress_routes_per_building",
+          "op": ">=",
+          "value": 2
+        }
+      ],
+      "assumptions": [],
+      "conversion_notes": []
+    },
+    {
+      "sentence_id": "S094",
+      "section": "ADDITIONAL DESIGN CRITERIA",
+      "text": "* 2 elevators max per building.",
+      "specs": [
+        {
+          "applies_to": "building",
+          "metric": "max_elevators_per_building",
+          "op": "<=",
+          "value": 2
+        }
+      ],
+      "assumptions": [],
+      "conversion_notes": []
+    },
+    {
+      "sentence_id": "S095",
+      "section": "ADDITIONAL DESIGN CRITERIA",
+      "text": "* All bedrooms to be 120 ft2 minimum and able to fit 1 queen size bed or 2 single beds.",
+      "specs": [
+        {
+          "applies_to": "bedroom",
+          "all_of": [
+            {
+              "metric": "clear_sf",
+              "op": ">=",
+              "value": 120
+            },
+            {
+              "any_of": [
+                {
+                  "metric": "queen_fits",
+                  "op": "==",
+                  "value": true
+                },
+                {
+                  "metric": "two_singles_fits",
+                  "op": "==",
+                  "value": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "assumptions": [
+        "The rule states '120 ft2 minimum' without specifying the area basis; I assumed clear_sf (floor area inside finished wall faces) as the applicable basis for the bedroom minimum area."
+      ],
+      "conversion_notes": []
+    }
+  ],
+  "sentences": [
+    {
+      "id": "S001",
+      "section": "HEADER",
+      "text": "USC ARCH 302a ARCHITECTURAL DESIGN III FALL SEMESTER 2026 MON, WED, FRI : 2:00PM-5:50PM P3:     MID-RISE HOUSING A VILLAGE AT THE BLIND CHILDREN\u201dS CENTER",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course header entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S002",
+      "section": "FACULTY",
+      "text": "HYE-YOUNG CHUNG MARYAM ESKANDARI ERIC HAAS GHAZAL KHEZRI RAYNE LABORDE RUIZ WARREN TECHENTIN, COORDINATOR SCOTT URIU",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course faculty entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S003",
+      "section": "INTRODUCTION",
+      "text": "We will be working with the Blind Children\u2019s Center (BCC), a Pre-K -2nd grade school in East Hollywood, to provide housing for school families, educators, and/or the broader community.",
+      "classification": "cannot_check",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "Unparseable/non-checkable narrative sentence (raw status=unparseable).",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 13.671
+    },
+    {
+      "id": "S004",
+      "section": "INTRODUCTION",
+      "text": "Founded in 1938 and recently renovated, the school serves low-income students with a wide range of disabilities (including visual impairment) through a whole- child and whole-family approach at no cost to qualifying families.",
+      "classification": "cannot_check",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "This rule describes a school's history (founded 1938, recently renovated), its student population (low-income, wide range of disabilities including visual impairment), its pedagogical approach (whole-child/whole-family), and its cost model (no cost to qualifying families). None of these map to any available field in the housing model schema (which only exposes per-room area/fit metrics and per-building metrics like total_units, education_sf, amenity_count, etc.). There is no field for founding year, renovation status, student demographics, disability services, or tuition/cost. Please clarify which measurable architectural or programmatic requirement (e.g., a minimum education_sf, accessibility feature, or amenity count) you actually want checked, or confirm this rule is informational context rather than a checkable constraint.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 8.089
+    },
+    {
+      "id": "S005",
+      "section": "INTRODUCTION",
+      "text": "However, even with free tuition, fewer and fewer families and educators can afford to live in the rapidly gentrifying area.",
+      "classification": "cannot_check",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "This rule is a socioeconomic statement about affordability and gentrification, not an architectural design constraint. It names no measurable metric (area, count, height, ratio) and no threshold, and affordability/gentrification is not a field in the housing model schema. Please restate the rule as a concrete, measurable architectural requirement (e.g., a minimum affordable-unit count, a max height, or a room-area threshold) so it can be checked.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 7.721
+    },
+    {
+      "id": "S006",
+      "section": "INTRODUCTION",
+      "text": "In 2025, BCC announced their intent to address increasing needs for family support and affordable, dignified housing through the \u201cThe Village at Blind Children\u2019s Center:\u201d adding housing and additional educational space to the existing school site and neighboring land parcels through a series of mixed-use, small lot, and adaptive re-use/ renovation projects.",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "This rule is a narrative statement of BCC's 2025 intent (adding housing, educational space, and mixed-use/adaptive-reuse projects on the school site and neighboring parcels). It contains no measurable design criteria \u2014 no numeric thresholds, unit counts, area minimums, or other checkable constraints. Could you provide a specific, quantifiable requirement (e.g., minimum number of units, minimum educational square footage, minimum open-space percentage, max building height, etc.) that I can convert into a deterministic check against the housing model?",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 9.475
+    },
+    {
+      "id": "S007",
+      "section": "INTRODUCTION",
+      "text": "When the school has the ability to rent units to their constituents and neighbors directly, the benefits are clear: access to resources, housing stability, and increased relationships between children and families with shared lived experiences.",
+      "classification": "cannot_check",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "This rule is a qualitative statement about the social benefits of a school renting units directly to constituents/neighbors (access to resources, housing stability, relationships). It contains no measurable threshold or numeric value, and the housing model schema has no field representing \"ability to rent units directly\" or these social outcomes (no tenant-eligibility, lease-structure, or community-benefit fields exist). Please provide a concrete, measurable criterion (e.g., a minimum number of units reserved for school constituents, a percentage of units with direct-lease eligibility, or a specific amenity/program requirement) so it can be checked deterministically.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 9.475
+    },
+    {
+      "id": "S008",
+      "section": "INTRODUCTION",
+      "text": "BCC intends the Village approach to be a mission-aligned investment in the school\u2019s future, and a national model for schools interested in addressing the housing crisis.",
+      "classification": "cannot_check",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "Unparseable/non-checkable narrative sentence (raw status=unparseable).",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 11.057
+    },
+    {
+      "id": "S009",
+      "section": "SITE (DIGITAL DRAWINGS ON BRIGHTSPACE)",
+      "text": "BCC\u2019s existing campus is located at 4120 W Marathon St, just east of Vermont Ave and north of Melrose Ave. Designed by Paul Revere Williams, the historic educational building is surrounded by playspace (necessary) and surface parking (which can be relocated).",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "This text is a site description (address, architect, surrounding uses) rather than a measurable design rule. The only design-relevant claim is that the historic educational building is \"surrounded by playspace (necessary).\" To make this checkable, please specify: (1) what metric should be enforced \u2014 e.g., a minimum open_space_pct for the building, or a minimum playspace area? (2) the required threshold value and unit. Note: the schema has no per-building \"playspace\" field, only open_space_pct, so if you mean open space, confirm the minimum percentage.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 10.792
+    },
+    {
+      "id": "S010",
+      "section": "SITE (DIGITAL DRAWINGS ON BRIGHTSPACE)",
+      "text": "BCC had the opportunity, and acquired several surrounding sites, both vacant and occupied.",
+      "classification": "cannot_check",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule \"BCC had the opportunity, and acquired several surrounding sites, both vacant and occupied\" is a narrative statement about land acquisition history, not a measurable design constraint. The housing model schema has no field representing surrounding-site acquisition, vacancy status of adjacent parcels, or land-assembly history, so there is no metric to check. If you intended a checkable rule (e.g., a minimum number of BCC units, a BCC share percentage, or a site-area threshold), please restate it with a specific numeric condition and the field it applies to.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 9.592
+    },
+    {
+      "id": "S011",
+      "section": "SITE (DIGITAL DRAWINGS ON BRIGHTSPACE)",
+      "text": "You are being asked to strategically place 40 units of community-oriented housing - 8 of which (20%) will be leased as affordable units directly to BCC families.",
+      "classification": "checkable",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "Compiled 3 deterministic check(s) on v55; 3 failing finding(s).",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [
+        {
+          "applies_to": "building",
+          "metric": "total_units",
+          "op": "==",
+          "value": 40
+        },
+        {
+          "applies_to": "building",
+          "metric": "bcc_units",
+          "op": "==",
+          "value": 8
+        },
+        {
+          "applies_to": "building",
+          "metric": "bcc_share_pct",
+          "op": "==",
+          "value": 20
+        }
+      ],
+      "v55_findings": [
+        {
+          "id": "building:total_units",
+          "target_type": "building",
+          "version": "v55",
+          "home": null,
+          "room": null,
+          "metric": "total_units",
+          "op": "==",
+          "threshold": 40,
+          "value": 46,
+          "unit": "units",
+          "evidence": [
+            {
+              "metric": "total_units",
+              "op": "==",
+              "threshold": 40,
+              "value": 46,
+              "unit": "units",
+              "passed": false
+            }
+          ],
+          "numeric_context": {
+            "total_units": 46
+          },
+          "tool_call_id": "1d30dc12-067d-4fe9-8ca7-c9cfa47ea12b",
+          "comment": "building:total_units failed: total_units=46 units (req == 40)"
+        },
+        {
+          "id": "building:bcc_units",
+          "target_type": "building",
+          "version": "v55",
+          "home": null,
+          "room": null,
+          "metric": "bcc_units",
+          "op": "==",
+          "threshold": 8,
+          "value": 10,
+          "unit": "units",
+          "evidence": [
+            {
+              "metric": "bcc_units",
+              "op": "==",
+              "threshold": 8,
+              "value": 10,
+              "unit": "units",
+              "passed": false
+            }
+          ],
+          "numeric_context": {
+            "bcc_units": 10
+          },
+          "tool_call_id": "e28a969a-535c-4d70-ac72-b6e068a700db",
+          "comment": "building:bcc_units failed: bcc_units=10 units (req == 8)"
+        },
+        {
+          "id": "building:bcc_share_pct",
+          "target_type": "building",
+          "version": "v55",
+          "home": null,
+          "room": null,
+          "metric": "bcc_share_pct",
+          "op": "==",
+          "threshold": 20,
+          "value": 21.7,
+          "unit": "%",
+          "evidence": [
+            {
+              "metric": "bcc_share_pct",
+              "op": "==",
+              "threshold": 20,
+              "value": 21.7,
+              "unit": "%",
+              "passed": false
+            }
+          ],
+          "numeric_context": {
+            "bcc_share_pct": 21.7
+          },
+          "tool_call_id": "0d381e8c-8b4b-446c-83fd-baa7571c95e6",
+          "comment": "building:bcc_share_pct failed: bcc_share_pct=21.7 % (req == 20)"
+        }
+      ],
+      "v55_findings_count": 3,
+      "evidence_gate_passed": true,
+      "latency_s": 8.038
+    },
+    {
+      "id": "S012",
+      "section": "SITE (DIGITAL DRAWINGS ON BRIGHTSPACE)",
+      "text": "These eight units should be integrated into the larger housing project(s), though they may be organized in proximity with each other to allow proximity between the BCC children\u2019s families.",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule \"these eight units should be integrated into the larger housing project(s), though they may be organized in proximity with each other to allow proximity between the BCC children's families\" is qualitative and not directly checkable against the available schema. Specifically:\n\n1. \"Integrated into the larger housing project(s)\" \u2014 there is no field indicating project integration, shared services, or organizational structure. How should \"integrated\" be defined in measurable terms (e.g., same building? shared amenity access? same address)?\n\n2. \"Organized in proximity with each other\" \u2014 there is no spatial/adjacency field in the schema (no unit location, floor, or adjacency data). How should \"proximity\" be defined (e.g., same floor? same building? within N units of each other)?\n\n3. \"BCC children's families\" \u2014 the schema has `bcc_units` and `bcc_2plus_br_units` at the building level, but no per-unit family composition or child data. How should the BCC family grouping be identified?\n\nPlease provide measurable criteria (fields + thresholds) so I can construct a deterministic check, or confirm whether this rule is intended as a qualitative design intent that cannot be validated against the current model.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 12.437
+    },
+    {
+      "id": "S013",
+      "section": "SITE (DIGITAL DRAWINGS ON BRIGHTSPACE)",
+      "text": "The remaining units may be open to BCC educators, the broader community, or a specific population of your choice.",
+      "classification": "cannot_check",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "This rule only states that remaining units \"may be open to\" BCC educators, the broader community, or a chosen population. It is a permissive/optional statement with no measurable threshold, required count, or occupancy-type field in the housing model schema (no field exists for unit occupancy population or tenant eligibility). There is nothing deterministic to check. If you want a checkable rule, please specify a concrete constraint \u2014 e.g., a minimum number or share of units reserved for a specific population, or a required unit type.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 8.728
+    },
+    {
+      "id": "S014",
+      "section": "SITE (DIGITAL DRAWINGS ON BRIGHTSPACE)",
+      "text": "The Rhino model shows all of the land owned by BCC and clarifies areas of potential development.",
+      "classification": "cannot_check",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "This rule describes what a Rhino visualization displays (BCC-owned land and potential development areas) rather than a measurable constraint. The housing model schema has no fields for site/parcel land area, ownership boundaries, or development-zone designations, and no supported aggregation over a site boundary. Please restate the rule as a checkable constraint on an available field (e.g., a minimum BCC share via bcc_share_pct, a minimum open_space_pct, or a minimum education/amenity SF), or confirm whether this is purely a documentation/visualization note that should be recorded rather than validated.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 14.325
+    },
+    {
+      "id": "S015",
+      "section": "SITE (DIGITAL DRAWINGS ON BRIGHTSPACE)",
+      "text": "[A]__4112-4124 W Marathon St: The original Blind Children\u2019s Center .",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule text \"[A]__4112-4124 W Marathon St: The original Blind Children's Center\" is a site/property label, not a checkable design rule. Could you provide the actual requirement (e.g., a minimum area, unit count, height limit, or other measurable constraint) that should be validated against the housing model?",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 4.709
+    },
+    {
+      "id": "S016",
+      "section": "SITE (DIGITAL DRAWINGS ON BRIGHTSPACE)",
+      "text": "This property will remain more or less unchanged, though it is possible to place a smaller building here if it does not disrupt the vehicular drop-off of students to the school.",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule \"a smaller building may be placed here if it does not disrupt the vehicular drop-off of students to the school\" cannot be evaluated deterministically. (1) \"Smaller\" is undefined \u2014 smaller than what, and by which metric (max_height_ft, total_units, footprint)? (2) \"Does not disrupt the vehicular drop-off of students to the school\" is a qualitative/traffic-impact condition with no corresponding field in the building schema (no drop-off zone, traffic, or egress-adjacency metric exists). Please provide a concrete, measurable threshold (e.g., max_height_ft <= X, total_units <= Y) and a defined criterion for the drop-off constraint, or confirm this rule should be excluded from automated checks.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 8.846
+    },
+    {
+      "id": "S017",
+      "section": "SITE (DIGITAL DRAWINGS ON BRIGHTSPACE)",
+      "text": "The western portion of this lot has a fire lane running through it.",
+      "classification": "cannot_check",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule describes a fire lane in the western portion of the lot, but the housing model schema has no fields for site features, fire lanes, or lot geometry (only per-room and per-building metrics). I cannot verify this. If you want a checkable rule, please restate it in terms of available fields \u2014 e.g., a minimum open_space_pct, a minimum egress route count, or a building setback/height constraint \u2014 or confirm the fire lane is a civil/site requirement outside the scope of this model.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 10.394
+    },
+    {
+      "id": "S018",
+      "section": "SITE (DIGITAL DRAWINGS ON BRIGHTSPACE)",
+      "text": "Nothing is allowed to be built for 15\u2019-0\u201d in height in this zone.",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule says \"Nothing is allowed to be built for 15'-0\" in height in this zone.\" I can check building height against the `max_height_ft` field (15 ft), but I need to clarify scope: (1) Does \"in this zone\" refer to ALL buildings in the model, or only a specific subset (e.g., a particular building, unit type, or BCC buildings)? (2) Should the check be `max_height_ft <= 15` (no building may exceed 15 ft)?",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 8.827
+    },
+    {
+      "id": "S019",
+      "section": "SITE (DIGITAL DRAWINGS ON BRIGHTSPACE)",
+      "text": "[A.1]__4121-2129 Melrose Ave:  The south portion of the Blind Children\u2019s Center campus used for parking, storage, and miscellaneous projects.",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "Rule [A.1] describes a site/land-use designation (\"south portion of the Blind Children's Center campus used for parking, storage, and miscellaneous projects\") but contains no measurable architectural threshold or constraint. Could you provide a checkable requirement \u2014 e.g., a minimum area (in ft\u00b2 or m\u00b2) for parking/storage, a maximum building height, a required open-space percentage, or a unit-count limit \u2014 along with the scope it applies to (a specific room type or the building as a whole)?",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 5.888
+    },
+    {
+      "id": "S020",
+      "section": "SITE (DIGITAL DRAWINGS ON BRIGHTSPACE)",
+      "text": "It doglegs to the north around the children\u2019s playgorund.",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule \"It doglegs to the north around the children's playground\" describes a path/road geometry (a bend in a circulation route) and a spatial relationship to a playground. The available schema only exposes per-room area/fit fields and per-building aggregate counts (units, elevators, egress routes, education SF, amenity counts/SF, trash/mail/laundry SF, bike room SF, open space %). There is no field for path geometry, direction, or adjacency to a playground, so this rule cannot be checked deterministically. Could you restate the intent as a checkable constraint (e.g., a minimum open_space_pct, a required amenity, or a circulation metric that exists in the model)?",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 7.399
+    },
+    {
+      "id": "S021",
+      "section": "SITE (DIGITAL DRAWINGS ON BRIGHTSPACE)",
+      "text": "The western portion of this lot has a fire lane running through it.",
+      "classification": "cannot_check",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule describes a fire lane in the western portion of the lot, but the housing model schema has no fields for site features, fire lanes, or lot geometry (only per-room and per-building metrics). I cannot verify this. If you want a checkable rule, please restate it in terms of available fields \u2014 e.g., a minimum open_space_pct, a minimum egress route count, or a building setback/height constraint \u2014 or confirm the fire lane is a civil/site requirement outside the scope of this model.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 10.361
+    },
+    {
+      "id": "S022",
+      "section": "SITE (DIGITAL DRAWINGS ON BRIGHTSPACE)",
+      "text": "[B]__4108 W Marathon St.",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule text \"[B]__4108 W Marathon St.\" appears to be a building identifier/label rather than a checkable design rule. Could you provide the actual requirement (e.g., a metric, threshold, and unit) that should be validated for this building?",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 3.999
+    },
+    {
+      "id": "S023",
+      "section": "SITE (DIGITAL DRAWINGS ON BRIGHTSPACE)",
+      "text": "An existing 30-unit apartment building directly adjacent to BCC which the Center has the opportunity to acquire.",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The text \"An existing 30-unit apartment building directly adjacent to BCC which the Center has the opportunity to acquire\" is a description of a property, not a design rule I can check against the housing model. Could you restate this as a verifiable requirement? For example: (a) a minimum/maximum unit count (e.g., total_units >= 30), (b) a unit-type constraint (e.g., unit_type_count == 1 for all-apartment), or (c) a BCC adjacency/relationship constraint? Note that \"directly adjacent to BCC\" and \"opportunity to acquire\" are site/ownership facts, not fields in the housing model schema, so I cannot check them directly.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 8.41
+    },
+    {
+      "id": "S024",
+      "section": "SITE (DIGITAL DRAWINGS ON BRIGHTSPACE)",
+      "text": "All units are currently 1-bedrooms.",
+      "classification": "cannot_check",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule \"All units are currently 1-bedrooms\" requires a per-unit bedroom count (or a per-home room-count aggregation) to verify. The available building-level fields (total_units, unit_type_count, bcc_units, bcc_2plus_br_units, bcc_share_pct, etc.) do not include a per-unit bedroom count, and per-home room counts are an unsupported aggregation. I cannot verify this rule without a per-unit bedroom-count metric.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 5.387
+    },
+    {
+      "id": "S025",
+      "section": "SITE (DIGITAL DRAWINGS ON BRIGHTSPACE)",
+      "text": "The school is interested in converting some to 2-bedrooms, however Los Angeles regulations require \u201cno net loss of units\u201d - that means any reduction in units would need to be replaced either on or off- site.",
+      "classification": "cannot_check",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The \"no net loss of units\" rule requires comparing a proposed unit count against a baseline (e.g., existing units before the 2-bedroom conversion). The building schema only exposes a single `total_units` field with no baseline, proposed, or delta field, so I cannot express \"proposed_units >= baseline_units\" deterministically. Could you (a) confirm the baseline unit count and the proposed unit count so I can check `total_units >= <baseline>`, or (b) clarify whether the rule should be interpreted as a minimum absolute unit count (e.g., `total_units >= N`)?",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 10.821
+    },
+    {
+      "id": "S026",
+      "section": "SITE (DIGITAL DRAWINGS ON BRIGHTSPACE)",
+      "text": "You can add on to this building if you wish, though you would have to make sure to connect the hallways into a comprehensive fire egress system.",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule says additions must \"connect the hallways into a comprehensive fire egress system,\" but \"comprehensive\" is not a measurable threshold. To make this checkable, what specific requirement should I enforce? For example: (a) a minimum number of egress routes per building (the schema has `min_egress_routes_per_building` \u2014 what value?), (b) a maximum travel distance to an exit (no such field exists in the schema), or (c) some other quantifiable criterion?",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 5.81
+    },
+    {
+      "id": "S027",
+      "section": "SITE (DIGITAL DRAWINGS ON BRIGHTSPACE)",
+      "text": "Existing units do not count toward the 40 you are required to build.",
+      "classification": "cannot_check",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule \"Existing units do not count toward the 40 you are required to build\" requires a metric for newly built units (or a separate count of existing units) and a required-build target. The building schema only provides `total_units` (a single aggregate) with no field distinguishing new vs. existing units, and no \"required_units\" / \"new_units\" field. I cannot verify this rule without a new schema field such as `new_units` or `existing_units`.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 8.582
+    },
+    {
+      "id": "S028",
+      "section": "SITE (DIGITAL DRAWINGS ON BRIGHTSPACE)",
+      "text": "[C]__4056 W Marathon St: A vacant lot the school uses for parking.",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The provided text (\"A vacant lot the school uses for parking\") contains no measurable design requirement (no area, dimension, count, or threshold). Please supply the actual rule to enforce \u2014 e.g., minimum parking lot area, number of parking spaces, or a setback/dimension requirement \u2014 and the unit of measure.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 5.831
+    },
+    {
+      "id": "S029",
+      "section": "SITE (DIGITAL DRAWINGS ON BRIGHTSPACE)",
+      "text": "This small lot parcel could support part of the total number of units to be built.",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule \"This small lot parcel could support part of the total number of units to be built\" is too vague to convert into a deterministic check. Could you specify: (1) the exact metric to test (e.g., a minimum number of units the parcel must support, or a maximum units-per-acre density), (2) the threshold value and units, and (3) which scope it applies to (a single parcel/lot vs. the whole building)? Note: the available building-level fields include total_units, unit_type_count, bcc_units, bcc_2plus_br_units, bcc_share_pct, max_height_ft, max_elevators_per_building, min_egress_routes_per_building, education_sf, amenity_count, amenity_min_sf, min_trash_sf, min_mail_sf, min_laundry_sf, bike_room_sf, open_space_pct \u2014 there is no per-parcel/lot field, so if the rule is truly about a single lot's capacity, it may be uncheckable with the current schema.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 10.355
+    },
+    {
+      "id": "S030",
+      "section": "SITE (DIGITAL DRAWINGS ON BRIGHTSPACE)",
+      "text": "The school would like to maintain some parking there, too.",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule \"The school would like to maintain some parking there, too\" is too vague to check deterministically. Could you specify: (1) the required quantity (e.g., minimum number of parking spaces, or minimum parking area in ft\u00b2), (2) the scope (per building, per unit, or total for the site), and (3) whether this is a hard minimum or a target?",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 4.989
+    },
+    {
+      "id": "S031",
+      "section": "SITE (DIGITAL DRAWINGS ON BRIGHTSPACE)",
+      "text": "[D]__721 N Madison St: An adjacent lot the school may consider acquiring.",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule text \"An adjacent lot the school may consider acquiring\" is a descriptive note, not a checkable design rule. It specifies no measurable threshold, no field, and no constraint. Could you clarify what specific requirement this rule is meant to enforce (e.g., a minimum lot area, a buffer distance, a zoning classification)?",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 6.282
+    },
+    {
+      "id": "S032",
+      "section": "SITE (DIGITAL DRAWINGS ON BRIGHTSPACE)",
+      "text": "This parcel should be treated as vacant and could be designed to connect to 4108 Marathon St.",
+      "classification": "cannot_check",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule \"This parcel should be treated as vacant and could be designed to connect to 4108 Marathon St\" is a site/zoning note, not a measurable design criterion. The housing model schema has no fields for parcel vacancy status or street-connection/access to a specific address, so there is no metric to check. If you intended a checkable rule (e.g., a minimum open-space percentage, a required egress route, or a building height limit), please restate it with a concrete threshold and I'll run it.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 10.023
+    },
+    {
+      "id": "S033",
+      "section": "SITE (DIGITAL DRAWINGS ON BRIGHTSPACE)",
+      "text": "If using this site, you must replace the 6 existing units which were demolished (requiring 6 additional units somewhere).",
+      "classification": "cannot_check",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule \"replace the 6 existing units which were demolished (requiring 6 additional units somewhere)\" cannot be checked against the available building schema. The building scope only exposes aggregate fields (total_units, unit_type_count, bcc_units, bcc_2plus_br_units, bcc_share_pct, max_height_ft, max_elevators_per_building, min_egress_routes_per_building, education_sf, amenity_count, amenity_min_sf, min_trash_sf, min_mail_sf, min_laundry_sf, bike_room_sf, open_space_pct). There is no field for: (a) the number of pre-existing/demolished units on the site, (b) a per-site \"replacement\" or \"net-new\" unit count, or (c) a cross-building aggregation (\"6 additional units somewhere\" across the whole project). Could you (1) confirm the intended check \u2014 e.g., \"total_units >= 6\" on the building that occupies this site, or a project-wide sum of new units >= 6 \u2014 and (2) confirm whether the 6 demolished units are tracked in the model at all? If the model does not track demolished/replacement units, this rule is not checkable as written.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 11.854
+    },
+    {
+      "id": "S034",
+      "section": "SITE (DIGITAL DRAWINGS ON BRIGHTSPACE)",
+      "text": "Also, you may connect directly to 4056, but will need to provide egress through your building.",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule \"you may connect directly to 4056, but will need to provide egress through your building\" is ambiguous. (1) What does \"4056\" refer to (a parcel, an adjacent building, a code section, a utility)? (2) What specific, measurable egress requirement is intended \u2014 e.g., a minimum number of egress routes per building, a minimum egress width, or a maximum travel distance? Please restate the rule with a concrete metric and threshold.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 11.01
+    },
+    {
+      "id": "S035",
+      "section": "SITE (DIGITAL DRAWINGS ON BRIGHTSPACE)",
+      "text": "If you do not connect to it, you will need a 10\u2019-0\u201d offset from the existing.",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule \"If you do not connect to it, you will need a 10'\u20110\" offset from the existing\" is not checkable as written. Could you clarify: (1) What is \"it\" and what is \"the existing\" (e.g., a wall, duct, grid, unit boundary)? (2) What does \"connect\" mean in this context? (3) Which model field should the 10 ft offset be measured against \u2014 the available schema only has room areas (nominal_sf, clear_sf, free_sf, min/max_clear_side_ft, bed-fit booleans) and building-level metrics, none of which represent offsets or connection status. If this is a placement/coordination rule, it may fall outside the checkable schema.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 14.948
+    },
+    {
+      "id": "S036",
+      "section": "DESIGN PROBLEM",
+      "text": "You are being asked to design a building (or collection of buildings) to transform campus to village by adding 40 units of housing and 5,000 sf of educational space.",
+      "classification": "checkable",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "Compiled 1 deterministic check(s) on v55; 1 failing finding(s). Assumptions disclosed: Interpreted 'adding 40 units' as an exact target: total_units must equal 40 (not a minimum).; Interpreted '5,000 sf of educational space' as an exact target: education_sf must equal 5000 (not a minimum).",
+      "assumptions": [
+        "Interpreted 'adding 40 units' as an exact target: total_units must equal 40 (not a minimum).",
+        "Interpreted '5,000 sf of educational space' as an exact target: education_sf must equal 5000 (not a minimum)."
+      ],
+      "conversion_notes": [],
+      "specs": [
+        {
+          "applies_to": "building",
+          "all_of": [
+            {
+              "metric": "total_units",
+              "op": "==",
+              "value": 40
+            },
+            {
+              "metric": "education_sf",
+              "op": "==",
+              "value": 5000
+            }
+          ]
+        }
+      ],
+      "v55_findings": [
+        {
+          "id": "building:total_units",
+          "target_type": "building",
+          "version": "v55",
+          "home": null,
+          "room": null,
+          "metric": "total_units",
+          "op": "==",
+          "threshold": 40,
+          "value": 46,
+          "unit": "units",
+          "evidence": [
+            {
+              "metric": "total_units",
+              "op": "==",
+              "threshold": 40,
+              "value": 46,
+              "unit": "units",
+              "passed": false
+            },
+            {
+              "metric": "education_sf",
+              "op": "==",
+              "threshold": 5000,
+              "value": 5325.2,
+              "unit": "ft2",
+              "passed": false
+            }
+          ],
+          "numeric_context": {
+            "total_units": 46
+          },
+          "tool_call_id": "7d65cbe4-7891-4b35-86f1-2103ebdae4bf",
+          "comment": "building:total_units failed: total_units=46 units (req == 40); education_sf=5325.2 ft2 (req == 5000)"
+        }
+      ],
+      "v55_findings_count": 1,
+      "evidence_gate_passed": true,
+      "latency_s": 9.711
+    },
+    {
+      "id": "S037",
+      "section": "DESIGN PROBLEM",
+      "text": "At the moment, you will notice that no urban or architectural articulation of a campus has been made - with the school at the moment being just a collection of infill properties which have potential as a campus.",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "This rule is a qualitative observation about campus articulation (the school is currently a collection of infill properties with campus potential) rather than a measurable design criterion. It does not specify any numeric threshold, field, or checkable condition. Could you restate it as a concrete, checkable requirement \u2014 for example, a minimum number of buildings, a required shared amenity/education area, a maximum building height, or a minimum open-space percentage \u2014 so it can be validated against the housing model?",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 5.818
+    },
+    {
+      "id": "S038",
+      "section": "DESIGN PROBLEM",
+      "text": "How can you locate and insert program into the overall mix of buildings to reinforce BCC\u2019s mission?",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "This rule is a strategic placement question, not a checkable constraint. To make it testable, please specify: (1) which program you mean (BCC units, education space, amenity, open space, etc.); (2) a measurable threshold (e.g., \"BCC share >= 25% of total units\" or \"education_sf >= 5000\"); and (3) whether the constraint applies per building or across the whole site. Note: the schema supports aggregate building metrics (bcc_units, bcc_share_pct, education_sf, amenity_count, open_space_pct) but has no fields for program placement, adjacency, or floor-level location \u2014 so a rule like \"BCC must be on the ground floor\" or \"adjacent to amenity\" cannot be checked.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 14.3
+    },
+    {
+      "id": "S039",
+      "section": "DESIGN PROBLEM",
+      "text": "Increasingly, architecture today is being tasked to engage issues of restoration, repair, and reuse.",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "This statement is a general observation about architecture's role in restoration, repair, and reuse \u2014 it contains no measurable threshold, no specific field, and no testable condition. Could you provide a concrete, quantifiable rule (e.g., a minimum percentage of reused materials, a required reuse/retrofit area, or a specific metric with a value) that I can verify against the housing model?",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 5.257
+    },
+    {
+      "id": "S040",
+      "section": "DESIGN PROBLEM",
+      "text": "Here you will need to think about how to engage buildings which are in various states of repair .",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule \"Here you will need to think about how to engage buildings which are in various states of repair\" is not a checkable architectural constraint. It contains no measurable metric, threshold, or unit (e.g., no area, height, count, or percentage). Could you clarify what specific, quantifiable requirement you'd like enforced \u2014 for example, a minimum repair/condition standard, a maximum age or condition score, or a required remediation area \u2014 and which scope (per room or per building) it applies to?",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 5.836
+    },
+    {
+      "id": "S041",
+      "section": "DESIGN PROBLEM",
+      "text": "Will you need to make new entries to the site?",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule \"Will you need to make new entries to the site?\" is a question, not a checkable constraint. Could you restate it as a measurable requirement? For example: \"Each building must have at least N egress routes\" (min_egress_routes_per_building) or \"Each building must have at least N unit entries\" \u2014 and specify the required count.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 4.716
+    },
+    {
+      "id": "S042",
+      "section": "DESIGN PROBLEM",
+      "text": "The buildings?",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule \"The buildings?\" doesn't specify any constraint to check. Could you clarify what requirement you'd like validated for the buildings (e.g., max height, unit count, egress routes, amenity/trash/mail/laundry minimums, open space, etc.)?",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 4.0
+    },
+    {
+      "id": "S043",
+      "section": "DESIGN PROBLEM",
+      "text": "Can a circulation idea be carried throughout the site to unite the buildings from within?",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule \"Can a circulation idea be carried throughout the site to unite the buildings from within?\" is a qualitative design intent, not a measurable constraint. To make it checkable, please specify: (1) the concrete metric \u2014 e.g., a minimum continuous covered/interior circulation path length (ft) connecting all buildings, a minimum number of buildings linked by interior circulation, or a minimum shared-circulation area (ft2); (2) the threshold value; and (3) the scope (site-level vs per-building). The current schema has no field for site-wide circulation connectivity, so I cannot run a check until a measurable definition is provided.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 6.844
+    },
+    {
+      "id": "S044",
+      "section": "DESIGN PROBLEM",
+      "text": "Does the community need a space to gather for larger assemblies?",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule \"Does the community need a space to gather for larger assemblies?\" is a question, not a checkable constraint. To make it checkable, please specify: (1) the required metric \u2014 e.g., a minimum community gathering/amenity area (in ft2) or a minimum number of amenity spaces (amenity_count / amenity_min_sf); (2) the threshold value; and (3) the scope (building-level). For example: \"Each building must provide at least one amenity space of at least 500 ft2 for community gatherings.\"",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 6.333
+    },
+    {
+      "id": "S045",
+      "section": "DESIGN PROBLEM",
+      "text": "What is missing from the community?",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "\"What is missing from the community?\" is a question, not a checkable rule. Could you restate it as a specific requirement with a measurable threshold? For example: \"Each building must have at least N amenity spaces (amenity_count >= N)\", \"Open space must be at least X% (open_space_pct >= X)\", or \"The community must include a bike room of at least Y ft2 (bike_room_sf >= Y)\". Please specify the metric, the operator, and the value you want enforced.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 7.637
+    },
+    {
+      "id": "S046",
+      "section": "DESIGN PROBLEM",
+      "text": "And how can you anticipate the future growth of the community as they continue to grow and change?",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "This rule (\"anticipate the future growth of the community as they continue to grow and change\") is a qualitative, open-ended planning question rather than a checkable design criterion. It names no measurable metric, threshold, or unit. Could you restate it as a concrete, testable rule \u2014 for example, a minimum open_space_pct, a maximum bcc_share_pct, a required amenity_count or amenity_min_sf, or a cap on max_height_ft / total_units \u2014 so I can run a deterministic check against the housing model?",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 5.982
+    },
+    {
+      "id": "S047",
+      "section": "DESIGN PROBLEM",
+      "text": "You are also asked to accommodate a range of potential users and other people in the orbit of the community into the thinking for your buildings, most explicitly, the visually impaired, blind, and otherwise disabled children who are being directly served by BCC.",
+      "classification": "cannot_check",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "This rule is a qualitative accessibility/program intent (\"accommodate visually impaired, blind, and disabled children served by BCC\") with no measurable threshold. The available schema has no accessibility or program-feature fields (e.g., no tactile/braille signage, accessible route width, sensory-safe area, or per-population program SF fields) to express it deterministically. Please provide a specific, measurable requirement \u2014 e.g., a minimum accessible program SF per BCC unit, a minimum clear corridor/egress width in ft, or a required amenity count/type \u2014 so it can be checked against the model.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 10.93
+    },
+    {
+      "id": "S048",
+      "section": "DESIGN PROBLEM",
+      "text": "How do you make spaces for people with visual impairments, and how does experience of the space change?",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "This rule is a design question, not a checkable constraint. It asks how to design for visual impairments and how the experience changes, but it specifies no measurable threshold (e.g., no required clear width, no minimum area, no egress count, no unit/height limit). I cannot convert it into a deterministic check against the housing model fields. Could you restate it as a specific, measurable requirement \u2014 for example, a minimum clear width in ft, a minimum clear area in ft2, a required number of egress routes, or a maximum height \u2014 and specify which scope (bedroom, playroom, or building) it applies to?",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 6.848
+    },
+    {
+      "id": "S049",
+      "section": "DESIGN PROBLEM",
+      "text": "You will need to consider people  of different ages and the possibility that extended families could be living in your building.",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "This rule (\"consider people of different ages and the possibility that extended families could be living in your building\") is a design intent statement, not a testable constraint. To make it checkable, please specify concrete, measurable requirements, for example:\n- Minimum number of bedrooms per unit (e.g., \"every unit must have at least 2 bedrooms\") \u2014 note: per-home room counts are not in the current schema, so this would need a new field.\n- A minimum unit size or clear floor area per unit (e.g., \"each unit must be at least X ft\u00b2 clear\").\n- A required mix of unit types (e.g., \"at least N% of units must be 2+ bedroom\").\n- Accessibility requirements (e.g., zero-step entries, min clear width in ft) \u2014 these would also need new fields.\n- A maximum household size the unit must accommodate.\n\nPlease provide the specific metric, threshold, and unit so I can run a deterministic check.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 9.524
+    },
+    {
+      "id": "S050",
+      "section": "DESIGN PROBLEM",
+      "text": "East Hollywood is one of the densest, most ethnically diverse, and lowest-income neighborhoods in Los Angeles.",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The provided text is a descriptive statement about the East Hollywood neighborhood (density, diversity, income) and contains no measurable design requirement. What specific, checkable rule do you want enforced (e.g., minimum unit density, max unit size, required affordable-unit share, min open-space %)?",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 8.112
+    },
+    {
+      "id": "S051",
+      "section": "DESIGN PROBLEM",
+      "text": "The resulting projects should serve residents with diverse cultural, demographic, and economic backgrounds while offering variety, openness and adaptability in their organization; incorporating programs and amenities that serve the community beyond the particular building you are designing.",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "This rule is qualitative and aspirational (\"diverse cultural/demographic/economic backgrounds,\" \"variety, openness, adaptability,\" \"programs and amenities serving the community beyond the building\"). None of these map to the available schema fields (e.g., there is no field for demographic mix, cultural programming, or off-site community service). Could you restate this as one or more measurable thresholds? For example: a minimum `amenity_count`, a minimum `amenity_min_sf`, a minimum `open_space_pct`, or a minimum `education_sf` per building? Please specify the exact metric(s) and value(s) you want enforced.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 6.857
+    },
+    {
+      "id": "S052",
+      "section": "ABOUT THE BLIND CHILDREN\u2019S CENTER",
+      "text": "BCC is a nonprofit early childhood education center founded in 1938 through the financial stewardship of the University of Southern California Delta Gammas.",
+      "classification": "cannot_check",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "This rule is a historical/organizational description of BCC (founding year 1938, nonprofit status, stewardship by USC Delta Gammas). The housing model schema contains no fields for an organization's founding date, nonprofit status, or stewardship history, so this cannot be verified against the model.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 4.404
+    },
+    {
+      "id": "S053",
+      "section": "ABOUT THE BLIND CHILDREN\u2019S CENTER",
+      "text": "The Center prepares infants, toddlers, and preschoolers of all abilities to thrive through free, inclusive, family-focused early childhood education, with a specialized focus on children who are blind or visually impaired.",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "This rule is a mission statement (serving infants/toddlers/preschoolers, inclusive, family-focused, with a focus on children who are blind or visually impaired) and contains no measurable architectural criteria. Could you provide a specific, checkable requirement \u2014 e.g., a minimum education area (education_sf), a required amenity count, or a specific accessibility feature with a numeric threshold \u2014 so I can run a deterministic check?",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 6.917
+    },
+    {
+      "id": "S054",
+      "section": "ABOUT THE BLIND CHILDREN\u2019S CENTER",
+      "text": "Each year the Center serves approximately 80 children who are blind or visually impaired and provides an array of support services for more than 300 family members.",
+      "classification": "cannot_check",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "This rule describes programmatic service volume (80 blind/visually impaired children served per year and 300+ family members supported), which is a service-capacity/occupancy metric. The housing model schema only contains physical building metrics (unit counts, BCC share, height, elevators, egress routes, education/amenity/trash/mail/laundry/bike/open-space areas) and per-room area/fit fields. There is no field for annual service counts, client populations, or program capacity, so this rule cannot be checked against the model.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 6.308
+    },
+    {
+      "id": "S055",
+      "section": "ABOUT THE BLIND CHILDREN\u2019S CENTER",
+      "text": "A model program, BCC has shared more than 750,000 copies of their publications across 75 countries and in 17 languages.",
+      "classification": "cannot_check",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "This rule describes BCC's publication distribution (750,000+ copies, 75 countries, 17 languages), which is marketing/organizational information, not an architectural or housing-model constraint. The available schema has no fields for publication copies, countries, or languages, so this cannot be checked against the housing model.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 4.613
+    },
+    {
+      "id": "S056",
+      "section": "ABOUT THE BLIND CHILDREN\u2019S CENTER",
+      "text": "The Village at Blind Children\u2019s Center\u2019s mission is to \u201cadvance BCC\u2019s mission to support young children with visual impairments and other disabilities, their families, and the broader community through integrated early childhood education, family support and housing.\u201d",
+      "classification": "cannot_check",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule is a mission statement (\"advance BCC's mission to support young children with visual impairments...\") and contains no measurable architectural criteria (no area, count, height, or other field thresholds). There is no schema field or aggregation that can verify a mission statement. If you have a concrete, measurable requirement derived from this mission (e.g., minimum education_sf, minimum amenity_count, or a specific unit mix), please provide it and I will run the check.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 7.073
+    },
+    {
+      "id": "S057",
+      "section": "PROGRAMMATIC REQUIREMENTS",
+      "text": "* (40) - units: at least two unit types to be determined by your pairing  -- 20% of total units provided (8 units) must be made available to families of the Blind Children\u2019s Center .",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule says \"20% of total units (8 units) must be made available to families of the Blind Children's Center.\" The building schema has `bcc_units` (count of BCC units) and `bcc_share_pct` (percentage of total units that are BCC), but no field indicating the *unit type* of those BCC units. The rule's prefix \"at least two unit types to be determined by your pairing\" suggests the BCC units must span at least two distinct unit types, but there is no per-unit-type breakdown of BCC units in the schema (only `unit_type_count`, which counts all unit types in the building, not those assigned to BCC).\n\nCould you clarify:\n1. Should I check `bcc_units >= 8` and `bcc_share_pct >= 20` (the numeric portion of the rule)?\n2. How should the \"at least two unit types\" requirement be expressed \u2014 is there a field I'm missing, or should this be treated as a design intent that cannot be verified against the current schema?",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 10.248
+    },
+    {
+      "id": "S058",
+      "section": "PROGRAMMATIC REQUIREMENTS",
+      "text": "These units must be 2+ bedroom units.",
+      "classification": "cannot_check",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule \"These units must be 2+ bedroom units\" requires a per-unit bedroom count, but the available schema has no per-unit room-count field. The only related field is the building-level aggregate `bcc_2plus_br_units` (count of 2+ bedroom units in the building), which cannot verify that each individual unit has 2+ bedrooms. Please clarify: should I check the building-level aggregate `bcc_2plus_br_units` (e.g., all units are 2+ BR, i.e., bcc_2plus_br_units == total_units), or is a per-unit bedroom-count metric needed that is not in the schema?",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 6.865
+    },
+    {
+      "id": "S059",
+      "section": "PROGRAMMATIC REQUIREMENTS",
+      "text": "* (2) - Amenity spaces of your choosing.",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule \"Amenity spaces of your choosing\" does not specify which amenity spaces are required, how many, or any minimum size. Please clarify: (1) which amenity types are required (e.g., fitness, co-working, lounge), (2) the minimum count per building, and (3) the minimum square footage per amenity space.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 4.634
+    },
+    {
+      "id": "S060",
+      "section": "PROGRAMMATIC REQUIREMENTS",
+      "text": "Amenity spaces can vary in size according to use, but should be approximately 600 ft2 each.",
+      "classification": "checkable",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "Compiled 1 deterministic check(s) on v55; 1 failing finding(s). Assumptions disclosed: Interpreted 'approximately 600 ft2 each' as a minimum floor area of 600 ft2 per amenity space, using the building-level amenity_min_sf field (the only per-amenity size metric in the schema).",
+      "assumptions": [
+        "Interpreted 'approximately 600 ft2 each' as a minimum floor area of 600 ft2 per amenity space, using the building-level amenity_min_sf field (the only per-amenity size metric in the schema)."
+      ],
+      "conversion_notes": [],
+      "specs": [
+        {
+          "applies_to": "building",
+          "metric": "amenity_min_sf",
+          "op": ">=",
+          "value": 600
+        }
+      ],
+      "v55_findings": [
+        {
+          "id": "building:amenity_min_sf",
+          "target_type": "building",
+          "version": "v55",
+          "home": null,
+          "room": null,
+          "metric": "amenity_min_sf",
+          "op": ">=",
+          "threshold": 600,
+          "value": 456.0,
+          "unit": "ft2",
+          "evidence": [
+            {
+              "metric": "amenity_min_sf",
+              "op": ">=",
+              "threshold": 600,
+              "value": 456.0,
+              "unit": "ft2",
+              "passed": false
+            }
+          ],
+          "numeric_context": {
+            "amenity_min_sf": 456.0
+          },
+          "tool_call_id": "796e4aef-4629-4663-bcc9-5a8f50dd25a2",
+          "comment": "building:amenity_min_sf failed: amenity_min_sf=456.0 ft2 (req >= 600)"
+        }
+      ],
+      "v55_findings_count": 1,
+      "evidence_gate_passed": true,
+      "latency_s": 4.947
+    },
+    {
+      "id": "S061",
+      "section": "PROGRAMMATIC REQUIREMENTS",
+      "text": "Amenities could be open to larger public use but should be carefully considered to provide privacy and security for those who live here.",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "This rule is qualitative (\"carefully considered to provide privacy and security\") and does not specify a measurable threshold or metric. The available building schema only has amenity_count, amenity_min_sf, and open_space_pct \u2014 none of which capture privacy or security. Could you provide a concrete, checkable requirement (e.g., a minimum amenity size, a cap on public-facing amenity count, or a required buffer/enclosure metric)?",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 5.191
+    },
+    {
+      "id": "S062",
+      "section": "PROGRAMMATIC REQUIREMENTS",
+      "text": "* ~5,000 sf of educational space, on the ground or limited second floor.",
+      "classification": "cannot_check",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule requires the educational space to be located on the ground floor or a limited second floor, but the building schema has no field for floor level / vertical placement of program areas (only total education_sf). I cannot verify the floor-location constraint.",
+      "assumptions": [
+        "Interpreting '~5,000 sf' as a minimum of 5000 sf of educational space (education_sf)."
+      ],
+      "conversion_notes": [
+        "5000 ft2 * 1.0000000 = 5000.0 ft2",
+        "5000 ft2 * 1.0 = 5000 ft2 (identity conversion; rule already in square feet)"
+      ],
+      "specs": [
+        {
+          "applies_to": "building",
+          "metric": "education_sf",
+          "op": ">=",
+          "value": 5000
+        }
+      ],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 16.307
+    },
+    {
+      "id": "S063",
+      "section": "PROGRAMMATIC REQUIREMENTS",
+      "text": "Entries and services should remain separate from residential use.",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "\"Entries and services should remain separate from residential use\" is a qualitative zoning/spatial-separation principle, but the available schema has no fields for entry/service areas, adjacency, or separation distance. Could you specify a measurable rule? For example: a minimum area for service/entry spaces (which field and threshold?), a maximum share of building area they may occupy, or a minimum separation distance from bedrooms/playrooms? As written, I cannot map it to any checkable metric.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 5.479
+    },
+    {
+      "id": "S064",
+      "section": "PROGRAMMATIC REQUIREMENTS",
+      "text": "* (1) 100 ft2 Trash room per building, multi story  buildings can be serviced by chutes passing through each story.",
+      "classification": "checkable",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "Compiled 1 deterministic check(s) on v55; 1 failing finding(s). Assumptions disclosed: The rule's '100 ft2 trash room per building' is interpreted as a minimum dedicated trash room area of 100 ft2 per building (min_trash_sf >= 100).; The clause about multi-story buildings being serviceable by chutes passing through each story is a serviceability/design note, not a quantifiable metric in the schema (no chute field exists), so it is not encoded as a check.",
+      "assumptions": [
+        "The rule's '100 ft2 trash room per building' is interpreted as a minimum dedicated trash room area of 100 ft2 per building (min_trash_sf >= 100).",
+        "The clause about multi-story buildings being serviceable by chutes passing through each story is a serviceability/design note, not a quantifiable metric in the schema (no chute field exists), so it is not encoded as a check."
+      ],
+      "conversion_notes": [],
+      "specs": [
+        {
+          "applies_to": "building",
+          "metric": "min_trash_sf",
+          "op": ">=",
+          "value": 100
+        }
+      ],
+      "v55_findings": [
+        {
+          "id": "building:min_trash_sf",
+          "target_type": "building",
+          "version": "v55",
+          "home": null,
+          "room": null,
+          "metric": "min_trash_sf",
+          "op": ">=",
+          "threshold": 100,
+          "value": 63.0,
+          "unit": "ft2",
+          "evidence": [
+            {
+              "metric": "min_trash_sf",
+              "op": ">=",
+              "threshold": 100,
+              "value": 63.0,
+              "unit": "ft2",
+              "passed": false
+            }
+          ],
+          "numeric_context": {
+            "min_trash_sf": 63.0
+          },
+          "tool_call_id": "89513fbe-be9f-4d7d-904d-4ff9e9f19b6a",
+          "comment": "building:min_trash_sf failed: min_trash_sf=63.0 ft2 (req >= 100)"
+        }
+      ],
+      "v55_findings_count": 1,
+      "evidence_gate_passed": true,
+      "latency_s": 6.507
+    },
+    {
+      "id": "S065",
+      "section": "PROGRAMMATIC REQUIREMENTS",
+      "text": "* (1) 100 ft2 Mail and Package area per residential building.",
+      "classification": "checkable",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "Compiled 1 deterministic check(s) on v55; 0 failing finding(s).",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [
+        {
+          "applies_to": "building",
+          "metric": "min_mail_sf",
+          "op": ">=",
+          "value": 100
+        }
+      ],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 2.404
+    },
+    {
+      "id": "S066",
+      "section": "PROGRAMMATIC REQUIREMENTS",
+      "text": "* (1) 100 ft2 Laundry room per building (unless in-unit laundry is provided.)",
+      "classification": "checkable",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "Compiled 1 deterministic check(s) on v55; 0 failing finding(s). Assumptions disclosed: Assuming the building does NOT provide in-unit laundry, so the 100 ft2 shared laundry room requirement applies. If in-unit laundry is provided, this check should be waived.",
+      "assumptions": [
+        "Assuming the building does NOT provide in-unit laundry, so the 100 ft2 shared laundry room requirement applies. If in-unit laundry is provided, this check should be waived."
+      ],
+      "conversion_notes": [],
+      "specs": [
+        {
+          "applies_to": "building",
+          "metric": "min_laundry_sf",
+          "op": ">=",
+          "value": 100
+        }
+      ],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 4.802
+    },
+    {
+      "id": "S067",
+      "section": "PARKING",
+      "text": "No residential parking is required for residents.",
+      "classification": "cannot_check",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule concerns residential parking (e.g., required parking spaces per unit or parking area), but the available building schema has no parking-related fields (no parking_spaces, parking_ratio, or parking_sf). I cannot verify this rule against the model.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 3.714
+    },
+    {
+      "id": "S068",
+      "section": "PARKING",
+      "text": "School parking may be undergrounded in 1 level, or relocated to the underutilized LACC parking lot to the north.",
+      "classification": "cannot_check",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "This rule concerns school parking placement (1 underground level OR relocation to the off-site LACC lot to the north). The housing model schema has no parking-related fields (no parking level count, parking area, or off-site lot reference) at either the building or room scope, so this site-level parking strategy cannot be evaluated deterministically. Please confirm whether a parking metric should be added to the schema, or whether this rule is out of scope for the housing model.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 10.881
+    },
+    {
+      "id": "S069",
+      "section": "PARKING",
+      "text": "You are to provide 2 short term parking stalls to allow for deliveries and maintenance somewhere in your proposal.",
+      "classification": "cannot_check",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule requires 2 short-term parking stalls (for deliveries/maintenance), but the building scope has no parking-related fields (no parking_stall_count, short_term_stalls, or similar metric exists in the schema). I cannot run a deterministic check without a corresponding field.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 4.415
+    },
+    {
+      "id": "S070",
+      "section": "PARKING",
+      "text": "All parking stalls shall be 9\u2019-0\u201dw x 18\u2019-0\u201dd in dimension and provided with an EV charger in front of the vehicle.",
+      "classification": "cannot_check",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "This rule constrains parking stalls (9' x 18' dimensions and an EV charger in front of each vehicle), but the housing model schema has no parking scope and no fields for stall width, stall depth, or EV charger presence/placement. The only available scopes are per-room (bedroom/playroom) and per-building, with fields like nominal_sf, clear_sf, free_sf, min/max_clear_side_ft, queen_fits, two_singles_fits, and building-level metrics (total_units, max_height_ft, amenity_count, etc.). None of these can represent parking stall dimensions or EV charger provision, so this rule cannot be checked against the current model.",
+      "assumptions": [],
+      "conversion_notes": [
+        "9 ft * 1.0000000 = 9.0 ft",
+        "18 ft * 1.0000000 = 18.0 ft"
+      ],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 14.809
+    },
+    {
+      "id": "S071",
+      "section": "PARKING",
+      "text": "Each parking stall requires a 25\u2019-4\u201d back up space behind the vehicle.",
+      "classification": "cannot_check",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule requires a 25'4\" (25.3333 ft) back-up space behind each parking stall, but the housing model schema has no parking-stall scope and no field representing parking stall dimensions or back-up/turnaround clearance. The only available scopes are per-room (bedroom/playroom) and per-building, with no parking-related metrics. Please add a parking-stall scope with a back-up space field (in ft) so this rule can be checked.",
+      "assumptions": [],
+      "conversion_notes": [
+        "25.333333 ft * 1.0000000 = 25.3333 ft"
+      ],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 12.564
+    },
+    {
+      "id": "S072",
+      "section": "PARKING",
+      "text": "You will also need to provide two, ADA, van-accessible parking stalls with an 8\u2019-0\u201d off-load space somewhere near your buildings.",
+      "classification": "cannot_check",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule requires two ADA van-accessible parking stalls (each 8' wide) plus an 8'-0\" off-load space near the buildings. The available building-scope fields (total_units, unit_type_count, bcc_units, bcc_2plus_br_units, bcc_share_pct, max_height_ft, max_elevators_per_building, min_egress_routes_per_building, education_sf, amenity_count, amenity_min_sf, min_trash_sf, min_mail_sf, min_laundry_sf, bike_room_sf, open_space_pct) contain no parking-stall count, stall width, or off-load space metric, and no per-stall aggregation is supported. I cannot verify this rule without inventing fields.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 7.628
+    },
+    {
+      "id": "S073",
+      "section": "SUSTAINABILITY CONSIDERATIONS",
+      "text": "All buildings should strive to be environmentally sustainable.",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule \"All buildings should strive to be environmentally sustainable\" is too vague to check deterministically. Could you specify a measurable criterion? For example: a minimum open_space_pct, a maximum building height, a required amenity count, or a specific energy/LEED target? Note that the available building fields are: total_units, unit_type_count, bcc_units, bcc_2plus_br_units, bcc_share_pct, max_height_ft, max_elevators_per_building, min_egress_routes_per_building, education_sf, amenity_count, amenity_min_sf, min_trash_sf, min_mail_sf, min_laundry_sf, bike_room_sf, open_space_pct.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 7.116
+    },
+    {
+      "id": "S074",
+      "section": "SUSTAINABILITY CONSIDERATIONS",
+      "text": "Students should consider a variety of methods for building integrated energy production systems into their design as well as passive design strategies to reduce the total heating or cooling loads required.",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "This rule is qualitative design guidance (\"consider a variety of methods for integrated energy production\" and \"passive design strategies to reduce heating/cooling loads\") with no measurable threshold or metric. The housing model schema has no fields for energy production systems, heating/cooling loads, or passive design strategies. Could you provide a specific, quantifiable requirement (e.g., a minimum renewable energy percentage, a maximum heating/cooling load in kBtu/ft2, or a required number of passive design features) that can be checked against the model?",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 7.639
+    },
+    {
+      "id": "S075",
+      "section": "SUSTAINABILITY CONSIDERATIONS",
+      "text": "You may want to consider surplus energy capture to account for the community of buildings at the Blind Children\u2019s Center .",
+      "classification": "cannot_check",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule references \"surplus energy capture\" for the community of buildings, but the housing model schema has no energy-related fields (no solar capacity, energy production, net-zero, or similar metrics) at either the building or community scope. Please specify a measurable metric and threshold (e.g., a field name and value) that can be checked, or confirm this rule is out of scope for the current model.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 4.985
+    },
+    {
+      "id": "S076",
+      "section": "SUSTAINABILITY CONSIDERATIONS",
+      "text": "Here, the model of the \u20182000-Watt Society\u2019 can provide basic guidelines for how you can approach sustainability in design.",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule references the '2000-Watt Society' as a general sustainability guideline, but it does not specify any measurable architectural threshold (e.g., a numeric limit on energy use, floor area, or a specific field in the housing model). Could you provide a concrete, checkable requirement \u2014 such as a maximum energy intensity, a minimum efficiency standard, or a specific metric and value \u2014 that can be evaluated against the model's available fields?",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 5.399
+    },
+    {
+      "id": "S077",
+      "section": "SUSTAINABILITY CONSIDERATIONS",
+      "text": "In industrialized countries, housing and dwelling uses represent between a quarter and a third of a person\u2019s yearly energy consumption, which suggests that a primary way of reducing energy use is the reduction in living area.",
+      "classification": "cannot_check",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "This rule is a statistical observation about national energy consumption (housing = 25\u201333% of a person's yearly energy use) and a qualitative suggestion to reduce living area. It does not specify a checkable threshold or metric: there is no defined target living-area value, no energy-consumption field in the schema (no per-unit energy, kWh, or EUI fields exist), and no numeric bound to test against. Please provide a concrete, measurable rule (e.g., a maximum per-unit clear_sf or a per-unit energy-use limit) so it can be validated against the model.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 6.565
+    },
+    {
+      "id": "S078",
+      "section": "SUSTAINABILITY CONSIDERATIONS",
+      "text": "Reducing total living energy use is an essential part of achieving the stated goals.",
+      "classification": "cannot_check",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule references \"total living energy use,\" but the housing model schema has no energy-related fields (no kWh, EUI, energy intensity, or similar metric exists in either the per-room or per-building scopes). I cannot verify this rule without an energy metric in the model.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 3.973
+    },
+    {
+      "id": "S079",
+      "section": "SUSTAINABILITY CONSIDERATIONS",
+      "text": "Based on the 2000 Watt Society, 215 ft2 of individual living area and 35 ft2 of collective living area per person (250 ft2 / 23 m2) has been as a common benchmark for the housing sector.",
+      "classification": "cannot_check",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "This rule is a per-person benchmark (250 ft2 / 23 m2 per person, split into 215 ft2 individual + 35 ft2 collective living area per person). The housing model schema has no per-person area metric and no occupancy/headcount field (e.g., total_occupants or persons_per_unit) to divide total area by, so a per-person ratio cannot be computed. Please confirm: (a) is there an occupancy/headcount field I should use, and (b) which area basis (nominal/clear/free) and which scope (per unit vs. per building) should the 250 ft2 per person be applied against?",
+      "assumptions": [],
+      "conversion_notes": [
+        "23 m2 * 10.7639104 = 247.5699 ft2"
+      ],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 18.249
+    },
+    {
+      "id": "S080",
+      "section": "SUSTAINABILITY CONSIDERATIONS",
+      "text": "Accordingly \u2013 and in addition to general strategies to reduce resource consumption through sustainable building systems and materials \u2013 our co-operative housing projects will take the 250 ft2 per person benchmark as the basis for developing respective programs.",
+      "classification": "cannot_check",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The 250 ft\u00b2 per person benchmark requires a per-capita program area, but the building schema has no field for the number of residents/persons per building (only total_units and unit_type_count) and no field for total program area (only specific areas like education_sf). I cannot compute or check a per-person area from the available fields.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 7.903
+    },
+    {
+      "id": "S081",
+      "section": "ADDITIONAL DESIGN CRITERIA",
+      "text": "Each team will develop a site strategy for the placement of their units.",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule \"Each team will develop a site strategy for the placement of their units\" is a process/deliverable requirement, not a measurable architectural constraint. It does not specify any checkable metric (e.g., unit count, area, height, egress) or threshold. Could you clarify what specific, measurable condition should be verified \u2014 for example, a minimum number of units per building, a maximum building height, or a required open-space percentage?",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 5.313
+    },
+    {
+      "id": "S082",
+      "section": "ADDITIONAL DESIGN CRITERIA",
+      "text": "Every building will develop its own distribution, size, and type of dwelling units.",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule \"Every building will develop its own distribution, size, and type of dwelling units\" is a qualitative design-intent statement with no measurable threshold. To make it checkable, please specify: (1) a minimum number of distinct unit types per building (e.g., unit_type_count >= N)? (2) a minimum/maximum unit size range? (3) a required BCC share or other unit-mix constraint? Without a concrete metric, this cannot be evaluated deterministically.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 12.295
+    },
+    {
+      "id": "S083",
+      "section": "ADDITIONAL DESIGN CRITERIA",
+      "text": "The success of your design solution will depend on well-situated, shared resources, all connected by thoughtful circulation, and access to open space.",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "This rule is qualitative and contains no measurable criteria. To make it checkable, please specify concrete thresholds, e.g.: (1) a minimum open-space percentage on the building (open_space_pct >= X%); (2) a minimum count of shared amenities (amenity_count >= N) and/or a minimum size for each (amenity_min_sf >= Y ft2); (3) a circulation metric \u2014 but note the schema has no field for corridor width, egress distance, or \"thoughtful circulation,\" so if that's what you mean, tell me which existing field (e.g., min_egress_routes_per_building) should stand in. Which of these do you intend, and what are the numeric values?",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 9.684
+    },
+    {
+      "id": "S084",
+      "section": "ADDITIONAL DESIGN CRITERIA",
+      "text": "Your project will help articulate both individual privileges and communal opportunity, developing diagrams illustrating these shared elements.",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "This rule is a conceptual design intent statement about articulating \"individual privileges and communal opportunity\" and producing diagrams. It contains no measurable architectural metric (no area, count, height, or ratio) and no threshold, so it cannot be evaluated deterministically against the housing model schema. Could you restate it as a checkable constraint \u2014 for example, a minimum communal amenity area (amenity_min_sf), a minimum open-space percentage (open_space_pct), or a minimum amenity count (amenity_count) per building?",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 5.843
+    },
+    {
+      "id": "S085",
+      "section": "ADDITIONAL DESIGN CRITERIA",
+      "text": "In addition, your projects will also include the following considerations:",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule text \"In addition, your projects will also include the following considerations:\" is a lead-in with no actual constraint. Please provide the specific requirement(s) (metric, threshold, and scope) you'd like checked.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 3.558
+    },
+    {
+      "id": "S086",
+      "section": "ADDITIONAL DESIGN CRITERIA",
+      "text": "* Primary entries with mailboxes must be along the street the building fronts upon.",
+      "classification": "cannot_check",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "This rule requires spatial/orientation data that the model does not expose: (1) the location of the primary entry, (2) the location of mailboxes, and (3) which street the building fronts upon. The only related field is `min_mail_sf` (a square-footage quantity), which cannot verify placement. No fields exist for entry placement, mailbox placement, or street frontage/orientation, so this rule cannot be checked deterministically.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 11.468
+    },
+    {
+      "id": "S087",
+      "section": "ADDITIONAL DESIGN CRITERIA",
+      "text": "Are there additional entries to your buildings which serve the larger community?",
+      "classification": "needs_clarification",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule \"Are there additional entries to your buildings which serve the larger community?\" is a question, not a checkable constraint, and the housing model schema has no field for building entry counts or community-serving entries. Could you restate this as a measurable rule (e.g., a minimum number of community-serving entries per building)?",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 4.347
+    },
+    {
+      "id": "S088",
+      "section": "ADDITIONAL DESIGN CRITERIA",
+      "text": "* Open / Outdoor space: 15% net floor area minimum for all buildings.",
+      "classification": "checkable",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "Compiled 1 deterministic check(s) on v55; 0 failing finding(s).",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [
+        {
+          "applies_to": "building",
+          "metric": "open_space_pct",
+          "op": ">=",
+          "value": 15
+        }
+      ],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 2.37
+    },
+    {
+      "id": "S089",
+      "section": "ADDITIONAL DESIGN CRITERIA",
+      "text": "* Max. building height: 75 ft",
+      "classification": "checkable",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "Compiled 1 deterministic check(s) on v55; 1 failing finding(s).",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [
+        {
+          "applies_to": "building",
+          "metric": "max_height_ft",
+          "op": "<=",
+          "value": 75
+        }
+      ],
+      "v55_findings": [
+        {
+          "id": "building:max_height_ft",
+          "target_type": "building",
+          "version": "v55",
+          "home": null,
+          "room": null,
+          "metric": "max_height_ft",
+          "op": "<=",
+          "threshold": 75,
+          "value": 78.293,
+          "unit": "ft",
+          "evidence": [
+            {
+              "metric": "max_height_ft",
+              "op": "<=",
+              "threshold": 75,
+              "value": 78.293,
+              "unit": "ft",
+              "passed": false
+            }
+          ],
+          "numeric_context": {
+            "max_height_ft": 78.293
+          },
+          "tool_call_id": "73c6be72-8835-4e0f-9af8-54c1400eda06",
+          "comment": "building:max_height_ft failed: max_height_ft=78.293 ft (req <= 75)"
+        }
+      ],
+      "v55_findings_count": 1,
+      "evidence_gate_passed": true,
+      "latency_s": 2.368
+    },
+    {
+      "id": "S090",
+      "section": "ADDITIONAL DESIGN CRITERIA",
+      "text": "* All areas of the building must be ADA accessible.",
+      "classification": "cannot_check",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule \"All areas of the building must be ADA accessible\" cannot be checked against the available schema. There is no ADA/accessibility field (e.g., accessible_route, step_free, door_width, accessible_unit_count) in either the per-room scope (nominal_sf, clear_sf, free_sf, min_clear_side_ft, max_clear_side_ft, queen_fits, two_singles_fits) or the per-building scope (total_units, unit_type_count, bcc_units, bcc_2plus_br_units, bcc_share_pct, max_height_ft, max_elevators_per_building, min_egress_routes_per_building, education_sf, amenity_count, amenity_min_sf, min_trash_sf, min_mail_sf, min_laundry_sf, bike_room_sf, open_space_pct). Please add an accessibility metric (e.g., a boolean `ada_accessible` per room or a `min_accessible_unit_count` per building) so this rule can be evaluated.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 9.296
+    },
+    {
+      "id": "S091",
+      "section": "ADDITIONAL DESIGN CRITERIA",
+      "text": "* One ADA bathroom req. per unit",
+      "classification": "cannot_check",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule \"one ADA bathroom required per unit\" requires a per-unit bathroom count (and ADA accessibility flag) that is not present in the schema. Available fields are per-room (nominal_sf, clear_sf, free_sf, min/max_clear_side_ft, queen_fits, two_singles_fits) and per-building (total_units, unit_type_count, bcc_units, bcc_2plus_br_units, bcc_share_pct, max_height_ft, max_elevators_per_building, min_egress_routes_per_building, education_sf, amenity_count, amenity_min_sf, min_trash_sf, min_mail_sf, min_laundry_sf, bike_room_sf, open_space_pct). There is no per-home room-count or ADA-bathroom metric, and \"per unit\" is an unsupported aggregation.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 8.478
+    },
+    {
+      "id": "S092",
+      "section": "ADDITIONAL DESIGN CRITERIA",
+      "text": "* 2 egress routes per building minimum.",
+      "classification": "checkable",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "Compiled 1 deterministic check(s) on v55; 0 failing finding(s).",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [
+        {
+          "applies_to": "building",
+          "metric": "min_egress_routes_per_building",
+          "op": ">=",
+          "value": 2
+        }
+      ],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 2.444
+    },
+    {
+      "id": "S093",
+      "section": "ADDITIONAL DESIGN CRITERIA",
+      "text": "Egress routes must continue from the door of each unit to a public right of way.",
+      "classification": "cannot_check",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule requires a continuous egress path from each unit door to a public right of way, but the building schema only exposes min_egress_routes_per_building (a count of routes per building). It has no field for per-unit egress paths, path continuity, or connection to a public right of way, so this rule cannot be checked against the available model.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 4.597
+    },
+    {
+      "id": "S094",
+      "section": "ADDITIONAL DESIGN CRITERIA",
+      "text": "* 2 elevators max per building.",
+      "classification": "checkable",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "Compiled 1 deterministic check(s) on v55; 0 failing finding(s).",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [
+        {
+          "applies_to": "building",
+          "metric": "max_elevators_per_building",
+          "op": "<=",
+          "value": 2
+        }
+      ],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 2.443
+    },
+    {
+      "id": "S095",
+      "section": "ADDITIONAL DESIGN CRITERIA",
+      "text": "* All bedrooms to be 120 ft2 minimum and able to fit 1 queen size bed or 2 single beds.",
+      "classification": "checkable",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "Compiled 1 deterministic check(s) on v55; 0 failing finding(s). Assumptions disclosed: The rule states '120 ft2 minimum' without specifying the area basis; I assumed clear_sf (floor area inside finished wall faces) as the applicable basis for the bedroom minimum area.",
+      "assumptions": [
+        "The rule states '120 ft2 minimum' without specifying the area basis; I assumed clear_sf (floor area inside finished wall faces) as the applicable basis for the bedroom minimum area."
+      ],
+      "conversion_notes": [],
+      "specs": [
+        {
+          "applies_to": "bedroom",
+          "all_of": [
+            {
+              "metric": "clear_sf",
+              "op": ">=",
+              "value": 120
+            },
+            {
+              "any_of": [
+                {
+                  "metric": "queen_fits",
+                  "op": "==",
+                  "value": true
+                },
+                {
+                  "metric": "two_singles_fits",
+                  "op": "==",
+                  "value": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 10.512
+    },
+    {
+      "id": "S096",
+      "section": "ADDITIONAL DESIGN CRITERIA",
+      "text": "* Min. 1 bicycle rack per bedroom per building to be provided in a bike room.",
+      "classification": "cannot_check",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule requires a minimum of 1 bicycle rack per bedroom per building, but the building schema has no field for the number of bicycle racks (only bike_room_sf exists), and there is no per-building bedroom count field to compute the required rack total. I cannot verify the rack count without inventing fields.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 6.51
+    },
+    {
+      "id": "S097",
+      "section": "ADDITIONAL DESIGN CRITERIA",
+      "text": "* You are to plant 8 new trees.",
+      "classification": "cannot_check",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "The rule \"You are to plant 8 new trees\" is a task instruction, not a verifiable design constraint, and the housing model schema has no field for planted trees / landscaping / site planting counts (per-room fields: nominal_sf, clear_sf, free_sf, min/max_clear_side_ft, queen_fits, two_singles_fits; per-building fields: total_units, unit_type_count, bcc_units, bcc_2plus_br_units, bcc_share_pct, max_height_ft, max_elevators_per_building, min_egress_routes_per_building, education_sf, amenity_count, amenity_min_sf, min_trash_sf, min_mail_sf, min_laundry_sf, bike_room_sf, open_space_pct). If you intended a checkable rule, please restate it in terms of an existing field \u2014 e.g., a minimum open_space_pct, or a minimum count of a specific amenity type (amenity_count) \u2014 and I will run it.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 12.439
+    },
+    {
+      "id": "S098",
+      "section": "ADDITIONAL DESIGN CRITERIA",
+      "text": "All street trees to remain with the exception of those required to be removed for a driveway, parking, or other essential access to your site.",
+      "classification": "cannot_check",
+      "classified_by": "local_llm:mlx-community/Qwen3.8-27B-4bit",
+      "reason": "This rule concerns street tree retention/removal (a landscape/site-planning requirement). The available housing model schema only exposes per-room fields (nominal_sf, clear_sf, free_sf, min/max_clear_side_ft, queen_fits, two_singles_fits) and per-building fields (total_units, unit_type_count, bcc_units, bcc_2plus_br_units, bcc_share_pct, max_height_ft, max_elevators_per_building, min_egress_routes_per_building, education_sf, amenity_count, amenity_min_sf, min_trash_sf, min_mail_sf, min_laundry_sf, bike_room_sf, open_space_pct). There is no field for street trees, tree inventory, driveway/parking/access layout, or site landscape, so this rule cannot be checked against the model.",
+      "assumptions": [],
+      "conversion_notes": [],
+      "specs": [],
+      "v55_findings": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true,
+      "latency_s": 8.163
+    },
+    {
+      "id": "S099",
+      "section": "STUDIO READINGS",
+      "text": "Sustainability Reading: 2000-Watt Society Minneapolis. Fighting Climate, PDF. Widmer, (P .M.). A Proposal. www.newalliance.earth, 2018 Blind Children\u2019s School Reading: Simran Sharma, \u201cSound, smell, touch: How an architect designed inclusive school for visually impaired students\u201d, Social Story website: https://yourstory.com/ socialstory/2024/02/sound-smell-touch-how-an-architect-designed-inclusive-school Health and Architecture Reading: Steemers & Kohn, \u201cArchitecture for Well Being\u201d PDF 2021 Fitwel Multi-Residential Scorecard PDF Ebner,\u201cIntegrated Living\u201d in Details, ed. Christian Schittich, PDF",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course studio readings entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S100",
+      "section": "DELIVERABLES",
+      "text": "Required Drawings (Subject to Change): For Upload: ARCH D sheets [24 x 36 in.] as a PDF and as req. for your project Final Review to be Presentation for screen",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course deliverables entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S101",
+      "section": "DELIVERABLES",
+      "text": "> Diagrams: Figure/Ground, Shared Resources, Circulation, Solar, Wind, Geometry, and/or Parti, Water capture, Open Space, Axonometric of Unit Aggregation",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course deliverables entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S102",
+      "section": "DELIVERABLES",
+      "text": "> Rendered Site plan showing roof plan. [1/16\u201d = 1\u2019-0\u201d]",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course deliverables entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S103",
+      "section": "DELIVERABLES",
+      "text": "> Site Section, longitudinal. [1/16\u201d = 1\u2019-0\u201d]",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course deliverables entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S104",
+      "section": "DELIVERABLES",
+      "text": "> Plans: All Floor plans as necessary [1/16\u201d = 1\u2019-0\u201d]",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course deliverables entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S105",
+      "section": "DELIVERABLES",
+      "text": "> Sections: 2 Sections [1/16\u201d = 1\u2019-0\u201dminimum]",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course deliverables entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S106",
+      "section": "DELIVERABLES",
+      "text": "> Elevations: 1 Rendered elevation [1/8\u201d = 1\u2019-0\u201d]",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course deliverables entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S107",
+      "section": "DELIVERABLES",
+      "text": "> A BCC unit with detail and \u2018entourage\u2019 [1/4\u201d = 1\u2019-0\u201d]",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course deliverables entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S108",
+      "section": "DELIVERABLES",
+      "text": "> Any add\u2019l unit of your choice with detail and \u2018entourage\u2019 [1/4\u201d = 1\u2019-0\u201d]",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course deliverables entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S109",
+      "section": "DELIVERABLES",
+      "text": "> At least 2 Axonometric, Isometric, or Oblique drawings of your project.",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course deliverables entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S110",
+      "section": "DELIVERABLES",
+      "text": "> 3-D \u201cchunk\u201d with construction information and details.",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course deliverables entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S111",
+      "section": "DELIVERABLES",
+      "text": "> Renderings: minimum 2 interior and 2 exterior . Models (Subject to Change):",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course deliverables entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S112",
+      "section": "DELIVERABLES",
+      "text": ">   Site: 3/32\u201d=1\u2019-0\u201d site model to include sidewalks, roadways, the portions of the buildings across the streets, and the light rail platform. Material: open per studio",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course deliverables entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S113",
+      "section": "DELIVERABLES",
+      "text": "> \u2018Chunk\u2019, 24\u201d inches in width by approximately 12\u201d in depth and at the height of your building. [3/8\u201d = 1\u2019-0\u201d], Material as required to accurately model the thickness of the elements. NOTE: All drawings and model should include furniture and scale figures, a measurable graphic scale, and north arrow.",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course deliverables entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S114",
+      "section": "SCHEDULE",
+      "text": "W08",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course schedule entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S115",
+      "section": "SCHEDULE",
+      "text": "Monday, 12OCT_ Intro/Launch P3: MID RISE. Student Pairs Switch [Lecture - Intro: WT / Overlay Research: RLR]",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course schedule entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S116",
+      "section": "SCHEDULE",
+      "text": "Wednesday, 14OCT_ Studio Meetings",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course schedule entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S117",
+      "section": "SCHEDULE",
+      "text": "Friday, 16OCT_ Desk Review         [Limited Site Visit by studio section students]",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course schedule entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S118",
+      "section": "SCHEDULE",
+      "text": "W09",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course schedule entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S119",
+      "section": "SCHEDULE",
+      "text": "Monday, 19OCT_ Desk Reviews.",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course schedule entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S120",
+      "section": "SCHEDULE",
+      "text": "Wednesday, 21OCT_ Desk Reviews",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course schedule entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S121",
+      "section": "SCHEDULE",
+      "text": "Friday, 23OCT",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course schedule entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S122",
+      "section": "SCHEDULE",
+      "text": "W10",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course schedule entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S123",
+      "section": "SCHEDULE",
+      "text": "Monday, 26OCT_ Desk Reviews              [Lecture - Egress: EH, Global Studies Presentation] Wednesday 28OCT_ Site Visit?",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course schedule entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S124",
+      "section": "SCHEDULE",
+      "text": "Friday, 30OCT_ Desk Reviews     [Lecture  - Case Study Adapt Exhibition Curator]",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course schedule entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S125",
+      "section": "SCHEDULE",
+      "text": "W11",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course schedule entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S126",
+      "section": "SCHEDULE",
+      "text": "Monday, 02NOV_ Desk Reviews",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course schedule entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S127",
+      "section": "SCHEDULE",
+      "text": "Wednesday, 04NOV_ Desk Reviews",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course schedule entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S128",
+      "section": "SCHEDULE",
+      "text": "Friday, 06NOV_ Desk Reviews",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course schedule entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S129",
+      "section": "SCHEDULE",
+      "text": "W12",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course schedule entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S130",
+      "section": "SCHEDULE",
+      "text": "Monday, 09NOV_ - MID TERM FOR P3 _ Section Model",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course schedule entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S131",
+      "section": "SCHEDULE",
+      "text": "Wednesday, 11NOV_ Veterans Day, No Class",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course schedule entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S132",
+      "section": "SCHEDULE",
+      "text": "Friday, 13NOV_Desk Reviews >> Last day to drop class with a mark of \u201cW\u201d (withdraw)",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course schedule entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S133",
+      "section": "SCHEDULE",
+      "text": "W13",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course schedule entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S134",
+      "section": "SCHEDULE",
+      "text": "Monday, 16NOV_ Desk Reviews",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course schedule entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S135",
+      "section": "SCHEDULE",
+      "text": "Wednesday, 18NOV_ Desk Reviews",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course schedule entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S136",
+      "section": "SCHEDULE",
+      "text": "Friday, 20NOV_ Desk Reviews       (Lecture - Representation: ME)",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course schedule entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S137",
+      "section": "SCHEDULE",
+      "text": "W14",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course schedule entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S138",
+      "section": "SCHEDULE",
+      "text": "Monday, 23NOV_ Desk Reviews",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course schedule entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S139",
+      "section": "SCHEDULE",
+      "text": "Wednesday, 25NOV_Thanksgiving Break No Class",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course schedule entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S140",
+      "section": "SCHEDULE",
+      "text": "Friday, 27NOV_ Thanksgiving Break No Class",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course schedule entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S141",
+      "section": "SCHEDULE",
+      "text": "W15",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course schedule entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S142",
+      "section": "SCHEDULE",
+      "text": "Monday, 30NOV_ Desk Reviews",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course schedule entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S143",
+      "section": "SCHEDULE",
+      "text": "Wednesday, 02DEC_ Desk Reviews",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course schedule entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S144",
+      "section": "SCHEDULE",
+      "text": "Friday, 05DEC_ Last Class, Desk Reviews (Final Upload for P3 due @ 5 PM)",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course schedule entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S145",
+      "section": "SCHEDULE",
+      "text": "W16",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course schedule entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S146",
+      "section": "SCHEDULE",
+      "text": "Monday, 07DEC_ Begin Study Days Period",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course schedule entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S147",
+      "section": "SCHEDULE",
+      "text": "Wednesday, 09DEC_ Final Review (All Day)",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course schedule entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S148",
+      "section": "SCHEDULE",
+      "text": "W17",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course schedule entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    },
+    {
+      "id": "S149",
+      "section": "SCHEDULE",
+      "text": "Monday, 14DEC_ Digital Portfolio Submission Due Date (tentative)",
+      "classification": "cannot_check",
+      "classified_by": "deterministic_section_filter",
+      "reason": "Course schedule entry (not a measurable architectural building-model requirement).",
+      "specs": [],
+      "v55_findings_count": 0,
+      "evidence_gate_passed": true
+    }
+  ]
+}
