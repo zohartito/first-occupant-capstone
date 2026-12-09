@@ -46,7 +46,9 @@ def _git(*args: str) -> tuple[int, str]:
 
 def _has_git_repo() -> bool:
     rc, out = _git("rev-parse", "--is-inside-work-tree")
-    return rc == 0 and out == "true"
+    if not (rc == 0 and out == "true"): return False
+    # A share copy (unzipped bundle, or the private repo built from it) has no capstone tags: treat it as standalone.
+    return _git("rev-parse", "-q", "--verify", "refs/tags/capstone-pass-defs")[0] == 0
 
 
 HAS_GIT = _has_git_repo()
@@ -803,7 +805,7 @@ def main(argv: list[str] | None = None) -> int:
     ]
 
     if not HAS_GIT:
-        print("[STANDALONE SHARE MODE] No .git repository detected: git tag/ancestry checks are SKIPPED; all data, D3/D4/R4/R5/R6/R7/R8 invariants, traces, and archived receipts are still verified.")
+        print("[STANDALONE SHARE MODE] This copy has no capstone git tags (share zip or the private repo built from it): git tag/ancestry checks are SKIPPED; all data, D3/D4/R4/R5/R6/R7/R8 invariants, traces, and archived receipts are still verified.")
     print(f"{'ITEM':12s} | {'KIND':7s} | {'STATUS':7s} | MEASURED EVIDENCE")
     print("-" * 116)
     for item, kind, st, msg in r1_rows:

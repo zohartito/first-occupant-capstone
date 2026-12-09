@@ -228,8 +228,8 @@ const targetWord = (t, n) => (t === "building" ? "building" : (t || "room")) + (
 const View = (() => {
   const cv = $("cv"), ctx = cv.getContext("2d"), stage = $("stage"), tip = $("tip");
   const FLOOR = 11, ROOM_H = 8.5;
-  const PINS = { v55: { min_trash_sf: { p: [1188.0, 923.0], z: 20, label: "Trash room 63 ft² (needs 100)" }, amenity_min_sf: { p: [1250.0, 916.2], z: 20, label: "Open-air room 456 ft²" },
-                        max_height_ft: { p: [1158.7, 711.9], z: 78.293, label: "Canopy peak 78.3 ft (limit 75)", limit: 75 } } };
+  const PINS = { v55: { min_trash_sf: { p: [1188.0, 923.0], z: 20, label: "Parcel D trash room, 63 ft²" }, amenity_min_sf: { p: [1250.0, 916.2], z: 20, label: "Open-air room, 456 ft²" },
+                        max_height_ft: { p: [1158.7, 711.9], z: 78.293, label: "Canopy peak, 78.3 ft" } } };
   let rooms = [], version = null, state = {}, pins = [], yaw = 0.5, pitch = 0.5, auto = !reduceMotion, drag = null, cx = 0, cy = 0, hits = [];
   const COL = { idle: [116, 143, 176], pass: [70, 211, 154], fail: [255, 98, 98], fixed: [95, 180, 255], fresh: [255, 158, 74], dim: [82, 94, 110], play: [140, 134, 184] };
 
@@ -359,15 +359,23 @@ async function loadVersion(v, keepResult) {
 }
 
 /* ---------- the answer ---------- */
+function specTypes(rev) { return [...new Set((rev.specs_run || []).map((s) => s.applies_to).filter(Boolean))]; }
 function verdictOf(rev, mirror) {
-  const f = rev.findings || [], spec = (rev.specs_run || [])[0] || {}, target = spec.applies_to || (f[0] || {}).target_type || "room";
+  const f = rev.findings || [], types = specTypes(rev), n = f.length;
+  if (rev.evidence_gate && rev.evidence_gate.passed === false) return { cls: "hold", text: "The evidence check failed, so there is no answer.", sub: "A finding did not match what the code measured. Nothing from this run should be trusted." };
   if (rev.status === "cannot_check") return { cls: "hold", text: "I can't check this from the model.", sub: rev.cannot_check_reason || "The saved data has no measurement for this." };
   if (rev.status === "ask_clarification") return { cls: "hold", text: "I need one thing made clear first.", sub: rev.clarification_question || "" };
-  if (rev.status !== "checked" && rev.status !== "partial") return { cls: "hold", text: "I couldn't turn that sentence into a check.", sub: "Try saying it more plainly, with one number and one kind of room." };
-  if (target === "building") return f.length ? { cls: "fail", text: "The building does not meet this rule." } : { cls: "pass", text: "The building meets this rule." };
+  if (rev.status === "partial") return { cls: "hold", text: `Only part of this rule could be checked. That part found ${n ? n + (n === 1 ? " problem" : " problems") : "no problems"}.`, sub: rev.cannot_check_reason || rev.clarification_question || "The rest of the rule is not in the saved data, so this is not a pass." };
+  if (rev.status !== "checked") return { cls: "hold", text: "I couldn't turn that sentence into a check.", sub: "Try saying it more plainly, with one number and one kind of room." };
+  if (types.length === 1 && types[0] === "building") return n ? { cls: "fail", text: "The building does not meet this rule." } : { cls: "pass", text: "The building meets this rule." };
+  if (types.length !== 1) {
+    if (!n) return { cls: "pass", text: "Everything measured meets this rule." };
+    const by = {}; f.forEach((x) => { by[x.target_type] = (by[x.target_type] || 0) + 1; });
+    return { cls: "fail", text: `${n} do not meet this rule: ${Object.entries(by).map(([k, c]) => `${c} ${targetWord(k, c)}`).join(" and ")}.` };
+  }
   const total = mirror && mirror.available ? mirror.measured_count : null;
-  if (!f.length) return { cls: "pass", text: total ? `All ${total} measured ${targetWord(target, total)} meet this rule.` : "Everything measured meets this rule." };
-  return { cls: "fail", text: `${f.length}${total ? " of " + total : ""} ${targetWord(target, total || f.length)} ${f.length === 1 && !total ? "does" : "do"} not meet this rule.` };
+  if (!n) return { cls: "pass", text: total ? `All ${total} measured ${targetWord(types[0], total)} meet this rule.` : "Everything measured meets this rule." };
+  return { cls: "fail", text: `${n}${total ? " of " + total : ""} ${targetWord(types[0], total || n)} ${n === 1 && !total ? "does" : "do"} not meet this rule.` };
 }
 function findingLine(f) {
   const how = f.mode === "flag_if" ? `flagged for being ${OP[f.op] || f.op} ${num(f.threshold)}` : `needs ${OP[f.op] || f.op} ${num(f.threshold)}`;
@@ -380,7 +388,7 @@ function markButtons(f, version, ruleText) {
 function renderResult(data) {
   LAST = data; const rev = data.review, mirror = data.mirror || {}, f = rev.findings || [], v = verdictOf(rev, mirror);
   const spans = rev.spans || [], aiMs = spans.filter((s) => s.name === "llm_turn").reduce((a, s) => a + Number(s.duration_ms || 0), 0), codeMs = spans.filter((s) => s.name !== "llm_turn").reduce((a, s) => a + Number(s.duration_ms || 0), 0);
-  const total = aiMs + codeMs || 1, target = ((rev.specs_run || [])[0] || {}).applies_to;
+  const total = aiMs + codeMs || 1, types = specTypes(rev), roomTypes = types.filter((x) => x !== "building");
   const warn = (mirror.warnings || []).length ? `<div class="notice"><b>Check the reading above.</b> ${esc(mirror.warnings.join(" "))}</div>` : "";
   const inj = (rev.injection_warnings || []).length ? `<div class="notice red"><b>Your rule contained an instruction aimed at the AI. It was ignored.</b> ${esc(rev.injection_warnings.join(" "))}</div>` : "";
   const rowsHtml = f.map((x, i) => `<div class="row"${i >= 6 ? " hidden data-extra" : ""}><div class="what"><b>${esc(x.target_type === "building" ? (TITLE[x.metric] || metricName(x.metric)) : (x.home || x.id))}${x.room ? ` <span class="muted" style="font-weight:400">· ${esc(String(x.room).toLowerCase())}</span>` : ""}</b><span class="num">${esc(findingLine(x))}</span></div>${markButtons(x, rev.version, rev.rule_text)}</div>`).join("");
@@ -389,10 +397,10 @@ function renderResult(data) {
   const versions = (BOOT.versions || []).map((x) => x.version), idx = versions.indexOf(rev.requested_version || rev.version), next = versions[idx + 1] || versions[idx - 1];
   $("result").innerHTML = `
     <div><p class="verdict ${v.cls}">${esc(v.text)}</p>${v.sub ? `<p class="muted" style="margin-top:6px;max-width:70ch">${esc(v.sub)}</p>` : ""}</div>
-    ${mirror.available ? `<div class="read"><span class="answer-k">How your rule was read</span><b>${esc(mirror.plain_english)}</b><span class="muted" style="font-size:13.5px">If this is not what you meant, the answer is wrong even though every number is real. Mark it wrong below.</span></div>` : ""}
+    ${mirror.available ? `<div class="read"><span class="answer-k">How your rule was read</span>${((data.plain_specs || []).length > 1 ? data.plain_specs : [mirror.plain_english]).map((s) => `<b>${esc(s)}</b>`).join("")}<span class="muted" style="font-size:13.5px">If this is not what you meant, the answer is wrong even though every number is real. Mark it wrong below.</span></div>` : ""}
     ${warn}${inj}
     ${f.length ? `<div class="rows">${rowsHtml}${f.length > 6 ? `<button type="button" class="more" id="more">Show all ${f.length}</button>` : ""}</div>` : ""}
-    ${rev.status === "checked" && next ? `<div class="compare"><span>Did a later save fix it?</span><select id="cmpTo" aria-label="Save to compare with">${versions.filter((x) => x !== (rev.requested_version || rev.version)).map((x) => `<option${x === next ? " selected" : ""}>${esc(x)}</option>`).join("")}</select><button type="button" class="btn" id="cmpGo">Compare</button></div><div id="cmpOut"></div>` : ""}
+    ${rev.status === "checked" && next && (rev.specs_run || []).length === 1 ? `<div class="compare"><span>Did a later save fix it?</span><select id="cmpTo" aria-label="Save to compare with">${versions.filter((x) => x !== (rev.requested_version || rev.version)).map((x) => `<option${x === next ? " selected" : ""}>${esc(x)}</option>`).join("")}</select><button type="button" class="btn" id="cmpGo">Compare</button></div><div id="cmpOut"></div>` : ""}
     <div class="time"><div class="time-legend"><span>Took ${esc(num(Number(rev.latency_s || total / 1000)))} s</span><span class="mono"><span class="ai">AI reading ${esc(Math.round(aiMs).toLocaleString())} ms</span> · <span class="code">code measuring ${esc(codeMs.toFixed(2))} ms</span></span></div>
       <div class="bar" aria-hidden="true"><span style="width:${(aiMs / total * 100).toFixed(2)}%;background:var(--ai)"></span><span style="width:${(codeMs / total * 100).toFixed(2)}%;background:var(--code)"></span></div></div>
     <details><summary>How it got this answer, step by step</summary><div class="steps">${steps || `<div class="step"><span></span><span class="muted">No timed steps were recorded.</span><span></span></div>`}</div>
@@ -406,9 +414,9 @@ function renderResult(data) {
   // light up the building
   if (rev.status === "checked" || rev.status === "partial") {
     const map = {}, failIds = new Set(f.map((x) => x.id));
-    if (target && target !== "building") (window.ROOMS || []).forEach((r) => { map[r.id] = r.type !== target ? "dim" : failIds.has(r.id) ? "fail" : "pass"; });
-    View.paint(target === "building" ? {} : map, f.filter((x) => x.target_type === "building").flatMap((x) => [x.metric, ...((x.evidence || []).map((e) => e.metric))]));
-    legend(target === "building" ? "idle" : "result");
+    if (roomTypes.length) (window.ROOMS || []).forEach((r) => { map[r.id] = !roomTypes.includes(r.type) ? "dim" : failIds.has(r.id) ? "fail" : "pass"; });
+    View.paint(map, f.filter((x) => x.target_type === "building").flatMap((x) => [x.metric, ...((x.evidence || []).map((e) => e.metric))]));
+    legend(roomTypes.length ? "result" : "idle");
   } else { View.paint({}, []); legend("idle"); }
 }
 
@@ -416,26 +424,28 @@ async function runCheck() {
   const version = $("version").value, rule = $("rule").value.trim();
   if (!rule) { toast("Type a rule first, or tap one of the examples."); $("rule").focus(); return; }
   const go = $("go"), started = performance.now();
-  go.disabled = true; go.textContent = "Checking…"; $("empty").hidden = true; $("result").hidden = true; $("waiting").hidden = false;
+  go.disabled = true; $("version").disabled = true; go.textContent = "Checking…"; await loadVersion(version); $("empty").hidden = true; $("result").hidden = true; $("waiting").hidden = false;
   const timer = setInterval(() => { $("waitText").textContent = `${Math.round((performance.now() - started) / 1000)} s so far. Usually 5 to 20 seconds, longer the first time while the model loads.`; }, 1000);
   try { renderResult(await post("/api/review", { version, rule })); }
   catch (e) { $("waiting").hidden = true; $("result").hidden = false; $("result").innerHTML = `<p class="verdict hold">That did not work.</p><p class="muted">${esc(e.message)}. Check that the local model is running, then try again.</p>`; }
-  finally { clearInterval(timer); go.disabled = false; go.textContent = "Check my building"; }
+  finally { clearInterval(timer); go.disabled = false; $("version").disabled = false; go.textContent = "Check my building"; }
 }
 
 async function runCompare() {
-  const rev = LAST.review, to = $("cmpTo").value, btn = $("cmpGo"), from = rev.requested_version || rev.version;
+  const rev = LAST.review, to = $("cmpTo").value, btn = $("cmpGo"), from = rev.requested_version || rev.version, target = ((rev.specs_run || [])[0] || {}).applies_to;
   btn.disabled = true; btn.textContent = "Comparing…";
   try {
     const d = await post("/api/diff", { from_version: from, to_version: to, rule: rev.rule_text });
     const diff = d.diff || d;
     if (diff.comparable === false || d.comparable === false) { $("cmpOut").innerHTML = `<div class="notice">These two saves could not be compared fairly. ${esc(diff.warning || d.warning || "")}</div>`; return; }
-    $("cmpOut").innerHTML = `<div class="diff"><div><b style="color:var(--code)">${diff.fixed_count}</b><span>fixed in ${esc(to)}</span></div><div><b style="color:var(--fail)">${diff.unchanged_count}</b><span>still failing</span></div><div><b style="color:var(--ai)">${diff.new_count}</b><span>new problems</span></div></div><p class="hint">The 3D view now shows ${esc(to)}. The same check was re-run by code on ${esc(to)}, with no second AI reading.</p>`;
+    $("cmpOut").innerHTML = `<div class="diff"><div><b style="color:var(--code)">${diff.fixed_count}</b><span>fixed in ${esc(to)}</span></div><div><b style="color:var(--fail)">${diff.unchanged_count}</b><span>still failing</span></div><div><b style="color:var(--ai)">${diff.new_count}</b><span>new problems</span></div></div><p class="hint">The 3D view now shows ${esc(to)}. The AI read your rule once more for ${esc(from)}; code then ran that same check on ${esc(to)}.${target === "building" ? " For a whole-building number, an older save may not have this measurement, so \"fixed\" there can mean \"not measured\"." : ""}</p>`;
     await loadVersion(to, true);
-    const map = {}, target = ((rev.specs_run || [])[0] || {}).applies_to;
-    (window.ROOMS || []).forEach((r) => { map[r.id] = r.type !== target && target !== "building" ? "dim" : "pass"; });
-    diff.fixed_ids.forEach((id) => { map[id] = "fixed"; }); diff.unchanged_ids.forEach((id) => { map[id] = "fail"; }); diff.new_ids.forEach((id) => { map[id] = "fresh"; });
-    View.paint(map, []); legend("diff");
+    const map = {};
+    if (target !== "building") {
+      (window.ROOMS || []).forEach((r) => { map[r.id] = r.type !== target ? "dim" : "pass"; });
+      diff.fixed_ids.forEach((id) => { map[id] = "fixed"; }); diff.unchanged_ids.forEach((id) => { map[id] = "fail"; }); diff.new_ids.forEach((id) => { map[id] = "fresh"; });
+    }
+    View.paint(map, []); legend(target === "building" ? "idle" : "diff");
   } catch (e) { $("cmpOut").innerHTML = `<div class="notice red">Compare failed: ${esc(e.message)}</div>`; }
   finally { btn.disabled = false; btn.textContent = "Compare"; }
 }
@@ -454,7 +464,7 @@ document.addEventListener("click", async (e) => {
     BOOT.counter_metric = res.counter_metric || BOOT.counter_metric; BOOT.v55_findings = res.v55_findings || BOOT.v55_findings; BOOT.user_regressions = res.user_regressions || BOOT.user_regressions;
     b.parentElement.querySelectorAll(".mk").forEach((x) => x.classList.toggle("on", x === b));
     renderMarksChip(); renderMine();
-    toast(`Saved: ${MARK_LABEL[b.dataset.mark]}.` + (res.regression_case ? ` It is now test ${res.regression_case.id}, so this mistake can't come back unnoticed.` : ""));
+    toast(`Saved: ${MARK_LABEL[b.dataset.mark]}.` + (res.regression_case ? ` It was added to the regression list as ${res.regression_case.id}.` : ""));
   } catch (err) { toast("Could not save the mark: " + err.message); }
 });
 

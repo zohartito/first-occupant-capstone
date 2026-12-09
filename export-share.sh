@@ -60,7 +60,8 @@ with zipfile.ZipFile(out_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
                     if p.suffix.lower() == ".json":
                         json.loads(clean)
                     scrubbed_files += 1
-                    zf.writestr(arcname, clean.encode("utf-8"))
+                    zi = zipfile.ZipInfo.from_file(p, arcname); zi.compress_type = zipfile.ZIP_DEFLATED
+                    zf.writestr(zi, clean.encode("utf-8"))
                 else:
                     zf.write(p, arcname=arcname)
             except UnicodeDecodeError:

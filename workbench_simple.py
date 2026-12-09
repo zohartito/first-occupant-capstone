@@ -65,7 +65,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--marks", type=Path, default=DEFAULT_MARKS_PATH); ap.add_argument("--regressions", type=Path, default=DEFAULT_REGRESSIONS_PATH)
     ap.add_argument("--no-browser", action="store_true"); ap.add_argument("--verbose", action="store_true")
     args = ap.parse_args(argv)
-    if args.host not in ("127.0.0.1", "localhost", "::1"):
+    if args.host not in ("127.0.0.1", "localhost"):
         raise SystemExit(f"Refusing non-loopback host {args.host!r}: this screen is strictly local-only.")
     cfg = {"endpoint": args.endpoint, "model": args.model, "data_dir": args.data_dir, "store_dir": args.store,
            "marks_path": args.marks, "regressions_path": args.regressions, "verbose": args.verbose}
