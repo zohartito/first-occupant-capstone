@@ -577,11 +577,13 @@ function renderResult(data, showAll = false, fromToggle = false) {
   if (!fromToggle) {
     window.LAST_FROM_BUILDING = { ...(window.BUILDING || {}) };
     window.LAST_FROM_ROOMS = (window.ROOMS || []).slice();
+    window.LAST_FROM_HINT = $("versionHint").textContent;
     $("roomInspect").hidden = true;
   } else if (window.LAST_FROM_ROOMS) {
     window.BUILDING = { ...(window.LAST_FROM_BUILDING || {}) };
     const meta = (BOOT.versions || []).find((x) => x.version === verLbl) || {};
     $("viewerTitle").textContent = `${verLbl}${meta.date ? " · saved " + meta.date : ""}`;
+    if (window.LAST_FROM_HINT) $("versionHint").textContent = window.LAST_FROM_HINT;
     View.setRooms(verLbl, window.LAST_FROM_ROOMS);
   }
   const gateFailed = !!(rev.evidence_gate && rev.evidence_gate.passed === false);
@@ -627,7 +629,7 @@ function renderResult(data, showAll = false, fromToggle = false) {
   $("empty").hidden = true; $("waiting").hidden = true; $("result").hidden = false;
   const tiles = $("tiles");
   if (tiles) { tiles.addEventListener("click", (e) => { const b = e.target.closest("[data-tile]"); if (b) pickFinding(Number(b.dataset.tile)); }); }
-  const stBtn = $("scopeToggle"); if (stBtn) stBtn.addEventListener("click", () => { ++reqId; renderResult(LAST, !SCOPE_ALL, true); });
+  const stBtn = $("scopeToggle"); if (stBtn) stBtn.addEventListener("click", () => { ++reqId; ++loadSeq; renderResult(LAST, !SCOPE_ALL, true); });
   const cg = $("cmpGo"); if (cg) cg.addEventListener("click", runCompare);
 
   // light up the building
@@ -896,7 +898,7 @@ View.setRooms = (v, list) => { window.ROOMS = list; _setRooms(v, list); };
         $("camBar").querySelectorAll('[data-cam="A1"],[data-cam="D"]').forEach((x) => x.classList.toggle("on", x.dataset.cam === f));
       }
     });
-    $("version").addEventListener("change", () => { ++reqId; $("roomInspect").hidden = true; $("result").hidden = true; $("waiting").hidden = true; $("empty").hidden = false; loadVersion($("version").value); });
+    $("version").addEventListener("change", () => { ++reqId; ++loadSeq; $("roomInspect").hidden = true; $("result").hidden = true; $("waiting").hidden = true; $("empty").hidden = false; loadVersion($("version").value); });
     $("askForm").addEventListener("submit", (e) => { e.preventDefault(); runCheck(); });
     renderMarksChip(); renderMine();
     $("version").value = vs.some((x) => x.version === "v55") ? "v55" : (vs[vs.length - 1] || {}).version;

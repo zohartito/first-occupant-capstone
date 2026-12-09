@@ -25,3 +25,10 @@ Codex Gate 6 (`gpt-6.2-astra xhigh`) confirmed all Gate 5 closures (private PoC 
 3. **`Show all` clicked while Compare pending (Moderate):** Incremented `++reqId` inside `#scopeToggle` to cancel any pending Compare cleanly.
 4. **Failed room load inside `runCheck()` (Moderate):** Checked `okRooms` return value and aborted with an explicit error instead of running against stale previous-version geometry.
 5. **Active-metric room inspector (Moderate):** Included `nominal_sf`, `free_sf`, `min_clear_side_ft`, `max_clear_side_ft` in `workbench_simple.py` `_rooms_payload()` (still exactly `83` LOC) and updated `#roomInspect` via `roomMetricSummary()` to show the active rule's metric(s) alongside clear area.
+
+## Gate 7 Follow-Up Closure (Dec 9, ~00:35 PT)
+
+Codex Gate 7 (`gpt-6.2-astra xhigh`) confirmed **0 blocking findings**, all 482 ZIP/private-repo files matched byte-for-byte (`isPrivate=true`), `verify_all.py` 26/26 PASS across git/ZIP/private clone, and caught 2 small `#scopeToggle` state issues (1 moderate, 1 minor), both closed in 3 lines of `workbench_simple.html` and verified in headless Chrome (`0` console errors):
+
+1. **In-flight `/api/rooms` load during `#scopeToggle` (Moderate):** Incremented `++loadSeq` alongside `++reqId` on `#scopeToggle` (and version change) so any pending `loadVersion()` response inside `runCompare()` is dropped instead of overwriting restored geometry/building data (`v6` kept `72` rooms and `min_trash_sf=100`).
+2. **Stale `#versionHint` after completed Compare + `Show all` (Minor):** Saved `LAST_FROM_HINT` on initial `renderResult()` and restored `$("versionHint").textContent` inside the `fromToggle` branch (`v6` restored `"72 rooms measured in 46 of 46 homes."`).
