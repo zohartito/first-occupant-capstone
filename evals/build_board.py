@@ -68,9 +68,10 @@ def _percentiles(vals: list[float]) -> tuple[float, float, float]:
     if not vals:
         return 0.0, 0.0, 0.0
     s = sorted(vals)
-    p50 = s[len(s) // 2]
-    p95 = s[min(len(s) - 1, int(len(s) * 0.95))]
-    avg = sum(s) / len(s)
+    n = len(s)
+    p50 = s[n // 2] if n % 2 else (s[n // 2 - 1] + s[n // 2]) / 2.0
+    p95 = s[min(n - 1, int(n * 0.95))]
+    avg = sum(s) / n
     return round(p50, 2), round(p95, 2), round(avg, 2)
 
 
@@ -302,7 +303,7 @@ def build_board() -> Path:
     </div>
     <div class="hdr-pills">
       <span class="hpill">100% Offline · 0 External Requests</span>
-      <span class="hpill">{len(rows)} Locked &amp; Blind Tests</span>
+      <span class="hpill">{len(rows)} Tests (Locked, Blind &amp; Diagnostic)</span>
       <span class="hpill">$0 API Cost · Local Qwen3.8-27B</span>
     </div>
   </div>
@@ -352,13 +353,13 @@ def build_board() -> Path:
       <h2>Dashboard 2 · Product Outcomes &amp; Economics <span class="pill p-pass">User Value</span></h2>
       <p class="sub">Separates real verified architectural improvements from retrospective layout churn and names proxy limits honestly.</p>
       <div class="metric-grid">
-        <div class="mcell"><div class="mk">v29 → v30 Bedroom Fixes</div><div class="mv" style="color:var(--pass)">9 / 9 verified</div><div class="ms">Same room IDs (retrospective Nov 2–3 proxy; 0 vanished)</div></div>
-        <div class="mcell"><div class="mk">v29–v55 Final Phase</div><div class="mv" style="color:var(--pass)">10 / 11 (90.9%)</div><div class="ms">Same-ID verified fixes across 27 saves (0 vanished)</div></div>
-        <div class="mcell"><div class="mk">Full 51-Save Split (Honest)</div><div class="mv">17 verified · 28 vanished</div><div class="ms">45/276 total proxy rate; 28 were early v6–v12 renames</div></div>
+        <div class="mcell"><div class="mk">v29 → v30 Bedroom Fixes</div><div class="mv" style="color:var(--pass)">9 of 10 fixed</div><div class="ms">All 9 verified same-ID; 1 still failed (retrospective Nov 2–3 proxy)</div></div>
+        <div class="mcell"><div class="mk">v29–v55 Final Phase</div><div class="mv" style="color:var(--pass)">10 / 11 (90.9%)</div><div class="ms">10 distinct bedrooms across 11 transition opportunities (0 vanished)</div></div>
+        <div class="mcell"><div class="mk">Full 51-Save Split (Honest)</div><div class="mv">17 verified · 28 vanished</div><div class="ms">12 retained rooms + 5 building totals; 28 room IDs absent next save</div></div>
         <div class="mcell"><div class="mk">Unit Economics &amp; Privacy</div><div class="mv" style="color:var(--code)">$0.00 / review</div><div class="ms">100% local Mac MLX · 0 studio .3dm files uploaded</div></div>
       </div>
       <div style="font-size:12px;color:var(--muted)">
-        <strong>Human Counter-Metric (live <span class="mono">store/marks.json</span>):</strong> {html.escape(cm.get('status',''))}<br>
+        <strong>Human Counter-Metric (snapshot of <span class="mono">store/marks.json</span> at board build):</strong> {html.escape(cm.get('status',''))}<br>
         <strong>Real v55 Studio Catches (11 brief rules):</strong> Parcel D trash 63.0 ft² (&lt;100), S4 canopy peak 78.293 ft (&gt;75), D open-air 456 ft² (&lt;600), plus F4 false alarm on <span class="mono">total_units==40</span> (<span class="mono">brief_context</span> passed blind D07; Workbench Preset 4 still fires ==40).
       </div>
     </section>

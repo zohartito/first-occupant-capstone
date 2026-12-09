@@ -32,7 +32,7 @@ def draw_harness_graphic() -> tuple[Path, Path]:
         (4.45, 3.40, 3.45, 1.65, "MODEL", "2. Local Qwen3.8-27B", "Mac llama-swap :8080 ($0)\nDeterministic tc-T-i tool IDs.\nNever measures or does math."),
         (8.55, 3.40, 3.45, 1.65, "CODE",  "3. Three Tools + Spans", "convert_units (SI + ft-in)\nrun_check (pass_if | flag_if)\nask_clarification / cannot_check"),
         (12.65, 3.40, 3.40, 1.65, "CODE", "4. Semantic Validator", "Rejects unknown metrics, NaN,\nvacuous >=0, wrong-dir aggs,\ncross-field & nested conflicts"),
-        (0.45, 1.15, 3.35, 1.65, "CODE",  "5. Measuring Engine", "eval_clause() over 51 saves,\nrooms, building & routes.py.\nSub-millisecond exact verdicts."),
+        (0.45, 1.15, 3.35, 1.65, "CODE",  "5. Measuring Engine", "eval_clause() over 51 saves,\nrooms, building & routes.py.\n~0.4 ms mean exact verdicts."),
         (4.45, 1.15, 3.45, 1.65, "CODE",  "6. Evidence Gate (D3)", "Deep-copied 1:1 provenance\njoin on every field; 0 unmeasured\n& 0 suppressed/duplicate items."),
         (8.55, 1.15, 3.45, 1.65, "CODE",  "7. Store & Learning Loop", "Spec-comparable diffs, locked\nhuman-only accept muting,\nauto-regressions on 'wrong'."),
         (12.65, 1.15, 3.40, 1.65, "CODE", "8. Glass Box Surfaces", "Workbench UI (127.0.0.1) ·\nPlan PNG · Offline Board (88) ·\nTrace spans · Rhino · MCP"),

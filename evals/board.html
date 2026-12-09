@@ -89,7 +89,7 @@
     </div>
     <div class="hdr-pills">
       <span class="hpill">100% Offline · 0 External Requests</span>
-      <span class="hpill">88 Locked &amp; Blind Tests</span>
+      <span class="hpill">88 Tests (Locked, Blind &amp; Diagnostic)</span>
       <span class="hpill">$0 API Cost · Local Qwen3.8-27B</span>
     </div>
   </div>
@@ -122,7 +122,7 @@
       <h2>Dashboard 1 · AI Quality &amp; Harness Telemetry <span class="pill p-ai">Internal System</span></h2>
       <p class="sub">Measures compiler accuracy, tail latency, span split, and safety invariants across locked + unseen suites.</p>
       <div class="metric-grid">
-        <div class="mcell"><div class="mk">P50 / P95 Latency (R3)</div><div class="mv mono">6.48s / 18.55s</div><div class="ms">Mean 8.27s across 68 timed R3 evaluations</div></div>
+        <div class="mcell"><div class="mk">P50 / P95 Latency (R3)</div><div class="mv mono">6.44s / 18.55s</div><div class="ms">Mean 8.27s across 68 timed R3 evaluations</div></div>
         <div class="mcell"><div class="mk">D3 Evidence Gate</div><div class="mv" style="color:var(--pass)">0 unmeasured</div><div class="ms">By-construction code provenance across 9,423 logged findings</div></div>
         <div class="mcell"><div class="mk">Factorial Ablation (R1)</div><div class="mv">24/24 runs</div><div class="ms">000→111: 19→21/23 (0 unstable, 96/96 probes)</div></div>
         <div class="mcell"><div class="mk">6-Family Audit + 3-Lab Judges</div><div class="mv">10 seats · 36/36</div><div class="ms">Calibrated judges: 12/12 catch, 0/8 FA each (automated)</div></div>
@@ -139,13 +139,13 @@
       <h2>Dashboard 2 · Product Outcomes &amp; Economics <span class="pill p-pass">User Value</span></h2>
       <p class="sub">Separates real verified architectural improvements from retrospective layout churn and names proxy limits honestly.</p>
       <div class="metric-grid">
-        <div class="mcell"><div class="mk">v29 → v30 Bedroom Fixes</div><div class="mv" style="color:var(--pass)">9 / 9 verified</div><div class="ms">Same room IDs (retrospective Nov 2–3 proxy; 0 vanished)</div></div>
-        <div class="mcell"><div class="mk">v29–v55 Final Phase</div><div class="mv" style="color:var(--pass)">10 / 11 (90.9%)</div><div class="ms">Same-ID verified fixes across 27 saves (0 vanished)</div></div>
-        <div class="mcell"><div class="mk">Full 51-Save Split (Honest)</div><div class="mv">17 verified · 28 vanished</div><div class="ms">45/276 total proxy rate; 28 were early v6–v12 renames</div></div>
+        <div class="mcell"><div class="mk">v29 → v30 Bedroom Fixes</div><div class="mv" style="color:var(--pass)">9 of 10 fixed</div><div class="ms">All 9 verified same-ID; 1 still failed (retrospective Nov 2–3 proxy)</div></div>
+        <div class="mcell"><div class="mk">v29–v55 Final Phase</div><div class="mv" style="color:var(--pass)">10 / 11 (90.9%)</div><div class="ms">10 distinct bedrooms across 11 transition opportunities (0 vanished)</div></div>
+        <div class="mcell"><div class="mk">Full 51-Save Split (Honest)</div><div class="mv">17 verified · 28 vanished</div><div class="ms">12 retained rooms + 5 building totals; 28 room IDs absent next save</div></div>
         <div class="mcell"><div class="mk">Unit Economics &amp; Privacy</div><div class="mv" style="color:var(--code)">$0.00 / review</div><div class="ms">100% local Mac MLX · 0 studio .3dm files uploaded</div></div>
       </div>
       <div style="font-size:12px;color:var(--muted)">
-        <strong>Human Counter-Metric (live <span class="mono">store/marks.json</span>):</strong> 1/4 (25.0%) unique human-marked comments marked wrong across 1 version(s) [right=1, wrong=1, change=0, accept=2]<br>
+        <strong>Human Counter-Metric (snapshot of <span class="mono">store/marks.json</span> at board build):</strong> 1/4 (25.0%) unique human-marked comments marked wrong across 1 version(s) [right=1, wrong=1, change=0, accept=2]<br>
         <strong>Real v55 Studio Catches (11 brief rules):</strong> Parcel D trash 63.0 ft² (&lt;100), S4 canopy peak 78.293 ft (&gt;75), D open-air 456 ft² (&lt;600), plus F4 false alarm on <span class="mono">total_units==40</span> (<span class="mono">brief_context</span> passed blind D07; Workbench Preset 4 still fires ==40).
       </div>
     </section>

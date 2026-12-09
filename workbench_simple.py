@@ -29,8 +29,8 @@ def _rooms_payload(version: str, data_dir: Path) -> dict:
     rooms = [{"id": r["id"], "home": r.get("home"), "room": r.get("room"), "type": r.get("type"), "building": r.get("building"),
               "level": r.get("level"), "clear_sf": r.get("clear_sf"), "poly": r.get("world_poly_ft")}
              for r in vd.get("rooms", []) if r.get("world_poly_ft")]
-    return {"version": vd.get("version"), "date": vd.get("date"), "rooms": rooms, "homes_measured": vd.get("homes_measured"),
-            "homes_total": vd.get("homes_total"), "unmeasured_homes": vd.get("unmeasured_homes")}
+    return {"version": vd.get("version"), "date": vd.get("date"), "rooms": rooms, "building": vd.get("building") or {},
+            "homes_measured": vd.get("homes_measured"), "homes_total": vd.get("homes_total"), "unmeasured_homes": vd.get("unmeasured_homes")}
 
 
 def make_simple_handler(cfg: dict) -> type:
