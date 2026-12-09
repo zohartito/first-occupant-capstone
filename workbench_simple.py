@@ -26,8 +26,8 @@ SIMPLE_HTML_PATH = Path(__file__).resolve().parent / "workbench_simple.html"
 
 def _rooms_payload(version: str, data_dir: Path) -> dict:
     vd = load_version_data(version, data_dir)
-    rooms = [{"id": r["id"], "home": r.get("home"), "room": r.get("room"), "type": r.get("type"), "building": r.get("building"),
-              "level": r.get("level"), "clear_sf": r.get("clear_sf"), "poly": r.get("world_poly_ft")}
+    rooms = [{"id": r["id"], "home": r.get("home"), "room": r.get("room"), "type": r.get("type"), "building": r.get("building"), "level": r.get("level"),
+              "clear_sf": r.get("clear_sf"), "nominal_sf": r.get("nominal_sf"), "free_sf": r.get("free_sf"), "min_clear_side_ft": r.get("min_clear_side_ft"), "max_clear_side_ft": r.get("max_clear_side_ft"), "poly": r.get("world_poly_ft")}
              for r in vd.get("rooms", []) if r.get("world_poly_ft")]
     return {"version": vd.get("version"), "date": vd.get("date"), "rooms": rooms, "building": vd.get("building") or {},
             "homes_measured": vd.get("homes_measured"), "homes_total": vd.get("homes_total"), "unmeasured_homes": vd.get("unmeasured_homes")}

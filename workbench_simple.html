@@ -482,8 +482,8 @@ function detectScope(rev, rooms) {
   if (rev.status !== "checked" || (rev.evidence_gate && rev.evidence_gate.passed === false) || types.length !== 1) return null;
   const hasA1 = /\b(?:building|parcel|bldg)\s+A\.?1\b|\bin\s+A\.?1\s+only\b|\bA\.?1\s+(?:only|bedrooms?|playrooms?)\b|\b(?:not|except|outside)\s+(?:in\s+)?A\.?1\b/i.test(rule);
   const hasD = /\b(?:building|parcel|bldg)\s+D\b|\bin\s+D\s+only\b|\bD\s+(?:only|bedrooms?|playrooms?)\b|\b(?:not|except|outside)\s+(?:in\s+)?D\b/i.test(rule);
-  const lvls = [...new Set([...rule.matchAll(/\b(?:levels?|floors?|storeys?|stories)\s+(\d)\b|\bL(\d)\b|\b(\d)(?:st|nd|rd|th)\s+(?:floor|level)\b/gi)].map((m) => Number(m[1] || m[2] || m[3])))];
-  const range = /\b(?:levels?|floors?|storeys?|stories)\s+\d\s*(?:-|–|to|through|thru|and|or)\s*\d\b|\bL\d\s*(?:-|–|to)\s*L?\d\b/i.test(rule);
+  const lvls = [...new Set([...rule.matchAll(/\b(?:levels?|floors?|storeys?|stories)\s+(\d+)\b|\bL(\d+)\b|\b(\d+)(?:st|nd|rd|th)\s+(?:floor|level)\b/gi)].map((m) => Number(m[1] || m[2] || m[3])))];
+  const range = /\b(?:levels?|floors?|storeys?|stories)\s+\d+\s*(?:-|–|to|through|thru|and|or)\s*\d+\b|\bL\d+\s*(?:-|–|to)\s*L?\d+\b/i.test(rule);
   const negated = /\b(?:not|except|exclude|excluding|outside|other\s+than|besides|without)\b/i.test(rule);
   if (!hasA1 && !hasD && !lvls.length && !range) return null;
   if (hasA1 && hasD && !lvls.length && !range && !negated) return null;
@@ -491,11 +491,11 @@ function detectScope(rev, rooms) {
     return { mode: "warn", type: types[0], where: "a complex building or floor filter" };
   }
   const bName = hasD ? "D" : hasA1 ? "A1" : null, lvl = lvls.length === 1 ? lvls[0] : null;
-  const inScope = (r) => (!bName || r.building === bName) && (!lvl || r.level === lvl);
+  const inScope = (r) => (!bName || r.building === bName) && (lvl == null || r.level === lvl);
   const allRooms = (rooms || window.ROOMS || []).filter((r) => r.type === types[0]);
   const pool = allRooms.filter(inScope), poolIds = new Set(pool.map((r) => r.id));
   const scopedFindings = (rev.findings || []).filter((x) => poolIds.has(x.id));
-  const where = [bName ? "Building " + bName : "", lvl ? "Level " + lvl : ""].filter(Boolean).join(" · ");
+  const where = [bName ? "Building " + bName : "", lvl != null ? "Level " + lvl : ""].filter(Boolean).join(" · ");
   if (!pool.length) return { mode: "empty", bName, lvl, where, type: types[0], pool, poolIds, scopedFindings: [], allCount: allRooms.length, allFail: (rev.findings || []).length };
   return { mode: "narrow", bName, lvl, where, type: types[0], pool, poolIds, scopedFindings, allCount: allRooms.length, allFail: (rev.findings || []).length };
 }
@@ -627,7 +627,7 @@ function renderResult(data, showAll = false, fromToggle = false) {
   $("empty").hidden = true; $("waiting").hidden = true; $("result").hidden = false;
   const tiles = $("tiles");
   if (tiles) { tiles.addEventListener("click", (e) => { const b = e.target.closest("[data-tile]"); if (b) pickFinding(Number(b.dataset.tile)); }); }
-  const stBtn = $("scopeToggle"); if (stBtn) stBtn.addEventListener("click", () => renderResult(LAST, !SCOPE_ALL, true));
+  const stBtn = $("scopeToggle"); if (stBtn) stBtn.addEventListener("click", () => { ++reqId; renderResult(LAST, !SCOPE_ALL, true); });
   const cg = $("cmpGo"); if (cg) cg.addEventListener("click", runCompare);
 
   // light up the building
@@ -682,6 +682,17 @@ function pickFinding(i) {
   $("judge").innerHTML = `<div class="judge-top"><div class="what"><b>${esc(findingName(f))}${f.room ? ` <span class="muted" style="font-weight:400">· ${esc(String(f.room).toLowerCase())}</span>` : ""}</b><span class="num">${esc(findingLine(f))}</span></div><div class="marks">${Object.keys(MARK_LABEL).map((m) => `<button type="button" class="mk${(f.prior_mark && f.prior_mark.mark) === m ? " on" : ""}" data-mark="${m}" data-has-note="1" data-fid="${esc(f.id)}" data-metric="${esc(f.metric || "")}" data-version="${esc(rev.version)}" data-rule="${esc(rev.rule_text || "")}">${MARK_LABEL[m]}</button>`).join("")}</div></div><input type="text" class="note-in" id="markNote" value="${esc(priorNote)}" placeholder="Optional note — explain why it's wrong, right, or accepted (saved with your mark)" aria-label="Optional note">`;
   View.select(f.target_type === "building" ? null : f.id);
 }
+function roomMetricSummary(room) {
+  const spec = LAST && LAST.review && (LAST.review.specs_run || [])[0];
+  const ms = (spec && spec.applies_to !== "building") ? specMetrics(spec) : [];
+  const parts = [];
+  ms.forEach((m) => {
+    const val = room[m];
+    if (typeof val === "number") { const u = unit(metricUnit(m)); parts.push(`${fmtN(val, 2)}${u ? " " + u : ""} ${metricName(m)}`); }
+  });
+  if (!ms.includes("clear_sf") && typeof room.clear_sf === "number") parts.push(`${num(room.clear_sf)} ft² clear`);
+  return parts.length ? parts.join(" · ") : `${num(room.clear_sf)} ft² clear`;
+}
 View.onPick((roomId, room, st) => {
   const inDiffNotFailing = !!(LAST_DIFF && st !== "fail");
   const i = inDiffNotFailing ? -1 : ACTIVE_FINDINGS.findIndex((x) => x.id === roomId);
@@ -690,7 +701,7 @@ View.onPick((roomId, room, st) => {
   View.select(room.id);
   const verNote = LAST_DIFF ? ` in ${LAST_DIFF.to}` : "";
   const stWord = { pass: "meets this rule", fixed: "fixed" + verNote, fresh: "new issue" + verNote, dim: "outside this rule", idle: "measured room", play: "measured playroom" }[st] || "measured room";
-  $("roomInspect").innerHTML = `<span><b class="mono">${esc(room.home || room.id)}</b> · ${esc(String(room.room || room.type).toLowerCase())} · Level ${esc(room.level)} · Building ${esc(room.building)} · <b class="mono">${esc(num(room.clear_sf))} ft² clear</b> · <span class="muted">${esc(stWord)}</span></span><button type="button" id="closeInspect">Close</button>`;
+  $("roomInspect").innerHTML = `<span><b class="mono">${esc(room.home || room.id)}</b> · ${esc(String(room.room || room.type).toLowerCase())} · Level ${esc(room.level)} · Building ${esc(room.building)} · <b class="mono">${esc(roomMetricSummary(room))}</b> · <span class="muted">${esc(stWord)}</span></span><button type="button" id="closeInspect">Close</button>`;
   $("roomInspect").hidden = false;
   $("closeInspect").addEventListener("click", () => { $("roomInspect").hidden = true; View.select(null); });
 });
@@ -705,8 +716,9 @@ async function runCheck() {
   go.disabled = true; $("version").disabled = true; go.textContent = "Checking…"; $("empty").hidden = true; $("result").hidden = true; $("waiting").hidden = false;
   const timer = setInterval(() => { $("waitText").textContent = `${Math.round((performance.now() - started) / 1000)} s so far. Usually 5 to 20 seconds, longer the first time while the model loads.`; }, 1000);
   try {
-    await loadVersion(version);
+    const okRooms = await loadVersion(version);
     if (id !== reqId) return;
+    if (!okRooms) throw new Error(`Could not load measured rooms for ${version}`);
     const res = await post("/api/review", { version, rule });
     if (id !== reqId) return;
     renderResult(res);
@@ -724,14 +736,22 @@ async function runCompare() {
     if (id !== reqId) return;
     const diff = d.diff || d;
     if (diff.comparable === false || d.comparable === false) { $("cmpOut").innerHTML = `<div class="notice">These two versions could not be compared fairly. ${esc(diff.warning || d.warning || "")}</div>`; return; }
-    const okLoad = await loadVersion(to, true);
-    if (id !== reqId || !okLoad) return;
-    LAST_DIFF = { from, to };
     const cmpSpec = d.spec || spec0;
+    const cmpTarget = (cmpSpec && cmpSpec.applies_to) || target;
+    if (cmpTarget !== target) {
+      const topVerdict = $("result").querySelector(".verdict");
+      if (topVerdict) { topVerdict.className = "verdict hold"; topVerdict.textContent = `${from} → ${to}: cannot compare (rule scope changed on re-read)`; }
+      $("cmpOut").innerHTML = `<div class="notice"><b>Cannot compare fairly.</b> The AI re-read your rule as a ${esc(cmpTarget)} check instead of a ${esc(target)} check (${esc(plainRead(d.plain_spec || ""))}). Re-run the check on ${esc(from)} and try again.</div>`;
+      return;
+    }
+    const okLoad = await loadVersion(to, true);
+    if (id !== reqId) return;
+    if (!okLoad) { $("cmpOut").innerHTML = `<div class="notice red">Could not load measured rooms for ${esc(to)}.</div>`; return; }
+    LAST_DIFF = { from, to };
     const specDrifted = !!(d.spec && JSON.stringify(d.spec) !== JSON.stringify(spec0));
     const driftNote = specDrifted ? `<div class="notice"><b>Note: the AI interpreted your rule slightly differently on this compare pass</b> (${esc(plainRead(d.plain_spec || ""))}). Counts below use that re-read.</div>` : "";
     const toBldg = window.BUILDING || {};
-    if (target === "building") {
+    if (cmpTarget === "building") {
       const ms = specMetrics(cmpSpec);
       const missingInTo = ms.filter((m) => toBldg[m] == null);
       const topVerdict = $("result").querySelector(".verdict"), sb = $("statsBar");
@@ -759,14 +779,25 @@ async function runCompare() {
       }
       View.paint({}, []); legend("idle"); return;
     }
+    const toTypeRooms = (window.ROOMS || []).filter((r) => r.type === cmpTarget);
+    const toScopeIds = sc ? new Set(toTypeRooms.filter((r) => (!sc.bName || r.building === sc.bName) && (sc.lvl == null || r.level === sc.lvl)).map((r) => r.id)) : null;
+    const toPoolSize = sc ? toScopeIds.size : toTypeRooms.length;
+    const prefix = sc ? `${sc.where} · ` : "";
+    if (toPoolSize === 0) {
+      const topVerdict = $("result").querySelector(".verdict"), sb = $("statsBar");
+      $("viewerTitle").textContent = `${to} · compared with ${from}${sc ? " · " + sc.where : ""}`;
+      if (topVerdict) { topVerdict.className = "verdict hold"; topVerdict.textContent = `${prefix}${from} → ${to}: 0 measured ${targetWord(cmpTarget, 2)} in ${to}`; }
+      if (sb) sb.innerHTML = `${sc ? `<span class="stat info">${esc(sc.where)}</span>` : ""}<span class="stat">${esc(from)} → ${esc(to)}</span><span class="stat">0 measured in ${esc(to)}</span>`;
+      $("cmpOut").innerHTML = `${driftNote}<div class="notice"><b>No measured ${esc(targetWord(cmpTarget, 2))} exist${sc ? " in " + esc(sc.where) : ""} on ${esc(to)}.</b> Nothing in ${esc(to)} matched this scope, so earlier findings cannot be marked fixed.</div>`;
+      const map = {}; (window.ROOMS || []).forEach((r) => { map[r.id] = "dim"; });
+      View.paint(map, []); legend("diff"); return;
+    }
     const toRoomIds = new Set((window.ROOMS || []).map((r) => r.id));
-    const toScopeIds = sc ? new Set((window.ROOMS || []).filter((r) => r.type === sc.type && (!sc.bName || r.building === sc.bName) && (!sc.lvl || r.level === sc.lvl)).map((r) => r.id)) : null;
     const keepId = (rid) => !sc || sc.poolIds.has(rid) || (toScopeIds && toScopeIds.has(rid));
     const rawFixedIds = (diff.fixed_ids || []).filter(keepId), unchangedIds = (diff.unchanged_ids || []).filter(keepId), newIds = (diff.new_ids || []).filter(keepId);
     const verifiedFixed = rawFixedIds.filter((rid) => toRoomIds.has(rid)), vanishedIds = rawFixedIds.filter((rid) => !toRoomIds.has(rid));
     const fromCount = specDrifted ? (rawFixedIds.length + unchangedIds.length) : ACTIVE_FINDINGS.length;
     const toCount = unchangedIds.length + newIds.length;
-    const prefix = sc ? `${sc.where} · ` : "";
     const topVerdict = $("result").querySelector(".verdict");
     if (topVerdict) {
       topVerdict.className = "verdict " + (vanishedIds.length && !verifiedFixed.length && !toCount ? "hold" : toCount === 0 ? "pass" : "fail");
@@ -793,7 +824,7 @@ async function runCompare() {
     const map = {};
     (window.ROOMS || []).forEach((r) => {
       const outOfScope = sc && !toScopeIds.has(r.id);
-      map[r.id] = (outOfScope || r.type !== target) ? "dim" : "pass";
+      map[r.id] = (outOfScope || r.type !== cmpTarget) ? "dim" : "pass";
     });
     verifiedFixed.forEach((rid) => { map[rid] = "fixed"; }); unchangedIds.forEach((rid) => { map[rid] = "fail"; }); newIds.forEach((rid) => { map[rid] = "fresh"; });
     View.paint(map, []); legend("diff");
