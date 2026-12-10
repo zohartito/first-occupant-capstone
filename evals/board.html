@@ -108,12 +108,12 @@
 
   <div class="section-lbl">1 · Executive Progression (From Deliberately Imperfect Baseline to Blind Red-Team Testing)</div>
   <div class="kpis">
-    <div class="kpi"><div class="k">Baseline</div><div class="v">4/8 core</div><div class="s">10/13 reg · Not all-green: mental-math 118.35 error + refusal gaps</div></div>
-    <div class="kpi"><div class="k">Exp 1 · Prompt Only</div><div class="v">6/8 core</div><div class="s">11/13 reg · REVISE: caused dummy &gt;=0 safety regressions</div></div>
-    <div class="kpi"><div class="k">Exp 2 + R3 RegCheck</div><div class="v" style="color:var(--pass)">8/8 core</div><div class="s">2/2 EC · 13/13 reg (23/23 PASS with real tools &amp; spans)</div></div>
-    <div class="kpi"><div class="k">Blind Holdout B1 (30)</div><div class="v">26/30 (86.7%)</div><div class="s">Frozen R1 code · exposed H06, H17, H26, H27</div></div>
-    <div class="kpi"><div class="k">Blind Holdout B3 (10)</div><div class="v">7/10 (70.0%)</div><div class="s">R2 post-fix · 7/7 code fixes held, 0/3 polarity</div></div>
-    <div class="kpi"><div class="k">R3 Adversarial B4 (15)</div><div class="v" style="color:var(--code)">12/15 (80.0%)</div><div class="s">Harder blind Codex suite after R3 flag_if + context fixes</div></div>
+    <div class="kpi"><div class="k">Baseline</div><div class="v">4/8 core</div><div class="s">10/13 reg · T2 mental math (118.35), conflicting units &amp; 71s thinking stall</div></div>
+    <div class="kpi"><div class="k">Exp 1 · Prompt Only</div><div class="v">6/8 core</div><div class="s">11/13 reg · REVISE: noise/odor ran fake area &gt;=0 (all 58 passed)</div></div>
+    <div class="kpi"><div class="k">Exp 2 + R3 RegCheck</div><div class="v" style="color:var(--pass)">8/8 core</div><div class="s">2/2 EC · 13/13 reg · convert_units, cannot_check, validator &amp; AND/OR fix</div></div>
+    <div class="kpi"><div class="k">Blind Holdout B1 (30)</div><div class="v">26/30 (86.7%)</div><div class="s">H17 flipped polarity (48 good flagged) · H27 impossible &gt;=10ft &amp; &lt;120in</div></div>
+    <div class="kpi"><div class="k">Blind Holdout B3 (10)</div><div class="v">7/10 (70.0%)</div><div class="s">7/7 code fixes held · 0/3 polarity → added Python flag_if + satisfiability guard</div></div>
+    <div class="kpi"><div class="k">R3 Adversarial B4 (15)</div><div class="v" style="color:var(--code)">12/15 (80.0%)</div><div class="s">D02 still misses "neither" double negative (why reading card matters)</div></div>
   </div>
 
   <div class="section-lbl">2 · Two Dashboards (TAC 376 Signal vs. Noise: AI Quality vs. Real Product Outcomes)</div>
@@ -142,24 +142,24 @@
         <div class="mcell"><div class="mk">v29 → v30 Bedroom Fixes</div><div class="mv" style="color:var(--pass)">9 of 10 fixed</div><div class="ms">All 9 verified same-ID; 1 still failed (retrospective Nov 2–3 proxy)</div></div>
         <div class="mcell"><div class="mk">v29–v55 Final Phase</div><div class="mv" style="color:var(--pass)">10 / 11 (90.9%)</div><div class="ms">10 distinct bedrooms across 11 transition opportunities (0 vanished)</div></div>
         <div class="mcell"><div class="mk">Full 51-Save Split (Honest)</div><div class="mv">17 verified · 28 vanished</div><div class="ms">12 retained rooms + 5 building totals; 28 room IDs absent next save</div></div>
-        <div class="mcell"><div class="mk">Unit Economics &amp; Privacy</div><div class="mv" style="color:var(--code)">$0.00 / review</div><div class="ms">100% local Mac MLX · 0 studio .3dm files uploaded</div></div>
+        <div class="mcell"><div class="mk">Unit Economics &amp; Privacy</div><div class="mv" style="color:var(--code)">$0.00 / review</div><div class="ms">100% local Mac MLX · 0 .3dm uploaded (AIA: 93% cite privacy)</div></div>
       </div>
       <div style="font-size:12px;color:var(--muted)">
         <strong>Human Counter-Metric (snapshot of <span class="mono">store/marks.json</span> at board build):</strong> 1/4 (25.0%) unique human-marked comments marked wrong across 1 version(s) [right=1, wrong=1, change=0, accept=2]<br>
-        <strong>Real v55 Studio Catches (11 brief rules):</strong> Parcel D trash 63.0 ft² (&lt;100), S4 canopy peak 78.293 ft (&gt;75), D open-air 456 ft² (&lt;600), plus F4 false alarm on <span class="mono">total_units==40</span> (<span class="mono">brief_context</span> passed blind D07; Workbench Preset 4 still fires ==40).
+        <strong>Real v55 Studio Catches (12/149 brief lines checkable · 2 bridge homes unmeasured):</strong> Parcel D trash 63.0 ft² (&lt;100; enlarged to 141.75 ft² in v56 studio model), S4 canopy 78.293 ft (&gt;75), D open-air 456 ft² (&lt;600), plus F4 false alarm on <span class="mono">total_units==40</span> (saved <span class="mono">UREG-001</span>; <span class="mono">brief_context</span> passed blind D07).
       </div>
     </section>
   </div>
 
   <div class="section-lbl">3 · One-Glance Architecture &amp; OWASP / Harness Guardrails</div>
   <div class="arch-strip">
-    <div class="arch-box"><div class="t">Step 1 · Input</div><div class="h">Plain English + Save</div><div class="d">CLI, Workbench, Rhino copy, or MCP stdio (51 saves)</div></div>
-    <div class="arch-box ai"><div class="t">Step 2 · ONLY AI Box</div><div class="h">Local Qwen3.8-27B</div><div class="d">Translates English → tool calls; deterministic tc IDs</div></div>
-    <div class="arch-box"><div class="t">Step 3 · Code Tools</div><div class="h">convert_units · mode</div><div class="d">Exact SI &amp; ft-in math; pass_if &amp; flag_if in Python</div></div>
-    <div class="arch-box"><div class="t">Step 4 · Validator</div><div class="h">Semantic Guards</div><div class="d">Blocks NaN, vacuous &gt;=0, wrong-dir agg, contradictions</div></div>
-    <div class="arch-box"><div class="t">Step 5 · Geometry</div><div class="h">Rooms + routes.py</div><div class="d">90/90 D4 truth; 1.66% route gate; 5 street exits</div></div>
-    <div class="arch-box"><div class="t">Step 6 · D3 Gate</div><div class="h">1:1 Evidence Join</div><div class="d">Deep-copied outputs; 0 unmeasured, 0 suppression</div></div>
-    <div class="arch-box"><div class="t">Step 7 · Memory</div><div class="h">Store + R6 Marks</div><div class="d">Spec-comparable diffs; human-only accept; auto-regs</div></div>
+    <div class="arch-box"><div class="t">Step 1 · Input</div><div class="h">Plain English + 51 Saves</div><div class="d">CLI, 3D Screen, read-only Rhino copy, or MCP stdio</div></div>
+    <div class="arch-box ai"><div class="t">Step 2 · ONLY AI (Tool Use)</div><div class="h">Local Qwen3.8-27B</div><div class="d">Translates English → 3 tools; deterministic tc IDs</div></div>
+    <div class="arch-box"><div class="t">Step 3 · Code Tools</div><div class="h">convert_units · flag_if</div><div class="d">Exact SI &amp; ft-in math; pass_if &amp; flag_if in Python</div></div>
+    <div class="arch-box"><div class="t">Step 4 · Verification</div><div class="h">Semantic Guards</div><div class="d">Blocks bad fields, NaN, vacuous &gt;=0, contradictions</div></div>
+    <div class="arch-box"><div class="t">Step 5 · Sandboxed Data</div><div class="h">Rooms + routes.py</div><div class="d">90/90 D4 truth; 1.66% route gate; 5 street exits</div></div>
+    <div class="arch-box"><div class="t">Step 6 · Evidence Gate</div><div class="h">1:1 Evidence Join</div><div class="d">Deep-copied outputs; 0 unmeasured, 0 suppression</div></div>
+    <div class="arch-box"><div class="t">Step 7 · Persistent State</div><div class="h">Store + Learning Loop</div><div class="d">Same-ID diffs; human-only accept; UREG on wrong</div></div>
   </div>
 
   <div class="section-lbl">4 · Interactive 88-Case Trace Explorer (Click Any Row to Inspect Exact AI &amp; Code Steps)</div>
