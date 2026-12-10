@@ -220,78 +220,87 @@ def build_board() -> Path:
 <title>First Occupant — Evaluation Board &amp; Two Dashboards</title>
 <style>
   :root {{
-    --paper:#f6f4ef; --card:#ffffff; --card2:#faf9f6; --ink:#151922; --muted:#56606e; --line:#e3dfd7;
-    --code:#1b4965; --code-bg:#e8f1f6; --ai:#c25216; --ai-bg:#fdf1ea;
-    --pass:#1d6a42; --pass-bg:#e7f6ee; --fail:#b42b23; --fail-bg:#fceceb; --warn:#9a5b08; --warn-bg:#fef6e6;
-    --r:12px; --sh:0 1px 2px rgba(21,25,34,.05), 0 8px 24px rgba(21,25,34,.04);
+    color-scheme: dark;
+    --paper:#151515; --well:#111111; --card:#1c1c1c; --card2:#232323;
+    --ink:#f3f3f3; --muted:#939398; --faint:#636368;
+    --line:rgba(255,255,255,.065); --line2:rgba(255,255,255,.13);
+    --code:#60a5fa; --code-bg:rgba(96,165,250,.11);
+    --ai:#f59e0b; --ai-bg:rgba(245,158,11,.11);
+    --pass:#34d399; --pass-bg:rgba(52,211,153,.11);
+    --fail:#f87171; --fail-bg:rgba(248,113,113,.11);
+    --warn:#fbbf24; --warn-bg:rgba(251,191,36,.11);
+    --r:16px;
   }}
   * {{ box-sizing:border-box; }}
-  body {{ margin:0; font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif; background:var(--paper); color:var(--ink); line-height:1.5; }}
-  header {{ background:var(--ink); color:#fff; padding:22px 26px 20px; border-bottom:3px solid var(--code); }}
-  .hdr-inner {{ max-width:1420px; margin:0 auto; display:flex; flex-wrap:wrap; justify-content:space-between; gap:16px; align-items:flex-end; }}
-  header h1 {{ margin:0 0 4px; font-size:22px; font-weight:750; letter-spacing:-.3px; }}
-  header p {{ margin:0; color:#cbd5e1; font-size:13.5px; max-width:760px; }}
-  .hdr-pills {{ display:flex; flex-wrap:wrap; gap:8px; }}
-  .hpill {{ font-size:11.5px; padding:4px 10px; border-radius:999px; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.15); color:#f1f5f9; }}
-  .wrap {{ max-width:1420px; margin:0 auto; padding:20px 24px 48px; }}
-  .section-lbl {{ font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.7px; color:var(--code); margin:22px 0 10px; }}
-  .legend {{ background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:13px 16px; display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between; box-shadow:var(--sh); font-size:12.5px; }}
-  .legend-items {{ display:flex; flex-wrap:wrap; gap:14px; align-items:center; }}
-  .arch-strip {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; margin-top:12px; }}
-  .arch-box {{ background:var(--card); border:1px solid var(--line); border-radius:10px; padding:11px 13px; border-top:3px solid var(--code); }}
-  .arch-box.ai {{ border-top-color:var(--ai); background:linear-gradient(180deg,var(--ai-bg),#fff 45%); }}
-  .arch-box .t {{ font-size:11px; font-weight:700; text-transform:uppercase; color:var(--code); }}
+  body {{ margin:0; font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",sans-serif; background:var(--paper); color:var(--ink); line-height:1.5; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }}
+  header {{ background:var(--paper); color:var(--ink); padding:22px 24px 16px; border-bottom:1px solid var(--line); }}
+  .hdr-inner {{ max-width:1360px; margin:0 auto; display:flex; flex-wrap:wrap; justify-content:space-between; gap:14px; align-items:flex-end; }}
+  header h1 {{ margin:0 0 4px; font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif; font-size:21px; font-weight:650; letter-spacing:-.025em; }}
+  header p {{ margin:0; color:var(--muted); font-size:13px; max-width:740px; }}
+  .hdr-pills {{ display:flex; flex-wrap:wrap; gap:6px; }}
+  .hpill {{ font:11.5px ui-monospace,"SF Mono",Menlo,monospace; padding:4px 9px; border-radius:7px; background:var(--card); border:1px solid var(--line); color:var(--muted); }}
+  .wrap {{ max-width:1360px; margin:0 auto; padding:18px 24px 52px; }}
+  .section-lbl {{ font:10.5px ui-monospace,"SF Mono",Menlo,monospace; font-weight:600; text-transform:uppercase; letter-spacing:.09em; color:var(--faint); margin:24px 0 10px; }}
+  .legend {{ background:var(--card); border:1px solid var(--line); border-radius:12px; padding:11px 15px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; font-size:12px; color:var(--muted); }}
+  .legend strong {{ color:var(--ink); font-weight:600; }}
+  .legend-items {{ display:flex; flex-wrap:wrap; gap:12px; align-items:center; }}
+  .arch-strip {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; margin-top:10px; }}
+  .arch-box {{ background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 13px; }}
+  .arch-box.ai {{ border-color:rgba(245,158,11,.35); background:linear-gradient(180deg,rgba(245,158,11,.08),var(--card) 65%); }}
+  .arch-box .t {{ font:10px ui-monospace,"SF Mono",Menlo,monospace; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--faint); }}
   .arch-box.ai .t {{ color:var(--ai); }}
-  .arch-box .h {{ font-size:13px; font-weight:700; margin:3px 0 2px; }}
-  .arch-box .d {{ font-size:11.5px; color:var(--muted); }}
-  .kpis {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(185px,1fr)); gap:12px; margin-top:14px; }}
-  .kpi {{ background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:14px 16px; box-shadow:var(--sh); }}
-  .kpi .k {{ font-size:11px; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); font-weight:600; }}
-  .kpi .v {{ font-size:21px; font-weight:750; margin-top:4px; letter-spacing:-.3px; }}
-  .kpi .s {{ font-size:11.5px; color:var(--muted); margin-top:3px; }}
-  .two-dash {{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }}
+  .arch-box .h {{ font-size:13px; font-weight:600; margin:4px 0 3px; letter-spacing:-.01em; color:var(--ink); }}
+  .arch-box .d {{ font-size:11.5px; color:var(--muted); line-height:1.4; }}
+  .kpis {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(185px,1fr)); gap:10px; margin-top:10px; }}
+  .kpi {{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; }}
+  .kpi .k {{ font:10.5px ui-monospace,"SF Mono",Menlo,monospace; text-transform:uppercase; letter-spacing:.07em; color:var(--faint); font-weight:600; }}
+  .kpi .v {{ font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif; font-size:21px; font-weight:650; margin-top:5px; letter-spacing:-.025em; font-variant-numeric:tabular-nums; color:var(--ink); }}
+  .kpi .s {{ font-size:11.5px; color:var(--muted); margin-top:4px; line-height:1.42; }}
+  .two-dash {{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }}
   @media (max-width:960px) {{ .two-dash {{ grid-template-columns:1fr; }} }}
-  .card {{ background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:18px 20px; box-shadow:var(--sh); }}
-  .card h2 {{ margin:0 0 6px; font-size:16px; font-weight:700; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }}
+  .card {{ background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:18px 20px; }}
+  .card h2 {{ margin:0 0 5px; font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif; font-size:15.5px; font-weight:600; letter-spacing:-.015em; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }}
   .sub {{ font-size:12.5px; color:var(--muted); margin:0 0 12px; }}
-  .metric-grid {{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }}
-  .mcell {{ background:var(--card2); border:1px solid var(--line); border-radius:9px; padding:10px 12px; }}
-  .mcell .mk {{ font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; }}
-  .mcell .mv {{ font-size:16px; font-weight:750; margin-top:2px; }}
-  .mcell .ms {{ font-size:11.5px; color:var(--muted); margin-top:2px; }}
-  .bar-split {{ height:14px; border-radius:7px; overflow:hidden; display:flex; background:#ece8df; margin:8px 0 4px; }}
+  .metric-grid {{ display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-bottom:12px; }}
+  .mcell {{ background:var(--well); border:1px solid var(--line); border-radius:10px; padding:11px 12px; }}
+  .mcell .mk {{ font:10px ui-monospace,"SF Mono",Menlo,monospace; color:var(--faint); text-transform:uppercase; letter-spacing:.06em; }}
+  .mcell .mv {{ font-size:16px; font-weight:650; margin-top:4px; letter-spacing:-.015em; font-variant-numeric:tabular-nums; }}
+  .mcell .ms {{ font-size:11.5px; color:var(--muted); margin-top:3px; line-height:1.4; }}
+  .bar-split {{ height:8px; border-radius:4px; overflow:hidden; display:flex; background:var(--well); border:1px solid var(--line); margin:8px 0 4px; }}
   .bar-ai {{ background:var(--ai); }}
   .bar-code {{ background:var(--code); }}
-  .controls {{ display:flex; flex-wrap:wrap; gap:10px; margin:0 0 12px; align-items:center; }}
-  input, select {{ padding:8px 11px; border:1px solid #d5cfc5; border-radius:8px; font-size:13px; background:#fff; color:var(--ink); }}
-  .explorer {{ display:grid; grid-template-columns:1.3fr 1fr; gap:16px; align-items:start; }}
+  .controls {{ display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px; align-items:center; }}
+  input, select {{ padding:8px 11px; border:1px solid var(--line2); border-radius:9px; font-size:13px; background:var(--well); color:var(--ink); }}
+  input::placeholder {{ color:var(--faint); }}
+  .explorer {{ display:grid; grid-template-columns:1.3fr 1fr; gap:14px; align-items:start; }}
   @media (max-width:1080px) {{ .explorer {{ grid-template-columns:1fr; }} }}
-  .tbl-wrap {{ background:var(--card); border:1px solid var(--line); border-radius:var(--r); overflow:auto; max-height:76vh; box-shadow:var(--sh); }}
+  .tbl-wrap {{ background:var(--card); border:1px solid var(--line); border-radius:var(--r); overflow:auto; max-height:74vh; }}
   table {{ border-collapse:collapse; width:100%; font-size:12.5px; }}
-  th, td {{ border-bottom:1px solid var(--line); padding:8px 9px; text-align:left; vertical-align:top; }}
-  th {{ background:var(--card2); font-size:11px; text-transform:uppercase; letter-spacing:.4px; color:var(--muted); position:sticky; top:0; z-index:2; }}
-  tbody tr {{ cursor:pointer; }}
-  tbody tr:hover {{ background:#f8f6f0; }}
-  tbody tr.selected {{ background:var(--code-bg); }}
-  .pill {{ display:inline-block; padding:2px 8px; border-radius:999px; font-weight:700; font-size:11px; white-space:nowrap; }}
+  th, td {{ border-bottom:1px solid var(--line); padding:9px 10px; text-align:left; vertical-align:top; }}
+  th {{ background:#181818; font:10.5px ui-monospace,"SF Mono",Menlo,monospace; text-transform:uppercase; letter-spacing:.06em; color:var(--faint); position:sticky; top:0; z-index:2; }}
+  tbody tr {{ cursor:pointer; transition:background-color .12s ease; }}
+  tbody tr:hover {{ background:var(--card2); }}
+  tbody tr.selected {{ background:rgba(96,165,250,.11); }}
+  .pill {{ display:inline-block; padding:2px 7px; border-radius:6px; font:600 10.5px ui-monospace,"SF Mono",Menlo,monospace; white-space:nowrap; }}
   .p-pass {{ background:var(--pass-bg); color:var(--pass); }}
   .p-fail {{ background:var(--fail-bg); color:var(--fail); }}
   .p-warn {{ background:var(--warn-bg); color:var(--warn); }}
   .p-code {{ background:var(--code-bg); color:var(--code); }}
   .p-ai {{ background:var(--ai-bg); color:var(--ai); }}
-  .p-na {{ color:#94a3b8; font-weight:500; }}
-  .drawer {{ background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:16px 18px; position:sticky; top:14px; max-height:76vh; overflow:auto; box-shadow:var(--sh); }}
-  .drawer h3 {{ margin:0 0 6px; font-size:15.5px; }}
-  .plain-box {{ background:linear-gradient(180deg,#f4f9fc,#fff); border:1px solid #c9dce7; border-radius:9px; padding:10px 12px; margin:10px 0; font-size:12.5px; }}
-  .tabs {{ display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; }}
-  .tab {{ border:1px solid #d5cfc5; background:var(--card2); padding:5px 10px; border-radius:7px; font-size:11.5px; font-weight:600; cursor:pointer; color:var(--ink); }}
-  .tab.active {{ background:var(--code); color:#fff; border-color:var(--code); }}
+  .p-na {{ color:var(--faint); font-weight:500; }}
+  .drawer {{ background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:16px 18px; position:sticky; top:14px; max-height:74vh; overflow:auto; }}
+  .drawer h3 {{ margin:0 0 6px; font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif; font-size:15.5px; font-weight:600; letter-spacing:-.015em; }}
+  .plain-box {{ background:var(--well); border:1px solid var(--line2); border-left:2px solid var(--code); border-radius:9px; padding:10px 12px; margin:10px 0; font-size:12.5px; color:#e4e4e7; }}
+  .tabs {{ display:flex; flex-wrap:wrap; gap:5px; margin:10px 0; }}
+  .tab {{ border:1px solid var(--line2); background:var(--well); padding:4px 9px; border-radius:7px; font:11px ui-monospace,"SF Mono",Menlo,monospace; font-weight:600; cursor:pointer; color:var(--muted); }}
+  .tab:hover {{ color:var(--ink); border-color:rgba(255,255,255,.26); }}
+  .tab.active {{ background:#f3f3f3; color:#111111; border-color:#f3f3f3; }}
   .wf {{ display:flex; flex-direction:column; gap:5px; margin:8px 0 12px; }}
-  .wf-r {{ display:grid; grid-template-columns:110px 1fr 68px; gap:8px; align-items:center; font-size:11.5px; }}
-  .wf-t {{ height:12px; background:#f0ede7; border-radius:4px; overflow:hidden; }}
-  .wf-b {{ height:100%; border-radius:4px; min-width:4px; }}
-  pre {{ background:#141922; color:#e5e7eb; padding:12px; border-radius:8px; font-size:11.5px; line-height:1.45; white-space:pre-wrap; word-break:break-word; overflow:auto; }}
-  .mono {{ font-family:ui-monospace,"SF Mono",Menlo,monospace; }}
+  .wf-r {{ display:grid; grid-template-columns:110px 1fr 68px; gap:8px; align-items:center; font-size:11.5px; color:var(--muted); }}
+  .wf-t {{ height:8px; background:var(--well); border:1px solid var(--line); border-radius:4px; overflow:hidden; }}
+  .wf-b {{ height:100%; border-radius:3px; min-width:4px; }}
+  pre {{ background:var(--well); color:#d4d4d8; border:1px solid var(--line); padding:12px; border-radius:9px; font-size:11.5px; line-height:1.48; white-space:pre-wrap; word-break:break-word; overflow:auto; }}
+  .mono {{ font-family:ui-monospace,"SF Mono",Menlo,monospace; font-variant-numeric:tabular-nums; }}
 </style>
 </head>
 <body>
