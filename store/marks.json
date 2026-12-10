@@ -119,21 +119,43 @@
       "value": 63.0,
       "unit": "ft2",
       "source_review": "<REPO_ROOT>/TAC 376/capstone/slice-b/store/semester/v55__partner_v54_v55.json"
+    },
+    {
+      "mark_id": "M0006",
+      "timestamp": "2026-12-09T16:42:00-0800",
+      "author": "human",
+      "version": "v55",
+      "finding_id": "building:min_trash_sf",
+      "mark": "right",
+      "note": "",
+      "rule_text": "Every building must have a trash room of at least 100 square feet.",
+      "spec": {
+        "applies_to": "building",
+        "metric": "min_trash_sf",
+        "op": ">=",
+        "value": 100
+      },
+      "metric": "min_trash_sf",
+      "op": ">=",
+      "threshold": 100,
+      "value": 63.0,
+      "unit": "ft2",
+      "source_review": "<REPO_ROOT>/TAC 376/capstone/slice-b/store/semester/v55__partner_v54_v55.json"
     }
   ],
   "counter_metric": {
     "total_marks": 4,
-    "total_events": 5,
+    "total_events": 6,
     "human_marks": 4,
     "agent_marks": 0,
     "denominator": "latest_unique_human_findings",
     "counts": {
-      "right": 0,
+      "right": 1,
       "wrong": 1,
-      "change": 1,
+      "change": 0,
       "accept": 2
     },
     "wrong_share_pct": 25.0,
-    "status": "1/4 (25.0%) unique human-marked comments marked wrong across 1 version(s) [right=0, wrong=1, change=1, accept=2]"
+    "status": "1/4 (25.0%) unique human-marked comments marked wrong across 1 version(s) [right=1, wrong=1, change=0, accept=2]"
   }
 }

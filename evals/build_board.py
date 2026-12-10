@@ -126,7 +126,7 @@ def build_board() -> Path:
             abl_has_fail = any(int(v.get("passes", 0)) < int(v.get("observed", 3)) for v in cells.values())
             abl_attr = f"{abl_attr} [000:{cells.get('cu0_val0_cc0',{}).get('passes','?')}/3, 111:{cells.get('cu1_val1_cc1',{}).get('passes','?')}/3]"
         case_traces: dict[str, dict[str, Any]] = {}
-        for lbl, tr_src in [("R3 RegCheck (Span Timed)", tr_r3reg), ("Exp 2 (Dec 6)", tr_exp2), ("Exp 1 (Dec 6)", tr_exp1), ("Baseline (Dec 6)", tr_base)]:
+        for lbl, tr_src in [("R3 RegCheck (Span Timed)", tr_r3reg), ("Exp 2", tr_exp2), ("Exp 1", tr_exp1), ("Baseline", tr_base)]:
             if cid in tr_src:
                 case_traces[lbl] = tr_src[cid]
         if cid == "T6":
@@ -322,11 +322,11 @@ def build_board() -> Path:
 
   <div class="section-lbl">1 · Executive Progression (From Deliberately Imperfect Baseline to Blind Red-Team Testing)</div>
   <div class="kpis">
-    <div class="kpi"><div class="k">Baseline (Dec 6)</div><div class="v">{b_sum.get('core_pass','?')}/8 core · {b_sum.get('reg_pass','?')}/13 reg</div><div class="s">Not all-green: mental-math 118.35 error + refusal gaps</div></div>
-    <div class="kpi"><div class="k">Exp 1 Prompt Only</div><div class="v">{e1_sum.get('core_pass','?')}/8 core · {e1_sum.get('reg_pass','?')}/13 reg</div><div class="s">REVISE: caused dummy &gt;=0 safety regressions</div></div>
-    <div class="kpi"><div class="k">Exp 2 + R3 RegCheck</div><div class="v">{r3r_sum.get('core_pass', e2_sum.get('core_pass','?'))}/8 · {r3r_sum.get('ec_pass', e2_sum.get('ec_pass','?'))}/2 · {r3r_sum.get('reg_pass', e2_sum.get('reg_pass','?'))}/13</div><div class="s">23/23 PASS with deterministic tools &amp; spans</div></div>
+    <div class="kpi"><div class="k">Baseline</div><div class="v">{b_sum.get('core_pass','?')}/8 core</div><div class="s">{b_sum.get('reg_pass','?')}/13 reg · Not all-green: mental-math 118.35 error + refusal gaps</div></div>
+    <div class="kpi"><div class="k">Exp 1 · Prompt Only</div><div class="v">{e1_sum.get('core_pass','?')}/8 core</div><div class="s">{e1_sum.get('reg_pass','?')}/13 reg · REVISE: caused dummy &gt;=0 safety regressions</div></div>
+    <div class="kpi"><div class="k">Exp 2 + R3 RegCheck</div><div class="v" style="color:var(--pass)">{r3r_sum.get('core_pass', e2_sum.get('core_pass','?'))}/8 core</div><div class="s">{r3r_sum.get('ec_pass', e2_sum.get('ec_pass','?'))}/2 EC · {r3r_sum.get('reg_pass', e2_sum.get('reg_pass','?'))}/13 reg (23/23 PASS with real tools &amp; spans)</div></div>
     <div class="kpi"><div class="k">Blind Holdout B1 (30)</div><div class="v">{b1_sum.get('passed','?')}/{b1_sum.get('total','?')} ({b1_sum.get('pass_rate_pct','?')}%)</div><div class="s">Frozen R1 code · exposed H06, H17, H26, H27</div></div>
-    <div class="kpi"><div class="k">Blind Holdout B3 (10)</div><div class="v">{b3_sum.get('passed','?')}/{b3_sum.get('total','?')} ({b3_sum.get('pass_rate_pct','?')}%)</div><div class="s">R2 post-fix · 7/7 code fixes, 0/3 polarity</div></div>
+    <div class="kpi"><div class="k">Blind Holdout B3 (10)</div><div class="v">{b3_sum.get('passed','?')}/{b3_sum.get('total','?')} ({b3_sum.get('pass_rate_pct','?')}%)</div><div class="s">R2 post-fix · 7/7 code fixes held, 0/3 polarity</div></div>
     <div class="kpi"><div class="k">R3 Adversarial B4 (15)</div><div class="v" style="color:var(--code)">{html.escape(b4_badge)}</div><div class="s">Harder blind Codex suite after R3 flag_if + context fixes</div></div>
   </div>
 
@@ -496,8 +496,8 @@ document.getElementById("q").addEventListener("input", render);
 document.getElementById("suiteFilter").addEventListener("change", render);
 render();
 if (ROWS.length) {{
-  const firstB4 = ROWS.find((r) => r.group === "Held-Out B4") || ROWS.find((r) => r.id === "T2") || ROWS[0];
-  showTrace(firstB4.id);
+  const firstCase = ROWS.find((r) => r.id === "T2") || ROWS[0];
+  showTrace(firstCase.id);
 }}
 </script>
 </body>
