@@ -28,3 +28,7 @@ Finding 2, the height: accept. I accepted the height because Rayne, my professor
 Finding 3, the open-air room: accept.
 
 Finding 4, the total units: it's 46 because we took over Parcel D. Page 2 of the brief says using Parcel D requires 6 more, so 40 plus 6. It was part of the brief, so that finding was wrong. It is a false alarm by the tool, and marking the tool wrong is great for my demo.
+
+## Section 4 · Next Steps (dictated Dec 9, 2026)
+
+So what's limited right now is that when I type in something like Building D only, the engine doesn't actually know how to filter the building or floor. It still checks all the bedrooms across both buildings. Fixing it is important because in a real studio, you constantly check rules for one building or one floor, not the whole site at once. So moving that filtering straight into the main Python engine fixes that properly instead of patching it on the UI.
