@@ -29,6 +29,7 @@ R2_MODULES = (
     "first_occupant/marks.py",
     "first_occupant/trace_view.py",
     "routes.py",
+    "egress.py",
     "rhino/first_occupant_rhino.py",
     "mcp_server.py",
     "workbench.py",
@@ -605,20 +606,30 @@ def check_r4() -> tuple[str, str]:
         and r.get("graph_turns") == r.get("rhino_turns")
         for r in three
     ))
-    # Live exterior street ROW continuity check on routes.py (B3 guard: zero interior landing links!)
-    from routes import RouteGraph, load_route_data
+    # The drawn route lines still connect every home to every street exit (B3 guard: zero interior landing links!).
+    # That says nothing about things standing across them: the saved route file holds no objects, so routes.py must
+    # call all 46 homes unmeasured there, not passed.
+    from routes import RouteGraph, load_route_data, summarize_v55_routes
     rdata = load_route_data()
     g = RouteGraph(rdata)
     row_names = [k for k in g.landmarks if k.startswith("ROW:")]
     row_no_landing = bool(row_names) and all("landing" not in k.lower() for k in row_names)
     row_all_reach = all(all(g.shortest_path(g.landmarks[h["name"]], g.landmarks[rk]) is not None for h in rdata["homes"]) for rk in row_names)
+    rsum = summarize_v55_routes(rdata)
+    none_passed = (rsum["homes_egress_unmeasured"] == len(rdata["homes"]) == 46 and rsum["homes_with_continuous_egress_to_row"] is None
+                   and rsum["all_units_continuous_egress_to_row"] is None)
+    egress_test = subprocess.run([sys.executable, str(SLICE_B / "evals/test_egress_blocked.py")], cwd=str(SLICE_B), capture_output=True, text=True, check=False)
+
+    # No saved version may pass its homes: plan data can find a way out blocked or unmeasured, never clear.
+    saved = [json.loads(p.read_text())["building"] for p in sorted((SLICE_B / "data/versions").glob("v*.json"))]
+    no_saved_pass = len(saved) >= 51 and not any(b.get("all_units_continuous_egress_to_row") or b.get("homes_with_continuous_egress_to_row") for b in saved)
 
     rc = json.loads(reclass_p.read_text())
     rc_sents = rc.get("sentences") or []
     reclass_chk = sum(1 for s in rc_sents if s.get("classification") == "checkable")
     gate_ok = bool(d.get("gate_passed")) and float(d.get("max_length_diff_pct", 99)) <= 5.0 and bool(d.get("all_turns_exact")) and three_ok
-    ok = loc <= 250 and gate_ok and row_no_landing and row_all_reach and len(rc_sents) >= 149 and reclass_chk > 11
-    return ("PASS" if ok else "FAIL"), f"routes_loc={loc} (<=250), 3_routes_gate={gate_ok} (max_diff={d.get('max_length_diff_pct')}%), exterior_ROW={len(row_names)}_exits_46of46={row_no_landing and row_all_reach}, brief_checkable={reclass_chk}/149 (>11)"
+    ok = loc <= 250 and gate_ok and row_no_landing and row_all_reach and none_passed and no_saved_pass and egress_test.returncode == 0 and len(rc_sents) >= 149 and reclass_chk > 11
+    return ("PASS" if ok else "FAIL"), f"routes_loc={loc} (<=250), 3_routes_gate={gate_ok} (max_diff={d.get('max_length_diff_pct')}%), drawn_lines_connect_46_homes_to_{len(row_names)}_exits={row_no_landing and row_all_reach}, saved_routes_unmeasured_not_passed={none_passed}, egress_test_exit={egress_test.returncode} (real v55 plan {'SKIPPED' if 'REAL DATA SKIPPED' in egress_test.stdout else 'read'}), no_saved_version_passed={no_saved_pass}, brief_checkable={reclass_chk}/149 (>11)"
 
 
 def check_r5() -> tuple[str, str]:

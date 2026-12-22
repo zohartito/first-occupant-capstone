@@ -82,7 +82,7 @@ echo "Step 2 elapsed: ${S2_ELAPSED}s"
 
 pause_step "3/5 · Human in Rhino (read-only copy) & R4 Route Measurer (1.66% max diff)"
 T_S3=$("$PY" -c 'import time; print(time.time())')
-"$PY" -c 'import json; from routes import load_route_data, summarize_v55_routes; print(json.dumps(summarize_v55_routes(load_route_data()), indent=2))'
+"$PY" -c 'import json; from routes import load_route_data, summarize_v55_routes; s = summarize_v55_routes(load_route_data()); s.pop("home_egress"); print(json.dumps(s, indent=2))'
 if [[ -f "$ROOT/tmp/v55_copy/P3_MODEL_V55_ZT.3dm" && -f "$ROOT/tmp/v55_copy/v7_input.json" ]]; then
   "$PY" rhino/first_occupant_rhino.py --headless-3dm "$ROOT/tmp/v55_copy/P3_MODEL_V55_ZT.3dm" --v7-input "$ROOT/tmp/v55_copy/v7_input.json" --rule "$TRASH_RULE" --out-dir "$OUT_DIR/rhino" --store "$FRESH_STORE" --endpoint "$ENDPOINT" --model "$MODEL" --no-browser
 else

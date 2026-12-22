@@ -49,8 +49,8 @@
   "max_door_to_lift_ft": 213.5,
   "max_door_to_lift_turns": 8,
   "max_uncued_route_stretch_ft": 211.0,
-  "homes_with_continuous_egress_to_row": 46,
-  "all_units_continuous_egress_to_row": true
+  "homes_with_continuous_egress_to_row": null,
+  "all_units_continuous_egress_to_row": false
  },
  "rooms": [
   {

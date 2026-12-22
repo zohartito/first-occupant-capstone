@@ -7,6 +7,8 @@ import math
 from pathlib import Path
 from typing import Any
 
+from egress import egress_summary
+
 SLICE_B = Path(__file__).resolve().parent
 DEFAULT_ROUTES_PATH = SLICE_B / "data" / "v55_routes.json"
 SNAP_TOL_FT = 0.25
@@ -225,11 +227,10 @@ def cues_along(route: dict[str, Any], data: dict[str, Any] | None = None, *, max
 
 
 def summarize_v55_routes(data: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Compute building-wide v55 route & continuous egress metrics across all 46 homes."""
+    """Compute building-wide v55 route metrics, and which homes have something across their way to the street."""
     d = data if data is not None else load_route_data()
     g = RouteGraph(d)
-    row_targets = [v for k, v in g.landmarks.items() if k.startswith("ROW:")]
-    lift_lengths, lift_turns, uncued, row_ok = [], [], [], 0
+    lift_lengths, lift_turns, uncued = [], [], []
     for h in d["homes"]:
         nm, lk = h["name"], f"{h['building']}_L{int(h['level'])}_lift"
         if lk in g.landmarks:
@@ -237,12 +238,10 @@ def summarize_v55_routes(data: dict[str, Any] | None = None) -> dict[str, Any]:
             if r:
                 lift_lengths.append(r["length_ft"]); lift_turns.append(r["turns"])
                 uncued.append(cues_along(r, d)["longest_stretch_without_cue_ft"])
-        if any(g.shortest_path(g.landmarks[nm], rt, same_level=False) is not None for rt in row_targets):
-            row_ok += 1
     return {
         "homes_total": len(d["homes"]), "homes_reaching_lift": len(lift_lengths),
         "max_door_to_lift_ft": round(max(lift_lengths), 2) if lift_lengths else None,
         "max_door_to_lift_turns": max(lift_turns) if lift_turns else None,
         "max_uncued_route_stretch_ft": round(max(uncued), 2) if uncued else None,
-        "homes_with_continuous_egress_to_row": row_ok, "all_units_continuous_egress_to_row": row_ok == len(d["homes"]),
+        **egress_summary(d, g.adj, g.landmarks),
     }
