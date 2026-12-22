@@ -227,7 +227,7 @@ def cues_along(route: dict[str, Any], data: dict[str, Any] | None = None, *, max
 
 
 def summarize_v55_routes(data: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Compute building-wide v55 route metrics, and which homes have something across their way to the street."""
+    """Compute building-wide v55 route metrics, and which homes have something across their way to the street or lift."""
     d = data if data is not None else load_route_data()
     g = RouteGraph(d)
     lift_lengths, lift_turns, uncued = [], [], []
@@ -239,7 +239,7 @@ def summarize_v55_routes(data: dict[str, Any] | None = None) -> dict[str, Any]:
                 lift_lengths.append(r["length_ft"]); lift_turns.append(r["turns"])
                 uncued.append(cues_along(r, d)["longest_stretch_without_cue_ft"])
     return {
-        "homes_total": len(d["homes"]), "homes_reaching_lift": len(lift_lengths),
+        "homes_total": len(d["homes"]),  # lengths and turns below follow the drawn lines, blocked or not
         "max_door_to_lift_ft": round(max(lift_lengths), 2) if lift_lengths else None,
         "max_door_to_lift_turns": max(lift_turns) if lift_turns else None,
         "max_uncued_route_stretch_ft": round(max(uncued), 2) if uncued else None,

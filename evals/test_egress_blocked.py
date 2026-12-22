@@ -1,4 +1,4 @@
-"""Checks that a home does not count as reaching the street when something stands across its way, or when nobody looked.
+"""Checks that a home does not count as reaching the street or a lift when something stands across its way, or when nobody looked.
 
 Small made-up plans test each case. The last test reads P3's real v55 plan data (read only) and is skipped without it.
 
@@ -144,6 +144,72 @@ def test_home_with_no_drawn_way_to_the_street_does_not_count() -> None:
     assert s["homes_with_continuous_egress_to_row"] == 0 and s["all_units_continuous_egress_to_row"] is False
 
 
+def lift_summary(things: list[dict[str, Any]] | None, **changes: Any) -> dict[str, Any]:
+    """One level 2 home whose entry route runs south from (100, 730) and meets the line to the lift door at (100, 700)."""
+    home = {"name": "H1", "building": "A1", "level": 2, "door": [100.0, 730.0], "entry_route": [[100.0, 730.0], [100.0, 720.0]]}
+    to_lift = {"name": "A1 L2 lift threshold", "building": "A1", "level": 2, "pts": [[100.0, 700.0], [100.0, 720.0]]}
+    paths = changes.pop("paths", [to_lift])
+    return summary(things, paths, **{"homes": [home], "levels": {"1": 0.0, "2": 16.0}, **changes})
+
+
+LIFT_DOOR = thing("A1 lift (summit core) door L2", "frame", 98.5, 699.95, 101.5, 700.05, 16.0, 23.0)
+
+
+def test_guard_across_the_way_to_the_lift_blocks_the_home() -> None:
+    s = lift_summary([LIFT_DOOR, thing("guard", "frame", 95, 724, 105, 724.5, 19.4, 19.5)])
+    assert s["home_lift"]["H1"] == {"status": "blocked", "in_the_way": ["guard"], "beside_the_line": []}
+    assert s["homes_reaching_lift"] == 0 and s["homes_lift_blocked"] == 1
+
+
+def test_lift_door_opens_so_the_home_is_unmeasured_not_blocked_and_not_passed() -> None:
+    s = lift_summary([LIFT_DOOR])
+    assert s["home_lift"]["H1"]["status"] == "unmeasured" and s["homes_lift_unmeasured"] == 1
+    assert s["homes_reaching_lift"] is None
+    rule = {"applies_to": "building", "metric": "homes_reaching_lift", "op": ">=", "value": 1}
+    checked = run_check(rule, {"version": "t", "building": s})
+    assert "missing" in checked["error"] and checked["verdicts"] == {}
+
+
+def test_parts_around_a_lift_door_are_still_solid() -> None:
+    for key in ("A1 lift (summit core) door jambs (V32)", "A1 lift (summit core) door head L2 (V32)", "A1 lift (summit core)"):
+        s = lift_summary([LIFT_DOOR, thing(key, "core", 95, 705, 105, 706, 16.0, 23.0)])
+        assert s["home_lift"]["H1"]["in_the_way"] == [key]
+
+
+def test_only_a_whole_lift_door_name_is_treated_as_a_door() -> None:
+    for key in ("A1 lift (summit core) door L2 frame", "A1 trash chute hopper door L2"):
+        s = lift_summary([LIFT_DOOR, thing(key, "frame", 95, 705, 105, 706, 16.0, 23.0)])
+        assert s["home_lift"]["H1"]["in_the_way"] == [key]
+
+
+def test_another_building_s_lift_does_not_count() -> None:
+    to_d = {"name": "D L2 lift threshold", "building": "D", "level": 2, "pts": [[100.0, 720.0], [100.0, 700.0]]}
+    to_a1 = {"name": "A1 L2 lift threshold", "building": "A1", "level": 2, "pts": [[200.0, 700.0], [200.0, 720.0]]}
+    s = lift_summary([LIFT_DOOR], paths=[to_d, to_a1])
+    assert s["home_lift"]["H1"]["status"] == "no_drawn_route" and s["homes_reaching_lift"] == 0
+
+
+def test_plan_without_homes_gives_no_lift_count() -> None:
+    assert lift_summary([LIFT_DOOR], homes=[])["homes_reaching_lift"] is None
+
+
+def test_lift_way_must_stay_on_the_home_s_own_level() -> None:
+    stair = {"name": "A1 L1 walk", "building": "A1", "level": 1, "pts": [[100.0, 726.0], [110.0, 710.0]]}
+    to_lift = {"name": "A1 L2 lift threshold", "building": "A1", "level": 2, "pts": [[100.0, 700.0], [100.0, 710.0]]}
+    flights = [{"name": f"stair {i}", "top_level": 2, "bottom_level": 1, "top_point": top, "bottom_point": low}
+               for i, (top, low) in enumerate([([100.0, 720.0], [100.0, 726.0]), ([100.0, 710.0], [110.0, 710.0])])]
+    s = lift_summary([LIFT_DOOR], paths=[stair, to_lift], flights=flights)
+    assert s["home_lift"]["H1"]["status"] == "no_drawn_route" and s["homes_reaching_lift"] == 0
+
+
+def test_no_lift_or_no_objects_never_counts_as_reaching_a_lift() -> None:
+    other = {"name": "walk", "building": "A1", "level": 2, "pts": [[100.0, 720.0], [100.0, 700.0]]}
+    assert lift_summary([LIFT_DOOR], paths=[other])["home_lift"]["H1"]["status"] == "no_drawn_route"
+    assert lift_summary(None)["homes_reaching_lift"] is None
+    saved = summarize_v55_routes(load_route_data())
+    assert saved["homes_reaching_lift"] is None and saved["homes_lift_unmeasured"] == 46
+
+
 def test_rule_s093_fails_on_a_blocked_home_and_never_passes_an_unmeasured_one() -> None:
     blocked = run_check(S093, {"version": "t", "building": summary([FLOOR, GUARD])})
     assert blocked["fail_count"] == 1 and len(blocked["findings"]) == 1
@@ -168,8 +234,15 @@ def test_real_v55_plan_data() -> None:
     for name, edge in (("A1-L3-LINK1-2B", "edge5"), ("D-L3-LINK2-2B", "edge16")):
         assert f"Perimeter +26 {edge} top rail" in s["home_egress"][name]["beside_the_line"]
     assert s["homes_with_continuous_egress_to_row"] is None and s["all_units_continuous_egress_to_row"] is False
-    # The lift measures do not depend on this check.
-    assert (s["homes_reaching_lift"], s["max_door_to_lift_ft"]) == (46, summarize_v55_routes(load_route_data())["max_door_to_lift_ft"])
+    # The same objects stand between the same homes and their lift. No lift door is one of them.
+    assert {n for n, e in s["home_lift"].items() if e["status"] == "blocked"} == blocked
+    assert not any(" lift " in key for e in s["home_lift"].values() for key in e["in_the_way"])
+    assert (s["homes_lift_blocked"], s["homes_lift_unmeasured"], s["homes_lift_no_drawn_route"]) == (32, 14, 0)
+    assert s["homes_reaching_lift"] is None
+    # Lengths and turns describe the drawn lines, so they do not depend on this check.
+    drawn = summarize_v55_routes(load_route_data())
+    for key in ("max_door_to_lift_ft", "max_door_to_lift_turns", "max_uncued_route_stretch_ft"):
+        assert s[key] == drawn[key]
 
 
 def main() -> int:

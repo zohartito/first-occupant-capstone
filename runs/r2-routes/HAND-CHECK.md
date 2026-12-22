@@ -35,7 +35,7 @@
 - **Wayfinding cues along route:** D lift (summit core) arrival @ 86.9 ft (longest uncued stretch: **86.9 ft**).
 
 ## Whole-Building `v55` Route Summary (All 46 Homes)
-- Homes whose drawn route lines reach the building lift on the same level: **46/46** (max length `213.5 ft`, max turns `8`, max uncued stretch `211.0 ft`). Things standing across the lines are not counted here.
+- Homes whose drawn route lines reach the building lift on the same level: **46/46** (max length `213.5 ft`, max turns `8`, max uncued stretch `211.0 ft`). That is about the drawn lines only. **Way to the lift (corrected 2026-12-22):** on `v55` plan data something stands across it for **32** homes and **14** are unmeasured, so no home is counted as reaching a lift (`homes_reaching_lift = None`).
 - **Way out to the street (corrected 2026-12-22):** on `v55` plan data something stands across the way out of **32** homes and **14** are unmeasured (`all_units_continuous_egress_to_row = False`). Things only in the 3D model were not checked, so no home is passed. This section used to say 46/46, which only meant that the drawn lines connect.
 - The drawn lines connect every home to **5 surveyed Level-1 exterior public right-of-way exits** (explicitly excluding interior landing links, fixed per Codex Audit #3 `B3`):
   - **Melrose Ave frontage (`y = 702.2 ft`):** `A1 hinge stair discharge` `(1134.5, 702.2)`, `A1 north stair discharge` `(1138.5, 702.2)`, `Village classroom second exit` `(1027.0, 702.2)` — each connected by drawn lines to `46/46` homes.
@@ -43,6 +43,8 @@
 - **Cue distance consistency (`M6`):** `cues_along` uses exact `edge_weights` from `shortest_path` across both horizontal segments and vertical stair flights (verified on the summit-L6 flight: `15.0 ft` route == `15.0 ft` uncued stretch).
 
 ## Reproducibility
+The 32 blocked and 14 unmeasured homes come from the full `v55` plan data and are checked by `evals/test_egress_blocked.py`. The command below reads the saved route file, which holds no objects, so it rewrites this page with all 46 homes unmeasured.
+
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 evals/independent_r4_rhino_check.py
 ```

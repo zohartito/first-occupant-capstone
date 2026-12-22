@@ -617,12 +617,12 @@ def check_r4() -> tuple[str, str]:
     row_all_reach = all(all(g.shortest_path(g.landmarks[h["name"]], g.landmarks[rk]) is not None for h in rdata["homes"]) for rk in row_names)
     rsum = summarize_v55_routes(rdata)
     none_passed = (rsum["homes_egress_unmeasured"] == len(rdata["homes"]) == 46 and rsum["homes_with_continuous_egress_to_row"] is None
-                   and rsum["all_units_continuous_egress_to_row"] is None)
+                   and rsum["all_units_continuous_egress_to_row"] is None and rsum["homes_lift_unmeasured"] == 46 and rsum["homes_reaching_lift"] is None)
     egress_test = subprocess.run([sys.executable, str(SLICE_B / "evals/test_egress_blocked.py")], cwd=str(SLICE_B), capture_output=True, text=True, check=False)
 
-    # No saved version may pass its homes: plan data can find a way out blocked or unmeasured, never clear.
+    # No saved version may pass its homes: plan data can find a way to the lift or street blocked or unmeasured, never clear.
     saved = [json.loads(p.read_text())["building"] for p in sorted((SLICE_B / "data/versions").glob("v*.json"))]
-    no_saved_pass = len(saved) >= 51 and not any(b.get("all_units_continuous_egress_to_row") or b.get("homes_with_continuous_egress_to_row") for b in saved)
+    no_saved_pass = len(saved) >= 51 and not any(b.get("all_units_continuous_egress_to_row") or b.get("homes_with_continuous_egress_to_row") or b.get("homes_reaching_lift") for b in saved)
 
     rc = json.loads(reclass_p.read_text())
     rc_sents = rc.get("sentences") or []

@@ -230,7 +230,7 @@ def main() -> int:
         ]
     md += [
         "## Whole-Building `v55` Route Summary (All 46 Homes)",
-        f"- Homes whose drawn route lines reach the building lift on the same level: **{summary['homes_reaching_lift']}/{summary['homes_total']}** (max length `{summary['max_door_to_lift_ft']} ft`, max turns `{summary['max_door_to_lift_turns']}`, max uncued stretch `{summary['max_uncued_route_stretch_ft']} ft`).",
+        f"- Homes whose drawn route lines reach the building lift on the same level: **{summary['homes_total'] - summary['homes_lift_no_drawn_route']}/{summary['homes_total']}**. Way to the lift: **{summary['homes_lift_blocked']}** homes blocked and **{summary['homes_lift_unmeasured']}** unmeasured (along the drawn lines: max length `{summary['max_door_to_lift_ft']} ft`, max turns `{summary['max_door_to_lift_turns']}`, max uncued stretch `{summary['max_uncued_route_stretch_ft']} ft`).",
         f"- Way out to the Level 1 public right-of-way (Melrose / Madison): **{summary['homes_egress_blocked']}** homes blocked and **{summary['homes_egress_unmeasured']}** unmeasured, of {summary['homes_total']} (`all_units_continuous_egress_to_row = {summary['all_units_continuous_egress_to_row']}`). {summary['egress_not_checked']}",
         "",
         "## Reproducibility",

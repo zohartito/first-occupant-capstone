@@ -45,7 +45,7 @@
   "open_space_sf": 24008.6,
   "net_floor_sf": 42926.0,
   "open_space_pct": 55.9,
-  "homes_reaching_lift": 46,
+  "homes_reaching_lift": null,
   "max_door_to_lift_ft": 213.5,
   "max_door_to_lift_turns": 8,
   "max_uncued_route_stretch_ft": 211.0,

@@ -1,12 +1,13 @@
-"""Does anything stand across a home's drawn way to the street? (plain code, no LLM, <=250 lines)
+"""Does anything stand across a home's drawn way to the street or to its lift? (plain code, no LLM, <=250 lines)
 
 Reads the solids in the plan data (`things[].prisms[]`) and closes every stretch of the route graph that one of them
-crosses. A home left with no open way out is "blocked". A home that stays open is "unmeasured", never passed, because
+crosses. A home left with no open way is "blocked". A home that stays open is "unmeasured", never passed, because
 the plan data does not hold everything in the 3D model; things close beside its entry line are named as a hint. This is a check of the drawings, not of any building code.
 """
 from __future__ import annotations
 
 import math
+import re
 from typing import Any
 
 Node = tuple[int, float, float]
@@ -18,6 +19,7 @@ HEAD_FT = 80 / 12  # things that start higher than this pass overhead
 BESIDE_FT = 16 / 12  # half of the 32 in wide body P3's own walk audit used
 EDGE_FT = 1e-6
 OPENS_OR_NOT_SOLID = {"door", "fire-rated tag"}  # a door opens; a tag is a label drawn around glass that is there too
+LIFT_DOOR = re.compile(r"\blift\b.* door L\d+$")  # lift doors open too, but the plan data files them under "frame"
 NOT_CHECKED = (
     "Plan data only, along the drawn centre line. Not checked: things that are only in the 3D model (such as portal "
     "posts), objects the plan data stores as meshes, how wide the clear way is, the inside of the home, and the stairs. "
@@ -66,7 +68,7 @@ def _crosses(a: Point, b: Point, rings: list[list[Point]]) -> bool:
 def _solids_at_body_height(data: dict[str, Any], level: int) -> list[Solid]:
     floor, out = float(data["levels"][str(level)]), []
     for thing in data["things"]:
-        if thing["cat"] in OPENS_OR_NOT_SOLID:
+        if thing["cat"] in OPENS_OR_NOT_SOLID or LIFT_DOOR.search(thing["key"]):
             continue
         for prism in thing.get("prisms") or []:
             if prism["z1"] > floor + STEP_FT and prism["z0"] < floor + HEAD_FT:
@@ -124,32 +126,43 @@ def _why_nothing_was_checked(data: dict[str, Any], adj: dict[Node, list[Any]]) -
     return None
 
 
+def _way(name: str, door: Node, goals: set[Node], adj: dict[Node, list[Any]], solids: dict[int, list[Solid]],
+         closed: dict[frozenset[Node], list[str]]) -> dict[str, Any]:
+    """Status of one home's way to any of the goals, with what stands in it or close beside its entry line."""
+    in_the_way, beside = set(), []
+    open_nodes = _reach(adj, door, closed)
+    if open_nodes & goals:
+        status, beside = "unmeasured", _beside_entry(name, adj, solids) if solids else []
+    elif _reach(adj, door, {}) & goals:
+        status = "blocked"
+        for u, v in ((u, v) for u in open_nodes for v, _, _ in adj[u] if v not in open_nodes):
+            if _reach(adj, v, {}, avoid=open_nodes) & goals:  # a closed dead end is not in the way
+                in_the_way.update(closed[frozenset((u, v))])
+    else:
+        status = "no_drawn_route"
+    return {"status": status, "in_the_way": sorted(in_the_way), "beside_the_line": beside}
+
+
 def egress_summary(data: dict[str, Any], adj: dict[Node, list[Any]], landmarks: dict[str, Node]) -> dict[str, Any]:
-    """Status of every home's way to the street. A total is given only when no home is left unmeasured."""
-    exits = {node for name, node in landmarks.items() if name.startswith("ROW:")}
+    """Status of every home's way to the street, and to the lift on its own level. A total is given only when no home is left unmeasured."""
     unchecked = _why_nothing_was_checked(data, adj)
     solids = {} if unchecked else {level: _solids_at_body_height(data, level) for level in {node[0] for node in adj}}
     closed = {} if unchecked else _closed_stretches(adj, solids)
-    homes: dict[str, dict[str, Any]] = {}
+    exits = {node for name, node in landmarks.items() if name.startswith("ROW:")}
+    one_level = {u: [edge for edge in edges if edge[0][0] == u[0]] for u, edges in adj.items()}
+    street, lift = {}, {}
     for home in data["homes"]:
-        name, door = home["name"], landmarks[home["name"]]
-        in_the_way, beside = set(), []
-        open_nodes = _reach(adj, door, closed)
-        if open_nodes & exits:
-            status = "unmeasured"
-            beside = [] if unchecked else _beside_entry(name, adj, solids)
-        elif _reach(adj, door, {}) & exits:
-            status = "blocked"
-            for u, v in ((u, v) for u in open_nodes for v, _, _ in adj[u] if v not in open_nodes):
-                if _reach(adj, v, {}, avoid=open_nodes) & exits:  # a closed dead end is not in the way
-                    in_the_way.update(closed[frozenset((u, v))])
-        else:
-            status = "no_drawn_route"
-        homes[name] = {"status": status, "in_the_way": sorted(in_the_way), "beside_the_line": beside}
-    count = {s: sum(h["status"] == s for h in homes.values()) for s in ("blocked", "no_drawn_route", "unmeasured")}
+        name, lift_name = home["name"], f"{home['building']}_L{int(home['level'])}_lift"
+        street[name] = _way(name, landmarks[name], exits, adj, solids, closed)
+        lift[name] = _way(name, landmarks[name], {landmarks[lift_name]} if lift_name in landmarks else set(), one_level, solids, closed)
+    out, lifts = ({s: sum(way["status"] == s for way in ways.values()) for s in ("blocked", "no_drawn_route", "unmeasured")}
+                  for ways in (street, lift))
     return {
-        "homes_with_continuous_egress_to_row": None if count["unmeasured"] or not homes else 0,
-        "all_units_continuous_egress_to_row": False if count["blocked"] or count["no_drawn_route"] else None,
-        "homes_egress_blocked": count["blocked"], "homes_egress_no_drawn_route": count["no_drawn_route"],
-        "homes_egress_unmeasured": count["unmeasured"], "home_egress": homes, "egress_not_checked": unchecked or NOT_CHECKED,
+        "homes_reaching_lift": None if lifts["unmeasured"] or not lift else 0,
+        "homes_with_continuous_egress_to_row": None if out["unmeasured"] or not street else 0,
+        "all_units_continuous_egress_to_row": False if out["blocked"] or out["no_drawn_route"] else None,
+        "homes_egress_blocked": out["blocked"], "homes_egress_no_drawn_route": out["no_drawn_route"],
+        "homes_egress_unmeasured": out["unmeasured"], "homes_lift_blocked": lifts["blocked"],
+        "homes_lift_no_drawn_route": lifts["no_drawn_route"], "homes_lift_unmeasured": lifts["unmeasured"],
+        "home_egress": street, "home_lift": lift, "egress_not_checked": unchecked or NOT_CHECKED,
     }
