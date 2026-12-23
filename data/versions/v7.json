@@ -4,7 +4,7 @@
  "source_dir": "2026-10-27-v7",
  "source_model": "P3_MODEL_V7_ZT.3dm",
  "source_v7_input": "2026-10-27-v7/build/v7_input.json",
- "extraction_s": 7.11,
+ "extraction_s": 10.67,
  "homes_total": 46,
  "homes_measured": 46,
  "unmeasured_homes": [],
@@ -939,14 +939,14 @@
    "clear_sf": 174.6,
    "free_sf": 164.0,
    "min_clear_side_ft": 12.17,
-   "max_clear_side_ft": 14.66,
+   "max_clear_side_ft": 14.63,
    "queen_fits": true,
    "two_singles_fits": true,
    "clear_bounds_local_ft": [
     0.67,
     12.0,
     12.84,
-    26.66
+    26.63
    ],
    "world_poly_ft": [
     [
@@ -981,14 +981,14 @@
    "clear_sf": 174.6,
    "free_sf": 164.0,
    "min_clear_side_ft": 12.17,
-   "max_clear_side_ft": 14.66,
+   "max_clear_side_ft": 14.63,
    "queen_fits": true,
    "two_singles_fits": true,
    "clear_bounds_local_ft": [
     0.67,
     12.0,
     12.84,
-    26.66
+    26.63
    ],
    "world_poly_ft": [
     [
@@ -1023,14 +1023,14 @@
    "clear_sf": 174.6,
    "free_sf": 164.0,
    "min_clear_side_ft": 12.17,
-   "max_clear_side_ft": 14.66,
+   "max_clear_side_ft": 14.63,
    "queen_fits": true,
    "two_singles_fits": true,
    "clear_bounds_local_ft": [
     0.67,
     12.0,
     12.84,
-    26.66
+    26.63
    ],
    "world_poly_ft": [
     [
@@ -1149,14 +1149,14 @@
    "clear_sf": 174.6,
    "free_sf": 164.0,
    "min_clear_side_ft": 12.17,
-   "max_clear_side_ft": 14.66,
+   "max_clear_side_ft": 14.63,
    "queen_fits": true,
    "two_singles_fits": true,
    "clear_bounds_local_ft": [
     0.67,
     12.0,
     12.84,
-    26.66
+    26.63
    ],
    "world_poly_ft": [
     [
@@ -1191,14 +1191,14 @@
    "clear_sf": 174.6,
    "free_sf": 164.0,
    "min_clear_side_ft": 12.17,
-   "max_clear_side_ft": 14.66,
+   "max_clear_side_ft": 14.63,
    "queen_fits": true,
    "two_singles_fits": true,
    "clear_bounds_local_ft": [
     0.67,
     12.0,
     12.84,
-    26.66
+    26.63
    ],
    "world_poly_ft": [
     [
@@ -1317,14 +1317,14 @@
    "clear_sf": 135.1,
    "free_sf": 124.5,
    "min_clear_side_ft": 10.93,
-   "max_clear_side_ft": 12.66,
+   "max_clear_side_ft": 12.63,
    "queen_fits": true,
    "two_singles_fits": true,
    "clear_bounds_local_ft": [
     10.16,
     14.0,
     21.09,
-    26.66
+    26.63
    ],
    "world_poly_ft": [
     [
@@ -1359,14 +1359,14 @@
    "clear_sf": 129.0,
    "free_sf": 118.4,
    "min_clear_side_ft": 10.42,
-   "max_clear_side_ft": 12.66,
+   "max_clear_side_ft": 12.63,
    "queen_fits": true,
    "two_singles_fits": true,
    "clear_bounds_local_ft": [
     21.41,
     14.0,
     31.83,
-    26.66
+    26.63
    ],
    "world_poly_ft": [
     [
@@ -1611,14 +1611,14 @@
    "clear_sf": 174.6,
    "free_sf": 164.0,
    "min_clear_side_ft": 12.17,
-   "max_clear_side_ft": 14.66,
+   "max_clear_side_ft": 14.63,
    "queen_fits": true,
    "two_singles_fits": true,
    "clear_bounds_local_ft": [
     0.67,
     12.0,
     12.84,
-    26.66
+    26.63
    ],
    "world_poly_ft": [
     [
@@ -1904,7 +1904,7 @@
    "nominal_sf": 162.0,
    "clear_sf": 143.4,
    "free_sf": 138.3,
-   "min_clear_side_ft": 11.66,
+   "min_clear_side_ft": 11.63,
    "max_clear_side_ft": 12.67,
    "queen_fits": true,
    "two_singles_fits": true,
@@ -1912,7 +1912,7 @@
     0.67,
     15.0,
     13.34,
-    26.66
+    26.63
    ],
    "world_poly_ft": [
     [
@@ -1947,14 +1947,14 @@
    "clear_sf": 72.5,
    "free_sf": 72.5,
    "min_clear_side_ft": 8.0,
-   "max_clear_side_ft": 9.4,
+   "max_clear_side_ft": 9.37,
    "queen_fits": true,
    "two_singles_fits": true,
    "clear_bounds_local_ft": [
     21.0,
     17.0,
     29.0,
-    26.4
+    26.37
    ],
    "world_poly_ft": [
     [
@@ -1988,7 +1988,7 @@
    "nominal_sf": 140.0,
    "clear_sf": 125.4,
    "free_sf": 118.6,
-   "min_clear_side_ft": 9.66,
+   "min_clear_side_ft": 9.63,
    "max_clear_side_ft": 13.33,
    "queen_fits": true,
    "two_singles_fits": true,
@@ -1996,7 +1996,7 @@
     31.0,
     17.0,
     44.33,
-    26.66
+    26.63
    ],
    "world_poly_ft": [
     [

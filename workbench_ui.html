@@ -349,7 +349,7 @@ function renderLiveReview(data) {
   const findings = rev.findings || [];
   const fHtml = findings.length ? `<table><thead><tr><th>Target</th><th>Measured</th><th>Rule</th><th>Mark (Saves to store/marks.json)</th></tr></thead><tbody>${findings.map((f, i) => `<tr>
     <td class="mono"><strong>${esc(f.id)}</strong>${f.prior_mark ? `<br><span class="pill pill-warn">${esc(f.prior_mark.mark.toUpperCase())}${f.accepted ? " muted" : ""}</span>` : ""}</td>
-    <td class="mono"><strong>${esc(f.value)} ${esc(f.unit)}</strong></td>
+    <td class="mono"><strong>${((f.evidence || [])[0] || {}).at_most ? "at most " : ""}${esc(f.value)} ${esc(f.unit)}</strong></td>
     <td class="mono">${esc(f.mode || "pass_if")}: ${esc(f.op)} ${esc(f.threshold)}</td>
     <td><div class="mark-btns">${["right","wrong","change","accept"].map((mk) => `<button class="mbtn ${mk}" data-lmark="${mk}" data-fi="${i}">${mk[0].toUpperCase()+mk.slice(1)}</button>`).join("")}</div></td>
   </tr>`).join("")}</tbody></table>` : `<p class="muted">0 failing findings on ${esc(rev.requested_version)}.</p>`;

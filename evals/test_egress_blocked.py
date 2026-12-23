@@ -14,7 +14,7 @@ from typing import Any
 SLICE_B = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SLICE_B))
 
-from first_occupant.tools import run_check
+from first_occupant.tools import evidence_gate, run_check
 from routes import load_route_data, summarize_v55_routes
 
 V55_PLAN = Path.home() / "projects/Fall 2026/302A/P3/massing/2026-11-30-v55/build/variants/v55/v7_input.json"
@@ -217,6 +217,34 @@ def test_rule_s093_fails_on_a_blocked_home_and_never_passes_an_unmeasured_one() 
     assert "missing" in unknown["error"] and unknown["verdicts"] == {}
 
 
+def test_count_rules_use_the_most_homes_that_could_have_a_way() -> None:
+    blocked = summary([FLOOR, GUARD])
+    unknown = summary([FLOOR])
+    assert (blocked["homes_with_continuous_egress_to_row_at_most"], unknown["homes_with_continuous_egress_to_row_at_most"]) == (0, 1)
+    some = {"homes_reaching_lift": None, "homes_reaching_lift_at_most": 14}
+
+    def verdict(op: str, value: int, building: dict[str, Any] = some, mode: str = "pass_if") -> bool | None:
+        spec = {"applies_to": "building", "metric": "homes_reaching_lift", "op": op, "value": value, "mode": mode}
+        return next(iter(run_check(spec, {"version": "t", "building": building})["verdicts"].values()), None)
+
+    assert [verdict(op, 46) for op in (">=", ">", "==", "<=", "<")] == [False, False, False, True, True]
+    assert [verdict(op, 14) for op in (">=", ">", "==", "<=", "<")] == [None, False, None, True, None]
+    assert [verdict(op, 10) for op in (">=", ">", "==", "<=", "<")] == [None] * 5
+    assert verdict("<", 46, mode="flag_if") is False
+    assert verdict(">=", 46, {"homes_reaching_lift": None}) is None
+    assert verdict(">=", 46, {"homes_reaching_lift": 46, "homes_reaching_lift_at_most": 14}) is True, "a measured count wins"
+
+
+def test_a_failed_count_says_at_most_and_passes_the_evidence_gate() -> None:
+    spec = {"applies_to": "building", "metric": "homes_reaching_lift", "op": ">=", "value": 46}
+    result = run_check(spec, {"version": "t", "building": {"homes_reaching_lift": None, "homes_reaching_lift_at_most": 14}}, "c1")
+    finding = result["findings"][0]
+    assert "homes_reaching_lift=at most 14 homes (req >= 46)" in finding["comment"]
+    assert finding["numeric_context"] == {"homes_reaching_lift_at_most": 14}
+    review = {"findings": [dict(finding)], "tool_trace": [{"tool": "run_check", "result": result}]}
+    assert evidence_gate(review)["passed"] and review["findings"]
+
+
 def test_real_v55_plan_data() -> None:
     if not V55_PLAN.exists():
         print("REAL DATA SKIPPED: P3's v55 plan data is not on this machine")
@@ -239,10 +267,21 @@ def test_real_v55_plan_data() -> None:
     assert not any(" lift " in key for e in s["home_lift"].values() for key in e["in_the_way"])
     assert (s["homes_lift_blocked"], s["homes_lift_unmeasured"], s["homes_lift_no_drawn_route"]) == (32, 14, 0)
     assert s["homes_reaching_lift"] is None
+    assert s["homes_reaching_lift_at_most"] == s["homes_with_continuous_egress_to_row_at_most"] == 14
     # Lengths and turns describe the drawn lines, so they do not depend on this check.
     drawn = summarize_v55_routes(load_route_data())
     for key in ("max_door_to_lift_ft", "max_door_to_lift_turns", "max_uncued_route_stretch_ft"):
         assert s[key] == drawn[key]
+
+
+def test_saved_versions_only_hold_ways_that_could_be_checked() -> None:
+    """v6-v17 plan data draws no stairs or gives no floor heights, so nothing about ways may be saved for them."""
+    keys = ("homes_reaching_lift_at_most", "homes_with_continuous_egress_to_row_at_most", "all_units_continuous_egress_to_row", "max_door_to_lift_ft")
+    for path in (SLICE_B / "data/versions").glob("v*.json"):
+        saved = json.loads(path.read_text())
+        early = int("".join(c for c in saved["version"] if c.isdigit())) < 18
+        ways = [saved["building"].get(key) for key in keys]
+        assert ways == [None] * 4 if early else ways[:3] == [14, 14, False] and ways[3] > 0, saved["version"]
 
 
 def main() -> int:

@@ -806,16 +806,17 @@ def extract_one_version(src: dict[str, Any]) -> dict[str, Any]:
     beds = [r for r in rooms_out if r["type"] == "bedroom"]
     plays = [r for r in rooms_out if r["type"] == "playroom"]
     building = extract_building_metrics(d_in, max_z, src.get("egress_json"), len(beds))
-    if d_in.get("paths") and any(h.get("entry_route") for h in d_in.get("homes", [])):
+    # v6-v11 draw no stair flights and v6-v17 give no floor heights: ways to the street or lift can't be told from them
+    if all(d_in.get(k) for k in ("paths", "flights", "levels")) and any(h.get("entry_route") for h in d_in.get("homes", [])):
         import sys
         if str(SLICE_B) not in sys.path:
             sys.path.insert(0, str(SLICE_B))
         from routes import summarize_v55_routes
         rsum = summarize_v55_routes(d_in)
         for k in (
-            "homes_reaching_lift", "max_door_to_lift_ft", "max_door_to_lift_turns",
+            "homes_reaching_lift", "homes_reaching_lift_at_most", "max_door_to_lift_ft", "max_door_to_lift_turns",
             "max_uncued_route_stretch_ft", "homes_with_continuous_egress_to_row",
-            "all_units_continuous_egress_to_row",
+            "homes_with_continuous_egress_to_row_at_most", "all_units_continuous_egress_to_row",
         ):
             building[k] = rsum[k]
 

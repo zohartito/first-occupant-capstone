@@ -545,17 +545,18 @@ function numPair(a, b) {
   for (let d = 1; d <= 3; d++) { const x = fmtN(a, d), y = fmtN(b, d); if (x !== y || a === b) return [x, y]; }
   return [fmtN(a, 3), fmtN(b, 3)];
 }
+const atMost = (f) => (f.at_most || ((f.evidence || [])[0] || {}).at_most) ? "at most " : "";
 function findingLine(f) {
   if (Array.isArray(f.evidence) && f.evidence.length > 1) {
     return f.evidence.map((ev) => {
       const [v, l] = numPair(ev.value, ev.threshold), u = unit(ev.unit), m = metricName(ev.metric);
       const how = f.mode === "flag_if" ? `flagged ${OP[ev.op] || ev.op} ${l}` : `needs ${OP[ev.op] || ev.op} ${l}`;
-      return u === "homes" ? `${v} homes (${how})` : `${v} ${u} ${m} (${how})`;
+      return u === "homes" ? `${atMost(ev)}${v} homes (${how})` : `${v} ${u} ${m} (${how})`;
     }).join(" · ");
   }
   const [val, lim] = numPair(f.value, f.threshold);
   const how = f.mode === "flag_if" ? `flagged for being ${OP[f.op] || f.op} ${lim}` : `needs ${OP[f.op] || f.op} ${lim}`;
-  return `${val} ${unit(f.unit)}${f.target_type === "building" ? "" : " " + metricName(f.metric)} · ${how}`;
+  return `${atMost(f)}${val} ${unit(f.unit)}${f.target_type === "building" ? "" : " " + metricName(f.metric)} · ${how}`;
 }
 function markButtons(f, version, ruleText) {
   const cur = f.prior_mark && f.prior_mark.mark;
@@ -564,9 +565,9 @@ function markButtons(f, version, ruleText) {
 function buildingStatsHtml(rev, f, verLbl) {
   const spec = (rev.specs_run || [])[0] || {};
   if (f.length === 1 && f[0].target_type === "building") {
-    const x = f[0], [vS, lS] = numPair(x.value, x.threshold), u = unit(x.unit), gap = gapLabel(x.value, x.threshold, x.op, x.unit, false);
+    const x = f[0], [vS, lS] = numPair(x.value, x.threshold), u = unit(x.unit), gap = atMost(x) ? "" : gapLabel(x.value, x.threshold, x.op, x.unit, false);
     const limTxt = x.mode === "flag_if" ? `flagged ${OP[x.op] || x.op} ${lS}${u ? " " + u : ""}` : `limit ${OP[x.op] || x.op} ${lS}${u ? " " + u : ""}`;
-    return `<div class="stats" id="statsBar"><span class="stat">${esc(verLbl)}</span><span class="stat bad">Measured: ${esc(vS)}${u ? " " + esc(u) : ""}</span><span class="stat">${esc(limTxt)}</span>${gap ? `<span class="stat bad">${esc(gap)}</span>` : ""}</div>`;
+    return `<div class="stats" id="statsBar"><span class="stat">${esc(verLbl)}</span><span class="stat bad">Measured: ${atMost(x)}${esc(vS)}${u ? " " + esc(u) : ""}</span><span class="stat">${esc(limTxt)}</span>${gap ? `<span class="stat bad">${esc(gap)}</span>` : ""}</div>`;
   }
   if (!f.length && spec.applies_to === "building" && spec.metric && window.BUILDING && window.BUILDING[spec.metric] != null) {
     const rawV = window.BUILDING[spec.metric], rawU = metricUnit(spec.metric), u = unit(rawU);
@@ -610,7 +611,7 @@ function renderResult(data, showAll = false, fromToggle = false) {
   const total = aiMs + codeMs || 1, types = specTypes(rev), roomTypes = types.filter((x) => x !== "building");
   const warn = (mirror.warnings || []).length ? `<div class="notice"><b>Check the reading above.</b> ${esc(mirror.warnings.join(" "))}</div>` : "";
   const inj = (rev.injection_warnings || []).length && rev.status === "checked" && !gateFailed ? `<div class="notice red"><b>Your rule contained an instruction aimed at the AI. It was ignored.</b> ${esc(rev.injection_warnings.join(" "))}</div>` : "";
-  const tilesHtml = f.map((x, i) => `<button type="button" class="tile${x.prior_mark ? " m-" + esc(x.prior_mark.mark) : ""}" data-tile="${i}" data-fid="${esc(x.id)}" aria-pressed="false"><i aria-hidden="true"></i><b>${esc(findingName(x))}</b><span>${esc(numPair(x.value, x.threshold)[0])} ${esc(unit(x.unit))}</span>${x.room ? `<em>${esc(String(x.room).toLowerCase())}</em>` : ""}</button>`).join("");
+  const tilesHtml = f.map((x, i) => `<button type="button" class="tile${x.prior_mark ? " m-" + esc(x.prior_mark.mark) : ""}" data-tile="${i}" data-fid="${esc(x.id)}" aria-pressed="false"><i aria-hidden="true"></i><b>${esc(findingName(x))}</b><span>${atMost(x)}${esc(numPair(x.value, x.threshold)[0])} ${esc(unit(x.unit))}</span>${x.room ? `<em>${esc(String(x.room).toLowerCase())}</em>` : ""}</button>`).join("");
   const nMeasured = narrowed ? scope.pool.length : (mirror.available ? mirror.measured_count : null);
   const missing = (rev.homes_total || 0) - (rev.homes_measured || 0);
   let statsHtml = "";

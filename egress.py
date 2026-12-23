@@ -159,7 +159,9 @@ def egress_summary(data: dict[str, Any], adj: dict[Node, list[Any]], landmarks: 
                   for ways in (street, lift))
     return {
         "homes_reaching_lift": None if lifts["unmeasured"] or not lift else 0,
+        "homes_reaching_lift_at_most": lifts["unmeasured"] if lift else None,  # every other home is known not to
         "homes_with_continuous_egress_to_row": None if out["unmeasured"] or not street else 0,
+        "homes_with_continuous_egress_to_row_at_most": out["unmeasured"] if street else None,
         "all_units_continuous_egress_to_row": False if out["blocked"] or out["no_drawn_route"] else None,
         "homes_egress_blocked": out["blocked"], "homes_egress_no_drawn_route": out["no_drawn_route"],
         "homes_egress_unmeasured": out["unmeasured"], "homes_lift_blocked": lifts["blocked"],
