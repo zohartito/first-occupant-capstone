@@ -38,7 +38,7 @@ V55_ANSWERS = (  # who the rule is about, the condition, square feet, bedrooms t
     ("micro bedrooms", is_("room", "MICRO BEDROOM"), 125, 8, 10),
     ("Building A1", is_("building", "A1"), 130, 11, 43),
     ("level 3", is_("level", 3), 130, 2, 16),
-    ("the top floor", is_("level", "top"), 130, 1, 2),
+    ("the top floor of each building", is_("level", "top"), 130, 1, 3),
     ("all but the micro bedrooms", is_("room", "MICRO BEDROOM", "!="), 130, 3, 48),
 )
 
@@ -72,8 +72,15 @@ def test_a_condition_means_the_same_however_it_is_spelled() -> None:
 
 def test_the_top_floor_of_a_building_is_that_buildings_top_floor() -> None:
     v55 = load_version_data("v55")  # A1 goes up to level 6, D only to level 5, where it has one bedroom of 176.3 sf
-    in_d = {"all_of": [is_("level", "top"), is_("building", "D")]}
-    assert run_check(clear_area(180, in_d), v55)["verdicts"] == {"D-L5-01-1B:BED": False}
+    a1, d = {"A1-L6-01-3B:BED": False, "A1-L6-01-3B:MICRO BEDROOM": False}, {"D-L5-01-1B:BED": False}
+    in_d, either = {"all_of": [is_("level", "top"), is_("building", "D")]}, {"any_of": [{"all_of": [is_("level", "top"), is_("building", b)]} for b in ("A1", "D")]}
+    for only, rooms in ((in_d, d), (is_("level", "top"), a1 | d), (either, a1 | d)):
+        assert run_check(clear_area(180, only), v55)["verdicts"] == rooms, only
+    below = run_check(clear_area(100, [is_("level", "top", "<"), is_("level", 4, ">")]), v55)
+    assert (below["covers"], {home[:5] for home in below["verdicts"]}) == ("bedrooms below the top floor (level 6 in Building A1, level 5 in Building D), above level 4", {"A1-L5"}), below
+    for rule in ("Bedrooms on the top floor must have at least 180 sf clear.", "Bedrooms on the top floor of each building must have at least 180 sf clear.", "On each building's top floor, bedrooms need 180 sf clear."):
+        for only in (is_("level", "top"), either): assert overlooked(rule, clear_area(180, only)) is None, (rule, only, overlooked(rule, clear_area(180, only)))
+        assert overlooked(rule, clear_area(180, is_("level", 6))), rule  # that passes over the top floor of Building D
 
 
 def test_a_condition_that_cannot_be_applied_is_refused() -> None:
@@ -105,11 +112,11 @@ def test_the_result_says_which_rooms_it_covered() -> None:
         (is_("home_bedrooms", 2, ">="), "bedrooms in homes with 2 or more bedrooms"),
         (is_("room", "MICRO BEDROOM"), "micro bedrooms"),
         (is_("room", "MICRO BEDROOM", "!="), "bedrooms other than micro bedrooms"),
-        (is_("level", "top"), "bedrooms on the top floor (level 6)"),
+        (is_("level", "top"), "bedrooms on the top floor (level 6 in Building A1, level 5 in Building D)"),
         ([is_("building", "D"), is_("room", "BED"), is_("level", 3, ">=")], "main bedrooms in Building D, on level 3 or higher"),
         (BETWEEN, "bedrooms on levels 3 to 5"),
         ([is_("building", "A1"), BETWEEN], "bedrooms in Building A1, on levels 3 to 5"),
-        ([is_("level", 4, ">="), is_("level", "top", "<=")], "bedrooms on levels 4 to 6"),
+        ([is_("level", 4, ">="), is_("level", "top", "<=")], "bedrooms on levels 4 to the top"),
     ):
         res = run_check(clear_area(130, only), v55)
         assert (res.get("covers"), res.get("covers_out_of")) == (words, 58), res

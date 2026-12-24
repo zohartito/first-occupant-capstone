@@ -85,8 +85,8 @@ def test_an_earlier_mark_is_said_in_words() -> None:
     now = lambda *about, **more: finding(*about, version="v73", **more)
     for mark, later, pressed, words in (
         ("accept", tall, "accept", ""),
-        ("accept", now("<=", 75, 78.293), "accept", "You accepted this in v55 at 78.3 ft."),
-        ("accept", now(">", 75, 78.293, mode="flag_if"), "accept", "You accepted this in v55 at 78.3 ft."),
+        ("accept", now("<=", 75, 78.293), None, "You accepted this in v55 at 78.3 ft."),  # it still counts, but the button is for a mark on this version
+        ("accept", now(">", 75, 78.293, mode="flag_if"), None, "You accepted this in v55 at 78.3 ft."),
         ("accept", now("<=", 75, 80), None, "You accepted this in v55 at 78.3 ft. It is worse now, so it counts again."),
         ("accept", now("<=", 75, 78.33), None, "You accepted this in v55 at 78.29 ft. It is worse now, so it counts again."),  # not "at 78.3 ft" beside a height of 78.3 ft
         ("accept", now("<=", 70, 78.293), None, "You accepted this in v55 when the limit was at most 75 ft, so it counts again."),
@@ -101,7 +101,7 @@ def test_an_earlier_mark_is_said_in_words() -> None:
 
 def test_a_mark_without_a_number_is_still_said() -> None:
     way = {"id": "building:all_units_continuous_egress_to_row", "version": "v55", "metric": "all_units_continuous_egress_to_row", "op": "==", "threshold": True, "value": False, "unit": "bool", "mode": "pass_if"}
-    assert told(way, "accept", {**way, "version": "v60"}) == ("accept", "You accepted this in v55.")
+    assert told(way, "accept", {**way, "version": "v60"}) == (None, "You accepted this in v55.")
     assert told({k: v for k, v in finding("<=", 75, 78.3).items() if k not in ("op", "threshold", "value")}, "accept", finding("<=", 75, 78.3, version="v73")) == (None, "You accepted this in v55, with no number saved, so it counts again.")
 
 
@@ -152,7 +152,7 @@ def test_taking_a_mark_back_brings_back_what_was_said_on_another_version() -> No
         m.mark("accept", "v55"); m.mark("right", "v73"); m.mark("wrong", "v73")
         assert m.shown("v73")[0] == "wrong"
         m.mark("undo", "v73")
-        assert m.shown("v73") == ("accept", "You accepted this in v55 at 78.3 ft.") and m.shown("v55") == ("accept", ""), (m.shown("v73"), m.shown("v55"))
+        assert m.shown("v73") == (None, "You accepted this in v55 at 78.3 ft.") and m.shown("v55") == ("accept", ""), (m.shown("v73"), m.shown("v55"))
 
 
 def test_only_a_mark_that_is_there_can_be_taken_back() -> None:
@@ -181,6 +181,16 @@ def test_marks_at_two_limits_are_kept_apart() -> None:
         m.mark("undo", limit=70)
         assert m.shown() == ("wrong", "") and m.cases() == ["M0001"], (m.shown(), m.cases())
         assert m.shown("v73", 60) == (None, "You marked this wrong in v55 when the limit was at most 75 ft."), m.shown("v73", 60)
+
+
+def test_a_mark_made_without_a_review_speaks_for_one_limit_too() -> None:
+    """The command line and the MCP tool may have no saved review to read the limit from. His earlier marks have it."""
+    at_70, at_75 = ({"rule_text": f"No building may be taller than {limit} feet."} for limit in (70, 75))
+    for last, tests, taken in (({"mark": "right", **at_70}, ["M0001"], None), ({"mark": "undo"}, ["M0001"], ["M0002"]), ({"mark": "undo", **at_75}, ["M0002"], ["M0001"]), ({"mark": "right", "rule_text": "A rule he never marked."}, ["M0001", "M0002"], None)):
+        with Marks() as m:
+            m.mark("wrong"); m.mark("wrong", limit=70)
+            out = record_mark(version="v55", finding_id="building:max_height_ft", metric="max_height_ft", marks_path=m.marks, store_dir=m.root / "none", regressions_path=m.tests, **last)
+            assert (m.cases(), out["mark"].get("takes_back")) == (tests, taken), (last, m.cases(), out["mark"].get("takes_back"))
 
 
 def test_the_latest_word_on_another_version_does_not_hide_this_ones_own() -> None:

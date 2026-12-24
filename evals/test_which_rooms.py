@@ -104,7 +104,7 @@ def test_the_other_limits_still_hold_for_a_group_with_one_looser_limit() -> None
 def test_a_stricter_limit_for_some_rooms_leaves_the_general_one_alone() -> None:
     review, said, _ = answer("All bedrooms must be at least 110 sf clear, and main bedrooms at least 150 sf.", [check(clear(110)), check(clear(150, is_("room", "BED")))])
     assert review["specs_run"] == [clear(110), clear(150, is_("room", "BED"))], review["specs_run"]
-    assert f"{said['headline']} {said['detail']}" == "26 of 44 main bedrooms do not meet this rule. All 58 measured bedrooms do.", said
+    assert f"{said['headline']} {said['detail']}" == "26 of 44 main bedrooms do not meet this rule. All 58 measured bedrooms meet the other limit: the clear floor area is at least 110 ft².", said
 
 
 def test_a_group_let_off_with_another_kind_of_limit_is_asked_about() -> None:
@@ -246,8 +246,16 @@ def test_the_ai_decides_whether_unknown_words_pick_out_rooms() -> None:
     assert (review["status"], said["detail"]) == ("cannot_check", balcony), (review["status"], said["detail"])
     assert "with a balcony" in model.asked[1][-1]["content"], model.asked[1][-1]
     review, said, _ = answer(rule, [check(clear(130))])  # it stands by its check
-    assert (review["status"], said["headline"]) == ("checked", "13 of 58 bedrooms do not meet this rule."), (review["status"], said["headline"])
-    assert len(said["doubts"]) == 1 and "“with a balcony”" in said["doubts"][0] and "every bedroom" in said["doubts"][0], said["doubts"]
+    assert (review["status"], said["detail"]) == ("ask_clarification", "The saved data can't tell which rooms “with a balcony” means. If you mean every bedroom, leave those words out: 13 of 58 bedrooms do not meet it."), (review["status"], said["detail"])
+
+
+def test_a_nickname_for_a_group_it_knows_is_not_an_unknown_group() -> None:
+    for rule in ("The children's rooms, i.e. the micro bedrooms, need 100 sf clear.", "Micro bedrooms (the kids' rooms) need 100 sf clear.", "The kids' rooms (micro bedrooms) need 100 sf clear.", "Micro bedrooms, meaning the kids' rooms, need 100 sf clear."):
+        assert overlooked(rule, clear(100, MICRO)) is None, (rule, overlooked(rule, clear(100, MICRO)))
+        assert overlooked(rule, clear(100)), rule
+    for rule in ("Bedrooms without a closet need 130 sf clear.", "Micro bedrooms (the ones with a closet) need 100 sf clear."): assert overlooked(rule, clear(130)), rule
+    exempt = "Bedrooms in Building D don't have to meet this: every bedroom needs at least 130 sf clear."
+    assert overlooked(exempt, clear(130, NOT_D)) is None and overlooked(exempt, clear(130, D)), overlooked(exempt, clear(130, NOT_D))
 
 
 # ---------- homes the data can't tell apart ----------
@@ -277,10 +285,9 @@ def test_a_count_of_some_homes_is_not_answered_with_all_of_them() -> None:
 def test_the_ai_is_asked_who_the_rule_is_about_not_told() -> None:
     rule = "Bedrooms need 130 sf clear; micro bedrooms live by other standards."  # words the double-check doesn't know
     review, said, model = answer(rule, [check(clear(130, NOT_MICRO))])
-    assert (review["status"], said["headline"]) == ("checked", "3 of 48 bedrooms other than micro bedrooms do not meet this rule."), (review["status"], said["headline"])
+    assert review["status"] == "ask_clarification" and all(result in said["detail"] for result in ("3 of 48 bedrooms other than micro bedrooms do not meet it.", "10 of 10 micro bedrooms do not meet it.")), (review["status"], said["detail"])
     asked = model.asked[1][-1]["content"]
     assert "every bedroom" not in asked and "bedrooms other than micro bedrooms" in asked and "Read the rule again" in asked and "exactly the same" in asked, asked
-    assert len(said["doubts"]) == 1 and "about micro bedrooms" in said["doubts"][0], said["doubts"]
 
 
 # ---------- when the AI says the data lacks something it has ----------
@@ -293,6 +300,12 @@ def test_a_wrong_no_about_what_is_saved_is_questioned_once() -> None:
     assert "level" in told and '"value": 5' in told, told
     review, said, model = answer(rule, [refusal])
     assert (review["status"], said["detail"], len(model.asked)) == ("cannot_check", no, 2), (review["status"], said["detail"], len(model.asked))
+    size, count = "no 2B bedroom with less than 130 sf clear, i dont want that", "The model has no field for a bedroom's bedroom count (1B/2B/3B). How should I identify the bedrooms you mean?"
+    review, said, model = answer(size, [call("ask_clarification", {"kind": "clarification", "question": count})], [check(clear(130, is_("home_bedrooms", 2)))])  # the same wrong no, put as a question
+    assert (review["status"], said["headline"]) == ("checked", "3 of 8 bedrooms in 2-bedroom homes do not meet this rule."), (review["status"], said["headline"])
+    which = "Do you mean bedrooms in two-bedroom homes, or the second bedrooms?"
+    review, said, model = answer(size, [call("ask_clarification", {"kind": "clarification", "question": which})])  # a real question goes to him at once
+    assert (review["status"], said["detail"], len(model.asked)) == ("ask_clarification", which, 1), (review["status"], said["detail"], len(model.asked))
     for rule, why in (("Bedrooms on level 3 must have ceilings of at least 9 ft.", "The saved data has no ceiling heights."), ("Bedrooms with a balcony on level 3 need 130 sf clear.", "The saved data doesn't say which bedrooms on level 3 have a balcony.")):
         review, said, model = answer(rule, [call("ask_clarification", {"kind": "cannot_check", "question": why})])
         assert (said["detail"], len(model.asked)) == (why, 1), (rule, said["detail"], len(model.asked))

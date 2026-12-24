@@ -160,7 +160,7 @@ def review_rule(
                 spec = {**res.get("spec", {}), **(mode if mode["mode"] == "flag_if" else {})}
                 if "error" not in res and spec in specs_run: res = {"tool_call_id": cid, "note": "This check already ran, and its result stands."}
                 elif pending: pending.pop(next((i for i, (earlier, _) in enumerate(pending) if earlier == scope), 0))  # the refused check this one corrects
-                if "question" in res: clarification_question = res["question"]
+                if "question" in res: clarification_question = " ".join(dict.fromkeys(_texts([clarification_question, res["question"]])))
                 elif "hint" in res: refused.append((scope, res["error"]))
                 elif "error" in res: reasons.append(res["error"])
                 elif "note" not in res:
@@ -169,13 +169,13 @@ def review_rule(
                             del ran[i], specs_run[i]; findings = [f for f in findings if f["tool_call_id"] != earlier["id"]]
                             next(s for s in tool_trace if s["result"].get("tool_call_id") == earlier["id"])["result"] = {"tool_call_id": earlier["id"], "error": "Withdrawn: a later check covers this and more of the rule."}
                             break
-                    ran.append((tc, [t for t in told if not ("assumption" in res and re.search("(?i)clear(_sf| floor)|area basis", t))] + _texts(res.get("assumption")) + _texts(res.get("reading"))))
+                    ran.append((tc, [t for t in told if not ("assumption" in res and re.search("(?i)clear(_sf| floor)|area basis", t))] + _texts(res.get("assumption"))))
                     specs_run.append(spec); findings.extend(copy.deepcopy(res["findings"]))
                 conversion_notes.extend(note); injection_warnings.extend(warned)
             else:
                 q, cannot = str(args.get("question") or ""), args.get("kind") == "cannot_check" and (allow_cannot_check_tool or bool(as_text))
                 res = {"kind": "cannot_check" if cannot else "clarification", "question": q, "conflict": bool(args.get("conflict"))}
-                hint = known_after_all(rule_text, q) if validate and cannot else None  # "the data has no floor numbers", when it does
+                hint = known_after_all(rule_text, q) if validate else None  # "the data has no floor numbers", when it does
                 if hint and all(s["result"].get("hint") != hint for s in tool_trace): res["hint"] = hint; refused.append((None, q))
                 elif cannot: del pending[:1]; reasons.append(q)
                 else: clarification_question = q

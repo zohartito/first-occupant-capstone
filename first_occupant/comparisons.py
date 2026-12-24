@@ -11,6 +11,7 @@ from typing import Any, Iterator, NamedTuple
 
 from .mentions import plain
 from .units import amounts
+from .wording import clause
 
 # ---------- the limits: "at least 120", "120 sf or more", "a queen bed", or just "120 sf" ----------
 NUMBER = r"\d[\d,]*(?:\.\d+)?"
@@ -35,7 +36,7 @@ _NOT_JUST_BEFORE = re.compile(rf"(?:{_NOT}|\bno|\bnor|\bneither|\bwithout|\black
 _NO_ROOM_FOR = re.compile(rf"(?:(?:{_NOT}|\bno\s+(?:room|space)\s+for|\bunable\s+to|\btoo\s+(?:small|tight|narrow|short|little)\s+(?:for|to)|\bwithout|\bfails?\s+to|\black(?:s|ing)?|\bneither|\bnor)\s+"
                           r"(?:(?:be|able|to|have|has|enough|any|room|space|for|really|comfortably|even|take|fit|hold|accept|accommodate|contain|support)\s+){0,5}(?:(?:an?|the|both|either|at\s+least|1)\s+){0,2}|\bno\s+)$", re.I)
 _WONT_FIT = re.compile(rf"(?:[\s-]*sized?)?(?:\s+beds?)?\s+(?:\w*{_NOT}|(?:can|will|do|does|would|could)\s+not)\s+(?:\w+\s+)?(?:fit|work|go)\b", re.I)
-_ROOMS = r"(?:(?:bed|play|bd)?roo?ms?|bdrms?|brs?|homes?|units?|buildings?|spaces?(?!\s+for\b)|ones?|those|anything|everything|any|@room\s+\w+)"
+_ROOMS = r"(?:(?:bed|play|bd)?roo?ms?|bdrms?|brs?|homes?|units?|buildings?|spaces?(?!\s+for\b)|ones?|1(?=\s+(?:that|which|whose|where)\b)|those|anything|everything|any|@room\s+\w+)"
 _DEMANDS = re.compile(r"\b(?:must|shall|should|needs?|ha(?:s|ve)\s+to|ought|requires?|wants?)\b", re.I)
 _VERB = re.compile(rf"{_DEMANDS.pattern}|\b(?:may|can(?:not|['’]t)?|could|will|won['’]t|ha(?:s|ve)|is|are|isn['’]t|aren['’]t|be|gets?|goes?|fits?|takes?|holds?|works?|pass(?:es)?|keep|give|provide|leave|make)\b", re.I)
 _PROHIBITS = re.compile(r"\b(?:can(?:not|['’]t)|(?:may|must|should|shall|could|will|might)(?:\s+not|n['’]t)|won['’]t)\b", re.I)
@@ -98,8 +99,12 @@ def limits_said(text: str) -> list[_Said]:
     return out
 
 
+_LET_OFF = re.compile(r"\b(?:do(?:es)?(?:n[’']t|\s+not)\s+(?:have|need)|need(?:n[’']t|\s+not))\s+(?:to\s+)?(?:meet|follow|satisfy|pass|obey|comply\s+with)\s+(?:this|that|it|the\s+(?:rule|limit|minimum|requirement))\b", re.I)
+
+
 def _in_sentence(sentence: str) -> list[_Said]:
     """The limits of one sentence in order, each read from the words between it and the one before."""
+    sentence = _LET_OFF.sub(" ", sentence)  # who is let off is for which_rooms; it doesn't turn the limit around
     everyone = re.match(r"\W*(?:does|do|is|are|has|have|can|will)\s+(?=(?:every|each|all|both)\b)", sentence, re.I)  # "does every bedroom have at least 120 sf?"
     if everyone: sentence = sentence[everyone.end():]
     found, out = [*LIMIT.finditer(sentence)], []
@@ -189,7 +194,7 @@ def _describes_failing(who: str, going_on: bool = False) -> bool | None:
 
 
 # ---------- comparing them with a check ----------
-def misread(text: str, spec: dict[str, Any]) -> dict[str, str] | None:
+def misread(text: str, spec: dict[str, Any]) -> dict[str, Any] | None:
     """Set when the check seems to turn a limit of the rule around ("no bedroom under 120 sf" is not 120 or less), or to ask for one limit where the rule asks
     for all. This reading can be the wrong one too, so the AI is asked to look again, and its answer to the same "hint" stands."""
     said, flag, tests = limits_said(text), spec.get("mode") == "flag_if", [*_readable(spec)]
@@ -198,29 +203,34 @@ def misread(text: str, spec: dict[str, Any]) -> dict[str, str] | None:
         if test["metric"] in BEDS: return [i for i, s in enumerate(said) if s.bed == test["metric"]]
         return [i for i, s in enumerate(said) if any(math.isclose(a, test["value"], rel_tol=2e-4, abs_tol=1e-6) for a in s.amounts)]
     def asks_more(test: dict[str, Any]) -> bool: return bool(test["value"]) == (test["op"] == "==") if test["metric"] in BEDS else test["op"] in (">", ">=")
-    for test in tests:
-        if any(t["metric"] == test["metric"] and (t["metric"] in BEDS or t["value"] == test["value"]) and asks_more(t) != asks_more(test) for t in tests): continue  # "one bed or the other, but not both"
-        near = [said[i] for i in about(test)]
-        if near and all(s.more_passes is not None and s.more_passes == asks_more(test) ^ (not flag) for s in near):
-            less, more = ("false", "true") if test["metric"] in BEDS else (f"below {test['value']:g}", f"above {test['value']:g}")
-            passes, fails = (less, more) if near[0].more_passes else (more, less)
-            return _doubt("point the wrong way", f"{who} passes when {test['metric']} is {passes} and fails when it is {fails}", "turn that comparison around",
-                          "This rule could also be read the other way round.")
+    def turned_around(test: dict[str, Any]) -> bool:
+        if any(t["metric"] == test["metric"] and (t["metric"] in BEDS or t["value"] == test["value"]) and asks_more(t) != asks_more(test) for t in tests): return False  # "one bed or the other, but not both"
+        return bool(near := [said[i] for i in about(test)]) and all(s.more_passes is not None and s.more_passes == asks_more(test) ^ (not flag) for s in near)
+    if wrong := [test for test in tests if turned_around(test)]:
+        less, more = ("false", "true") if wrong[0]["metric"] in BEDS else (f"below {wrong[0]['value']:g}", f"above {wrong[0]['value']:g}")
+        passes, fails = (less, more) if asks_more(wrong[0]) == flag else (more, less)
+        return _doubt("point the wrong way", f"{who} passes when {wrong[0]['metric']} is {passes} and fails when it is {fails}", "turn that comparison around", "which way this limit goes", who, spec, _turn(spec, wrong, flag))
     for group, members in groups(spec):
         one_enough = (group == "any_of") ^ flag
         places = sorted(p[0] for t in members if "metric" in t and t in tests and len(p := [i for i in about(t) if said[i].more_passes in (None, asks_more(t) ^ flag)]) == 1)
         for a, b in zip(places, places[1:]):
             if {said[i].one_enough for i in range(a + 1, b + 1)} == {not one_enough}:
-                return _doubt("join the limits the wrong way", f"{who} that meets one of these limits but misses another {'passes' if one_enough else 'fails'}",
-                              f"use {'any_of' if group == 'all_of' else 'all_of'} instead of {group}", "This rule could also mean that " + ("every limit has to be met." if one_enough else "one limit is enough."))
+                other = "any_of" if group == "all_of" else "all_of"
+                return _doubt("join the limits the wrong way", f"{who} that meets one of these limits but misses another {'passes' if one_enough else 'fails'}", f"use {other} instead of {group}",
+                              "whether one of these limits is enough", who, spec, {**{k: v for k, v in spec.items() if k != group}, other: spec[group]} if members == spec.get(group) else None)
     return None
 
 
-KEPT = "The AI looked again and kept its reading, so check that the answer says what you meant."
+def _turn(spec: dict[str, Any], wrong: list[dict[str, Any]], flag: bool) -> dict[str, Any]:
+    """The same check with these tests turned around: "at least 130" for "at most 130", or, when it flags, "less than 130" for "more than 130"."""
+    if any(spec is test for test in wrong): return {**spec, **({"value": not spec["value"]} if spec["metric"] in BEDS else {"op": ("<" if spec["op"][0] == ">" else ">") + "=" * (not flag)})}
+    return {k: [_turn(t, wrong, flag) for t in v] if k in ("all_of", "any_of") else v for k, v in spec.items()}
 
 
-def _doubt(problem: str, does: str, change: str, other: str) -> dict[str, str]:
-    return {"error": f"The AI's check may {problem}, so it was not used.", "if_kept": f"{other} {KEPT}",
+def _doubt(problem: str, does: str, change: str, unsure: str, who: str, spec: dict[str, Any], other: dict[str, Any] | None) -> dict[str, Any]:
+    when = f"{who} {'is flagged' if spec.get('mode') == 'flag_if' else 'passes'} when"
+    ways = f"If {when} {clause(spec)}: [this] If {when} {clause(other)}: [other] Which did you mean?" if other else f"The way the AI read it: [this] If that is not what you meant, say it in other words."
+    return {"error": f"The AI's check may {problem}, so it was not used.", "if_kept": f"I can't tell {unsure}. {ways}", "other": other,
             "hint": f"With this check, {does}. A second reading of the rule's words says the opposite. Read the rule again and decide. If your check is right, send exactly the same one again. If not, {change}."}
 
 

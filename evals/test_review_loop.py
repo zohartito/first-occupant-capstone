@@ -106,11 +106,23 @@ def test_a_check_that_stays_wrong_gives_no_answer() -> None:
     assert 2 <= len(model.asked) <= 4, len(model.asked)
 
 
-def test_who_a_rule_is_about_is_the_ais_call_once_it_has_looked_again() -> None:
-    with Model([check(clear(130))]) as model: rev = model.review(TOP_RULE)
-    assert (rev["status"], rev["specs_run"], len(model.asked)) == ("checked", [clear(130)], 2), (rev["status"], rev["specs_run"], len(model.asked))
-    doubts = answer_in_words(rev, v55)["doubts"]
-    assert len(doubts) == 1 and doubts[0].startswith("This rule could also be about bedrooms on the top floor."), doubts
+def test_when_the_ai_stands_by_a_check_that_the_words_speak_against_he_is_asked_with_both_results() -> None:
+    """The AI looked again and sent the same check. Neither reading is certain then, so neither becomes the answer. The counts are from the saved sizes."""
+    level = lambda n: {"metric": "level", "op": "==", "value": n}
+    building = lambda b: {"metric": "building", "op": "==", "value": b}
+    micro = {"metric": "room", "op": "==", "value": "MICRO BEDROOM"}
+    for rule, spec, results in (
+        (TOP_RULE, clear(130), ("13 of 58 bedrooms do not meet it.", "1 of 3 bedrooms on the top floor (level 6 in Building A1, level 5 in Building D) does not meet it.")),
+        ("Bedrooms on levels 2 and 3 must have at least 125 sf of clear floor area.", clear(125, level(2)), ("All 19 measured bedrooms on level 2 meet it.", "1 of 35 bedrooms on level 2 or on level 3 does not meet it.")),
+        ("Bedrooms in Building D must have at least 130 sf of clear floor area.", clear(130, building("A1")), ("11 of 43 bedrooms in Building A1 do not meet it.", "2 of 15 bedrooms in Building D do not meet it.")),
+        ("Bedrooms must have at least 130 sf of clear floor area. Micro bedrooms are exempt.", clear(130, micro), ("10 of 10 micro bedrooms do not meet it.", "3 of 48 bedrooms other than micro bedrooms do not meet it.")),
+        ("Bedrooms in studios must have at least 130 sf of clear floor area.", clear(130), ("can't tell which rooms “in studios” means", "13 of 58 bedrooms do not meet it.")),
+        ("No bedroom may have less than 130 sf of clear floor area.", {**clear(130), "op": "<"}, ("the clear floor area is less than 130 ft²: 45 of 58 bedrooms do not meet it.", "the clear floor area is at least 130 ft²: 13 of 58 bedrooms do not meet it.")),
+    ):
+        with Model([check(spec)]) as model: rev = model.review(rule)
+        said = answer_in_words(rev, v55)
+        assert (rev["status"], rev["findings"], rev["specs_run"], len(model.asked)) == ("ask_clarification", [], [], 2), (rule, rev["status"], len(model.asked))
+        assert said["tone"] == "hold" and all(result in said["detail"] for result in results), (rule, said["detail"])
     with Model([check(clear(130))], "Then I can't say.") as model: rev = model.review(TOP_RULE)  # it neither stands by its check nor changes it
     assert (rev["status"], rev["findings"]) == ("cannot_check", []) and "covered every bedroom, but the rule may be about bedrooms on the top floor" in rev["cannot_check_reason"], (rev["status"], rev["cannot_check_reason"])
 
@@ -178,19 +190,20 @@ def test_a_check_that_says_more_takes_the_place_of_the_first_one() -> None:
 
 
 def test_the_ai_is_asked_to_look_again_not_told_what_to_say() -> None:
-    """The second reading of the words can be the wrong one. So the AI hears what its check does, and may stand by it."""
+    """The second reading of the words can be the wrong one. So the AI hears what its check does, and may stand by it. He is asked then."""
     most, least = {**clear(130), "op": "<="}, clear(130)
     rule = "Every bedroom must have at least 130 sf of clear floor area."
     with Model([check(most)], [check(least)]) as model: rev = model.review(rule)
     asked = json.loads(model.asked[1][-1]["content"])["hint"]
     assert "a bedroom passes when clear_sf is below 130 and fails when it is above 130" in asked and "send exactly the same one again" in asked, asked
     assert (rev["status"], rev["specs_run"], rev["assumptions"]) == ("checked", [least], []), (rev["status"], rev["specs_run"], rev["assumptions"])
-    for again in (check(most), check({**clear(130), "op": ">"}, mode="flag_if")):  # the same reading, whichever way it is written
+    for again, results in (  # the same reading, whichever way it is written
+        (check(most), ("at most 130 ft²: 45 of 58 bedrooms do not meet it.", "at least 130 ft²: 13 of 58 bedrooms do not meet it.")),
+        (check({**clear(130), "op": ">"}, mode="flag_if"), ("more than 130 ft²: 45 of 58 bedrooms are flagged by it.", "less than 130 ft²: 13 of 58 bedrooms are flagged by it.")),
+    ):
         with Model([check(most)], [again]) as model: rev = model.review(rule)
-        assert rev["status"] == "checked" and len(model.asked) == 2, (rev["status"], rev["cannot_check_reason"], len(model.asked))
-        assert any("other way round" in said for said in rev["assumptions"]), rev["assumptions"]
-        shown = answer_in_words(rev, v55)
-        assert "other way round" in shown["doubts"][0] and not any("other way round" in said for said in shown["assumptions"]), (shown["doubts"], shown["assumptions"])
+        assert rev["status"] == "ask_clarification" and len(model.asked) == 2, (rev["status"], rev["cannot_check_reason"], len(model.asked))
+        assert all(result in rev["clarification_question"] for result in ("which way this limit goes", *results)), rev["clarification_question"]
 
 
 def test_the_ai_is_asked_whether_one_limit_is_enough() -> None:
@@ -199,6 +212,11 @@ def test_the_ai_is_asked_whether_one_limit_is_enough() -> None:
     with Model([check(either)], [check(both)]) as model: rev = model.review("Every bedroom must have at least 130 sf of clear floor area and a shorter side of at least 9.5 ft.")
     asked = json.loads(model.asked[1][-1]["content"])["hint"]
     assert "a bedroom that meets one of these limits but misses another passes" in asked and rev["specs_run"] == [both], (asked, rev["specs_run"])
+    with Model([check(either)]) as model: rev = model.review("Every bedroom must have at least 130 sf of clear floor area and a shorter side of at least 9.5 ft.")
+    beds = [r for r in v55["rooms"] if r["type"] == "bedroom"]
+    misses = [(r["clear_sf"] < 130) + (r["min_clear_side_ft"] < 9.5) for r in beds]
+    counts = f"{misses.count(2)} of 58 bedrooms do not meet it.", f"{len(beds) - misses.count(0)} of 58 bedrooms do not meet it."
+    assert counts[0] != counts[1] and all(count in rev["clarification_question"] for count in counts), (counts, rev["clarification_question"])
 
 
 def test_the_same_limit_on_each_building_is_the_every_building_number() -> None:

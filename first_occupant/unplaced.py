@@ -13,9 +13,12 @@ from .mentions import FLOOR, HOMES, NAMED, ROOM, UNIT, plain
 # ---------- what no check can answer ----------
 _VAGUE_FLOORS = re.compile(rf"\b(?:(?:upper|lower|middle)(?:most)?\s+{FLOOR}|(?:top|highest|bottom|lowest)\s+(?:(?:\d|two|three)\s+)?(?:floors|levels|storeys|stories))\b", re.I)
 _SAID_WHICH = re.compile(r"[\s(,:=-]+(?:(?:i\.?e\.?|meaning|that\s+is|so|on|from|only|the)[\s,:]+)*@level\b", re.I)  # "upper floors (4th and up)"
+_THAT_IS = r"(?:i\.?\s?e\.?|meaning|that\s+is|namely|a\.?k\.?a\.?|in\s+other\s+words)[\s,]+"
+_NICKNAME = r"(?:(?:the|our)\s+)?(?:[\w'’-]+\s+){1,2}(?:bed)?rooms?"
+_SAME_ROOMS = re.compile(rf"(@room\s+\w+)\s*(?:\(\s*(?:{_THAT_IS})?{_NICKNAME}\s*\)|,?\s*{_THAT_IS}{_NICKNAME}\b)|\b{_NICKNAME}\s*(?:\(\s*(?:{_THAT_IS})?|,?\s*{_THAT_IS})(?:the\s+)?(@room\s+\w+)\s*\)?", re.I)  # "micro bedrooms (the kids' rooms)"
 _NOT_SAVED = re.compile(
     rf"\bBCC\b|\b(?i:building|bldg|tower|parcel)\s+(?-i:[B-CE-Z]|A[02-9])\b|\b(?:basement|cellar|mezzanine|attic)\b|\b(?:corner|accessible|ADA|affordable|market[\s-]rate|end|(?:north|south|east|west|street|courtyard|garden|alley)(?:ern)?(?:[\s-]*(?:facing|side))?)\s+(?:[\w-]+\s+)?{ROOM}\b"
-    rf"|\b{ROOM}\s+(?:that\s+)?(?:are\s+)?(?:fac(?:e|ing)|overlook(?:ing)?|next\s+to|adjacent\s+to|beside|near|(?:directly\s+)?(?:above|over|below|under)\s+the\s+(?:trash|laundry|mail|lobby|garage|parking|class|kitchen|elevator|lift|stair|street|amenity|entr))\b[\w\s]{{0,20}}", re.I)
+    rf"|\b(?:{ROOM}|ones)\s+with(?:out)?\s+an?\s+(?:[\w-]+\s+)?closet\b|\b{ROOM}\s+(?:that\s+)?(?:are\s+)?(?:fac(?:e|ing)|overlook(?:ing)?|next\s+to|adjacent\s+to|beside|near|(?:directly\s+)?(?:above|over|below|under)\s+the\s+(?:trash|laundry|mail|lobby|garage|parking|class|kitchen|elevator|lift|stair|street|amenity|entr))\b[\w\s]{{0,20}}", re.I)
 _ODD_HOMES = re.compile(  # "bedrooms in family-size homes": a kind of home the data has no word for
     rf"\b(?:bed|play)?rooms?\s+(?:in|of|inside|within)\s+(?:(?:an?|all|every|each|any|both|the|our|its|these|those|\d+)\s+(?:of\s+)?)*(?!(?:an?|all|every|each|any|both|the|our|its|these|those|new|proposed|measured|"
     rf"remaining|finished|individual|private|residential|housing|living|dwelling|buildings?['’]?s?['’]?)\s)([a-z][\w-]*\s+{HOMES})\b", re.I)
@@ -88,7 +91,7 @@ def _split(text: str) -> tuple[list[str], list[str]]:
 
 def unplaced(text: str) -> str | None:
     """The words of one sentence that may pick out rooms the data can't place, such as "with a balcony"; None when there are none."""
-    text = _VAGUE_FLOORS.sub(lambda m: " " if _SAID_WHICH.match(m.string, m.end()) else m[0], text)  # "the upper floors, levels 3 to 5"
+    text = _SAME_ROOMS.sub(lambda m: m[1] or m[2], _VAGUE_FLOORS.sub(lambda m: " " if _SAID_WHICH.match(m.string, m.end()) else m[0], text))  # "the upper floors, levels 3 to 5"
     text = LIMIT.sub(" # ", NAMED.sub(lambda m: " bedrooms " if m[1] == "room" else " § ", text))
     text = _AFTERTHOUGHT.sub(r"\1", _REASON.sub(" ", re.sub(rf"#{UNIT}(?:uare)?(?:\.?\s*(?:ft|feet|foot|m(?:et(?:er|re)s?)?)\b\.?)?", "#", text)))
     said, low = _split(text)

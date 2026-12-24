@@ -88,6 +88,10 @@ def _dashboard_metrics(marks_path: Path, regs_path: Path) -> dict[str, Any]:
     }
 
 
+# What the browser may do with a page: run what is written in it, show pictures sent with an answer, and talk to this app. Nothing else.
+ONLY_HERE = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+
+
 def make_handler(cfg: dict[str, Any]) -> type[BaseHTTPRequestHandler]:
     lock = threading.Lock()
 
@@ -102,6 +106,10 @@ def make_handler(cfg: dict[str, Any]) -> type[BaseHTTPRequestHandler]:
             if host.rsplit(":", 1)[0] in ("127.0.0.1", "localhost", "[::1]") and origin in (None, f"http://{host}"): return True
             self.rfile.read(max(0, min(int(self.headers.get("Content-Length") or 0), 1 << 20)))
             self._send_json(403, {"error": "Only First Occupant's own page can use this address."}); return False
+
+        def end_headers(self) -> None:
+            self.send_header("Content-Security-Policy", ONLY_HERE); self.send_header("X-Content-Type-Options", "nosniff")
+            super().end_headers()
 
         def _send_json(self, code: int, payload: Any) -> None:
             raw = json.dumps(payload).encode("utf-8")

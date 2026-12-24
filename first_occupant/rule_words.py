@@ -1,7 +1,7 @@
 """The double-check: what a rule's own words say against the check the AI wrote for it (<=250 lines).
 
 The AI writes the check. This reads the rule separately, without the AI, and compares: "bedrooms on the top floor" must not come back as an answer about every
-bedroom. Where this reading could be the wrong one, the AI is asked to look again, and a check it stands by counts, with a note to the reader.
+bedroom. This reading can be the wrong one too, so the AI is asked to look again. If it stands by its check, neither is certain, and the reader is asked, with what each of them comes to.
 """
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import json
 import re
 from typing import Any, Collection, Iterator
 
-from .comparisons import KEPT, misread
+from .comparisons import misread
 from .conditions import in_words, tidy
 from .limits import at_odds
 from .mentions import FLOOR, HOMES, mentions, plain, shorten
@@ -17,7 +17,7 @@ from .stated import about, check_of, clauses, limits_in, states_limit, untested
 from .tools import run_check
 from .unplaced import FOR_EACH, out_of_reach, some_homes, unknown_group, unplaced
 from .which_rooms import named_by, other_rooms, readings
-from .wording import clause
+from .wording import clause, comes_to
 
 _OTHER_BEDS = re.compile(r"\b(?:king|bunk|crib|cot)s?(?:[\s-]*sized?)?(?:\s+beds?)?\b|\b(?:double|full)(?:[\s-]*sized?)?\s+beds?\b|\b(?:an?|1|[3-9])\s+(?:single|twin)(?:[\s-]*sized?)?\s+beds?\b|\b[2-9]\s+queen(?:[\s-]*sized?)?(?:\s+beds?)?\b", re.I)
 _TWO_WAYS = re.compile(r"\b[2-9]\s+(?:[\w-]+,?\s+){0,3}(?:ways?|routes?|paths?|exits?|means)\b", re.I)
@@ -33,19 +33,20 @@ _RULE_AT_ODDS = ("Contradictory", "Impossible", "Vacuous")
 _NO_SECOND_TRY = (*_RULE_AT_ODDS[:2], "No ", "The saved data", "A total for")
 _AREA = {"clear_sf": "clear floor area inside the finished walls", "free_sf": "floor area that fixed furniture leaves free", "nominal_sf": "area to the wall centerlines"}
 _AREA_SAID = re.compile(r"\b(?:clear|net|inside|interior|finished|usable|free|unobstructed|furniture|wardrobes?|nominal|gross|cent(?:er|re)[\s-]?lines?|wall[\s-]to[\s-]wall)\b", re.I)
+_DENIES = re.compile(r"\b(?:no|not|nothing|never|cannot|lacks?|missing|without)\b|n[’']t\b", re.I)
 _FACT_NAMED = {"level": rf"\b{FLOOR}\b", "building": r"\b(?:buildings?|parcels?|towers?)\b", "room": r"\b(?:micro|main|second|(?:kind|type)s?\s+of\s+(?:bed)?rooms?|(?:bed)?room\s+(?:kind|type)s?)\b",
                "home_bedrooms": r"\b(?:\w+[\s-]bedroom|(?:number|count)\s+of\s+bedrooms|bedroom\s+count|(?:home|unit|apartment)\s+(?:size|type)s?)\b"}
 
 
 def answer(rule: str, spec: dict[str, Any], version_data: dict[str, Any], tool_call_id: str, mode: str = "pass_if", asked: Collection[str] = ()) -> dict[str, Any]:
     """Run the AI's check if it answers the rule. A refusal with a "hint" is worth sending back to the AI; without one, no other check would do.
-    `asked` holds the hints it already got: when it looked again and sent the same reading, that one counts, and the reader is told."""
+    `asked` holds the hints it already got: when it looked again and sent the same reading, the reader gets the question."""
     if spec.get("only") in (None, {}, []): spec = {k: v for k, v in spec.items() if k != "only"}
     res, missed = run_check(spec, version_data, tool_call_id, mode=mode), overlooked(rule, {**spec, "mode": mode}, asked)
     error, text = res.get("error", ""), " ".join(s for s, _ in about(rule, spec))
     broken = bool(error) and not error.startswith(_NO_SECOND_TRY)  # the check itself is wrong, whatever the rule says
     if missed and not error.startswith(_RULE_AT_ODDS[:2]) and not (broken and "hint" in missed):
-        return {"tool_call_id": tool_call_id, **{k: v for k, v in missed.items() if k != "if_kept"}, "findings": [], "verdicts": {}}
+        return {"tool_call_id": tool_call_id, **{k: v for k, v in missed.items() if k in ("error", "hint")}, "findings": [], "verdicts": {}}
     if error.startswith("Vacuous") and states_limit(rule, spec): res["question"] = f"No {spec['applies_to']} could ever fail this: {clause(spec)}. Which number did you mean?"
     elif error.startswith(_RULE_AT_ODDS[:2]): res["question"] = at_odds([spec], version_data) or "No room or building could meet every part of this rule. Which part should change?"
     if broken:
@@ -53,7 +54,9 @@ def answer(rule: str, spec: dict[str, Any], version_data: dict[str, Any], tool_c
                        "never use a field that measures something else.")
     area = next((c["metric"] for c in clauses(spec) if c.get("metric") in _AREA), None)
     if area and not error and not _AREA_SAID.search(text): res["assumption"] = f"The rule doesn't say how to measure the area, so this used the {_AREA[area]}."
-    if asked and not error and (kept := [said["if_kept"] for said in objections(rule, {**spec, "mode": mode}) if "if_kept" in said]): res["reading"] = kept
+    if asked and not error and (doubt := next((said for said in objections(rule, {**spec, "mode": mode}) if "if_kept" in said), None)):
+        question = doubt["if_kept"].replace("[this]", comes_to({**spec, "mode": mode}, version_data)).replace("[other]", comes_to(doubt["other"], version_data) if doubt.get("other") else "")
+        return {"tool_call_id": tool_call_id, "question": question, "findings": [], "verdicts": {}}
     return res
 
 
@@ -63,8 +66,8 @@ def overlooked(rule: str, spec: dict[str, Any], asked: Collection[str] = ()) -> 
 
 
 def objections(rule: str, spec: dict[str, Any]) -> Iterator[dict[str, Any]]:
-    """What the rule's words say against this check, as {"error", "hint"?, "if_kept"?}. No hint: no other check could answer the rule.
-    One with "if_kept" is only a doubt: the AI may look again and keep its check, and the reader is then told that sentence."""
+    """What the rule's words say against this check, as {"error", "hint"?, "if_kept"?, "other"?}. No hint: no other check could answer the rule.
+    One with "if_kept" is only a doubt. It is the question for the reader if the AI looks again and keeps its check: [this] and [other] stand for what that check and the other reading's come to."""
     if stray := sorted({key for c in clauses(spec) for key in c} - _PARTS):
         yield {"error": f"The check had a part the code doesn't know: {', '.join(stray)}.", "hint": "Limit rooms with `only`."}; return
     told, scope = about(rule, spec), spec.get("applies_to")
@@ -98,11 +101,12 @@ def _who_is_that(words: str, spec: dict[str, Any]) -> dict[str, Any]:
     except ValueError: covered = "these rooms"
     return {"error": f"The saved data doesn't say which {things} “{words}” means, so the check was not used.",
             "hint": f"If “{words}” picks out some of the {things}, call ask_clarification(kind='cannot_check'). If the rule is about {covered}, send exactly the same check again.",
-            "if_kept": f"This covers {covered}: the saved data can't tell which {things} “{words}” means. {KEPT}"}
+            "if_kept": f"The saved data can't tell which {things} “{words}” means. If you mean {covered}, leave those words out: [this]"}
 
 
 def known_after_all(rule: str, reason: str) -> str | None:
     """What to tell the AI when it says the data lacks a floor, building, kind of room or home size that the data does have; None when it may be right."""
+    if not _DENIES.search(reason): return None
     text, scope = shorten(rule), "playroom" if re.search(r"\bplayrooms?\b", rule, re.I) else "bedroom"
     named = {m.fact for m in mentions(text)}
     if not any(fact in named and re.search(words, reason, re.I) for fact, words in _FACT_NAMED.items()) or not re.search(r"\b(?:bed|play)?rooms?\b|@room\b", text, re.I): return None

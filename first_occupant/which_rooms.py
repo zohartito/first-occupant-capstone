@@ -9,7 +9,6 @@ import re
 from itertools import combinations
 from typing import Any, NamedTuple
 
-from .comparisons import KEPT
 from .conditions import but_not, holds, in_words, number_floors, tidy
 from .limits import must_meet
 from .mentions import FLOOR, HOMES, ROOM, Mention, mentions, shorten
@@ -135,7 +134,7 @@ def other_rooms(rule: str, spec: dict[str, Any]) -> dict[str, Any] | None:
         each = [other_rooms(rule, {**spec, "all_of": [c]}) for c in spec["all_of"]]
         if not any(each) or all(said == each[0] for said in each): return each[0]
         if guess := next((said for said in each if said and "if_kept" not in said), None): return guess
-        return {"error": "The limits in the AI's check may be about different rooms, so it was not used.", "if_kept": f"The limits in this rule could also be about different rooms. {KEPT}",
+        return {"error": "The limits in the AI's check may be about different rooms, so it was not used.", "if_kept": "I can't tell whether these limits are about the same rooms. If they are: [this] If not, write a rule for each group of rooms.",
                 "hint": "With this check, every limit covers the same rooms. A second reading of the rule's words says the limits are about different rooms. Read the rule again and decide. "
                         "If your check is right, send exactly the same one again. If not, send one run_check for each group of rooms, each with its own `only`."}
     try: only = tidy(spec["only"]) if "only" in spec else None
@@ -144,6 +143,7 @@ def other_rooms(rule: str, spec: dict[str, Any]) -> dict[str, Any] | None:
     world = _world(scope, [only, *fair])
     def rooms(*conditions: Only) -> set[int]: return {i for i, r in enumerate(world) if all(holds(number_floors(c, world), r) for c in conditions if c)}
     covered, a = rooms(only), in_words(only, scope) if only else f"every {scope}"
+    if any(covered == rooms(r) for r in fair): return None  # however it is put: "the top floor of A1 or of D" for "each building's top floor"
     if len(covered) < len(world) and facts_in(only) - {m.fact for m in mentions(shorten(rule))}:
         return {"error": f"The rule's own words don't say {a}, so that was a guess.",
                 "hint": "If those words only name a study, drawing or schedule, the rule covers them all: run it again without `only`. If they pick out rooms you can't tell for certain, ask which ones with ask_clarification."}
@@ -151,7 +151,8 @@ def other_rooms(rule: str, spec: dict[str, Any]) -> dict[str, Any] | None:
     extra = [] if everyone else [c for c in (only or {}).get("all_of", [only] if only else []) if not facts_in(c) & named]  # named in the rule, but not beside this limit
     if any(covered == rooms(r, *extra) for r in fair) or not rooms(fair[0]): return None
     b = in_words(fair[0], scope) if fair[0] else f"every {scope}"
-    return {"error": f"The AI's check covered {a}, but the rule may be about {b}, so the check was not used.", "if_kept": f"This rule could also be about {b}. {KEPT}",
+    return {"error": f"The AI's check covered {a}, but the rule may be about {b}, so the check was not used.", "if_kept": f"I can't tell which {scope}s this rule is about. [this] [other] Which did you mean?",
+            "other": {**{k: v for k, v in spec.items() if k != "only"}, **({"only": fair[0]} if fair[0] else {})},
             "hint": f"With this check, the rule covers {a}. A second reading of the rule's words says {b}. Read the rule again and decide. If your check is right, send exactly the same one again. "
                     f"If not, {f'use `only`: {json.dumps(fair[0])}' if fair[0] else 'leave out `only`'}."}
 

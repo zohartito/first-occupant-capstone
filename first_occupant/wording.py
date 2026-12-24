@@ -7,7 +7,6 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from .comparisons import KEPT
 from .conditions import could_cover
 from .names import NAMES, YES_NO, room_name
 from .tools import BUILDING_METRICS, ROOM_METRICS, eval_clause, run_check
@@ -99,9 +98,10 @@ def groups(specs: list[dict[str, Any]], version_data: dict[str, Any]) -> list[di
         res = run_check(spec, version_data, validate=False)
         if "error" in res: raise ValueError(res["error"])
         scope, words, flag = res["applies_to"], res.get("covers") or f"{res['applies_to']}s", res["mode"] == "flag_if"
-        group = found.setdefault((scope, words), {"scope": scope, "words": words, "flag": flag, "only": res["spec"].get("only"), "out_of": res.get("covers_out_of"), "verdicts": {}, "evidence": [], "readings": []})
+        group = found.setdefault((scope, words), {"scope": scope, "words": words, "flag": flag, "only": res["spec"].get("only"), "out_of": res.get("covers_out_of"), "verdicts": {}, "evidence": [], "readings": [], "limits": []})
         group["flag"] = group["flag"] and flag
         group["readings"].append(f"{first_up(_phrase(scope, words))} {('is' if scope == 'building' else 'are') + ' flagged' if flag else 'passes' if scope == 'building' else 'pass'} when {clause(spec)}.")
+        group["limits"].append(clause(spec))
         for tid, ok in res["verdicts"].items():
             tid = "building" if scope == "building" else tid
             group["verdicts"][tid] = min(group["verdicts"].get(tid, True), ok, key=(False, None, True).index)
@@ -119,7 +119,7 @@ def first_up(text: str) -> str: return text[:1].upper() + text[1:]
 
 def _phrase(scope: str, words: str) -> str:
     """The rooms as the start of a sentence: "bedrooms in Building D, on level 2," needs its closing comma."""
-    return "the project" if scope == "building" else words + ("," if ", " in words else "")
+    return "the project" if scope == "building" else words + ("," if ", " in re.sub(r"\([^)]*\)", "", words) else "")
 
 
 def _one(words: str) -> str: return re.sub(r"\b(bedroom|playroom)s\b", r"\1", words, count=1)
@@ -143,12 +143,21 @@ def _verdict(found: list[dict[str, Any]], rule: str = "this rule") -> tuple[str,
     failing, unsure, fine = ([g for g in found if test(g)] for test in (lambda g: g["fail"], lambda g: g["unknown"] and not g["fail"], lambda g: not g["fail"] and not g["unknown"]))
     open_ones = [f"{g['meet']} of {g['total']} {_phrase(g['scope'], g['words'])} {'are not flagged by' if g['flag'] else 'meet'} {rule}. {g['unknown']} could not be measured." for g in unsure]
     also = [f"{n} more could not be measured." for g in failing if (n := g["unknown"])]
-    if failing: return "fail", _sentence(failing, False, rule), " ".join(([_sentence(fine, True, None)] if fine else []) + open_ones + also)
+    if failing:
+        too = [g for g in fine if any(g["scope"] == f["scope"] and g["verdicts"].keys() & f["verdicts"].keys() for f in failing)]  # rooms that failed another limit: "all of them do" would deny it
+        own = [f"{_sentence([g], True, 'the other limit')[:-1]}: {' and '.join(g['limits'])}." for g in too]
+        return "fail", _sentence(failing, False, rule), " ".join(([_sentence(rest, True, None)] if (rest := [g for g in fine if g not in too]) else []) + own + open_ones + also)
     if unsure: return "hold", open_ones[0], " ".join(open_ones[1:] + ([_sentence(fine, True, rule)] if fine else []))
     return "pass", _sentence(fine, True, rule), ""
 
 
 # ---------- the answer ----------
+def comes_to(spec: dict[str, Any], version_data: dict[str, Any]) -> str:
+    """What one check finds, as in "13 of 58 bedrooms do not meet it.", or why it can't run on this version."""
+    try: return " ".join(filter(None, _verdict(groups([spec], version_data), "it")[1:]))
+    except ValueError as err: return plainly(err)
+
+
 def name_of(metric: str, value: Any, building: dict[str, Any]) -> str:
     """A total's name, with the building it belongs to when it is the smallest or largest of the two."""
     holders = [b for b in ("a1", "d") if metric in _PER_BUILDING and building.get(f"{b}_{_PER_BUILDING[metric]}") == value]
@@ -178,7 +187,7 @@ def mark_in_words(f: dict[str, Any]) -> tuple[str | None, str]:
     if not (p := f.get("prior_mark")): return None, ""
     note = f" Your note: “{p['note']}”" if p.get("note") else ""
     here, stale = p["version"] == f["version"] and p["same_limit"], p.get("stale_accept")
-    pressed = p["mark"] if f.get("accepted") or (here and not stale) else None
+    pressed = p["mark"] if here and not stale else None  # one from another version is said in words: pressing the button would make a new mark, not take that one back
     if here and pressed: return pressed, ""
     said = {"right": "You marked this right", "wrong": "You marked this wrong", "change": "You said you'd change this", "accept": "You accepted this"}[p["mark"]] + f" in {p['version']}"
     if not p["same_limit"]: return pressed, f"{said} when the limit was {_limit(p)}" + (", so it counts again." if stale else ".") + note
@@ -216,7 +225,7 @@ def answer_in_words(review: dict[str, Any], version_data: dict[str, Any]) -> dic
     """Tone (pass, fail or hold), headline, detail, the counts and numbers beside it, how the rule was read, each finding, and a verdict for each room."""
     status, specs = review.get("status"), review.get("specs_run") or []
     why = " ".join(dict.fromkeys(re.split(r"(?<=[.!?])\s+", plainly(review.get("cannot_check_reason") or review.get("clarification_question")))))
-    out = {"tone": "hold", "headline": "", "detail": "", "facts": [], "reading": [], "doubts": [], "findings": [], "verdicts": {}, "assumptions": [plainly(a) for a in review.get("assumptions") or [] if not a.endswith(KEPT)]}
+    out = {"tone": "hold", "headline": "", "detail": "", "facts": [], "reading": [], "doubts": [], "findings": [], "verdicts": {}, "assumptions": [plainly(a) for a in review.get("assumptions") or []]}
     if (review.get("evidence_gate") or {}).get("passed") is False:
         return {**out, "headline": "The evidence check failed, so there is no answer.", "detail": "A finding did not match what the code measured. Nothing from this run should be trusted."}
     if status in ("checked", "partial") and specs:
@@ -224,7 +233,7 @@ def answer_in_words(review: dict[str, Any], version_data: dict[str, Any]) -> dic
         tone, headline, detail = _verdict(found, "this rule" if status == "checked" else "that part")
         if status == "partial": tone, headline, detail = "hold", "Only part of this rule could be checked.", " ".join(s for s in (headline, detail, why) if s)
         return {**out, "tone": tone, "headline": headline, "detail": detail, "facts": _facts(found, version_data), "reading": [r for g in found for r in g["readings"]],
-                "doubts": [a for a in review.get("assumptions") or [] if a.endswith(KEPT)] + _doubts(found, specs), "findings": [finding_in_words(f, version_data.get("building", {})) for f in review.get("findings") or []],
+                "doubts": _doubts(found, specs), "findings": [finding_in_words(f, version_data.get("building", {})) for f in review.get("findings") or []],
                 "verdicts": {tid: ok for g in found if g["scope"] != "building" for tid, ok in g["verdicts"].items()}}
     if status == "ask_clarification": return {**out, "headline": "I need one thing made clear first.", "detail": why}
     if status == "cannot_check": return {**out, "headline": "I can't check this from the model.", "detail": why or "The saved data has no measurement for this."}

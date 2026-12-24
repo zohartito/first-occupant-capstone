@@ -23,7 +23,7 @@ You judge each room it finds: right, wrong, I'll change it, or I accept it. A "w
 
 It says so when it can't check something, such as windows, ceilings, noise, bathrooms or an average over many rooms.
 
-Plain code reads every rule a second time. If the AI's check covers other rooms or leaves out a limit, the app asks the AI again, and refuses to answer if it stays that way. If the two read the rule in opposite directions, the AI looks again. When it keeps its reading, the answer tells you to check it.
+Plain code reads every rule a second time. When its reading differs from the AI's, the AI looks at the rule again. If it keeps its check, the app picks neither: it shows what each reading comes to and asks which one you mean. When a limit is left out, it says that only part of the rule was checked.
 
 Open space is a share of the net floor area, not of the site. Sizes are measured inside the finished walls unless the rule says otherwise.
 

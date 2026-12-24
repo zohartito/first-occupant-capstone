@@ -130,6 +130,16 @@ def test_a_mark_on_a_requirement_the_version_meets_is_refused() -> None:
         assert status == 400 and "building:min_mail_sf" in out["error"], (status, out)
 
 
+def test_the_browser_keeps_a_page_from_reaching_anything_outside_the_app() -> None:
+    with Screen() as screen:
+        for path in ("/", "/classic", "/api/versions"):
+            with urllib.request.urlopen(screen.url + path, timeout=60) as reply: headers = reply.headers
+            may = dict(rule.split(" ", 1) for rule in (headers["Content-Security-Policy"] or "default-src *").split("; "))
+            assert (may["default-src"], may.get("connect-src")) == ("'none'", "'self'"), (path, may)
+            assert not [rule for rule in may.values() if "http" in rule or "*" in rule], (path, may)
+            assert headers["X-Content-Type-Options"] == "nosniff", path
+
+
 def test_a_mark_can_be_taken_back_from_the_page() -> None:
     height = {"finding_id": "building:max_height_ft", "metric": "max_height_ft", "requirement": "height"}
     with Screen([check(clear(130, TWO_BED))]) as screen:

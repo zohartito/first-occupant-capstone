@@ -350,6 +350,13 @@ def test_a_number_known_only_as_a_ceiling_is_said_that_way() -> None:
     assert plainly(res["error"]) == "The saved data for v55 has no value for the number of homes that can reach an elevator.", plainly(res["error"])
 
 
+def test_a_group_that_meets_only_its_own_limit_is_not_said_to_meet_the_rule() -> None:
+    """All 8 bedrooms under 125 sf are micro bedrooms, so "all 10 micro bedrooms do" would deny the sentence before it."""
+    width = {"applies_to": "bedroom", "metric": "min_clear_side_ft", "op": ">=", "value": 9, "only": MICRO}
+    out = told("Bedrooms need 125 sf clear; micro bedrooms must also be at least 9 ft wide.", clear(125), width)
+    assert (out["headline"], out["detail"]) == ("8 of 58 bedrooms do not meet this rule.", "All 10 measured micro bedrooms meet the other limit: the shorter side is at least 9 ft."), (out["headline"], out["detail"])
+
+
 def main() -> int:
     failed = 0
     for name, test in [(n, t) for n, t in globals().items() if n.startswith("test_")]:

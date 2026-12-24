@@ -80,11 +80,13 @@ def holds(only: dict[str, Any], facts: dict[str, Any]) -> bool:
     if "all_of" in only: return all(holds(c, facts) for c in only["all_of"])
     if "any_of" in only: return any(holds(c, facts) for c in only["any_of"])
     if facts.get(only["metric"]) is None: raise ValueError(f"The saved data doesn't give the {only['metric']} of every room.")
-    return _COMPARE[only["op"]](facts[only["metric"]], only["value"])
+    value = only["value"]
+    if isinstance(value, dict): value = value.get(facts["building"])  # each building has its own top floor
+    return value is not None and _COMPARE[only["op"]](facts[only["metric"]], value)
 
 
 def number_floors(only: dict[str, Any], rooms: list[dict[str, Any]]) -> dict[str, Any]:
-    """Level numbers in place of "top" and "bottom", counted within the building the condition names, if it names one."""
+    """Level numbers in place of "top" and "bottom": each building's own, or only that of the building the condition names."""
     if "any_of" in only:
         inside = [r for r in rooms if not any(holds(c, r) for c in only["any_of"] if (c.get("metric"), c.get("op")) == ("building", "!="))]  # "all but the top floor of Building D"
         return {"any_of": [number_floors(c, inside) for c in only["any_of"]]}
@@ -92,7 +94,8 @@ def number_floors(only: dict[str, Any], rooms: list[dict[str, Any]]) -> dict[str
         inside = [r for r in rooms if all(holds(c, r) for c in only["all_of"] if c.get("metric") == "building")]
         return {"all_of": [number_floors(c, inside) for c in only["all_of"]]}
     if only["value"] not in ("top", "bottom"): return only
-    return {**only, "value": (max if only["value"] == "top" else min)((r["level"] for r in rooms), default=0), "said": only["value"]}
+    end = max if only["value"] == "top" else min
+    return {**only, "value": {b: end(r["level"] for r in rooms if r["building"] == b) for b in sorted({r["building"] for r in rooms})}, "said": only["value"]}
 
 
 def but_not(only: dict[str, Any]) -> dict[str, Any]:
@@ -105,8 +108,14 @@ def but_not(only: dict[str, Any]) -> dict[str, Any]:
 def _phrases(parts: list[dict[str, Any]], scope: str) -> str:
     low, high = (next((p for p in parts if (p.get("metric"), p.get("op")) == ("level", op)), None) for op in (">=", "<="))
     if not (low and high): return ", ".join(_phrase(p, scope) for p in parts)
-    span = f"on levels {low['value']} to {'the top' if high['value'] == 'top' else high['value']}"  # not "level 3 or higher, level 5 or lower"
+    span = f"on levels {low['value']} to {'the top' if 'top' in (high['value'], high.get('said')) else high['value']}"  # not "level 3 or higher, level 5 or lower"
     return ", ".join(span if p is low else _phrase(p, scope) for p in parts if p is not high)
+
+
+def _levels(ends: Any) -> str:
+    """Which level "the top floor" is, as in " (level 6 in Building A1, level 5 in Building D)"."""
+    if not isinstance(ends, dict): return ""
+    return f" (level {next(iter(ends.values()))})" if len(set(ends.values())) == 1 else f" ({', '.join(f'level {n} in Building {b}' for b, n in ends.items())})"
 
 
 def _phrase(only: dict[str, Any], scope: str) -> str:
@@ -119,7 +128,7 @@ def _phrase(only: dict[str, Any], scope: str) -> str:
         return "in homes with " + {">=": "{} or more bedrooms", ">": "more than {} bedrooms", "<=": "{} or fewer bedrooms", "<": "fewer than {} bedrooms"}[op].format(value)
     if fact == "level":
         named = only.get("said") or (value if value in ("top", "bottom") else None)
-        where = f"the {named} floor" + (f" (level {value})" if value != named else "") if named else f"level {value}"
+        where = f"the {named} floor{_levels(value)}" if named else f"level {value}"
         return {"==": "on {}", "!=": "not on {}", ">=": "on {} or higher", ">": "above {}", "<=": "on {} or lower", "<": "below {}"}[op].format(where)
     where = {"building": f"Building {value}", "home": f"home {value}", "home_bedrooms": f"{value}-bedroom homes"}[fact]
     return f"{'not in' if op == '!=' else 'in'} {where}"

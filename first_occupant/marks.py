@@ -62,7 +62,7 @@ def _same_limit(prior: dict[str, Any], finding: dict[str, Any]) -> bool:
 def _replaces(new: dict[str, Any], old: dict[str, Any]) -> bool:
     """Whether a mark speaks for what an earlier one of the same author judged: the same finding of the same version, at the same limit."""
     return (all(new.get(k) == old.get(k) for k in ("version", "finding_id")) and new.get("author", "human") == old.get("author", "human")
-            and new.get("metric") in (None, old.get("metric")) and (new.get("op") is None or _same_limit(old, new)))
+            and new.get("metric") in (None, old.get("metric")) and (old.get("op") is None if new.get("op") is None else _same_limit(old, new)))
 
 
 def _save_marks(marks: list[dict[str, Any]], marks_path: Path) -> Path:
@@ -125,6 +125,12 @@ def _find_context_in_store(store_dir: Path, version: str, finding_id: str, metri
     return found
 
 
+def _from_his_marks(marks: list[dict[str, Any]], version: str, finding_id: str, metric: str | None, author: str, rule_text: str | None) -> dict[str, Any]:
+    """The finding as the last standing mark on it had it, or the last one made on this rule: for a mark that comes without a saved review."""
+    mine = [m for m in standing(marks) if (m.get("version"), m.get("finding_id"), m.get("author", "human")) == (version, finding_id, author) and metric in (None, m.get("metric")) and rule_text in (None, m.get("rule_text"))]
+    return {k: mine[-1].get(k) for k in ("rule_text", "spec", "metric", "op", "threshold", "value", "unit", "mode", "at_most", "source_review")} if mine else {}
+
+
 def record_mark(
     *, version: str, finding_id: str, mark: str, note: str = "", rule_text: str | None = None,
     metric: str | None = None, author: str = "human", marks_path: Path = DEFAULT_MARKS_PATH,
@@ -139,7 +145,8 @@ def record_mark(
     with _lock_file(marks_path):
         marks = load_marks(marks_path)
         next_id = max((number_in(str(m.get("mark_id", "")), "M") for m in marks), default=0) + 1
-        ctx = {"rule_text": context.get("rule_text"), "spec": context.get("spec"), **_about(context)} if context else _find_context_in_store(sdir, version.strip(), fid, exp_metric, rule_text)
+        ctx = {"rule_text": context.get("rule_text"), "spec": context.get("spec"), **_about(context)} if context else _from_his_marks(marks, version.strip(), fid, exp_metric, author, rule_text)
+        if not context and (mk != UNDO or not ctx): ctx = _find_context_in_store(sdir, version.strip(), fid, exp_metric, rule_text) or ctx  # what is taken back is the mark, whatever was reviewed since
         resolved_rule = rule_text or ctx.get("rule_text")
         if mk == "wrong" and not resolved_rule:
             raise ValueError(f"Cannot record 'wrong' mark for {fid!r} on {version!r}: no matching stored finding found (pass --rule or check finding ID)")
