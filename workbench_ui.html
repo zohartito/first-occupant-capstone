@@ -120,8 +120,8 @@
       <div>
         <div class="card">
           <h2>Ask a Rule in Plain English</h2>
-          <p class="muted" style="margin:0 0 8px">Pick any of the 51 saved ARCH 302A building versions, write a rule (metric, feet-inches, or failure-framed), and watch every step live.</p>
-          <label for="verSel">Building Save (51 usable versions)</label>
+          <p class="muted" style="margin:0 0 8px">Pick any saved ARCH 302A building version, write a rule (metric, feet-inches, or failure-framed), and watch every step live.</p>
+          <label for="verSel" id="verLabel">Building Save</label>
           <select id="verSel"></select>
           <label for="ruleInput">Design Rule</label>
           <textarea id="ruleInput" placeholder="e.g., Flag any bedroom whose clear floor area is under 10 m2 OR shorter side is under 9 ft."></textarea>
@@ -165,7 +165,7 @@
   <section id="tab-v55" class="panel">
     <div class="kpi-row" id="marksKpis"></div>
     <div class="card">
-      <h2>Final v55 Studio Audit — 4 Real Findings Ready for Your Marks</h2>
+      <h2>v55 Studio Audit — the findings recorded for the capstone, ready for your marks</h2>
       <p class="muted" style="margin:0 0 12px">Clicking <strong>Accept</strong> mutes future nagging unless the breach worsens or the rule tightens. Clicking <strong>Wrong</strong> atomically generates a permanent regression test in <span class="mono">evals/user_regressions.json</span>.</p>
       <div id="v55List"></div>
     </div>
@@ -306,14 +306,20 @@ function renderLiveReview(data) {
   const maxMs = Math.max(1, ...spans.map((s) => Number(s.duration_ms || 0)));
   const stPill = rev.status === "checked" ? "pill-pass" : (rev.status === "unparseable" ? "pill-fail" : "pill-warn");
 
+  const a = data.answer, tones = {good:"pill-pass", bad:"pill-fail"};
+  const answerHtml = `<div class="mirror-box">
+      <div class="mirror-title">Answer</div>
+      <p class="mirror-sentence">${esc(a.headline)}</p>${a.detail ? `<p class="muted" style="margin:0 0 8px">${esc(a.detail)}</p>` : ""}
+      <div class="mirror-meta">${a.facts.map((f) => `<span class="pill ${tones[f.tone] || "pill-code"}">${esc(f.text)}</span>`).join("")}</div>
+    </div>`;
   let mirrorHtml = "";
   if (mirror.available) {
     const warns = (mirror.warnings || []).map((w) => `<div class="warn-banner">⚠ ${esc(w)}</div>`).join("");
     mirrorHtml = `<div class="mirror-box">
       <div class="mirror-title">How Deterministic Code Read Your Rule (${esc(mirror.mode)})</div>
-      <p class="mirror-sentence">${esc(mirror.plain_english)}</p>
+      ${data.plain_specs.map((s) => `<p class="mirror-sentence">${esc(s)}</p>`).join("")}
       <div class="mirror-meta">
-        <span class="pill ${mirror.flagged_count ? "pill-fail" : "pill-pass"}">Flagged: ${mirror.flagged_count}/${mirror.measured_count}</span>
+        <span class="pill ${mirror.flagged_count ? "pill-fail" : "pill-pass"}">${data.plain_specs.length > 1 ? "First check flagged" : "Flagged"}: ${mirror.flagged_count}/${mirror.measured_count}</span>
         <span class="pill pill-code">Opposite reading would flag: ${mirror.opposite_flagged_count}/${mirror.measured_count}</span>
         <span class="pill ${gate.passed ? "pill-pass" : "pill-fail"}">D3 Gate: ${gate.passed ? "PASS (0 unmeasured)" : "FAIL"}</span>
       </div>${warns}
@@ -356,6 +362,7 @@ function renderLiveReview(data) {
 
   $("liveResult").innerHTML = `<div class="card">
     <h2>Live Review — ${esc(rev.requested_version)} <span class="pill ${stPill}">${esc(rev.status)} · ${esc(rev.latency_s)}s</span></h2>
+    ${answerHtml}
     ${mirrorHtml}
     ${notes ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">${notes}</div>` : ""}
     <h3>Execution Span Waterfall (Orange = Local AI · Blue = Deterministic Python)</h3>
@@ -398,10 +405,12 @@ async function runDiff() {
       $("diffOut").innerHTML = `<div class="card"><div class="warn-banner">${esc(data.warning)}</div></div>`;
       return;
     }
-    const d = data.diff;
+    const d = data.diff, states = data.answer.states;
     $("diffOut").innerHTML = `
+      <div class="card"><h2>${esc(data.answer.headline)}</h2>${data.answer.detail ? `<p class="muted" style="margin:0">${esc(data.answer.detail)}</p>` : ""}</div>
       <div class="kpi-row">
         <div class="kpi"><div class="k">Fixed (${esc(d.from_version)} → ${esc(d.to_version)})</div><div class="v" style="color:var(--pass)">${d.fixed_count}</div></div>
+        <div class="kpi"><div class="k">Gone, Not Fixed</div><div class="v">${d.gone_count}</div></div>
         <div class="kpi"><div class="k">New Findings</div><div class="v" style="color:var(--fail)">${d.new_count}</div></div>
         <div class="kpi"><div class="k">Unchanged</div><div class="v">${d.unchanged_count}</div></div>
         <div class="kpi"><div class="k">Spec Comparability</div><div class="v" style="color:var(--code)">EXACT</div><div class="s">${esc(data.plain_spec)}</div></div>
@@ -413,6 +422,7 @@ async function runDiff() {
       <div class="card"><h2>Finding Transitions</h2>
         <table><thead><tr><th>Change</th><th>Target ID</th><th>Measured Value(s)</th></tr></thead><tbody>
           ${d.fixed_details.map((x) => `<tr><td><span class="pill pill-pass">FIXED</span></td><td class="mono">${esc(x.id)}</td><td class="mono">was ${esc(x.old_value)} ${esc(x.unit)}</td></tr>`).join("")}
+          ${d.gone_ids.map((id) => `<tr><td><span class="pill pill-code">GONE</span></td><td class="mono">${esc(id)}</td><td>${esc((states[id] || {}).words)}</td></tr>`).join("")}
           ${d.new_details.map((x) => `<tr><td><span class="pill pill-fail">NEW</span></td><td class="mono">${esc(x.id)}</td><td class="mono">now ${esc(x.new_value)} ${esc(x.unit)}</td></tr>`).join("")}
           ${d.unchanged_details.map((x) => `<tr><td><span class="pill pill-warn">UNCHANGED</span></td><td class="mono">${esc(x.id)}</td><td class="mono">${esc(x.old_value)} → ${esc(x.new_value)} ${esc(x.unit)}</td></tr>`).join("")}
         </tbody></table>
@@ -425,7 +435,8 @@ async function init() {
   BOOT = await api("/api/bootstrap");
   const vOpts = BOOT.versions.map((v) => `<option value="${esc(v.version)}">${esc(v.version)}${v.date ? " (" + esc(v.date) + " · " + (v.bedrooms_count ?? "?") + " beds · " + (v.playrooms_count ?? "?") + " plays)" : ""}</option>`).join("");
   $("verSel").innerHTML = vOpts; $("diffFrom").innerHTML = vOpts; $("diffTo").innerHTML = vOpts;
-  $("verSel").value = "v55"; $("diffFrom").value = "v29"; $("diffTo").value = "v30";
+  $("verLabel").textContent = `Building Save (${BOOT.versions.length} versions)`;
+  $("verSel").value = BOOT.versions[BOOT.versions.length - 1].version; $("diffFrom").value = "v29"; $("diffTo").value = "v30";
   $("ruleInput").value = BOOT.presets[0].rule;
 
   $("presetList").innerHTML = BOOT.presets.map((p) => `<button class="preset" data-pid="${esc(p.id)}"><strong>${esc(p.label)}</strong><small>${esc(p.rule)}</small></button>`).join("");

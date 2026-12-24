@@ -1,7 +1,7 @@
 """First Occupant (Slice B) — Local Glass Box Workbench (127.0.0.1 only, stdlib http.server, <=250 LOC)."""
 from __future__ import annotations
 
-import argparse, base64, json, sys, tempfile, threading, time, webbrowser
+import argparse, base64, json, sys, tempfile, threading, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
@@ -11,11 +11,14 @@ SLICE_B = Path(__file__).resolve().parent
 if str(SLICE_B) not in sys.path: sys.path.insert(0, str(SLICE_B))
 
 from first_occupant.agent import DEFAULT_ENDPOINT, DEFAULT_MODEL, review_rule
+from first_occupant.compare import compare
+from first_occupant.library import all_versions
 from first_occupant.marks import DEFAULT_MARKS_PATH, DEFAULT_REGRESSIONS_PATH, annotate_review_with_marks, compute_counter_metric, load_marks, record_mark
 from first_occupant.render import render_plan_png
-from first_occupant.store import DEFAULT_DATA_DIR, DEFAULT_STORE_DIR, VersionStore, diff_reviews, load_version_data, version_sort_key
-from first_occupant.tools import evidence_gate, run_check
+from first_occupant.requirements import missed
+from first_occupant.store import DEFAULT_DATA_DIR, DEFAULT_STORE_DIR, VersionStore, load_version_data
 from first_occupant.trace_view import compute_mirror_summary, explain_spec_plain
+from first_occupant.wording import answer_in_words
 
 UI_HTML_PATH = SLICE_B / "workbench_ui.html"
 PRESETS = [
@@ -43,12 +46,6 @@ def _plan_b64(vdata: dict[str, Any], rev: dict[str, Any]) -> str:
     finally: p.unlink(missing_ok=True)
 
 
-def _list_versions(data_dir: Path) -> list[dict[str, Any]]:
-    idx_p = data_dir / "index.json"
-    if idx_p.exists(): return sorted(json.loads(idx_p.read_text()).get("versions", []), key=lambda r: version_sort_key(r["version"]))
-    return [{"version": p.stem} for p in sorted(data_dir.glob("v*.json"), key=lambda x: version_sort_key(x.stem))]
-
-
 def _load_v55_findings(marks_path: Path) -> list[dict[str, Any]]:
     p = SLICE_B / "runs/r2-v55/v55_brief_run.json"
     if not p.exists(): return []
@@ -57,7 +54,7 @@ def _load_v55_findings(marks_path: Path) -> list[dict[str, Any]]:
         if not r.get("findings"): continue
         probe = {"version": "v55", "findings": [dict(f) for f in r["findings"]]}
         annotate_review_with_marks(probe, marks_path)
-        for f in probe["findings"]: out.append({"rule_id": r.get("rule_id"), "rule_text": r.get("rule_text"), "finding": f})
+        for f in probe["findings"]: out.append({"rule_id": r["id"], "rule_text": r["text"], "finding": f})
     return out
 
 
@@ -98,6 +95,14 @@ def make_handler(cfg: dict[str, Any]) -> type[BaseHTTPRequestHandler]:
         def log_message(self, fmt: str, *args: Any) -> None:
             if cfg.get("verbose"): super().log_message(fmt, *args)
 
+        def parse_request(self) -> bool:
+            """Only this app's own pages may use it: any website open in the same browser can send requests to this address too."""
+            if not super().parse_request(): return False
+            host, origin = self.headers.get("Host") or "", self.headers.get("Origin")
+            if host.rsplit(":", 1)[0] in ("127.0.0.1", "localhost", "[::1]") and origin in (None, f"http://{host}"): return True
+            self.rfile.read(min(int(self.headers.get("Content-Length") or 0), 1 << 20))
+            self._send_json(403, {"error": "Only First Occupant's own page can use this address."}); return False
+
         def _send_json(self, code: int, payload: Any) -> None:
             raw = json.dumps(payload).encode("utf-8")
             self.send_response(code); self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -117,7 +122,7 @@ def make_handler(cfg: dict[str, Any]) -> type[BaseHTTPRequestHandler]:
             if u.path == "/api/bootstrap":
                 mp, rp = cfg["marks_path"], cfg["regressions_path"]
                 regs = json.loads(rp.read_text()).get("cases", []) if rp.exists() else []
-                self._send_json(200, {"versions": _list_versions(cfg["data_dir"]), "presets": PRESETS, "endpoint": cfg["endpoint"], "model": cfg["model"],
+                self._send_json(200, {"versions": all_versions(cfg["data_dir"]), "presets": PRESETS, "endpoint": cfg["endpoint"], "model": cfg["model"],
                                       "v55_findings": _load_v55_findings(mp), "marks": load_marks(mp), "counter_metric": compute_counter_metric(mp),
                                       "user_regressions": regs, "dashboards": _dashboard_metrics(mp, rp)})
                 return
@@ -145,9 +150,9 @@ def make_handler(cfg: dict[str, Any]) -> type[BaseHTTPRequestHandler]:
                         rev = review_rule(rule, vd, endpoint=cfg["endpoint"], model=cfg["model"], brief_context=ctx)
                         annotate_review_with_marks(rev, cfg["marks_path"])
                         VersionStore(cfg["store_dir"]).save(rev, label=str(body.get("label") or "workbench"))
-                    self._send_json(200, {"review": {k: v for k, v in rev.items() if k != "system_prompt"}, "mirror": compute_mirror_summary(rev, vd),
-                                          "plain_specs": [explain_spec_plain(s) for s in (rev.get("specs_run") or [])],
-                                          "plan_png_b64": _plan_b64(vd, rev), "counter_metric": compute_counter_metric(cfg["marks_path"])})
+                    self._send_json(200, {"review": {k: v for k, v in rev.items() if k != "system_prompt"}, "answer": answer_in_words(rev, vd),
+                                          "mirror": compute_mirror_summary(rev, vd), "plain_specs": [explain_spec_plain(s) for s in (rev.get("specs_run") or [])],
+                                          "counter_metric": compute_counter_metric(cfg["marks_path"]), **({"plan_png_b64": _plan_b64(vd, rev)} if body.get("pictures", True) else {})})
                 except Exception as exc: self._send_json(500, {"error": str(exc)})
                 return
 
@@ -155,26 +160,24 @@ def make_handler(cfg: dict[str, Any]) -> type[BaseHTTPRequestHandler]:
                 vf, vt = str(body.get("from_version") or "v29"), str(body.get("to_version") or "v30")
                 rule = str(body.get("rule") or "Every bedroom must have at least 120 square feet of clear floor area.").strip()
                 try:
-                    vd_f, vd_t = load_version_data(vf, cfg["data_dir"]), load_version_data(vt, cfg["data_dir"])
-                    with lock: rev_f = review_rule(rule, vd_f, endpoint=cfg["endpoint"], model=cfg["model"])
-                    if rev_f.get("status") != "checked" or not rev_f.get("specs_run"):
-                        self._send_json(200, {"comparable": False, "warning": f"Source review returned status={rev_f.get('status')}", "from_review": rev_f}); return
-                    t0, spec0 = time.perf_counter(), rev_f["specs_run"][0]
-                    rc_t = run_check(spec0, vd_t, tool_call_id="diff-rc-0", mode=spec0.get("mode", "pass_if"))
-                    rev_t = {"version": vd_t["version"], "requested_version": vt, "rule_text": rule, "status": "checked", "specs_run": [spec0],
-                             "findings": rc_t["findings"], "tool_trace": [{"turn": 1, "tool": "run_check", "args": {"spec": spec0}, "result": rc_t}],
-                             "homes_measured": vd_t["homes_measured"], "homes_total": vd_t["homes_total"], "unmeasured_homes": vd_t["unmeasured_homes"],
-                             "latency_s": round(time.perf_counter() - t0, 4)}
-                    evidence_gate(rev_t)
-                    self._send_json(200, {"diff": diff_reviews(rev_f, rev_t), "plain_spec": explain_spec_plain(spec0), "spec": spec0,
-                                          "from_count": len(rev_f["findings"]), "to_count": len(rev_t["findings"]),
-                                          "from_png_b64": _plan_b64(vd_f, rev_f), "to_png_b64": _plan_b64(vd_t, rev_t)})
+                    vd_f, vd_t, specs = load_version_data(vf, cfg["data_dir"]), load_version_data(vt, cfg["data_dir"]), body.get("specs")
+                    if not specs:  # the classic screen sends only the sentence, so the AI reads it once
+                        with lock: read = review_rule(rule, vd_f, endpoint=cfg["endpoint"], model=cfg["model"])
+                        if read["status"] != "checked":
+                            self._send_json(200, {"comparable": False, "warning": read["cannot_check_reason"] or read["clarification_question"] or f"Source review returned status={read['status']}"}); return
+                        specs = read["specs_run"]
+                    out = compare(specs, rule, vd_f, vd_t)
+                    revs = out.pop("reviews", ())
+                    if body.get("pictures", True): out |= {f"{side}_png_b64": _plan_b64(vd, rev) for side, vd, rev in zip(("from", "to"), (vd_f, vd_t), revs)}
+                    self._send_json(200, out)
                 except Exception as exc: self._send_json(500, {"error": str(exc)})
                 return
 
             if u.path == "/api/mark":
                 try:
-                    out = record_mark(version=str(body["version"]), finding_id=str(body["finding_id"]), mark=str(body["mark"]),
+                    ver, fid = str(body["version"]), str(body["finding_id"])
+                    about = missed(str(body["requirement"]), fid, load_version_data(ver, cfg["data_dir"])) if body.get("requirement") else None
+                    out = record_mark(version=ver, finding_id=fid, mark=str(body["mark"]), context=about,
                                       note=str(body.get("note") or ""), metric=body.get("metric"), rule_text=body.get("rule_text"),
                                       author="human", marks_path=cfg["marks_path"], store_dir=cfg["store_dir"], regressions_path=cfg["regressions_path"])
                     mp, rp = cfg["marks_path"], cfg["regressions_path"]

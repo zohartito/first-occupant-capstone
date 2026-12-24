@@ -26,6 +26,13 @@ from first_occupant.tools import convert_units, evidence_gate, run_check
 
 CORE_FILES = ("__init__.py", "__main__.py", "agent.py", "cli.py", "render.py", "store.py", "tools.py")
 R2_MODULES = (
+    "first_occupant/compare.py", "first_occupant/requirements.py", "first_occupant/library.py",
+    "first_occupant/conditions.py",
+    "first_occupant/limits.py",
+    "first_occupant/mentions.py",
+    "first_occupant/rule_words.py",
+    "first_occupant/units.py",
+    "first_occupant/wording.py",
     "first_occupant/marks.py",
     "first_occupant/trace_view.py",
     "routes.py",
