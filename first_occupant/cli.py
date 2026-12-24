@@ -7,6 +7,7 @@ from .agent import DEFAULT_ENDPOINT, DEFAULT_MODEL, review_brief, review_rule
 from .marks import DEFAULT_MARKS_PATH, DEFAULT_REGRESSIONS_PATH, VALID_MARKS, annotate_review_with_marks, record_mark
 from .store import DEFAULT_DATA_DIR, DEFAULT_STORE_DIR, VersionStore, build_timeline, diff_reviews, load_version_data
 from .trace_view import render_trace_cli
+from .wording import in_short
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -56,13 +57,13 @@ def main(argv: list[str] | None = None) -> int:
         elif args.rule: rev = review_rule(args.rule, vdata, endpoint=args.endpoint, model=args.model, brief_context=args.context)
         else: ap.error("Provide --rule or --brief-file")
         annotate_review_with_marks(rev, mpath)
-        saved = store.save(rev, label=args.label)
+        saved, answers = store.save(rev, label=args.label), [{"rule": r["rule_text"], **in_short(r, vdata)} for r in rev.get("reviews") or [rev]]
         if args.out_dir:
             from .render import render_plan_png, write_markdown_report
-            write_markdown_report(rev, args.out_dir / f"{args.version}_report.md"); render_plan_png(vdata, rev, args.out_dir / f"{args.version}_plan.png")
+            write_markdown_report(rev, args.out_dir / f"{args.version}_report.md", answers); render_plan_png(vdata, rev, args.out_dir / f"{args.version}_plan.png")
         gate_ok = rev.get("evidence_gate_all_passed") if "reviews" in rev else (rev.get("evidence_gate") or {}).get("passed")
-        print(json.dumps({"version": args.version, "resolved_version": vdata["resolved_version"], "findings_count": len(rev.get("findings", [])),
-                          "evidence_gate_passed": gate_ok, "marks_summary": rev.get("marks_summary"), "status": rev.get("status", "brief_checked"), "saved": str(saved)}, indent=2))
+        print(json.dumps({"version": args.version, "resolved_version": vdata["resolved_version"], "answers": answers, "findings_count": len(rev.get("findings", [])),
+                          "evidence_gate_passed": gate_ok, "marks_summary": rev.get("marks_summary"), "status": rev.get("status", "brief_checked"), "saved": str(saved)}, indent=2, ensure_ascii=False))
         return 0
     if args.cmd == "diff":
         d = diff_reviews(store.load(args.v_from, args.label), store.load(args.v_to, args.label), keyed_by_rule=args.keyed_by_rule)

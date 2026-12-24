@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from .conditions import in_words
 from .tools import run_check
 
 SLICE_B = Path(__file__).resolve().parent.parent
@@ -48,7 +49,8 @@ def explain_spec_plain(spec: dict[str, Any]) -> str:
     mode = spec.get("mode", "pass_if")
     verb = "FLAG a" if mode == "flag_if" else "PASS a"
     other = "otherwise pass" if mode == "flag_if" else "flag when violated"
-    return f"{verb} {scope} when {_clause_plain(spec)} ({other})."
+    covers = f" Covers only {in_words(spec['only'], scope)}." if spec.get("only") else ""
+    return f"{verb} {scope} when {_clause_plain(spec)} ({other}).{covers}"
 
 
 def compute_mirror_summary(review: dict[str, Any], version_data: dict[str, Any]) -> dict[str, Any]:
@@ -69,6 +71,7 @@ def compute_mirror_summary(review: dict[str, Any], version_data: dict[str, Any])
     if any(c.get("op") == "==" and c.get("metric") in ("total_units", "education_sf", "clear_sf", "nominal_sf", "free_sf") for c in (sp.get("all_of") or [sp])):
         warnings.append("Exact equality (==) used on a count or continuous area — confirm brief doesn't mean 'at least' or allow a tolerance.")
     return {"available": True, "plain_english": explain_spec_plain(sp), "mode": cur_mode,
+            "covers": res_cur.get("covers"), "covers_out_of": res_cur.get("covers_out_of"),
             "measured_count": n_tot, "flagged_count": n_fail, "opposite_flagged_count": n_opp, "warnings": warnings}
 
 

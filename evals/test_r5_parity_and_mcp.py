@@ -1,7 +1,9 @@
 """R5 Proof: Recorded end-to-end MCP client session + 3-way v55 parity check (CLI vs Rhino headless vs MCP).
 
 Strictly respects Rhino safety rules:
-  - Uses ONLY a read-only copy of v55 inside slice-b/tmp/v55_copy/ (never touches 302A/ or open Rhino 9 PID).
+  - Only reads v55: the copy in tmp/v55_copy/ when there is one, otherwise the saved model in the P3 folder. Never touches an open Rhino.
+  - All three sides use the same empty marks, so a mark saved on this computer can't make them differ.
+  - With --no-write-receipt, nothing in runs/ changes.
   - Verifies identical v55 findings, specs, measured values, coverage, and D3 gate across CLI, Rhino script, and MCP server.
   - Records a full end-to-end MCP stdio agent session calling all 4 tools: review_version, diff_versions, mark_finding, timeline.
 """
@@ -23,6 +25,7 @@ from mcp.client.stdio import stdio_client
 SLICE_B = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SLICE_B))
 
+from extract.extract_versions import MASSING_ROOT, find_canonical_sources
 from first_occupant.agent import DEFAULT_ENDPOINT, DEFAULT_MODEL
 from rhino.first_occupant_rhino import extract_readonly_from_3dm, run_rhino_review
 
@@ -96,18 +99,24 @@ async def run_mcp_recorded_session(store_dir: Path, endpoint: str, model: str) -
             }
 
 
+def _v55_model() -> tuple[Path, Path]:
+    if COPY_3DM.exists() and COPY_V7.exists(): return COPY_3DM, COPY_V7
+    folder = MASSING_ROOT / "2026-11-30-v55"
+    src = find_canonical_sources(folder) if folder.is_dir() else {}
+    if not src.get("model_3dm") or not src.get("v7_input"):
+        raise SystemExit(f"No v55 model here. Put P3_MODEL_V55_ZT.3dm and its v7_input.json in {COPY_3DM.parent}, or set FIRST_OCCUPANT_MODELS to the folder with the saved models.")
+    return Path(src["model_3dm"]), Path(src["v7_input"])
+
+
 def main() -> int:
     endpoint = os.environ.get("FIRST_OCCUPANT_ENDPOINT", DEFAULT_ENDPOINT)
     model = os.environ.get("FIRST_OCCUPANT_MODEL", DEFAULT_MODEL)
-    OUT_MCP.mkdir(parents=True, exist_ok=True)
-    OUT_RHINO.mkdir(parents=True, exist_ok=True)
-
-    if not COPY_3DM.exists() or not COPY_V7.exists():
-        raise SystemExit(f"Missing v55 copy in {COPY_3DM.parent}; copy P3_MODEL_V55_ZT.3dm and v7_input.json into slice-b/tmp/v55_copy/ first.")
+    receipt = "--no-write-receipt" not in sys.argv[1:]
+    model_3dm, v7_input = _v55_model()
 
     # 1. Headless rhino3dm data extraction parity vs data/versions/v55.json
     ref_v55 = json.loads((SLICE_B / "data/versions/v55.json").read_text())
-    ext_v55 = extract_readonly_from_3dm(COPY_3DM, COPY_V7, version="v55")
+    ext_v55 = extract_readonly_from_3dm(model_3dm, v7_input, version="v55")
     cmp_keys = ("version", "homes_total", "homes_measured", "unmeasured_homes", "bedrooms_count", "playrooms_count", "bedrooms_under_120_clear", "building", "rooms")
     data_diffs = [k for k in cmp_keys if ref_v55[k] != ext_v55[k]]
     assert not data_diffs, f"Rhino headless extraction diffs: {data_diffs}"
@@ -126,10 +135,10 @@ def main() -> int:
         )
         cli_rev = json.loads((cli_store / "v55__cli_parity.json").read_text())
 
-        # 3. Path B — Rhino script headless extraction + review on tmp/v55_copy/
+        # 3. Path B — Rhino script headless extraction + review
         rhino_out = run_rhino_review(
-            rule=PARITY_RULE, headless_3dm=COPY_3DM, v7_input=COPY_V7, version="v55",
-            out_dir=OUT_RHINO, endpoint=endpoint, model=model, open_browser=False,
+            rule=PARITY_RULE, headless_3dm=model_3dm, v7_input=v7_input, version="v55", marks_path=tmp_dir / "marks.json",
+            out_dir=OUT_RHINO if receipt else tmp_dir / "rhino", endpoint=endpoint, model=model, open_browser=False,
         )
         rhino_rev = rhino_out["review"]
 
@@ -149,7 +158,11 @@ def main() -> int:
     assert cm["agent_marks"] == 1 and cm["human_marks"] == 0, f"M9: MCP mark must record author='agent', not human: {cm}"
     assert mcp_sess["mark_finding"]["mark"]["author"] == "agent"
 
+    if not receipt:
+        print("R5 3-WAY PARITY (CLI == RHINO HEADLESS == MCP) + 4-TOOL MCP SESSION: PASS! (nothing written)")
+        return 0
     # Save recorded MCP session + parity report + Rhino 3-step live instructions
+    OUT_MCP.mkdir(parents=True, exist_ok=True)
     proof = {
         "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "model": model,
@@ -188,7 +201,7 @@ def main() -> int:
         "",
         "## 3-Step Live Rhino 8 Instruction (For Zohar After Wed Review — *not verified in live Rhino*)",
         "1. **Open a disposable copy (never your original `.3dm`):** copy `P3_MODEL_V55_ZT.3dm` and `v7_input.json` into `slice-b/tmp/v55_copy/` and open ONLY that copy in a fresh Rhino 8 window.",
-        "2. **Run in Rhino 8's CPython ScriptEditor:** open `rhino/first_occupant_rhino.py` (175 lines, strictly read-only — zero `Add*`/`Delete*`/`Select*`/`Save*` calls) and press **Run**.",
+        "2. **Run in Rhino 8's CPython ScriptEditor:** open `rhino/first_occupant_rhino.py` (strictly read-only — zero `Add*`/`Delete*`/`Select*`/`Save*` calls) and press **Run**.",
         "3. **Inspect the HTML report:** the script extracts rooms/building metrics read-only, runs the local model review, writes `runs/r2-rhino/v55_rhino_report.html` + `v55_rhino_plan.png`, and opens the offline report in your default browser.",
         "",
         "## Reproducibility",

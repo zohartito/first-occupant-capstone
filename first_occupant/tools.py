@@ -2,8 +2,9 @@
 from __future__ import annotations
 
 import math
-import re
 from typing import Any
+from .conditions import metrics_in, narrow
+from .units import convert_units
 
 OPS = {
     ">=": lambda a, b: type(a) in (int, float) and type(b) in (int, float) and a >= b - 1e-6,
@@ -30,42 +31,7 @@ BUILDING_METRICS = {
 }
 _MIN_AGGS = {"min_trash_sf", "min_mail_sf", "min_laundry_sf", "min_egress_routes_per_building", "amenity_min_sf"}
 _MAX_AGGS = {"max_elevators_per_building"}
-_LENGTH_TO_FT = {"ft": 1.0, "feet": 1.0, "foot": 1.0, "'": 1.0, "in": 1 / 12, "inch": 1 / 12, "inches": 1 / 12, "yd": 3.0, "yard": 3.0, "yards": 3.0,
-                 "m": 1 / 0.3048, "meter": 1 / 0.3048, "meters": 1 / 0.3048, "metre": 1 / 0.3048, "metres": 1 / 0.3048,
-                 "cm": 1 / 30.48, "centimeter": 1 / 30.48, "centimeters": 1 / 30.48, "centimetre": 1 / 30.48, "centimetres": 1 / 30.48,
-                 "mm": 1 / 304.8, "millimeter": 1 / 304.8, "millimeters": 1 / 304.8, "millimetre": 1 / 304.8, "millimetres": 1 / 304.8}
-_AREA_TO_FT2 = {"ft2": 1.0, "sf": 1.0, "sqft": 1.0, "sq_ft": 1.0, "ft^2": 1.0, "ft²": 1.0, "sq ft": 1.0, "square foot": 1.0, "square feet": 1.0,
-                **{k: 10.763910416709722 for k in ("m2", "sqm", "sq_m", "m^2", "m²", "sq m", "square meter", "square meters", "square metre", "square metres")}}
-_FRACS = {"¼": 0.25, "½": 0.5, "¾": 0.75, "⅛": 0.125, "⅜": 0.375, "⅝": 0.625, "⅞": 0.875}
 
-
-def _parse_feet_inches(text: str) -> float | None:
-    s = text.strip().replace("′", "'").replace("″", '"').replace("’", "'").replace("”", '"')
-    for ch, val in _FRACS.items():
-        s = re.sub(rf"(\d)\s*{ch}", lambda m, v=val: str(float(m.group(1)) + v), s).replace(ch, str(val))
-    m = re.match(r"^\s*(\d+(?:\.\d+)?)\s*(?:'|ft|feet|foot)\s*[-\s]*(\d+(?:\.\d+)?)(?:\s+(\d+)/(\d+))?\s*(?:\"|in|inch|inches)?\s*$", s, re.I)
-    return (float(m.group(1)) + (float(m.group(2)) + (float(m.group(3)) / float(m.group(4)) if m.group(3) else 0.0)) / 12.0) if m else None
-
-
-def convert_units(value: Any, from_unit: str, to_unit: str, tool_call_id: str = "cu-0") -> dict[str, Any]:
-    """Deterministic unit arithmetic (including compound feet-inches strings); code owns every factor."""
-    fu, tu = str(from_unit).strip().lower(), str(to_unit).strip().lower()
-    if isinstance(value, str):
-        if (ft_val := _parse_feet_inches(value)) is not None and tu in _LENGTH_TO_FT:
-            out = round(ft_val / _LENGTH_TO_FT[tu], 6)
-            return {"tool_call_id": tool_call_id, "value": value, "from_unit": "ft_in", "to_unit": tu,
-                    "factor": round(1.0 / _LENGTH_TO_FT[tu], 7), "converted_value": out, "formula": f"{value} = {out} {tu}"}
-        try: num = float(value.replace(",", ""))
-        except ValueError: return {"tool_call_id": tool_call_id, "error": f"Non-numeric value {value!r} for convert_units"}
-    elif type(value) in (int, float) and math.isfinite(float(value)):
-        num = float(value)
-    else:
-        return {"tool_call_id": tool_call_id, "error": f"Invalid numeric value {value!r} for convert_units"}
-    for table in (_AREA_TO_FT2, _LENGTH_TO_FT):
-        if fu in table and tu in table:
-            factor = table[fu] / table[tu]; out = round(num * factor, 4)
-            return {"tool_call_id": tool_call_id, "value": num, "from_unit": fu, "to_unit": tu, "factor": round(factor, 7), "converted_value": out, "formula": f"{num:g} {fu} * {factor:.7f} = {out} {tu}"}
-    return {"tool_call_id": tool_call_id, "error": f"Unsupported unit conversion: {from_unit} -> {to_unit}"}
 
 def eval_clause(clause: dict[str, Any], target: dict[str, Any], allowed: dict[str, str]) -> tuple[bool | None, list[dict[str, Any]]]:
     """Evaluate simple or nested all_of/any_of clauses; prunes false siblings from satisfied any_of branches."""
@@ -167,6 +133,8 @@ def run_check(spec: dict[str, Any], version_data: dict[str, Any], tool_call_id: 
     elif scope == "building": allowed, targets = BUILDING_METRICS, [{"id": "building", **version_data.get("building", {})}]
     else: return {"tool_call_id": tool_call_id, "error": f"Unsupported scope applies_to={scope!r}", "findings": [], "verdicts": {}}
     if validate and (err := _validate_spec(spec, allowed, eff_mode)): return {"tool_call_id": tool_call_id, "error": err, "findings": [], "verdicts": {}}
+    try: spec, targets, covers = narrow(spec, targets, version_data)
+    except ValueError as err: return {"tool_call_id": tool_call_id, "error": str(err), "findings": [], "verdicts": {}}
     if validate and not targets: return {"tool_call_id": tool_call_id, "error": f"No {scope} targets found in version {ver}", "findings": [], "verdicts": {}}
     verdicts, findings = {}, []
     for t in targets:
@@ -187,8 +155,8 @@ def run_check(spec: dict[str, Any], version_data: dict[str, Any], tool_call_id: 
                              "tool_call_id": tool_call_id, "comment": f"{tid} {'flagged' if eff_mode == 'flag_if' else 'failed'}: {detail}"})
     cannot_eval = sum(1 for v in verdicts.values() if v is None)
     if validate and targets and cannot_eval == len(targets):
-        return {"tool_call_id": tool_call_id, "error": f"Metric value missing on all {len(targets)} targets", "findings": [], "verdicts": {}}
-    return {"tool_call_id": tool_call_id, "version": ver, "applies_to": scope, "mode": eff_mode, "spec": spec,
+        return {"tool_call_id": tool_call_id, "error": f"The measured value of {', '.join(m + (f' (at most {most})' if (most := targets[0].get(m + '_at_most')) is not None else '') for m in metrics_in(spec))} is missing in {ver}.", "findings": [], "verdicts": {}}
+    return {"tool_call_id": tool_call_id, "version": ver, "applies_to": scope, "mode": eff_mode, "spec": spec, **covers,
             "measured_count": len(targets), "pass_count": sum(1 for v in verdicts.values() if v is True),
             "fail_count": sum(1 for v in verdicts.values() if v is False), "cannot_eval_count": cannot_eval,
             "homes_measured": version_data.get("homes_measured"), "homes_total": version_data.get("homes_total"),

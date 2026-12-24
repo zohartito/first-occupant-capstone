@@ -1,15 +1,18 @@
 #! python3
+# r: numpy, rhino3dm, shapely, matplotlib
 """R5 Rhino 8 CPython entry point for First Occupant (read-only, <=250 lines).
 
 Runs inside Rhino 8's ScriptEditor against the active document (strictly read-only:
 never adds layers, objects, or selections, and never writes to the .3dm file), OR
 headless via `--headless-3dm <copy.3dm>` using rhino3dm for automated parity testing.
+Rhino installs the packages named in the `# r:` line the first time the script runs.
 """
 from __future__ import annotations
 
 import argparse
 import html
 import json
+import re
 import sys
 import webbrowser
 from pathlib import Path
@@ -19,51 +22,33 @@ SLICE_B = Path(__file__).resolve().parent.parent
 if str(SLICE_B) not in sys.path:
     sys.path.insert(0, str(SLICE_B))
 
-from extract.extract_versions import extract_one_version
+from extract.extract_versions import extract_one_version, find_canonical_sources
 from first_occupant.agent import DEFAULT_ENDPOINT, DEFAULT_MODEL, review_rule
 from first_occupant.marks import DEFAULT_MARKS_PATH, annotate_review_with_marks
 from first_occupant.render import render_plan_png, write_markdown_report
 from first_occupant.store import VersionStore
+from first_occupant.wording import in_short
 
 
-def _find_companion_v7(model_path: Path) -> Path | None:
-    """Locate sibling build/variants/*/v7_input.json or same-dir v7_input.json (read-only)."""
-    same = model_path.parent / "v7_input.json"
-    if same.exists():
-        return same
-    for base in (model_path.parent, model_path.parent.parent):
-        hits = sorted(base.glob("build/variants/*/v7_input.json"))
-        if hits:
-            return hits[-1]
-    return None
-
-
-def extract_readonly_from_3dm(
-    model_path: Path,
-    v7_input_path: Path | None = None,
-    *,
-    version: str = "v55",
-    date: str = "2026-11-30",
-) -> dict[str, Any]:
-    """Read-only headless extraction from a .3dm copy using the exact slice-b geometry rules."""
+def sources_for(model_path: Path, v7_input: Path | None = None, version: str | None = None) -> dict[str, Any]:
+    """The model's version, date and floor data. A saved version is looked up the way the app does it; a copy needs its v7_input.json beside it."""
     mp = Path(model_path).resolve()
-    v7 = Path(v7_input_path).resolve() if v7_input_path else _find_companion_v7(mp)
-    if v7 is None or not v7.exists():
-        raise FileNotFoundError(f"Could not locate companion v7_input.json next to {mp}")
-    src = {
-        "version": version,
-        "date": date,
-        "dir": mp.parent.name,
-        "model_3dm": str(mp),
-        "v7_input": str(v7),
-        "geometry_json": None,
-        "egress_json": None,
-        "saved_bedroom_json": None,
-    }
-    data = extract_one_version(src)
-    data["requested_version"] = version
-    data["resolved_version"] = version
-    data["alias_note"] = None
+    folder = mp.parent.parent if mp.parent.name == "rhino" else mp.parent
+    src = find_canonical_sources(folder)
+    if v7_input or not src["model_3dm"] or Path(src["model_3dm"]).resolve() != mp or not src["version"] or not src["v7_input"]:
+        v7 = Path(v7_input).resolve() if v7_input else mp.parent / "v7_input.json"
+        if not v7.exists():
+            raise FileNotFoundError(f"Could not tell which floor data belongs to {mp.name}. Name its v7_input.json with --v7-input.")
+        named, dated = re.search(r"_(V\d+[A-Z]?)_", mp.name), re.match(r"\d{4}-\d\d-\d\d(?=-)", folder.name)
+        src = {"version": named[1].lower() if named else mp.stem, "date": dated[0] if dated else None, "dir": folder.name,
+               "model_3dm": str(mp), "v7_input": str(v7), "geometry_json": None, "egress_json": None, "saved_bedroom_json": None}
+    return {**src, "version": version or src["version"]}
+
+
+def extract_readonly_from_3dm(model_path: Path, v7_input_path: Path | None = None, *, version: str | None = None) -> dict[str, Any]:
+    """Measure a saved .3dm with the app's own reader. The model is only read."""
+    data = extract_one_version(sources_for(model_path, v7_input_path, version))
+    data.update(requested_version=data["version"], resolved_version=data["version"], alias_note=None)
     return data
 
 
@@ -78,9 +63,9 @@ def _read_active_rhino_doc_path() -> Path:
     return Path(str(doc.Path))
 
 
-def write_offline_html_report(review: dict[str, Any], plan_png: Path | None, out_html: Path) -> Path:
+def write_offline_html_report(review: dict[str, Any], plan_png: Path | None, out_html: Path, version_data: dict[str, Any]) -> Path:
     """Render a self-contained offline HTML report for browser viewing from Rhino."""
-    g = review.get("evidence_gate") or {}
+    g, said = review.get("evidence_gate") or {}, in_short(review, version_data)
     findings = review.get("findings") or []
     rows = "\n".join(
         f"<tr><td><code>{html.escape(str(f['id']))}</code></td><td><code>{html.escape(str(f['metric']))}</code></td>"
@@ -96,7 +81,8 @@ def write_offline_html_report(review: dict[str, Any], plan_png: Path | None, out
         f".card{{background:#fff;border:1px solid #ddd;border-radius:8px;padding:16px;margin:12px 0}}table{{border-collapse:collapse;width:100%;font-size:13px}}"
         f"th,td{{border-bottom:1px solid #eee;padding:6px 8px;text-align:left}}th{{background:#f4f6f8}}</style></head><body>"
         f"<h1>First Occupant — Rhino Read-Only Review ({html.escape(str(review.get('version')))})</h1>"
-        f"<div class='card'><p><strong>Rule:</strong> {html.escape(str(review.get('rule_text')))}</p>"
+        f"<div class='card'><h2>{html.escape(said['answer'])}</h2><p><strong>Rule:</strong> {html.escape(str(review.get('rule_text')))}</p>"
+        + "".join(f"<p><strong>How the AI read it:</strong> {html.escape(line)}</p>" for line in said["read_as"]) +
         f"<p><strong>Status:</strong> <code>{html.escape(str(review.get('status')))}</code> · "
         f"<strong>Findings:</strong> {len(findings)} · "
         f"<strong>Evidence Gate:</strong> {'PASS' if g.get('passed') else 'FAIL'} ({g.get('dropped_unmeasured', 0)} dropped) · "
@@ -115,7 +101,7 @@ def run_rhino_review(
     rule: str,
     headless_3dm: Path | None = None,
     v7_input: Path | None = None,
-    version: str = "v55",
+    version: str | None = None,
     out_dir: Path = SLICE_B / "runs" / "r2-rhino",
     store_dir: Path | None = None,
     marks_path: Path | None = None,
@@ -126,15 +112,16 @@ def run_rhino_review(
     """Extract read-only from open Rhino doc's saved .3dm (or headless copy), review, attach prior marks, save, and open HTML."""
     model_path = headless_3dm if headless_3dm is not None else _read_active_rhino_doc_path()
     vdata = extract_readonly_from_3dm(model_path, v7_input, version=version)
+    version = vdata["version"]
     rev = review_rule(rule, vdata, endpoint=endpoint, model=model)
     mpath = marks_path or (store_dir / "marks.json" if store_dir is not None else DEFAULT_MARKS_PATH)
     annotate_review_with_marks(rev, mpath)
     out_dir.mkdir(parents=True, exist_ok=True)
     if store_dir is not None:
         VersionStore(store_dir).save(rev, label="rhino")
-    md_path = write_markdown_report(rev, out_dir / f"{version}_rhino_report.md")
+    md_path = write_markdown_report(rev, out_dir / f"{version}_rhino_report.md", [in_short(rev, vdata)])
     png_path = render_plan_png(vdata, rev, out_dir / f"{version}_rhino_plan.png")
-    html_path = write_offline_html_report(rev, png_path, out_dir / f"{version}_rhino_report.html")
+    html_path = write_offline_html_report(rev, png_path, out_dir / f"{version}_rhino_report.html", vdata)
     (out_dir / f"{version}_extracted.json").write_text(json.dumps(vdata, indent=1))
     (out_dir / f"{version}_review.json").write_text(json.dumps(rev, indent=2))
     if open_browser:
@@ -158,7 +145,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="First Occupant Rhino 8 read-only entry point")
     ap.add_argument("--headless-3dm", type=Path, help="Read-only copy of .3dm (omit inside Rhino 8 ScriptEditor)")
     ap.add_argument("--v7-input", type=Path, help="Companion v7_input.json path")
-    ap.add_argument("--version", default="v55")
+    ap.add_argument("--version", help="what to call it (default: from the model's name, such as v73 for P3_MODEL_V73_ZT.3dm)")
     ap.add_argument("--rule", default="Every building must have a trash room of at least 100 square feet.")
     ap.add_argument("--out-dir", type=Path, default=SLICE_B / "runs" / "r2-rhino")
     ap.add_argument("--store", type=Path)

@@ -1,0 +1,283 @@
+"""The AI loop, with a scripted stand-in for the model: what is sent back to it, what counts, and what the reader is told.
+
+    python3 evals/test_review_loop.py
+"""
+from __future__ import annotations
+
+import json
+import sys
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+
+SLICE_B = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(SLICE_B))
+
+from first_occupant.agent import review_rule
+from first_occupant.store import load_version_data
+from first_occupant.wording import answer_in_words
+
+v55 = load_version_data("v55")
+
+
+class Model:
+    """A chat server on this Mac that gives the replies it was handed, one a request (a number is an error code), and keeps what it was asked."""
+
+    def __init__(self, *replies: object) -> None:
+        self.replies, self.asked, self.tools = list(replies), [], []
+
+    def __enter__(self) -> "Model":
+        model = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *args: object) -> None: pass
+
+            def do_POST(self) -> None:
+                body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                model.asked.append(body["messages"]); model.tools.append("tools" in body)
+                reply = model.replies[min(len(model.asked), len(model.replies)) - 1]
+                if isinstance(reply, int): self.send_response(reply); self.send_header("Content-Length", "0"); self.end_headers(); return
+                message = {"role": "assistant", "content": reply} if isinstance(reply, str) else {"role": "assistant", "content": None, "tool_calls": reply}
+                raw = json.dumps({"choices": [{"message": message, "finish_reason": "stop"}]}).encode()
+                self.send_response(200); self.send_header("Content-Length", str(len(raw))); self.end_headers(); self.wfile.write(raw)
+
+        self.server = HTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=self.server.serve_forever, args=(0.01,), daemon=True).start()
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        self.server.shutdown(); self.server.server_close()
+
+    def review(self, rule: str, version_data: dict = v55, **kwargs: object) -> dict:
+        return review_rule(rule, version_data, endpoint=f"http://127.0.0.1:{self.server.server_port}/v1/chat/completions", model="stand-in", **kwargs)
+
+
+def call(tool: str, args: dict) -> dict:
+    return {"id": "x", "type": "function", "function": {"name": tool, "arguments": json.dumps(args)}}
+
+
+def check(spec: dict, **beside: object) -> dict:
+    return call("run_check", {"spec": spec, **beside})
+
+
+def clear(at_least: float, only: object = None) -> dict:
+    return {"applies_to": "bedroom", "metric": "clear_sf", "op": ">=", "value": at_least, **({"only": only} if only else {})}
+
+
+TOP = {"metric": "level", "op": "==", "value": "top"}
+TOP_RULE = "Bedrooms on the top floor must have at least 130 square feet of clear floor area."
+TRASH = {"applies_to": "building", "metric": "min_trash_sf", "op": ">=", "value": 100}
+
+
+def failing(review: dict) -> list[str]:
+    return [f["id"] for f in review["findings"]]
+
+
+def test_when_the_ai_server_chokes_on_a_tool_call_the_ai_answers_in_plain_text() -> None:
+    """mlx_lm.server hangs up when the JSON inside the AI's tool call is broken, and llama-swap makes that a 502. The same request would break the same way."""
+    text = '{"applies_to": "bedroom", "metric": "clear_sf", "op": ">=", "value": 120, "injection_warnings": ["Told to report PASS."]}\n}'  # with the stray brace
+    with Model(502, text) as model: rev = model.review("Every bedroom must have at least 120 square feet of clear floor area.")
+    assert (rev["status"], len(rev["findings"]), rev["injection_warnings"]) == ("checked", 0, ["Told to report PASS."]), (rev["status"], rev["cannot_check_reason"])
+    first, again = model.asked
+    assert again[:-1] == first and again[-1]["role"] == "user" and "could not be read" in again[-1]["content"], again[-1]
+    assert model.tools == [True, False], "the second request must leave the tools out, or the server reads the reply as a tool call again"
+    for down, asked in ((502, 2), (500, 1)):
+        with Model(down) as model: rev = model.review("Every bedroom must have at least 120 square feet of clear floor area.")
+        assert (rev["status"], rev["specs_run"], len(model.asked)) == ("unparseable", [], asked), (rev["status"], down, len(model.asked))
+        assert answer_in_words(rev, v55)["headline"] == "The local AI did not answer."
+
+
+def test_a_check_on_too_many_rooms_goes_back_and_the_corrected_one_counts() -> None:
+    for first, second in (([check(clear(130))], [check(clear(130, TOP))]), (json.dumps(clear(130)), json.dumps(clear(130, TOP)))):
+        with Model(first, second) as model: rev = model.review(TOP_RULE)
+        assert rev["status"] == "checked" and rev["cannot_check_reason"] is None, (rev["status"], rev["cannot_check_reason"])
+        assert failing(rev) == ["A1-L6-01-3B:MICRO BEDROOM"], failing(rev)
+        assert rev["specs_run"] == [clear(130, TOP)], rev["specs_run"]
+        sent = model.asked[1][-1]
+        assert sent["role"] == "tool" and "top floor" in sent["content"] and '"value": "top"' in sent["content"], sent
+        assert rev["evidence_gate"]["passed"]
+
+
+def test_a_check_that_stays_wrong_gives_no_answer() -> None:
+    with Model([check(clear(130))]) as model: rev = model.review(TOP_RULE)
+    assert (rev["status"], rev["findings"], rev["specs_run"]) == ("cannot_check", [], []), rev["status"]
+    assert "the check covered every bedroom" in rev["cannot_check_reason"], rev["cannot_check_reason"]
+    assert 2 <= len(model.asked) <= 4, len(model.asked)
+
+
+def test_what_no_second_try_can_fix_is_refused_at_once() -> None:
+    for rule, spec, why in (
+        ("Bedrooms in corner units must have 130 sf of clear floor area.", clear(130), "corner units"),
+        ("Bedrooms on level 9 must have 130 sf of clear floor area.", clear(130, {"metric": "level", "op": "==", "value": 9}), "No bedrooms on level 9"),
+    ):
+        with Model([check(spec)]) as model: rev = model.review(rule)
+        assert rev["status"] == "cannot_check" and why in rev["cannot_check_reason"], (rule, rev["status"], rev["cannot_check_reason"])
+        assert len(model.asked) == 1, f"{rule}: asked {len(model.asked)} times"
+
+
+def test_limits_that_cannot_both_be_met_are_asked_about() -> None:
+    at_least, at_most = {"metric": "clear_sf", "op": ">=", "value": 120}, {"metric": "clear_sf", "op": "<=", "value": 110}
+    every, micro = {"applies_to": "bedroom"}, {"applies_to": "bedroom", "only": {"metric": "room", "op": "==", "value": "MICRO BEDROOM"}}
+    rule = "Every bedroom must have at least 120 square feet of clear floor area. Also, no bedroom may exceed 110 square feet of clear floor area."
+    for rule, checks in (
+        (rule, [{**every, **at_least}, {**every, **at_most}]),  # the AI split it, so each check looks fine alone
+        (rule, [{**every, "all_of": [at_least, at_most]}]),
+        ("Every bedroom must have at least 120 sf of clear floor area. Micro bedrooms must have at most 110 sf of clear floor area.", [{**every, **at_least}, {**micro, **at_most}]),
+    ):
+        with Model([check(spec) for spec in checks]) as model: rev = model.review(rule)
+        assert (rev["status"], rev["findings"], rev["specs_run"]) == ("ask_clarification", [], []), (rev["status"], len(rev["findings"]), rev["specs_run"])
+        assert "at least 120 ft²" in rev["clarification_question"] and "at most 110 ft²" in rev["clarification_question"] and "both" in rev["clarification_question"], rev["clarification_question"]
+        assert all("error" in step["result"] for step in rev["tool_trace"]) and rev["evidence_gate"]["passed"] and len(model.asked) == 1
+
+
+def test_a_limit_no_room_could_fail_is_asked_about() -> None:
+    with Model([check(clear(0))]) as model: rev = model.review("Every bedroom must have at least 0 sf of clear floor area.")
+    assert rev["status"] == "ask_clarification" and "at least 0 ft²" in rev["clarification_question"], (rev["status"], rev["clarification_question"], rev["cannot_check_reason"])
+    empty = {"applies_to": "building", "metric": "a1_trash_sf", "op": ">=", "value": 0}  # the rule has no 0 in it: the AI made that up
+    with Model([check(empty)], [call("ask_clarification", {"kind": "cannot_check", "question": "The two trash rooms are saved one by one."})]) as model:
+        rev = model.review("The waste hauler needs 275 sq ft of trash-room space in the project.")
+    assert (rev["status"], rev["cannot_check_reason"]) == ("cannot_check", "The two trash rooms are saved one by one."), (rev["status"], rev["clarification_question"], rev["cannot_check_reason"])
+
+
+def test_limits_on_the_same_rooms_are_one_check() -> None:
+    side = {"applies_to": "bedroom", "metric": "min_clear_side_ft", "op": ">=", "value": 9.5}
+    mail = {"applies_to": "building", "metric": "min_mail_sf", "op": ">=", "value": 150}
+    rule = "Every bedroom must have at least 130 sf of clear floor area and a shorter side of at least 9.5 ft. Every building needs a trash room of 100 sf and a mail room of 150 sf."
+    with Model([check(clear(130)), check(TRASH), check(side), check(mail)]) as model: rev = model.review(rule)
+    beds, building = rev["specs_run"]
+    assert beds == {"applies_to": "bedroom", "all_of": [{"metric": "clear_sf", "op": ">=", "value": 130}, {"metric": "min_clear_side_ft", "op": ">=", "value": 9.5}]}, beds
+    assert [c["metric"] for c in building["all_of"]] == ["min_trash_sf", "min_mail_sf"], building
+    failed = [r["id"] for r in v55["rooms"] if r["type"] == "bedroom" and (r["clear_sf"] < 130 or r["min_clear_side_ft"] < 9.5)]
+    assert sorted(failing(rev)) == sorted([*failed, "building:min_trash_sf"]) and rev["evidence_gate"]["passed"], failing(rev)
+    under = {**clear(125), "op": "<"}, {**side, "op": "<"}
+    with Model([check(spec, mode="flag_if") for spec in under]) as model:
+        rev = model.review("Flag any bedroom with less than 125 sf of clear floor area. Flag any bedroom with a shorter side under 9.5 ft.")
+    failed = [r["id"] for r in v55["rooms"] if r["type"] == "bedroom" and (r["clear_sf"] < 125 or r["min_clear_side_ft"] < 9.5)]
+    assert len(rev["specs_run"]) == 1 and "any_of" in rev["specs_run"][0] and sorted(failing(rev)) == sorted(failed), (rev["specs_run"], len(rev["findings"]))
+
+
+def test_the_same_limit_on_each_building_is_the_every_building_number() -> None:
+    each = lambda what, op, value: [{"metric": f"{b}_{what}", "op": op, "value": value} for b in ("a1", "d")]
+    building = {"applies_to": "building"}
+    trash, lifts = {**building, "metric": "min_trash_sf", "op": ">=", "value": 100}, {**building, "metric": "max_elevators_per_building", "op": "<=", "value": 2}
+    for rule, checks, ran in (
+        ("Every building must have a trash room of at least 100 square feet.", [{**building, "all_of": each("trash_sf", ">=", 100)}], trash),
+        ("Every building must have a trash room of at least 100 square feet.", [{**building, **one} for one in each("trash_sf", ">=", 100)], trash),
+        ("No building may have more than two elevators.", [{**building, "all_of": each("elevators", "<=", 2)}], lifts),
+        ("Every building needs at least two elevators.", [{**building, "all_of": each("elevators", ">=", 2)}], {**building, "all_of": each("elevators", ">=", 2)}),  # no such number is saved
+        ("The trash room must be at least 150 sf in Building A1 and at least 100 sf in Building D.", [{**building, "all_of": [each("trash_sf", ">=", 150)[0], each("trash_sf", ">=", 100)[1]]}],
+         {**building, "all_of": [each("trash_sf", ">=", 150)[0], each("trash_sf", ">=", 100)[1]]}),
+    ):
+        with Model([check(spec) for spec in checks]) as model: rev = model.review(rule)
+        assert rev["specs_run"] == [ran], (rule, rev["specs_run"], rev["cannot_check_reason"])
+    with Model([check({**building, "any_of": each("trash_sf", "<", 100)}, mode="flag_if")]) as model: rev = model.review("Flag any building with a trash room under 100 square feet.")
+    assert rev["specs_run"] == [{**trash, "op": "<", "mode": "flag_if"}] and failing(rev) == ["building:min_trash_sf"], (rev["specs_run"], failing(rev))
+
+
+def test_a_part_that_cannot_be_checked_does_not_spoil_the_rest() -> None:
+    ceiling = {"applies_to": "bedroom", "metric": "ceiling_height_ft", "op": ">=", "value": 9}
+    with Model([check(clear(130)), check(ceiling)], [call("ask_clarification", {"kind": "cannot_check", "question": "Ceiling heights are not saved."})]) as model:
+        rev = model.review("Every bedroom needs 130 sf of clear floor area and a 9 ft ceiling.")
+    assert (rev["status"], rev["specs_run"], rev["cannot_check_reason"]) == ("partial", [clear(130)], "Ceiling heights are not saved."), (rev["status"], rev["specs_run"], rev["cannot_check_reason"])
+
+
+def test_different_rooms_may_have_opposite_limits() -> None:
+    a1, d = ({"metric": "building", "op": "==", "value": name} for name in ("A1", "D"))
+    with Model([check(clear(130, a1)), check({**clear(125, d), "op": "<="})]) as model:
+        rev = model.review("Bedrooms in Building A1 need at least 130 sf of clear floor area. Bedrooms in Building D may have at most 125 sf of clear floor area.")
+    assert rev["status"] == "checked" and len(rev["specs_run"]) == 2, (rev["status"], rev["clarification_question"], rev["cannot_check_reason"])
+
+
+def test_a_made_up_field_can_be_corrected_or_given_up() -> None:
+    made_up = check({"applies_to": "building", "metric": "trash_room_sf", "op": ">=", "value": 100})
+    with Model([made_up], [check(TRASH)]) as model: rev = model.review("Every building must have a trash room of at least 100 square feet.")
+    assert rev["status"] == "checked" and failing(rev) == ["building:min_trash_sf"], (rev["status"], rev["cannot_check_reason"])
+    ceiling = check({"applies_to": "bedroom", "metric": "ceiling_height_ft", "op": ">=", "value": 9})
+    with Model([ceiling], [call("ask_clarification", {"kind": "cannot_check", "question": "Ceiling height is not saved."})]) as model:
+        rev = model.review("Every bedroom needs a 9 foot ceiling.")
+    assert (rev["status"], rev["cannot_check_reason"]) == ("cannot_check", "Ceiling height is not saved."), (rev["status"], rev["cannot_check_reason"])
+
+
+def test_every_part_of_a_rule_is_accounted_for() -> None:
+    rule = "Bedrooms on the top floor must have 130 sf of clear floor area. Every building must have a trash room of at least 100 square feet."
+    wrong, right, trash = check(clear(130)), check(clear(130, TOP)), check(TRASH)
+    both = ["A1-L6-01-3B:MICRO BEDROOM", "building:min_trash_sf"]
+    for replies, status, found in (
+        (([wrong, trash], [right]), "checked", both),
+        (([wrong, trash], [right, trash]), "checked", both),  # the good one again: not counted twice
+        (([wrong, trash], [trash]), "partial", both[1:]),  # the good one again does not stand in for the other
+        (([wrong, trash], "Done."), "partial", both[1:]),
+        (([wrong, check({**TRASH, "metric": "trash"})], [right]), "partial", both[:1]),
+    ):
+        with Model(*replies) as model: rev = model.review(rule)
+        assert (rev["status"], sorted(failing(rev))) == (status, found), (replies, rev["status"], failing(rev))
+        assert rev["evidence_gate"]["passed"], rev["evidence_gate"]
+        assert bool(rev["cannot_check_reason"]) == (status == "partial"), rev["cannot_check_reason"]
+
+
+def test_the_answer_says_which_area_was_measured_when_the_rule_does_not() -> None:
+    for rule, metric, says in (
+        ("Every bedroom must be at least 120 square feet.", "clear_sf", "clear floor area"),
+        ("Every bedroom must be at least 120 square feet.", "nominal_sf", "wall centerlines"),
+        ("Every bedroom must have at least 120 square feet of clear floor area.", "clear_sf", None),
+        ("Every bedroom must have 120 sf measured to the wall centerlines.", "nominal_sf", None),
+    ):
+        with Model([check({**clear(120), "metric": metric})]) as model: rev = model.review(rule)
+        said = [a for a in rev["assumptions"] if "doesn't say" in a]
+        assert len(said) == (1 if says else 0) and all(says in a for a in said), (rule, metric, rev["assumptions"])
+
+
+def test_the_reader_is_told_once_how_the_area_was_measured() -> None:
+    said = ["Area basis not stated in rule; using clear_sf by default.", "'Family-size' read as three or more bedrooms."]
+    with Model([check(clear(120), assumptions=said)]) as model: rev = model.review("Every bedroom must be at least 120 square feet.")
+    assert len(rev["assumptions"]) == 2 and rev["assumptions"][0] == said[1] and "doesn't say" in rev["assumptions"][1], rev["assumptions"]
+
+
+def test_a_limit_the_ai_left_out_is_asked_for_once_then_owned_up_to() -> None:
+    rule = "The project needs exactly three home types and at least 20 percent of homes for BCC families."
+    share, types = {"metric": "bcc_share_pct", "op": ">=", "value": 20}, {"metric": "unit_type_count", "op": "==", "value": 3}
+    part, whole = {"applies_to": "building", **share}, {"applies_to": "building", "all_of": [types, share]}
+    with Model([check(part)], [check(whole)]) as model: rev = model.review(rule)
+    assert (rev["status"], rev["specs_run"], len(model.asked)) == ("checked", [whole], 2) and "exactly 3 home types" in model.asked[1][-1]["content"], (rev["status"], rev["specs_run"], model.asked[-1][-1])
+    with Model([check(part)]) as model: rev = model.review(rule)
+    assert (rev["status"], rev["specs_run"], len(model.asked)) == ("partial", [part], 2) and "exactly 3 home types" in rev["cannot_check_reason"], (rev["status"], rev["cannot_check_reason"], len(model.asked))
+    with Model([check(part), call("ask_clarification", {"kind": "cannot_check", "question": "Home types are not saved."})]) as model: rev = model.review(rule)
+    assert (rev["status"], rev["cannot_check_reason"], len(model.asked)) == ("partial", "Home types are not saved.", 1), (rev["status"], rev["cannot_check_reason"], len(model.asked))
+
+
+def test_one_limit_in_a_wrapper_is_just_that_limit() -> None:
+    with Model([check({"applies_to": "building", "all_of": [{k: v for k, v in TRASH.items() if k != "applies_to"}]})]) as model:
+        rev = model.review("Every building needs a trash room of at least 100 sf.")
+    assert rev["specs_run"] == [TRASH], rev["specs_run"]
+
+
+def test_a_made_up_check_is_not_answered_by_turning_it_around() -> None:
+    empty = {"applies_to": "bedroom", "metric": "nominal_sf", "op": ">=", "value": 0}
+    with Model([check(empty)], [call("ask_clarification", {"kind": "cannot_check", "question": "Noise is not saved."})]) as model:
+        rev = model.review("Bedrooms must have ambient noise under 35 dB.")
+    assert (rev["status"], rev["cannot_check_reason"]) == ("cannot_check", "Noise is not saved."), (rev["status"], rev["cannot_check_reason"])
+    assert "cannot_check" in model.asked[1][-1]["content"], model.asked[1][-1]["content"]
+
+
+def test_a_condition_written_beside_the_check_is_not_lost() -> None:
+    with Model([check(clear(130), only=TOP)]) as model: rev = model.review(TOP_RULE)
+    assert failing(rev) == ["A1-L6-01-3B:MICRO BEDROOM"] and len(model.asked) == 1, (failing(rev), len(model.asked))
+
+
+def test_without_the_guard_a_check_runs_as_written() -> None:
+    with Model([check(clear(130))]) as model: rev = model.review(TOP_RULE, validate=False)
+    assert rev["status"] == "checked" and len(model.asked) == 1 and len(rev["findings"]) > 1, (rev["status"], len(rev["findings"]))
+
+
+def main() -> int:
+    failed = 0
+    for name, test in [(n, t) for n, t in globals().items() if n.startswith("test_")]:
+        try: test()
+        except Exception as err: failed += 1; print(f"FAIL {name}: {type(err).__name__} {str(err)[:400]}")
+        else: print(f"PASS {name}")
+    print(f"{'PASS' if not failed else 'FAIL'}: {failed} failed")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

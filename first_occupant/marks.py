@@ -87,6 +87,10 @@ def _spec_for_finding(rev: dict[str, Any], finding: dict[str, Any]) -> Any:
     return specs[0] if specs else None
 
 
+def _about(finding: dict[str, Any]) -> dict[str, Any]:
+    return {k: finding.get(k) for k in ("metric", "op", "threshold", "value", "unit", "mode")}
+
+
 def _find_context_in_store(store_dir: Path, version: str, finding_id: str, metric: str | None = None) -> dict[str, Any]:
     """Locate stored review metadata (rule_text, originating spec, finding payload) matching (version, finding_id, metric)."""
     dirs = [store_dir] + ([SLICE_B / "runs" / "r2-v55" / "store"] if store_dir.resolve() == DEFAULT_STORE_DIR.resolve() else [])
@@ -98,8 +102,7 @@ def _find_context_in_store(store_dir: Path, version: str, finding_id: str, metri
             for rev in (doc["reviews"] if "reviews" in doc else [doc]):
                 for f in rev.get("findings") or []:
                     if f.get("id") == finding_id and (metric is None or f.get("metric") == metric):
-                        return {"rule_text": rev.get("rule_text"), "spec": _spec_for_finding(rev, f), "metric": f.get("metric"),
-                                "op": f.get("op"), "threshold": f.get("threshold"), "value": f.get("value"), "unit": f.get("unit"), "source_review": str(p)}
+                        return {"rule_text": rev.get("rule_text"), "spec": _spec_for_finding(rev, f), **_about(f), "source_review": str(p)}
     return {}
 
 
@@ -132,9 +135,10 @@ def _append_wrong_regression(mark_rec: dict[str, Any], regressions_path: Path = 
 def record_mark(
     *, version: str, finding_id: str, mark: str, note: str = "", rule_text: str | None = None,
     metric: str | None = None, author: str = "human", marks_path: Path = DEFAULT_MARKS_PATH,
-    store_dir: Path | None = None, regressions_path: Path = DEFAULT_REGRESSIONS_PATH,
+    store_dir: Path | None = None, regressions_path: Path = DEFAULT_REGRESSIONS_PATH, context: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Record a mark under flock; on 'wrong', requires real finding context (or explicit rule_text) and writes regression first."""
+    """Record a mark under flock; on 'wrong', requires real finding context (or explicit rule_text) and writes regression first.
+    `context` is the finding itself, with its rule_text and spec, when it was measured without a saved review."""
     mk = mark.strip().lower()
     if mk not in VALID_MARKS: raise ValueError(f"Invalid mark {mark!r}; expected one of {VALID_MARKS}")
     fid, exp_metric = _split_finding_ref(finding_id, metric)
@@ -142,7 +146,7 @@ def record_mark(
     with _lock_file(marks_path):
         marks = load_marks(marks_path)
         next_id = max((_parse_int_suffix(str(m.get("mark_id", "")), "M") for m in marks), default=0) + 1
-        ctx = _find_context_in_store(sdir, version.strip(), fid, exp_metric)
+        ctx = {"rule_text": context.get("rule_text"), "spec": context.get("spec"), **_about(context)} if context else _find_context_in_store(sdir, version.strip(), fid, exp_metric)
         resolved_rule = rule_text or ctx.get("rule_text")
         if mk == "wrong" and not resolved_rule:
             raise ValueError(f"Cannot record 'wrong' mark for {fid!r} on {version!r}: no matching stored finding found (pass --rule or check finding ID)")
@@ -151,7 +155,7 @@ def record_mark(
             "author": author.strip().lower() or "human", "version": version.strip(), "finding_id": fid,
             "mark": mk, "note": note.strip(), "rule_text": resolved_rule, "spec": ctx.get("spec"),
             "metric": exp_metric or ctx.get("metric"), "op": ctx.get("op"), "threshold": ctx.get("threshold"),
-            "value": ctx.get("value"), "unit": ctx.get("unit"), "source_review": ctx.get("source_review"),
+            "value": ctx.get("value"), "unit": ctx.get("unit"), "mode": ctx.get("mode"), "source_review": ctx.get("source_review"),
         }
         regression_case = _append_wrong_regression(rec, regressions_path) if mk == "wrong" else None
         marks.append(rec)
@@ -168,17 +172,25 @@ def latest_marks_by_finding(marks_path: Path = DEFAULT_MARKS_PATH, *, human_only
     return out
 
 
+_NEEDS = {"<": ">=", "<=": ">", ">": "<=", ">=": "<", "==": "!="}  # a rule that flags rooms under 120 needs them to be 120 or more
+
+
+def _needs(finding: dict[str, Any]) -> str | None:
+    return _NEEDS.get(finding.get("op")) if finding.get("mode") == "flag_if" else finding.get("op")
+
+
+def _same_limit(prior: dict[str, Any], finding: dict[str, Any]) -> bool:
+    """A mark saved without its limit is taken to be about this one."""
+    return prior.get("op") is None or (_needs(prior) == _needs(finding) and abs(float(prior["threshold"]) - float(finding["threshold"])) <= 1e-6)
+
+
 def _accept_still_valid(prior: dict[str, Any], finding: dict[str, Any]) -> bool:
-    """An 'accept' mark only mutes when rule op/threshold match AND measured breach has not worsened."""
-    if prior.get("mark") != "accept" or prior.get("author", "human") != "human": return False
-    pop, pth, pval = prior.get("op"), prior.get("threshold"), prior.get("value")
-    fop, fth, fval = finding.get("op"), finding.get("threshold"), finding.get("value")
-    if pop is not None and fop is not None and pop != fop: return False
-    if type(pth) in (int, float) and type(fth) in (int, float) and abs(float(pth) - float(fth)) > 1e-6: return False
-    if type(pval) in (int, float) and type(fval) in (int, float):
-        if fop in ("<=", "<") and float(fval) > float(pval) + 1e-6: return False
-        if fop in (">=", ">") and float(fval) < float(pval) - 1e-6: return False
-    return True
+    """An 'accept' mark only mutes when the limit is the same AND measured breach has not worsened."""
+    if prior.get("mark") != "accept" or prior.get("author", "human") != "human" or not _same_limit(prior, finding): return False
+    pval, fth, fval, op = prior.get("value"), finding.get("threshold"), finding.get("value"), _needs(finding)
+    if prior.get("op") is None or type(pval) not in (int, float): return pval == fval if pval is not None else prior.get("version") == finding.get("version")
+    miss = {"<=": lambda v: v, "<": lambda v: v, ">=": lambda v: -v, ">": lambda v: -v}.get(op, lambda v: abs(v - fth))
+    return miss(float(fval)) <= miss(float(pval)) + 1e-6
 
 
 def annotate_review_with_marks(review: dict[str, Any], marks_path: Path = DEFAULT_MARKS_PATH) -> dict[str, Any]:
@@ -191,9 +203,8 @@ def annotate_review_with_marks(review: dict[str, Any], marks_path: Path = DEFAUL
         if prior:
             marked += 1
             is_acc = _accept_still_valid(prior, f)
-            f["prior_mark"] = {"mark_id": prior["mark_id"], "mark": prior["mark"], "author": prior.get("author", "human"),
-                               "version": prior["version"], "metric": prior.get("metric"), "value": prior.get("value"),
-                               "note": prior.get("note", ""), "timestamp": prior["timestamp"], "stale_accept": prior["mark"] == "accept" and not is_acc}
+            f["prior_mark"] = {**_about(prior), "mark_id": prior["mark_id"], "mark": prior["mark"], "author": prior.get("author", "human"), "version": prior["version"], "note": prior.get("note", ""),
+                               "timestamp": prior["timestamp"], "same_limit": _same_limit(prior, f), "stale_accept": prior["mark"] == "accept" and not is_acc}
             f["accepted"], f["nag"] = is_acc, not is_acc
             accepted += int(is_acc); active += int(not is_acc)
         else:
