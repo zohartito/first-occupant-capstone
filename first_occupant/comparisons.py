@@ -25,9 +25,9 @@ COMPARED = (rf"(?:(?P<past>{_PAST})|(?P<up2>\b(?:at\s*least|starts?\s+at|as\s+(?
              rf"|{_NOT_A_LEVEL}(?P<earlier>{NUMBER})(?:\s*(?:sf|ft|m2|m²|m|['’′\"″])?\s*(?P<plus>\+)|\s*(?:(?!(?:and|or|but|with|an?|the|each|every|that|which|its?|at|as)\b)[^\s\d.;,]+\s+){{0,5}}?"
              rf"(?:(?:or|and)\s+(?:(?P<up3>{_MORE}|above|over|up|better)|(?:{_LESS}|below|under))|(?P<up4>min(?:imum)?)|max(?:imum)?)\b(?!\s+(?:than\s+)?[\d@]))")
 BEDS = {"queen_fits": ("queen", "a queen bed"), "two_singles_fits": ("singles", "two single beds")}
-_BED = r"(?P<queen>\bqueen\b)|(?P<singles>\b(?:(?:2|pair\s+of)[\s-]+)?(?:singles|twins)\b|\b(?:2|pair\s+of)[\s-]+(?:single|twin)\b|\b(?:single|twin)(?:[\s-]*sized?)?\s+beds?\b)"
+BED = r"(?P<queen>\bqueen\b)|(?P<singles>\b(?:(?:2|pair\s+of)[\s-]+)?(?:singles|twins)\b|\b(?:2|pair\s+of)[\s-]+(?:single|twin)\b|\b(?:single|twin)(?:[\s-]*sized?)?\s+beds?\b)"
 _BARE = rf"{_NOT_A_LEVEL}(?P<bare>{NUMBER})(?=\s*-?\s*(?:sf|sq|ft|feet|foot|m2|m²|cm|mm|m\b|inch|['’′\"″]))"
-_LIMIT = re.compile(f"{COMPARED}|{_BED}|{_BARE}", re.I)
+LIMIT = re.compile(f"{COMPARED}|{BED}|{_BARE}", re.I)
 
 # ---------- the words around them ----------
 _NOT = r"(?:\bnot|n[’']t|\bnever|\bcannot)"
@@ -102,7 +102,7 @@ def _in_sentence(sentence: str) -> list[_Said]:
     """The limits of one sentence in order, each read from the words between it and the one before."""
     everyone = re.match(r"\W*(?:does|do|is|are|has|have|can|will)\s+(?=(?:every|each|all|both)\b)", sentence, re.I)  # "does every bedroom have at least 120 sf?"
     if everyone: sentence = sentence[everyone.end():]
-    found, out = [*_LIMIT.finditer(sentence)], []
+    found, out = [*LIMIT.finditer(sentence)], []
     if not found: return []
     tail, end, part = sentence[found[-1].end():], 0, 0  # part: the limit this part of the sentence began with
     settled = bool(_THEN_FAILS.match(tail) or _THEN_PASSES.match(tail))
@@ -174,7 +174,7 @@ def _opening(who: str, rest: str, past: bool, bed: str | None, negated: bool, se
     named_first = bed and not negated and re.search(rf"\b{_ROOMS}\s*$", who, re.I)  # "in every bedroom a queen must fit"
     if beside_rooms and not named_first and not settled:  # "bedrooms under 120 sf ...", "a bedroom that fits a queen ..."
         then = rest[re.match(rf"(?:(?!{_VERB.pattern})[^,;:])*", rest, re.I).end():]  # from the first verb, comma or colon on
-        if _DEMANDS.match(then) or _PROHIBITS.match(then) or re.match(r"\W*(?:for|in|on|within|at)\b", who, re.I) and _DEMANDS.search(rest) or then[:1] == ":" and _LIMIT.search(then): return "picks"
+        if _DEMANDS.match(then) or _PROHIBITS.match(then) or re.match(r"\W*(?:for|in|on|within|at)\b", who, re.I) and _DEMANDS.search(rest) or then[:1] == ":" and LIMIT.search(then): return "picks"
         if past and _VERB.search(rest) or _VERB.match(then): return None
     return None if fails is None else "asks"
 

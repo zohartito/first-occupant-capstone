@@ -6,6 +6,7 @@ import this project's checking code.
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -162,7 +163,7 @@ def test_a_check_that_leaves_out_who_the_rule_is_about_is_refused() -> None:
         assert overlooked(rule, clear_area(130, right)) is None, f"{rule} -> {overlooked(rule, clear_area(130, right))}"
         missed = overlooked(rule, clear_area(130))
         assert missed, f"nothing said about: {rule}"
-        offered = run_check(clear_area(130, missed["only"]), v55_rooms)["verdicts"]
+        offered = run_check(clear_area(130, json.loads(re.search(r"use `only`: (\{.*\})\.", missed["hint"])[1])), v55_rooms)["verdicts"]
         assert offered == run_check(clear_area(130, right), v55_rooms)["verdicts"], f"{rule} -> {missed}"
 
 
@@ -195,7 +196,8 @@ def test_a_check_may_answer_one_part_of_a_rule_with_several_limits() -> None:
     ):
         for sf, only in parts:
             assert overlooked(rule, clear_area(sf, only)) is None, f"{rule} -> {overlooked(rule, clear_area(sf, only))}"
-            assert overlooked(rule, clear_area(sf)), f"{rule} accepted {sf} for every bedroom"
+            if (sf, only) != (130, others):  # 130 for every bedroom is fine there: the code takes the micro bedrooms out (test_which_rooms.py)
+                assert overlooked(rule, clear_area(sf)), f"{rule} accepted {sf} for every bedroom"
 
 
 def test_a_second_limit_is_about_the_same_rooms() -> None:
@@ -237,13 +239,13 @@ def test_the_same_rooms_picked_another_way_are_accepted() -> None:
 
 def test_a_guess_at_which_rooms_are_meant_becomes_a_question() -> None:
     longer = {"applies_to": "bedroom", "metric": "max_clear_side_ft", "op": "<=", "value": 12}
-    for rule, check, guess in (
-        ("The kids' bedrooms must have 130 sf clear.", clear_area(130), is_("room", "BED2")),
-        ("For the compact-bedroom study the longer inside-finish dimension may be at most four yards.", longer, is_("room", "MICRO BEDROOM")),
+    for rule, check, guess, unknown in (
+        ("The kids' bedrooms must have 130 sf clear.", clear_area(130), is_("room", "BED2"), "kids' bedrooms"),
+        ("For the compact-bedroom study the longer inside-finish dimension may be at most four yards.", longer, is_("room", "MICRO BEDROOM"), None),
     ):
-        missed = overlooked(rule, {**check, "only": guess})
+        missed, everyone = overlooked(rule, {**check, "only": guess}), overlooked(rule, check)
         assert missed and "ask" in missed["hint"], f"{rule} -> {missed}"
-        assert overlooked(rule, check) is None, f"{rule} -> {overlooked(rule, check)}"
+        assert f"“{unknown}”" in everyone["hint"] if unknown else everyone is None, f"{rule} -> {everyone}"
     named_before = "Building D is the small one and has at least 15 homes. Its bedrooms need 130 sf clear."
     assert overlooked(named_before, {**clear_area(130), "only": is_("building", "D")}) is None, overlooked(named_before, {**clear_area(130), "only": is_("building", "D")})
 

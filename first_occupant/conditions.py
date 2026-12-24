@@ -10,6 +10,7 @@ import re
 from typing import Any
 
 _COMPARE = {">=": operator.ge, ">": operator.gt, "<=": operator.le, "<": operator.lt, "==": operator.eq, "!=": operator.ne}
+_OPPOSITE = {"==": "!=", "!=": "==", ">=": "<", ">": "<=", "<=": ">", "<": ">="}
 numbers = {word: n for n, words in enumerate(("one first ground", "two second", "three third", "four fourth", "five fifth", "six sixth", "seven seventh", "eight eighth",
                                                  "nine ninth", "ten tenth", "eleven eleventh", "twelve twelfth"), 1)
             for word in words.split()}
@@ -54,7 +55,7 @@ def tidy(only: Any) -> dict[str, Any]:
     for group in ("all_of", "any_of"):
         if group in only:
             if len(only) > 1 or not isinstance(only[group], list) or not only[group]: raise ValueError(_SAY_WHICH)
-            parts = [tidy(part) for part in only[group]]
+            parts = [p for part in only[group] for p in (tidy(part).get(group) or [tidy(part)])]
             return parts[0] if len(parts) == 1 else {group: parts}
     fact, value = only.get("metric", only.get("field")), only.get("value")
     op = {"=": "==", "in": "==", "not in": "!="}.get(only.get("op", "=="), only.get("op", "=="))
@@ -84,7 +85,9 @@ def holds(only: dict[str, Any], facts: dict[str, Any]) -> bool:
 
 def number_floors(only: dict[str, Any], rooms: list[dict[str, Any]]) -> dict[str, Any]:
     """Level numbers in place of "top" and "bottom", counted within the building the condition names, if it names one."""
-    if "any_of" in only: return {"any_of": [number_floors(c, rooms) for c in only["any_of"]]}
+    if "any_of" in only:
+        inside = [r for r in rooms if not any(holds(c, r) for c in only["any_of"] if (c.get("metric"), c.get("op")) == ("building", "!="))]  # "all but the top floor of Building D"
+        return {"any_of": [number_floors(c, inside) for c in only["any_of"]]}
     if "all_of" in only:
         inside = [r for r in rooms if all(holds(c, r) for c in only["all_of"] if c.get("metric") == "building")]
         return {"all_of": [number_floors(c, inside) for c in only["all_of"]]}
@@ -92,16 +95,24 @@ def number_floors(only: dict[str, Any], rooms: list[dict[str, Any]]) -> dict[str
     return {**only, "value": (max if only["value"] == "top" else min)((r["level"] for r in rooms), default=0), "said": only["value"]}
 
 
-def _phrases(parts: list[dict[str, Any]]) -> str:
+def but_not(only: dict[str, Any]) -> dict[str, Any]:
+    """The condition for all the other rooms."""
+    for group, other in (("all_of", "any_of"), ("any_of", "all_of")):
+        if group in only: return {other: [but_not(c) for c in only[group]]}
+    return {**only, "op": _OPPOSITE[only["op"]]}
+
+
+def _phrases(parts: list[dict[str, Any]], scope: str) -> str:
     low, high = (next((p for p in parts if (p.get("metric"), p.get("op")) == ("level", op)), None) for op in (">=", "<="))
-    if not (low and high): return ", ".join(_phrase(p) for p in parts)
+    if not (low and high): return ", ".join(_phrase(p, scope) for p in parts)
     span = f"on levels {low['value']} to {'the top' if high['value'] == 'top' else high['value']}"  # not "level 3 or higher, level 5 or lower"
-    return ", ".join(span if p is low else _phrase(p) for p in parts if p is not high)
+    return ", ".join(span if p is low else _phrase(p, scope) for p in parts if p is not high)
 
 
-def _phrase(only: dict[str, Any]) -> str:
-    if "all_of" in only: return _phrases(only["all_of"])
-    if "any_of" in only: return " or ".join(_phrase(c) for c in only["any_of"])
+def _phrase(only: dict[str, Any], scope: str) -> str:
+    if "all_of" in only: return _phrases(only["all_of"], scope)
+    if "any_of" in only and any(c.get("op") == "!=" for c in only["any_of"]): return f"other than {in_words(but_not(only), scope)}"  # not "other than micro bedrooms or not in Building D"
+    if "any_of" in only: return " or ".join(_phrase(c, scope) for c in only["any_of"])
     fact, op, value = only["metric"], only["op"], only["value"]
     if fact == "room": return f"{'other than' if op == '!=' else 'that are'} {_ROOMS[value]}"
     if fact == "home_bedrooms" and op not in ("==", "!="):
@@ -118,7 +129,7 @@ def in_words(only: dict[str, Any], scope: str) -> str:
     """The rooms a condition covers, as in "bedrooms in 2-bedroom homes" or "micro bedrooms on level 3"."""
     parts = only.get("all_of", [only])
     named = next((p for p in parts if p.get("metric") == "room" and p["op"] == "=="), None)
-    return " ".join([_ROOMS[named["value"]] if named else f"{scope}s", _phrases([p for p in parts if p is not named])]).strip()
+    return " ".join([_ROOMS[named["value"]] if named else f"{scope}s", _phrases([p for p in parts if p is not named], scope)]).strip()
 
 
 def narrow(spec: dict[str, Any], targets: list[dict[str, Any]], version_data: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any]]:
@@ -133,6 +144,15 @@ def narrow(spec: dict[str, Any], targets: list[dict[str, Any]], version_data: di
     words = in_words(numbered, scope)
     if not covered: raise ValueError(f"No {words} were measured in {version_data.get('version')}.")
     return {**spec, "only": only}, covered, {"covers": words, "covers_out_of": len(targets)}
+
+
+def could_cover(only: dict[str, Any] | None, scope: str, home: str, version_data: dict[str, Any]) -> bool:
+    """Whether a home that was not measured may hold a room the condition covers, going by its name ("A1-L3-LINK1-2B") and by the measured homes of its size."""
+    rooms, said = [_facts(r) for r in version_data["rooms"]], re.fullmatch(r"(A1|D)-L(\d+)-.+-(\d)B", home)
+    alike = [r for r in rooms if said and r["home_bedrooms"] == int(said[3])]
+    if not alike: return True
+    picked, place = number_floors(only, rooms) if only else None, {"building": said[1], "level": int(said[2]), "home": home}
+    return any(r["type"] == scope and (not picked or holds(picked, {**r, **place})) for r in alike)
 
 
 def metrics_in(spec: dict[str, Any]) -> list[str]:

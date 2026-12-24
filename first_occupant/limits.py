@@ -1,10 +1,11 @@
-"""The limits the AI sent: joined when they are about the same rooms, and questioned when they cannot all hold (<=250 lines)."""
+"""The limits the AI sent: joined when they are about the same rooms, kept apart when some rooms have a looser one, and questioned when they cannot all hold (<=250 lines)."""
 from __future__ import annotations
 
+import copy
 import json
 from typing import Any, Iterable
 
-from .conditions import tidy
+from .conditions import but_not, tidy
 from .tools import BUILDING_METRICS, ROOM_METRICS, _check_all_of_satisfiable, _validate_spec, run_check
 from .wording import cannot_both
 
@@ -27,6 +28,59 @@ def _must(spec: dict[str, Any]) -> list[dict[str, Any]]:
     """The tests that all have to hold."""
     if "all_of" in spec: return [m for c in spec["all_of"] for m in _must(c)]
     return [{k: v for k, v in spec.items() if k in ("metric", "op", "value", "any_of")}]
+
+
+_TURNED = {">=": "<", ">": "<=", "<=": ">", "<": ">="}
+
+
+def _turned(test: dict[str, Any]) -> dict[str, Any] | None:
+    """What passes, for a test that says what to flag, and the other way round. None for "exactly 5", whose opposite no check can say."""
+    for group, other in (("all_of", "any_of"), ("any_of", "all_of")):
+        if group in test: return {other: inner} if None not in (inner := [_turned(t) for t in test[group]]) else None
+    if type(test.get("value")) is bool: return {**test, "value": not test["value"]}
+    return {**test, "op": _TURNED[test["op"]]} if test.get("op") in _TURNED else None
+
+
+def must_meet(spec: dict[str, Any]) -> list[dict[str, Any]] | None:
+    """The tests a room has to meet, every one of them, whether the check says what passes or what to flag."""
+    flag = spec.get("mode") == "flag_if"
+    tests = spec.get("any_of" if flag else "all_of") or [{k: v for k, v in spec.items() if k in ("metric", "op", "value", "all_of", "any_of")}]
+    return tests if not flag else turned if None not in (turned := [_turned(t) for t in tests]) else None
+
+
+def _same_way(a: dict[str, Any], b: dict[str, Any]) -> bool: return "metric" in a and (a["metric"], a["op"][:1]) == (b.get("metric"), b.get("op", "")[:1])
+
+
+def _looser(a: dict[str, Any], b: dict[str, Any]) -> bool: return _same_way(a, b) and (a["value"] < b["value"] if a["op"][:1] == ">" else a["op"][:1] == "<" and a["value"] > b["value"])
+
+
+def apart(specs: list[dict[str, Any]], version_data: dict[str, Any]) -> list[dict[str, Any]]:
+    """The checks with one limit for each room. Rooms with a looser limit of their own ("130 sf; micro bedrooms may be 80 sf") come out of the general check,
+    and still have to meet the other things it asks for."""
+    out, rooms = [*specs], [set(run_check(s, version_data, validate=False)["verdicts"]) if s["applies_to"] != "building" else set() for s in specs]
+    wide_first = sorted(range(len(specs)), key=lambda i: -len(rooms[i]))
+    for wide in wide_first:
+        gone: set[str] = set()
+        for few in wide_first:
+            general, own = must_meet(out[wide]) or [], must_meet(out[few]) or []
+            if not rooms[few] or not rooms[few] < rooms[wide] or rooms[few] <= gone or not any(_looser(a, b) for a in own for b in general): continue
+            only, flag = out[few]["only"], out[few].get("mode") == "flag_if"
+            tests = own + [b for b in general if b not in own and not any(_same_way(a, b) for a in own)]
+            out[few] = _bare({**{k: v for k, v in out[few].items() if k in ("applies_to", "only", "mode")}, "any_of" if flag else "all_of": [_turned(t) for t in tests] if flag else tests})
+            out[wide] = {**out[wide], "only": tidy({"all_of": [*filter(None, [out[wide].get("only")]), but_not(tidy(only))]})}
+            gone |= rooms[few]
+    return out
+
+
+def settle(ids: list[str], specs: list[dict[str, Any]], trace: list[dict[str, Any]], version_data: dict[str, Any]) -> tuple[list[dict[str, Any]], list[dict[str, Any]], str | None]:
+    """A rule's checks once all are in: `apart`, with what they found, or the question to ask when they can't all hold. `ids` are their tool calls; their results in the trace follow."""
+    steps, final = {s["result"].get("tool_call_id"): s for s in trace if s["tool"] == "run_check"}, apart(specs, version_data)
+    if conflict := at_odds(final, version_data):
+        for call_id, step in steps.items(): step["result"] = {"tool_call_id": call_id, "error": conflict}
+        return [], [], conflict
+    for call_id, before, spec in zip(ids, specs, final):
+        if spec != before: steps[call_id]["result"].update(run_check({k: v for k, v in spec.items() if k != "mode"}, version_data, call_id, validate=False, mode=spec.get("mode", "pass_if")))
+    return final, [copy.deepcopy(f) for call_id in ids for f in steps[call_id]["result"]["findings"]], None
 
 
 def _bare(spec: dict[str, Any]) -> dict[str, Any]:

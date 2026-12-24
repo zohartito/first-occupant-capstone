@@ -2,23 +2,25 @@
 from __future__ import annotations
 
 import re
-from typing import Any, Iterator
+from typing import Any, NamedTuple
 
 from .conditions import numbers, tidy
 
-FLOOR = r"(?:floors?|levels?|storeys?|stor(?:y|ies))"
+FLOOR = r"(?:floors?|levels?|storeys?|stor(?:y|ies)|lvls?|flrs?)"
 HOMES = r"(?:homes?|units?|apartments?|flats?|dwellings?)"
 ROOM = r"(?:(?:bed|play)?rooms?|" + HOMES[3:]
 _BED = r"[\s-]*(?:bed(?:room)?s?|br|b)\b"
-LIST = r"\s*(?:,|and\b|or\b|to\b|through\b|&|/|-)+\s*(?:the\s+)?"
+LIST = r"\s*(?:(?:,|and\b|n?or\b|to\b|through\b|&|/|-)\s*)+(?:the\s+)?"
 _ORDINAL = r"(?:\d{1,2}(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|ground|top|highest|bottom|lowest)"
-UNIT = r"\s*(?:sf|sq|square|ft|feet|foot|m2|m²|m\b|cm|mm|in\b|inch|%|percent|['’′\"″])"
+INCHES = (r"in\b(?!\s+(?:(?:the|an?|each|every|all|any|both|either|those|these|this|that|our|my|its|their|total|buildings?|bldgs?|towers?|parcels?|A\.?1|D|levels?|floors?|homes?|units?|apartments?|micro|main|second|one|two|three|four|five)\b|@|\d-?\s*B))")
+UNIT = rf"\s*(?:sf|sq|square|ft|feet|foot|m2|m²|m\b|cm|mm|{INCHES}|inch|%|percent|['’′\"″])"  # "level 2 in Building D" has no inches
 _AMOUNT = r"(\d[\d,]*(?:\.\d+)?)\s*(sf\b|sq(?:uare)?\.?\s*(?:ft|feet|foot|m(?:et(?:er|re)s?)?)\b|ft\b|feet\b|m2\b|m²|cm\b|mm\b|m\b|in(?:ch(?:es)?)?\b|%|percent\b)"
 _SHORTER = [(re.compile(pattern, re.I), short) for pattern, short in (  # "the third floor" -> "the @level third", "two-bedroom homes" -> "@home_bedrooms 2 homes"
     (r"[–—]", "-"),
     (r"\bw/o\b", "without"), (r"\bw/\s*", "with "),
     (r"\b(does|do|did|is|are|was|were|has|have|had|could|would|should|must|ca|wo)nt\b", r"\1n't"),
     (rf"(\d),(\d{{1,2}})(?={UNIT})", r"\1.\2"),  # "2,9 m"
+    (r"\bnon[\s-]+(?=(?:micro|main|primary|master|principal|second|secondary|building|bldg|parcel)\b)", "not "),
     (r"\b(min|max)\.(?=\s+(?-i:[a-z0-9]))", r"\1"),
     (rf"\b(?:(?:between|from|within|of)\s+)?(?<![\w@.,-])(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)(?={UNIT})(\s*[^\s\d.,;:)]+)",  # "110-170 sf"
      lambda m: f"at least {m[1]}{m[3]} and at most {m[2]}{m[3]}" if float(m[1]) < float(m[2]) else m[0]),
@@ -27,13 +29,17 @@ _SHORTER = [(re.compile(pattern, re.I), short) for pattern, short in (  # "the t
     (rf"\b(?:between|from|within)\s+{_AMOUNT[:-1]})?\s+(?:and|to)\s+{_AMOUNT}", lambda m: f"at least {m[1]} {m[2] or m[4]} and at most {m[3]} {m[4]}"),
     (r"\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b", lambda m: str(numbers[m[1].lower()])),
     (r"\b(?:home\s+)?((?:A1|D)-L\d+-\d+)(?:-\d+B)?\b", r"@home \1"),
+    (rf"\b(?:main|primary|master|principal)(?=(?:{LIST}(?:second|secondary|2nd|micro))+\s+bed(?:room)?s?\b)", "@room main"),  # "main and second bedrooms"
+    (rf"\b(?:second|secondary|2nd)(?=(?:{LIST}(?:main|primary|master|principal|micro))+\s+bed(?:room)?s?\b)", "@room second"),
     (r"\bmicro(?:[\s-]*(?:bed)?rooms?|s)?\b", "@room micro"),
     (r"\b(?:main|primary|master|principal)\s+bed(?:room)?s?\b", "@room main"),
     (r"\b(?:second|secondary|2nd)\s+bed(?:room)?s?\b", "@room second"),
     (rf"\b({_ORDINAL})(?=(?:{LIST}{_ORDINAL})*[\s-]+{FLOOR}\b)(?:[\s-]+{FLOOR}\b)?", r"@level \1"),
     (rf"(?<!@level )\b({_ORDINAL})(?=\s+(?:and|or)\s+(?:up|above|higher|over|below|lower|down|under)\b)", r"@level \1"),  # "4th and up"
+    (rf"(\b{FLOOR}\b[^.;]{{0,30}}?\bthe\s+)({_ORDINAL})\s+(?:ones?|1)\b", r"\1@level \2"),  # "any floor but the top one"
     (rf"(?<![\w-])(?:{FLOOR}|L)[\s-]*(\d{{1,2}})\b(?![.,]?\d|{UNIT})", r"@level \1"),
-    (rf"\b([1-5])-?BR?(?=(?:{LIST}[1-5]-?BR?)*[\s-]+(?:bed|play)?rooms?\b)", r"@home_bedrooms \1"),  # "2B bedrooms", "in the 2Bs", "in a 3B"
+    (rf"\b([1-5])-?BR?(?=(?:{LIST}[1-5]-?BR?)*[\s-]+(?:bed|play)?rooms?\b)", r"@home_bedrooms \1"),  # "2B bedrooms", "in the 2Bs", "in a 3B", "2B: 130 sf"
+    (r"\b([1-5])-?BR?\b(?=\s*[:=]|\s+\d)", r"@home_bedrooms \1 homes"),
     (r"\b([1-5])-?BR?['’]?s\b", r"@home_bedrooms \1"),
     (rf"\b((?:in|of|for|inside|within)\s+(?:(?:an?|the|any|all|every|each)\s+)?)([1-5])-?BR?\b(?!\s*\+|{LIST}|[\s-]+(?:{HOMES}|or\b|and\b))", r"\1@home_bedrooms \2"),
     (rf"\b([1-5])(?:\s*\+{_BED}|[\s-]+or[\s-]+more{_BED}|{_BED}(?:\s*\+|[\s-]+(?:or|and)[\s-]+(?:larger|bigger|more|up)\b))(?=[\s-]+{HOMES}\b)", r"@home_bedrooms \1+"),
@@ -41,18 +47,44 @@ _SHORTER = [(re.compile(pattern, re.I), short) for pattern, short in (  # "the t
     (rf"\b([1-5])-?(?=(?:{LIST}[1-5]-?)*{LIST}(?:@home_bedrooms\s|[1-5]{_BED}))", r"@home_bedrooms \1"),
     (rf"\b{HOMES}\s+(?:with|having|of|that\s+have)\s+((?:at least|at most|more than|fewer than|less than|up to)\s+)?(?:only\s+|exactly\s+|just\s+)?([1-5])(\s*\+|\s+or\s+(?:more|fewer))?((?:{LIST}[1-5])*)\s+bed(?:room)?s?\b",
      lambda m: f"homes {m[1] or ''}@home_bedrooms {m[2]}{m[3] or ''}{m[4]}"),
-    (r"\b(?:(?:building|bldg|tower)s?\s+)?A\.?1\b(?!-L\d)", "@building A1"),
-    (r"\b(?:(?:building|bldg|tower)|(parcel))s?\s+D\b", lambda m: f"{m[1] or ''} @building D"),
+    (r"\b(?:(?:building|bldg|tower)s?\.?\s+)?A\.?1\b(?!-L\d)", "@building A1"),
+    (r"\b(?:(?:building|bldg|tower)|(parcel))s?\.?\s+D\b", lambda m: f"{m[1] or ''} @building D"),
+    (rf"(@level (\w+)\b[^.]*?\b)(lower|higher|upper)\s+({FLOOR})\b", lambda m: f"{m[1]}{m[4]} {'below' if m[3].lower() == 'lower' else 'above'} @level {m[2]}"),  # "level 6 needs 140 sf, all lower floors 130 sf"
 )]
-_BARE_D = re.compile(r"\b((?:[Ii]n|[Aa]t|[Ff]or|[Ii]nside|[Ww]ithin|of|and|or|not)\s+)D\b(?!-L\d)|(?<!@building )\bD(?=['’]s\b|\s+(?:only|building|" + ROOM[3:] + r"\b)")
+_BARE_D = re.compile(r"\b((?:[Ii]n|[Aa]t|[Ff]or|[Ii]nside|[Ww]ithin|of|and|or|not)\s+)D\b(?!-L\d)|(?<!@building )\bD(?=['’]s\b|\s+(?:only|building|is|needs?|must|may|can|ha[sd]|gets?|should|" + ROOM[3:] + r"\b)")
 _NEXT_IN_LIST = re.compile(rf"(@(level|home_bedrooms) \w+(?:\s*(?:,|and\b|or\b|&|/)+\s*(?:the\s+)?))(\d{{1,2}})\b(?![.,]?\d|{UNIT}|{_BED})")
-NAMED = re.compile(r"@(home_bedrooms|home|level|building|room) ((?<=@home )[\w-]+|\w+)(?:\s*(?:to|through|-)\s*(?:the\s+)?(?:@\1\s+|L)?(\d{1,2}(?:st|nd|rd|th)?|top)\b)?")
+NAMED = re.compile(r"@(home_bedrooms|home|level|building|room) ((?<=@home )[\w-]+|\w+)(?:\s*(?:to|through|-)\s*(?:the\s+)?(?:@\1\s+|L)?(\d{1,2}(?:st|nd|rd|th)?|" + _ORDINAL[len(r"(?:\d{1,2}(?:st|nd|rd|th)|"):-1] + r")\b)?", re.I)
 _BEFORE = (("more than|above|over|beyond|higher than|larger than", ">"), ("fewer than|less than|below|under|lower than|smaller than", "<"),
            ("at least|from|starting (?:at|on|from)", ">="), ("at most|up to|no higher than", "<="))
 _AFTER = re.compile(rf"(?:\s*\+|(?:[\s-]*(?:{FLOOR}|{ROOM}))?,?\s*(?:and|or)\s+(?:(up|above|higher|over|more|larger|bigger)|below|lower|down|under|fewer|smaller)\b(?!\s+(?:the\s+)?\d))", re.I)
-_NOT = re.compile(r"\b(?:except(?:ing)?(?:\s+for)?|exclud(?:e|ing)|other\s+than|not|outside(?:\s+of)?|besides|(?:apart|aside)\s+from|without|(but))\s+"
-                  rf"(?:(?:the|those|any|all|an?|in|on|for|of|that|are|is|ones?|parcel|{ROOM})\s+)*$", re.I)
-_TOO = re.compile(r"\b(?:including|even|plus|as\s+well\s+as|whether|both)\s+(?:(?:the|those|any|all|in|on)\s+)*$|rooms?\s*(?:,|and|or|&)+\s*(?:the\s+|all\s+)?$", re.I)
+_FILL = rf"(?:(?:the|those|any|all|an?|in|on|for|of|to|that|are|is|ones?|parcel|they|it|it['’]s|they['’]re|{ROOM})\s+)*"
+_PASS_OVER = r"(?:(?:be\s+)?(?:count|includ|cover|appl|consider|check|affect|concern)\w*|need\s+to\s+(?:cover|include|check|apply))(?:\s+(?:to|for))?"  # "not counting", "doesn't apply to"
+_SMALLER = r"(?:(?:a\s+(?:bit|little)|slightly|somewhat|even|much)\s+)?(?:smaller|less|tighter|narrower|shorter|lower|larger|bigger|longer|wider)"
+_NOT = re.compile(rf"\b(?:except(?:ing)?(?:\s+for)?|exceptions?(?:\s+(?:is|are|being|of|for))?\s*[:(]?|exclud(?:e|es|ing)|exempt(?:s|ing)?|other\s+than|outside(?:\s+of)?|besides|(?:apart|aside)\s+from|without|unless"
+                  rf"|(?:can|may)\s+be\s+{_SMALLER}|{_SMALLER}\s+(?:{ROOM}\s+)?(?:is|are)\s+(?:fine|ok(?:ay)?|allowed|acceptable|permitted)|skip(?:s|ping)?|ignor(?:e|es|ing)|omit(?:s|ting)?|disregard(?:ing)?|leav(?:e|es|ing)(?:\s+out)?|save\s+for|never\s+mind|forget(?:\s+about)?|(?:not|\w*n['’]t|never)\s+(?:care|worry|worried|bother(?:ed)?|concerned?|interested|look(?:ing)?)\s+(?:about|with|in|at)|not(?:\s+{_PASS_OVER})?|(?:is|are)n['’]t|(?:\w+n['’]t|cannot)\s+{_PASS_OVER}|(but))\s+{_FILL}$", re.I)
+_PAST = r"(?:under|below|beneath|over|above|beyond|(?:less|smaller|narrower|shorter|lower|more|larger|bigger|longer|wider|taller|higher)\s+than)"
+_ALLOWED_IN = re.compile(rf"\b{_PAST}\s+\d[^.;]*?\b(?:is|are)\s+(?:only\s+|just\s+)?(?:allowed|permitted|acceptable|tolerated|ok(?:ay)?|fine)\s+(?:only\s+)?{_FILL}$", re.I)  # "bedrooms under 130 sf are only allowed in Building D"
+_FORBIDS = re.compile(r"\b(?:no|not|none|never|neither|nor)\b|n['’]t\b", re.I)
+_TOO = re.compile(r"\b(?:no\s+(?:exceptions?|exemptions?)\s+(?:for|in|on)|(?:do\s+not|don['’]t|never|(?:must|may|should|can)(?:\s+not|n['’]t)|cannot|not)\s+(?:to\s+)?(?:be\s+)?(?:skip|ignor|exempt|exclud|omit|leav|forget|except)\w*(?:\s+out)?|not\s+(?:just|only|merely)|including|even|plus|as\s+well\s+as|whether|also\s+(?:appl(?:y|ies)|covers?|includes?|goes|holds?|counts?)(?:\s+(?:to|for))?)\s+(?:(?:the|those|any|all|in|on)\s+)*$|(?:^|[.;,])[^\d.;,]*rooms?\s*(?:,|and|or|&)+\s*(?:the\s+|all\s+)?$", re.I)
+_LET_OFF = (r"(?:exempt(?:ed)?|excluded|excused|waived|omitted|ignored|skipped|excepted|left\s+out|(?:an?|the|our)\s+(?:only\s+)?exceptions?|not\s+(?:covered|included|subject|affected|counted|bound|part|held|considered))\b")
+EXEMPT = re.compile(  # after the group: "... are exempt", "... need not", "... may be smaller"
+    rf"(?:\s+{ROOM}\b)?\s*,?\s*(?:which\s+)?(?:(?:(?:is|are|be|being|remains?|stays?)|(?:can|may|should|will|shall)\s+be)\s+(?:(?:all|both|also|still)\s+)?{_LET_OFF}|(?:is|are)n['’]t\s+(?:covered|included|subject|affected|counted|bound|part|held|considered)\b"
+    rf"|need(?:\s+not|n['’]t)\b|do(?:es)?(?:\s+not|n['’]t)\s+(?:need\s+(?:to|it|this|that)|have\s+to|count|apply|matter)\b|gets?\s+(?:a\s+(?:free\s+)?pass|an?\s+(?:exemption|exception|waiver))\b"
+    rf"|(?:can|may)\s+(?:skip|ignore|miss|bypass|fall\s+short\s+of)\b|(?:can|may)\s+(?:be|go|drop|dip|fall|measure|have)\s+(?:{_PAST})\s+\d"
+    rf"|(?:can|may)\s+be\s+(?:{_SMALLER}|(?:of\s+)?any\s+(?:size|width|area|shape))\b|(?:ha(?:s|ve)|with)\s+no\s+(?:minimum|limit|requirement|such\s+(?:limit|rule|requirement))s?\b|(?:exempt(?:ed)?|excluded|excepted|aside|out|slide|off\s+the\s+hook|not\s+(?:included|counted))\b)", re.I)
+_INCLUDED = re.compile(rf"(?:\s+{ROOM}\b)?\s*,?\s*(?:(?:is|are)\s+)?(?:(?:(?:also\s+)?included|too(?!\s+(?:\w+ly\s+)?(?:small|tight|narrow|short|little|big|large|long|wide|tall|high|low|far|few|many|much|close)\b)|as\s+well|alike|likewise)\b|(?:(?:must|may|shall|should|can)\s+not|cannot|\w*n['’]t|not)\s+(?:be\s+)?{_LET_OFF})(?!\s+as\b)", re.I)
+_LIKE_THE_REST = re.compile(r"[^.;]*?\b(?:(?:just\s+)?like|as\s+well\s+as|(?:along|together)\s+with|same\b[^.;]*?\bas)\s+(?:(?:every|all|any)\s+(?:the\s+|of\s+the\s+)?|the\s+)(?:others?|rest)\b", re.I)  # "micro bedrooms, like every other bedroom, need ..."
+_INSIDE = re.compile(rf"(?:\s+{ROOM}\b)?(?:['’]s?)?,?\s+(?:(?:that|which)\s+(?:are|is)\s+)?(?:(?:in|on|of|at|inside|within|from)\s+)?(?:(?:the|an?|any|every|each|all|those)\s+)*(?:(?:in|on)\s+(?:the\s+)?)?", re.I)  # "micro bedrooms in Building D"
+
+
+class Mention(NamedTuple):
+    """A fact the rule names and the condition it sets."""
+    start: int
+    end: int
+    fact: str
+    test: dict[str, Any]
+    how: str  # it picks rooms ("only"), leaves them out ("not", or "but" when they may have a limit of their own), or is only said to be included ("too")
+    link: str  # to the one before: a "list" ("A1 and D"), the same rooms narrowed further ("inside": "micro bedrooms in D"), or ""
 
 
 def shorten(text: str) -> str:
@@ -62,10 +94,9 @@ def shorten(text: str) -> str:
     return text
 
 
-def mentions(text: str) -> Iterator[tuple[int, int, str, dict[str, Any], str]]:
-    """Every fact the text names: where, which, the condition it sets, and whether it is meant ("only"), left out ("not", or
-    "but" when it may have a limit of its own) or just mentioned as included ("too")."""
-    fact, end, how = "", 0, ""
+def mentions(text: str) -> list[Mention]:
+    """Every fact the text names, in order."""
+    chains: list[list[Mention]] = []  # groups named in one breath are meant alike: "except micro bedrooms and Building D"
     for m in NAMED.finditer(text):
         try: value = tidy({"metric": m[1], "value": m[2]})["value"]
         except ValueError: continue  # someone typed "@level x"
@@ -73,12 +104,22 @@ def mentions(text: str) -> Iterator[tuple[int, int, str, dict[str, Any], str]]:
         for words, sign in _BEFORE:
             if m[1] in ("level", "home_bedrooms") and (said := re.search(rf"\b(?:{words})\s+(?:the\s+)?$", lead, re.I)): lead, op = lead[:said.start()], sign
         if op == "==" and m[1] in ("level", "home_bedrooms") and (said := _AFTER.match(tail)): op = ">=" if said[1] or "+" in said[0] else "<="
-        if not (m[1] == fact and re.fullmatch(LIST, text[end:m.start()])):  # the next one in a list is meant like the one before
-            how = "too" if _TOO.search(lead) else "only" if not (no := _NOT.search(lead)) else "but" if no[1] else "not"
-        fact, end = m[1], m.end()
-        test = {"metric": fact, "op": op, "value": value}
-        if m[3]: test = {"all_of": [{**test, "op": ">="}, {"metric": fact, "op": "<=", "value": tidy({"metric": fact, "value": m[3]})["value"]}]}
-        yield m.start(), end, fact, test, how
+        test = {"metric": m[1], "op": op, "value": value}
+        if m[3]: test = {"all_of": [{**test, "op": ">="}, {"metric": m[1], "op": "<=", "value": tidy({"metric": m[1], "value": m[3]})["value"]}]}
+        before = chains[-1][-1] if chains else None
+        between, link = lead[before.end:] if before else "", ""
+        if before and re.fullmatch(rf"(?:\s+{ROOM}\b)?{LIST}(?:(?:the|all|any|every|those|ones|also|even|{ROOM})\s+)*(?:(?:in|on)\s+(?:the\s+)?)?", between, re.I) and (m[1] == before.fact or re.search(r"\b(?:and|or)\b|&", between, re.I)): link = "list"
+        elif before and _INSIDE.fullmatch(between): link = "inside"
+        how = before.how if link else "too" if _TOO.search(lead) else "not" if _ALLOWED_IN.search(lead) else "only" if not (no := _NOT.search(lead)) or no[1] and not lead[:no.start()].strip() else "but" if no[1] else "not"
+        mention = Mention(m.start(), m.end(), m[1], test, how, link)
+        if link: chains[-1].append(mention)
+        else: chains.append([mention])
+    for chain in chains:
+        off, start = EXEMPT.match(text, chain[-1].end), max(text.rfind(mark, 0, chain[0].start) for mark in ".;") + 1
+        if off and re.search(rf"\b{_PAST}\s+\d$", off[0], re.I) and _FORBIDS.search(text, start, chain[0].start): off = None  # "no micro bedroom may be under 110 sf"
+        later = "not" if off else "too" if _INCLUDED.match(text, chain[-1].end) or _LIKE_THE_REST.match(text, chain[-1].end) else None
+        if later and chain[0].how in ("only", "but"): chain[:] = [m._replace(how=later) for m in chain]
+    return [m for chain in chains for m in chain]
 
 
 def plain(text: str) -> str:

@@ -4,8 +4,8 @@ from __future__ import annotations
 import copy, ipaddress, json, re, time, urllib.error, urllib.parse, urllib.request
 from typing import Any
 from .left_out import unchecked
-from .limits import at_odds, same_rooms, together
-from .rule_words import answer
+from .limits import same_rooms, settle, together
+from .rule_words import answer, known_after_all
 from .tools import convert_units, evidence_gate, run_check
 
 DEFAULT_ENDPOINT = "http://127.0.0.1:8080/v1/chat/completions"
@@ -175,7 +175,9 @@ def review_rule(
             else:
                 q, cannot = str(args.get("question") or ""), args.get("kind") == "cannot_check" and (allow_cannot_check_tool or bool(as_text))
                 res = {"kind": "cannot_check" if cannot else "clarification", "question": q, "conflict": bool(args.get("conflict"))}
-                if cannot: del pending[:1]; reasons.append(q)
+                hint = known_after_all(rule_text, q) if validate and cannot else None  # "the data has no floor numbers", when it does
+                if hint and all(s["result"].get("hint") != hint for s in tool_trace): res["hint"] = hint; refused.append((None, q))
+                elif cannot: del pending[:1]; reasons.append(q)
                 else: clarification_question = q
                 injection_warnings.extend(_texts(args.get("injection_warnings")))
             if fn != "ask_clarification": spans.append({"name": fn, "turn": turn, "duration_ms": round((time.perf_counter() - t_tool) * 1000, 2), "status": "error" if "error" in res else "ok", **mode})
@@ -189,10 +191,9 @@ def review_rule(
         asked_again = True
         messages.append({"role": "user", "content": f"{left} No check tests that yet. Send run_check for it, or ask_clarification(kind='cannot_check') if no field measures it."})
 
-    if validate and (conflict := at_odds(specs_run, version_data)):  # limits sent in separate checks: no answer stands
-        clarification_question, specs_run, findings, ran = conflict, [], [], []
-        for step in tool_trace:
-            if step["tool"] == "run_check": step["result"] = {"tool_call_id": step["result"]["tool_call_id"], "error": conflict}
+    if validate and specs_run:  # limits for different rooms, sent in separate checks
+        specs_run, findings, conflict = settle([call["id"] for call, _ in ran], specs_run, tool_trace, version_data)
+        if conflict: clarification_question, ran = conflict, []
     reasons += [error for _, error in pending]
     status = ("partial" if specs_run and (reasons or clarification_question is not None) else "checked" if specs_run else
               "ask_clarification" if clarification_question is not None else "cannot_check" if len(reasons) > errors else "unparseable")

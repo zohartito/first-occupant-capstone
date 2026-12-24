@@ -94,15 +94,25 @@ def test_a_check_on_too_many_rooms_goes_back_and_the_corrected_one_counts() -> N
         assert failing(rev) == ["A1-L6-01-3B:MICRO BEDROOM"], failing(rev)
         assert rev["specs_run"] == [clear(130, TOP)], rev["specs_run"]
         sent = model.asked[1][-1]
-        assert sent["role"] == "tool" and "top floor" in sent["content"] and '"value": "top"' in sent["content"], sent
+        assert sent["role"] == "tool" and "top floor" in (hint := json.loads(sent["content"])["hint"]) and '"value": "top"' in hint, sent
         assert rev["evidence_gate"]["passed"]
 
 
 def test_a_check_that_stays_wrong_gives_no_answer() -> None:
-    with Model([check(clear(130))]) as model: rev = model.review(TOP_RULE)
+    main = {"metric": "room", "op": "==", "value": "BED"}
+    with Model([check(clear(130, main))]) as model: rev = model.review("Every bedroom must have at least 130 sf of clear floor area.")  # rooms the rule's words don't name
     assert (rev["status"], rev["findings"], rev["specs_run"]) == ("cannot_check", [], []), rev["status"]
-    assert "the check covered every bedroom" in rev["cannot_check_reason"], rev["cannot_check_reason"]
+    assert "don't say main bedrooms, so that was a guess" in rev["cannot_check_reason"], rev["cannot_check_reason"]
     assert 2 <= len(model.asked) <= 4, len(model.asked)
+
+
+def test_who_a_rule_is_about_is_the_ais_call_once_it_has_looked_again() -> None:
+    with Model([check(clear(130))]) as model: rev = model.review(TOP_RULE)
+    assert (rev["status"], rev["specs_run"], len(model.asked)) == ("checked", [clear(130)], 2), (rev["status"], rev["specs_run"], len(model.asked))
+    doubts = answer_in_words(rev, v55)["doubts"]
+    assert len(doubts) == 1 and doubts[0].startswith("This rule could also be about bedrooms on the top floor."), doubts
+    with Model([check(clear(130))], "Then I can't say.") as model: rev = model.review(TOP_RULE)  # it neither stands by its check nor changes it
+    assert (rev["status"], rev["findings"]) == ("cannot_check", []) and "covered every bedroom, but the rule may be about bedrooms on the top floor" in rev["cannot_check_reason"], (rev["status"], rev["cannot_check_reason"])
 
 
 def test_what_no_second_try_can_fix_is_refused_at_once() -> None:

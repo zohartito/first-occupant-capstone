@@ -8,6 +8,7 @@ from typing import Any
 from .comparisons import BEDS, COMPARED, NAMES_IT, NUMBER, groups, limits_said
 from .conditions import narrow
 from .mentions import plain, shorten
+from .stated import let_off
 from .units import amounts
 
 _STATED = re.compile(rf"{COMPARED}|\b(?:exactly|precisely)\s+(?P<exact>{NUMBER})", re.I)
@@ -34,6 +35,7 @@ def unchecked(rule: str, specs: list[dict[str, Any]], context: str | None = None
         return f"The rule also says “{plain(text[start:m.end()] + NAMES_IT.match(text, m.end())[0])}”."
     for limit in limits_said(text):  # "... and fit a queen", "... and 9 ft on the short side"
         if limit.words and limit.more_passes is not None and limit.bed not in {t["metric"] for t in tested} and not met(limit.amounts): return f"The rule also says “{limit.words}”."
+    if words := let_off(text, specs): return f"The rule also says “{words}”."  # "... micro bedrooms may be 80 sf"
     others = {"bedroom", "playroom"} - {spec.get("applies_to") for spec in specs}
     if len(others) == 1 and not _ONE_KIND.search(text) and (any_room := _ANY_ROOM.search(text)) and _exist(other := others.pop(), specs, version_data):  # "every room must be ..."
         return f"The rule says “{any_room['said'] or any_room['said2']}”, so it covers the {other}s too."
