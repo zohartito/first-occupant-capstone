@@ -1,11 +1,12 @@
 """The P3 project's own requirements as fixed checks, in plain words and without the AI, so any version can be read against them (<=250 lines)."""
 from __future__ import annotations
 
+import time
 from pathlib import Path
 from typing import Any
 
 from .marks import DEFAULT_MARKS_PATH, annotate_review_with_marks
-from .tools import run_check
+from .tools import evidence_gate, run_check
 from .names import NAMES
 from .wording import answer_in_words, measured
 
@@ -66,13 +67,26 @@ def _was(req: dict[str, Any], now: dict[str, Any], before: dict[str, Any], resul
     return f"In {name}, {earlier['fail_count']} of {earlier['measured_count']} did not." if earlier["fail_count"] else f"In {name} they all did."
 
 
+def review_requirement(name: str, version_data: dict[str, Any]) -> dict[str, Any]:
+    """One requirement as a review like any other, but made by its own check: there is no sentence for the AI to read."""
+    req = next((r for r in REQUIREMENTS if r["id"] == name), None)
+    if not req: raise ValueError(f"There is no requirement called {name!r}")
+    start, spec = time.perf_counter(), _spec(req, version_data)
+    result = run_check(spec, version_data, name)
+    failed, took = "error" in result, time.perf_counter() - start
+    review = {"version": version_data["version"], "requested_version": version_data.get("requested_version") or version_data["version"], "rule_text": req["rule"], "requirement": name,
+              "status": "cannot_check" if failed else "checked", "cannot_check_reason": result.get("error"), "clarification_question": None, "specs_run": [] if failed else [spec],
+              "assumptions": [], "conversion_notes": [], "injection_warnings": [], **{k: version_data.get(k) for k in ("homes_measured", "homes_total", "unmeasured_homes")},
+              "findings": [{**f, "rule_text": req["rule"], "spec": spec} for f in result["findings"]], "tool_trace": [{"turn": 1, "tool": "run_check", "args": {"spec": spec}, "result": result}],
+              "spans": [{"name": "run_check", "turn": 1, "duration_ms": round(took * 1000, 2), "status": "error" if failed else "ok"}], "latency_s": round(took, 3)}
+    evidence_gate(review)
+    return review
+
+
 def _checked(req: dict[str, Any], version_data: dict[str, Any], marks_path: Path) -> tuple[dict[str, Any], dict[str, Any]]:
     """One requirement on one version, in the same words a typed rule gets, with any earlier mark beside each miss."""
-    spec = _spec(req, version_data)
-    result = run_check(spec, version_data, req["id"])
-    failed = "error" in result
-    review = {"status": "cannot_check" if failed else "checked", "cannot_check_reason": result.get("error"), "specs_run": [] if failed else [spec],
-              "findings": [{**f, "rule_text": req["rule"], "spec": spec} for f in result["findings"]]}
+    review = review_requirement(req["id"], version_data)
+    result, failed = review["tool_trace"][0]["result"], review["status"] != "checked"
     said = answer_in_words(annotate_review_with_marks(review, marks_path), version_data)
     numbers = [said["detail"]] if failed else [fact["text"] for fact in said["facts"][1:]]
     return result, {"id": req["id"], "title": req["title"], "rule": req["rule"], "tone": said["tone"], "numbers": numbers, "was": "", "findings": review["findings"], "lines": said["findings"],

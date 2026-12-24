@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse, base64, json, sys, tempfile, threading, webbrowser
+from contextlib import nullcontext
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
@@ -15,7 +16,7 @@ from first_occupant.compare import compare
 from first_occupant.library import all_versions
 from first_occupant.marks import DEFAULT_MARKS_PATH, DEFAULT_REGRESSIONS_PATH, annotate_review_with_marks, compute_counter_metric, load_marks, record_mark, standing
 from first_occupant.render import render_plan_png
-from first_occupant.requirements import missed
+from first_occupant.requirements import missed, review_requirement
 from first_occupant.store import DEFAULT_DATA_DIR, DEFAULT_STORE_DIR, VersionStore, load_version_data
 from first_occupant.trace_view import compute_mirror_summary, explain_spec_plain
 from first_occupant.wording import answer_in_words, mark_in_words
@@ -54,7 +55,7 @@ def _load_v55_findings(marks_path: Path) -> list[dict[str, Any]]:
         if not r.get("findings"): continue
         probe = {"version": "v55", "findings": [dict(f) for f in r["findings"]]}
         annotate_review_with_marks(probe, marks_path)
-        for f in probe["findings"]: out.append({"rule_id": r["id"], "rule_text": r["text"], "finding": f})
+        for f in probe["findings"]: out.append({"rule_id": r["id"], "rule_text": r["text"], "finding": f, "marked": mark_in_words({**f, "version": "v55"})[0]})
     return out
 
 
@@ -149,13 +150,13 @@ def make_handler(cfg: dict[str, Any]) -> type[BaseHTTPRequestHandler]:
             except Exception as exc: self._send_json(400, {"error": f"Invalid JSON: {exc}"}); return
 
             if u.path == "/api/review":
-                ver, rule = str(body.get("version") or "v55"), str(body.get("rule") or "").strip()
+                ver, rule, needed = str(body.get("version") or "v55"), str(body.get("rule") or "").strip(), body.get("requirement")
                 ctx = str(body.get("brief_context") or "").strip() or None
                 if not rule: self._send_json(400, {"error": "Enter a plain-English rule to check."}); return
                 try:
                     vd = load_version_data(ver, cfg["data_dir"])
-                    with lock:
-                        rev = review_rule(rule, vd, endpoint=cfg["endpoint"], model=cfg["model"], brief_context=ctx)
+                    with nullcontext() if needed else lock:  # one rule at a time for the AI; a requirement has its own check and doesn't wait
+                        rev = review_requirement(str(needed), vd) if needed else review_rule(rule, vd, endpoint=cfg["endpoint"], model=cfg["model"], brief_context=ctx)
                         annotate_review_with_marks(rev, cfg["marks_path"])
                         VersionStore(cfg["store_dir"]).save(rev, label=str(body.get("label") or "workbench"))
                     self._send_json(200, {"review": {k: v for k, v in rev.items() if k != "system_prompt"}, "answer": answer_in_words(rev, vd),

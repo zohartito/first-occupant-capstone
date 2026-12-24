@@ -61,6 +61,33 @@ def test_a_review_says_which_rooms_it_covered() -> None:
     assert len(out["answer"]["findings"]) == len(out["review"]["findings"]) == 3
 
 
+def test_the_rooms_of_a_requirement_come_from_its_own_check_and_not_from_the_ai() -> None:
+    """The card says how many rooms miss it, so its button must show those very rooms, whatever the AI would make of the sentence."""
+    with Screen() as screen:
+        card = next(row for row in screen.send("/api/requirements?version=v29")[1]["rows"] if row["id"] == "bedrooms")
+        code, out = screen.send("/api/review", {"version": "v29", "rule": card["rule"], "requirement": "bedrooms", "pictures": False})
+        assert code == 200 and not screen.model.asked, (code, out.get("error"), len(screen.model.asked))
+        review, said = out["review"], out["answer"]
+        assert said["headline"] == "10 of 58 bedrooms do not meet this rule." and len(review["findings"]) == 10, (said["headline"], len(review["findings"]))
+        assert [f["id"] for f in review["findings"]] == [f["id"] for f in card["findings"]] and review["evidence_gate"]["passed"], review["evidence_gate"]
+        assert (review["rule_text"], review["requirement"], bool(said["reading"])) == (card["rule"], "bedrooms", True), (review["rule_text"], review["requirement"])
+        room = review["findings"][0]
+        _, marked = screen.send("/api/mark", {"version": "v29", "finding_id": room["id"], "metric": room["metric"], "mark": "change", "rule_text": review["rule_text"]})
+        assert (marked["mark"]["threshold"], marked["mark"]["value"], marked["marked"]) == (120, room["value"], "change"), marked["mark"]
+        _, out = screen.send("/api/review", {"version": "v29", "rule": "Any.", "requirement": "gardens"})
+        assert "no requirement called 'gardens'" in out["error"], out
+
+
+def test_the_classic_screen_knows_which_mark_can_be_taken_back() -> None:
+    with Screen() as screen:
+        row = screen.send("/api/bootstrap")[1]["v55_findings"][0]
+        assert row["marked"] is None, row["marked"]
+        send = {"version": "v55", "finding_id": row["finding"]["id"], "metric": row["finding"]["metric"], "rule_text": row["rule_text"], "note": ""}
+        for mark, shown in (("right", "right"), ("undo", None)):
+            _, out = screen.send("/api/mark", {**send, "mark": mark})
+            assert out["v55_findings"][0]["marked"] == shown, (mark, out["v55_findings"][0]["marked"])
+
+
 def test_a_screen_that_shows_no_plan_does_not_wait_for_one() -> None:
     with Screen([check(clear(130, TWO_BED))]) as screen:
         _, review = screen.send("/api/review", {"version": "v55", "rule": TWO_BED_RULE, "pictures": False})
