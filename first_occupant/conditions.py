@@ -72,7 +72,7 @@ def tidy(only: Any) -> dict[str, Any]:
 
 
 # ---------- which rooms it covers ----------
-def _facts(room: dict[str, Any]) -> dict[str, Any]:
+def facts_of(room: dict[str, Any]) -> dict[str, Any]:
     return {**room, "home_bedrooms": _number(str(room.get("kind")).lower()), "home": _home(str(room.get("home")).lower())}
 
 
@@ -148,8 +148,8 @@ def narrow(spec: dict[str, Any], targets: list[dict[str, Any]], version_data: di
     scope = spec["applies_to"]
     if scope == "building": raise ValueError("A total for the whole project can't be limited to some rooms or homes.")
     only = tidy(spec["only"])
-    numbered = number_floors(only, [_facts(r) for r in version_data["rooms"]])
-    covered = [r for r in targets if holds(numbered, _facts(r))]
+    numbered = number_floors(only, [facts_of(r) for r in version_data["rooms"]])
+    covered = [r for r in targets if holds(numbered, facts_of(r))]
     words = in_words(numbered, scope)
     if not covered: raise ValueError(f"No {words} were measured in {version_data.get('version')}.")
     return {**spec, "only": only}, covered, {"covers": words, "covers_out_of": len(targets)}
@@ -157,7 +157,7 @@ def narrow(spec: dict[str, Any], targets: list[dict[str, Any]], version_data: di
 
 def could_cover(only: dict[str, Any] | None, scope: str, home: str, version_data: dict[str, Any]) -> bool:
     """Whether a home that was not measured may hold a room the condition covers, going by its name ("A1-L3-LINK1-2B") and by the measured homes of its size."""
-    rooms, said = [_facts(r) for r in version_data["rooms"]], re.fullmatch(r"(A1|D)-L(\d+)-.+-(\d)B", home)
+    rooms, said = [facts_of(r) for r in version_data["rooms"]], re.fullmatch(r"(A1|D)-L(\d+)-.+-(\d)B", home)
     alike = [r for r in rooms if said and r["home_bedrooms"] == int(said[3])]
     if not alike: return True
     picked, place = number_floors(only, rooms) if only else None, {"building": said[1], "level": int(said[2]), "home": home}

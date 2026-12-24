@@ -235,6 +235,7 @@ function renderTopAndMarks() {
   ].map((x) => `<div class="kpi"><div class="k">${esc(x.k)}</div><div class="v">${esc(x.v)}</div><div class="s">${esc(x.s)}</div></div>`).join("");
 
   const v55 = BOOT.v55_findings || [];
+  const typed = [...$("v55List").querySelectorAll("input")].map((x) => [x.id, x.value]);
   $("v55List").innerHTML = v55.length ? v55.map((row, idx) => {
     const f = row.finding;
     const pm = f.prior_mark ? `<span class="pill ${f.accepted ? "pill-warn" : "pill-code"}">${esc(f.prior_mark.mark.toUpperCase())}${f.accepted ? " (muted)" : ""}</span>` : `<span class="pill pill-fail">UNMARKED</span>`;
@@ -253,11 +254,13 @@ function renderTopAndMarks() {
     </div>`;
   }).join("") : `<p class="muted">No v55 brief run loaded.</p>`;
 
+  typed.forEach(([id, value]) => { if ($(id)) $(id).value = value; });
   $("v55List").querySelectorAll("button[data-v55mark]").forEach((b) => {
     b.addEventListener("click", async () => {
       const idx = Number(b.dataset.i), row = BOOT.v55_findings[idx], f = row.finding, mark = b.dataset.v55mark;
       const note = $("v55note-" + idx).value.trim();
-      await submitMark({version:"v55", finding_id:f.id, metric:f.metric, mark:row.marked === mark && !note ? "undo" : mark, note, rule_text:row.rule_text});
+      $("v55note-" + idx).value = "";  // it goes with the mark
+      if (!await submitMark({version:"v55", finding_id:f.id, metric:f.metric, mark:row.marked === mark && !note ? "undo" : mark, note, rule_text:row.rule_text})) $("v55note-" + idx).value = note;
       $("v55List").querySelector(`[data-v55mark="${mark}"][data-i="${idx}"]`).focus({preventScroll:true});
     });
   });
@@ -302,7 +305,7 @@ async function submitMark(payload) {
     BOOT.marks = res.marks; BOOT.counter_metric = res.counter_metric; BOOT.user_regressions = res.user_regressions; BOOT.v55_findings = res.v55_findings;
     renderTopAndMarks();
     const extra = res.regression_case ? (" -> Created auto-regression " + res.regression_case.id + "!") : "";
-    toast(payload.mark === "undo" ? "Took the mark back" + (res.dropped_regressions.length ? ", and the test it made" : "") : "Saved mark " + res.mark.mark_id + " (" + payload.mark.toUpperCase() + ")" + extra);
+    toast(payload.mark === "undo" ? "Took the mark back" + (res.dropped_regressions.length ? ", and the test it made" : "") + `. There is no mark on this in ${payload.version} now.` : "Saved mark " + res.mark.mark_id + " (" + payload.mark.toUpperCase() + ")" + extra);
     return res;
   } catch (e) { toast("Mark error: " + e.message); return null; }
 }

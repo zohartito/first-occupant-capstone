@@ -1,4 +1,4 @@
-"""Zohar's own marks: what an earlier "I accept it" covers, and what it no longer covers.
+"""Marks: what an earlier "I accept it" covers, and what it no longer covers.
 
     python3 evals/test_marks.py
 """
@@ -186,11 +186,22 @@ def test_marks_at_two_limits_are_kept_apart() -> None:
 def test_a_mark_made_without_a_review_speaks_for_one_limit_too() -> None:
     """The command line and the MCP tool may have no saved review to read the limit from. His earlier marks have it."""
     at_70, at_75 = ({"rule_text": f"No building may be taller than {limit} feet."} for limit in (70, 75))
-    for last, tests, taken in (({"mark": "right", **at_70}, ["M0001"], None), ({"mark": "undo"}, ["M0001"], ["M0002"]), ({"mark": "undo", **at_75}, ["M0002"], ["M0001"]), ({"mark": "right", "rule_text": "A rule he never marked."}, ["M0001", "M0002"], None)):
+    for last, tests, taken in (({"mark": "right", **at_70}, ["M0001"], None), ({"mark": "undo"}, ["M0001"], ["M0002"]), ({"mark": "undo", **at_75}, ["M0002"], ["M0001"])):
         with Marks() as m:
             m.mark("wrong"); m.mark("wrong", limit=70)
             out = record_mark(version="v55", finding_id="building:max_height_ft", metric="max_height_ft", marks_path=m.marks, store_dir=m.root / "none", regressions_path=m.tests, **last)
             assert (m.cases(), out["mark"].get("takes_back")) == (tests, taken), (last, m.cases(), out["mark"].get("takes_back"))
+
+
+def test_a_mark_on_a_rule_nobody_can_find_is_not_saved_without_its_limit() -> None:
+    """It would show nowhere, and still count."""
+    with Marks() as m:
+        m.mark("wrong"); before = m.marks.read_text()
+        for how in ("right", "accept", "change", "wrong"):
+            try: record_mark(version="v55", finding_id="building:max_height_ft", metric="max_height_ft", mark=how, rule_text="A rule he never marked.", marks_path=m.marks, store_dir=m.root / "none", regressions_path=m.tests)
+            except ValueError as err: assert "v55" in str(err) and "A rule he never marked." in str(err), err
+            else: raise AssertionError(f"{how!r} was saved without a limit")
+        assert m.marks.read_text() == before and m.cases() == ["M0001"] and m.shown() == ("wrong", ""), m.shown()
 
 
 def test_the_latest_word_on_another_version_does_not_hide_this_ones_own() -> None:

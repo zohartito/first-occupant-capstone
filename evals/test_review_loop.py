@@ -127,6 +127,44 @@ def test_when_the_ai_stands_by_a_check_that_the_words_speak_against_he_is_asked_
     assert (rev["status"], rev["findings"]) == ("cannot_check", []) and "covered every bedroom, but the rule may be about bedrooms on the top floor" in rev["cannot_check_reason"], (rev["status"], rev["cannot_check_reason"])
 
 
+def test_a_question_never_counts_with_a_number_the_rule_does_not_say() -> None:
+    """The rule says 120 sf of Building D; the AI checks every bedroom at 130. No bedroom is under 120 sf, so "13 of 58" and "2 of 15" would both be wrong."""
+    rule, d = "Bedrooms in Building D must have at least 120 sf of clear area.", {"metric": "building", "op": "==", "value": "D"}
+    with Model([check(clear(130))]) as model: review = model.review(rule)
+    said = answer_in_words(review, v55)
+    assert (review["status"], review["specs_run"]) == ("cannot_check", []) and "120 sf" in said["detail"], (review["status"], said)
+    assert not any(wrong in f"{said['headline']} {said['detail']}" for wrong in ("13 of 58", "2 of 15")), said
+    with Model([check(clear(130))], [check(clear(130))], [check(clear(120, d))]) as model: review = model.review(rule)
+    assert (review["status"], failing(review), answer_in_words(review, v55)["headline"]) == ("checked", [], "All 15 measured bedrooms in Building D meet this rule."), review["clarification_question"]
+
+
+def test_readings_that_come_to_the_same_rooms_are_not_asked_about() -> None:
+    """Micro bedrooms are only in three-bedroom homes, so "the micro bedroom in each 3-bedroom home" is every micro bedroom."""
+    micro, others = {"metric": "room", "op": "==", "value": "MICRO BEDROOM"}, {"metric": "room", "op": "!=", "value": "MICRO BEDROOM"}
+    in_three = {"all_of": [micro, {"metric": "home_bedrooms", "op": "==", "value": 3}]}
+    with Model([check(clear(80, micro))]) as model: review = model.review("The micro bedroom in each 3-bedroom home must have at least 80 sf of clear area.")
+    assert (review["status"], failing(review), len(model.asked)) == ("checked", [], 1), (review["status"], review["clarification_question"])
+    rule = "Bedrooms must be at least 130 sf clear; in three-bedroom homes the micro bedroom may be 80 sf."
+    for only in (in_three, micro):
+        with Model([check(clear(130, others)), check(clear(80, only))]) as model: review = model.review(rule)
+        assert (review["status"], len(failing(review)), len(model.asked)) == ("checked", 3, 1), (review["status"], review["clarification_question"])
+
+
+def test_when_both_readings_come_to_the_same_answer_there_is_nothing_to_ask() -> None:
+    """Every bedroom has 100 sf and a 7 ft side, so it makes no difference whether one of the two is enough."""
+    rule, two = "Bedrooms need 100 sf clear and a 7 ft short side.", [{"metric": "clear_sf", "op": ">=", "value": 100}, {"metric": "min_clear_side_ft", "op": ">=", "value": 7}]
+    with Model([check({"applies_to": "bedroom", "any_of": two})]) as model: review = model.review(rule)
+    assert (review["status"], failing(review), len(model.asked)) == ("checked", [], 2), (review["status"], review["clarification_question"])
+
+
+def test_the_top_floor_of_one_building_or_all_of_the_other() -> None:
+    a1, d = ({"metric": "building", "op": "==", "value": b} for b in ("A1", "D"))
+    with Model([check(clear(130, {"any_of": [{"all_of": [a1, TOP]}, d]}))]) as model: review = model.review("Bedrooms on the top floor of Building A1 or in Building D must have at least 130 sf.")
+    assert (review["status"], len(failing(review)), len(model.asked)) == ("checked", 3, 1), (review["status"], review["clarification_question"])  # 1 of the 2 up there, and 2 of the 15 in D
+    with Model([check(clear(130, TOP))]) as model: review = model.review("Bedrooms on the top floor of Building A1 or Building D must have at least 130 sf.")
+    assert (review["status"], len(failing(review)), len(model.asked)) == ("checked", 1, 1), (review["status"], review["clarification_question"])
+
+
 def test_what_no_second_try_can_fix_is_refused_at_once() -> None:
     for rule, spec, why in (
         ("Bedrooms in corner units must have 130 sf of clear floor area.", clear(130), "corner units"),

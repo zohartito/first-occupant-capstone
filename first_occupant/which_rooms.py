@@ -9,7 +9,7 @@ import re
 from itertools import combinations
 from typing import Any, NamedTuple
 
-from .conditions import but_not, holds, in_words, number_floors, tidy
+from .conditions import but_not, facts_of, holds, in_words, number_floors, tidy
 from .limits import must_meet
 from .mentions import FLOOR, HOMES, ROOM, Mention, mentions, shorten
 from .stated import KIND, about, check_of, clauses, joined, limits_in, untested
@@ -62,8 +62,8 @@ def _who(text: str, spec: dict[str, Any]) -> tuple[list[Chain], list[Chain], set
 def _condition(chain: Chain, text: str, other_way: bool) -> dict[str, Any]:
     """What a chain sets. "In Building D and on the top floor" may mean the rooms that are in both or in either one; `other_way` gives the less likely of the two."""
     terms: list[list[Chain]] = []
-    for m in chain:
-        if m.link and terms[-1][-1][-1].fact == m.fact: terms[-1][-1].append(m)  # "levels 3 and 4"
+    for before, m in zip([None, *chain], chain):
+        if m.link and terms[-1][-1][-1].fact == m.fact and not _apart(text, terms[-1], before, m): terms[-1][-1].append(m)  # "levels 3 and 4"
         elif m.link == "inside": terms[-1].append([m])
         else: terms.append([[m]])
     gaps = [text[a[-1][-1].end:b[0][0].start] for a, b in zip(terms, terms[1:])]
@@ -71,6 +71,13 @@ def _condition(chain: Chain, text: str, other_way: bool) -> dict[str, Any]:
     both = bool(gaps) and len(set(facts)) == len(facts) and all(re.fullmatch(r"\s*(?:,|and\b|&|\s)+(?:in|on)\s+(?:the\s+)?", gap, re.I) for gap in gaps)
     whole = "all_of" if both and (chain[0].how == "only") != other_way else "any_of"
     return tidy({whole: [{"all_of": [{"any_of": [m.test for m in group]} for group in term]} for term in terms]})
+
+
+def _apart(text: str, term: list[Chain], before: Mention, m: Mention) -> bool:
+    """Whether a building stands on its own in "the top floor of Building A1 or in Building D", unlike "the top floor of A1 or D"."""
+    if len(term) < 2: return False
+    inside, beside = (re.findall(r"\b(?:in|on|of|at|for|within|inside)\b", gap, re.I) for gap in (text[term[-2][-1].end:term[-1][0].start], text[before.end:m.start]))
+    return bool(beside) and beside[-1:] != inside[-1:]
 
 
 def facts_in(only: Only) -> set[str]: return {c["metric"] for c in clauses(only or {}) if "metric" in c}
@@ -127,11 +134,11 @@ def readings(rule: str, spec: dict[str, Any]) -> tuple[list[Only], set[str]]:
 
 
 # ---------- compared with the check ----------
-def other_rooms(rule: str, spec: dict[str, Any]) -> dict[str, Any] | None:
+def other_rooms(rule: str, spec: dict[str, Any], version_data: dict[str, Any] | None = None) -> dict[str, Any] | None:
     """What to ask the AI when its check covers other rooms than the rule's words seem to name; None when it covers the same ones."""
     scope = spec["applies_to"]
     if isinstance(spec.get("all_of"), list) and len(spec["all_of"]) > 1:
-        each = [other_rooms(rule, {**spec, "all_of": [c]}) for c in spec["all_of"]]
+        each = [other_rooms(rule, {**spec, "all_of": [c]}, version_data) for c in spec["all_of"]]
         if not any(each) or all(said == each[0] for said in each): return each[0]
         if guess := next((said for said in each if said and "if_kept" not in said), None): return guess
         return {"error": "The limits in the AI's check may be about different rooms, so it was not used.", "if_kept": "I can't tell whether these limits are about the same rooms. If they are: [this] If not, write a rule for each group of rooms.",
@@ -140,7 +147,7 @@ def other_rooms(rule: str, spec: dict[str, Any]) -> dict[str, Any] | None:
     try: only = tidy(spec["only"]) if "only" in spec else None
     except ValueError: return None  # run_check says what is wrong with it
     (fair, named), text = readings(rule, spec), " ".join(s for s, _ in about(rule, spec))
-    world = _world(scope, [only, *fair])
+    world = _world(scope, [only, *fair], version_data)
     def rooms(*conditions: Only) -> set[int]: return {i for i, r in enumerate(world) if all(holds(number_floors(c, world), r) for c in conditions if c)}
     covered, a = rooms(only), in_words(only, scope) if only else f"every {scope}"
     if any(covered == rooms(r) for r in fair): return None  # however it is put: "the top floor of A1 or of D" for "each building's top floor"
@@ -157,12 +164,13 @@ def other_rooms(rule: str, spec: dict[str, Any]) -> dict[str, Any] | None:
                     f"If not, {f'use `only`: {json.dumps(fair[0])}' if fair[0] else 'leave out `only`'}."}
 
 
-def _world(scope: str, conditions: list[Only]) -> list[dict[str, Any]]:
-    """One room of every sort that these conditions could tell apart."""
+def _world(scope: str, conditions: list[Only], version_data: dict[str, Any] | None) -> list[dict[str, Any]]:
+    """One room of every sort that these conditions could tell apart. A kind of room that this version never has in homes of some size is left out: "micro bedrooms in three-bedroom homes" are all of them."""
+    has = {(r["home_bedrooms"], r["room"]) for r in map(facts_of, version_data["rooms"])} if version_data else set()
     sizes, homes = ({c["value"] for only in conditions for c in clauses(only or {}) if c.get("metric") == fact} for fact in ("home_bedrooms", "home"))
     places = [(b, level, "-") for b in ("A1", "D") for level in range(1, 10)] + [(h.split("-")[0], int(h.split("-")[1][1:]), h) for h in homes]
     kinds = ("PLAYROOM",) if scope == "playroom" else ("BED", "BED2", "MICRO BEDROOM")
-    return [{"building": b, "level": level, "home": home, "home_bedrooms": n, "room": r} for b, level, home in places for n in {1, 2, 3} | sizes for r in kinds]
+    return [{"building": b, "level": level, "home": home, "home_bedrooms": n, "room": r} for b, level, home in places for n in {1, 2, 3} | sizes for r in kinds if (n, r) in has or n not in dict(has)]
 
 
 def named_by(rule: str, spec: dict[str, Any]) -> list[Mention]:

@@ -479,7 +479,7 @@ function compareOptions(pick) {
   const chosen = others.includes(pick) ? pick : own === newest() ? others[others.length - 1] : newest();
   return others.reverse().map((x) => `<option${x === chosen ? " selected" : ""}>${esc(x)}</option>`).join("");
 }
-const earlierHtml = (x) => x.earlier ? `<span class="judge-k">${esc(x.earlier)}</span>` : "";
+const earlierHtml = (x) => `<span class="judge-k" data-earlier${x.earlier ? "" : " hidden"}>${esc(x.earlier)}</span>`;
 
 function renderResult(data) {
   LAST = data; DIFF = null;
@@ -522,6 +522,7 @@ function pickFinding(i) {
   const away = DIFF && !DIFF.later ? DIFF : null, now = away && away.told[f.id];  // the 3D view shows the other version, and this answer is about its own
   $("judge").innerHTML = `<div class="judge-top"><div class="what"><b>${esc(x.name)}${x.room ? ` <span class="muted" style="font-weight:400">· ${esc(x.room)}</span>` : ""}</b><span class="num">${away ? esc(away.from) + ": " : ""}${esc(x.line)}</span>${now ? `<span class="num">${esc(now.words[0].toUpperCase() + now.words.slice(1))}</span>` : ""}${earlierHtml(x)}</div>${away ? `<button type="button" class="btn" id="judgeBack">Go back to ${esc(away.from)} to judge it</button>` : marksHtml(f, x, `data-note="markNote" data-pick="${i}"`)}</div>${away ? "" : noteHtml("markNote", f, x)}`;
   if (away) $("judgeBack").addEventListener("click", async () => { await backToFirst(i); const first = document.querySelector("#judge [data-mark]"); if (first) keepFocus(first); });
+  if (!away && f.draft !== undefined) $("markNote").value = f.draft;
   View.select(f.target_type === "building" ? null : f.id);
 }
 View.onPick((id, room, st) => {
@@ -598,14 +599,19 @@ let CARDS = null;  // the version the cards are about
 async function loadRequirements(v) {
   let q; try { q = await api("/api/requirements?version=" + encodeURIComponent(v)); } catch (e) { $("reqHead").innerHTML = `<p class="muted">Could not check the requirements on ${esc(v)}: ${esc(e.message)}</p>`; $("mine").hidden = true; return; }
   if (v !== $("version").value) return;
+  if (unsaved) { stale = true; return; }  // they follow once the last mark is saved
   $("reqHead").innerHTML = `<p class="verdict ${q.tone}">${esc(q.headline)}</p>${q.detail ? `<p class="muted" style="margin-top:6px">${esc(q.detail)}</p>` : ""}`;
   $("mineKicker").textContent = `Project requirements · ${q.version}`; $("mineTitle").textContent = `${q.met} of ${q.of} met`;
   const typed = CARDS === q.version ? [...document.querySelectorAll("#mineGrid .note-in")].filter((x) => x.value !== x.defaultValue).map((x) => [x.id, x.value]) : [];
   CARDS = q.version;
+  const on = document.activeElement, caret = on.matches(".note-in") && [on.selectionStart, on.selectionEnd];
+  const same = !$("mineGrid").contains(on) ? "" : caret ? `[id="${on.id}"]` : on.dataset.mark ? `[data-requirement="${on.dataset.requirement}"][data-mark="${on.dataset.mark}"]` : "";  // where the keyboard is
   $("mineGrid").innerHTML = q.rows.filter((r) => r.tone !== "pass").map((r) => {
     const f = r.findings.length === 1 && r.findings[0].target_type === "building" ? r.findings[0] : null, tag = r.accepted ? ["accept", "you accept this"] : r.tone === "fail" ? ["fail", "not met"] : ["hold", "not measured"];
     return `<article class="find"><div class="t"><b>${esc(r.title)}</b><span class="tag ${tag[0]}">${tag[1]}</span></div><span style="font-size:13px">${esc(r.rule)}</span><span class="num ${r.tone === "hold" ? "" : "mono"} muted">${esc(r.numbers.join(" · "))}</span>${r.was ? `<span class="hint">${esc(r.was)}</span>` : ""}${f ? earlierHtml(r.lines[0]) + marksHtml(f, r.lines[0], `data-requirement="${esc(r.id)}" data-note="note-${esc(r.id)}"`) + noteHtml("note-" + r.id, f, r.lines[0]) : r.findings.length ? `<div><button type="button" class="btn" data-rule="${esc(r.rule)}" data-show="${esc(r.id)}">${r.findings.length === 1 ? "Show the room" : `Show the ${r.findings.length} rooms`}</button></div>` : ""}</article>`; }).join("");
   typed.forEach(([id, value]) => { if ($(id)) $(id).value = value; });
+  const back = same && $("mineGrid").querySelector(same);
+  if (back) { back.focus({ preventScroll: true }); if (caret) back.setSelectionRange(...caret); }
   $("mineGrid").hidden = q.met === q.of;
   $("mineMet").innerHTML = q.rows.filter((r) => r.tone === "pass").map((r) => `<div class="req"><b>${esc(r.title)}</b><span>${esc(r.numbers.join(" · "))}</span>${r.was ? `<span class="hint">${esc(r.was)}</span>` : ""}</div>`).join("");
   $("mineCannot").innerHTML = q.cannot.map((line) => `<span>${esc(line)}</span>`).join("");
@@ -617,48 +623,70 @@ function renderMarksChip() {
   const cm = BOOT.counter_metric || {}, tot = cm.human_marks || 0, wrong = (cm.counts && cm.counts.wrong) || 0;
   $("chipMarks").textContent = tot ? `${wrong} of ${tot} reviewed findings marked wrong (${num(cm.wrong_share_pct)}%)` : "0 reviewed findings marked";
 }
-let saving = Promise.resolve();  // one after the other, so that the last thing he did is the last thing saved
-function postMark(b, mark, note) {
+let saving = Promise.resolve(), unsaved = 0, stale = false;  // one after the other, so that the last thing he did is the last thing saved
+async function postMark(b, mark, note) {
   const body = { version: b.dataset.version, finding_id: b.dataset.fid, metric: b.dataset.metric || null, mark, note, ...(b.dataset.requirement ? { requirement: b.dataset.requirement } : { rule_text: LAST.review.rule_text }) };
   const sent = saving.then(() => post("/api/mark", body));
-  saving = sent.catch(() => {});
-  return sent;
+  saving = sent.catch(() => {}); unsaved++;
+  try { return await sent; } finally { unsaved--; }
 }
-const pressed = { key: "", until: 0 };  // a double click must not save a mark and take it back again
+async function refreshCards() { if (stale && !unsaved) { stale = false; await loadRequirements($("version").value); } }
+// The buttons and the note box show a mark at once, so that a note typed while it is being saved goes with it. The box keeps what he typed; `note` is what is saved.
+function drawMark(b, { marked, earlier, note }) {
+  const card = b.closest("#judge, .find"), was = card.querySelector("[data-earlier]"), box = $(b.dataset.note), typed = box.value;
+  card.querySelectorAll("[data-mark]").forEach((m) => { const on = m.dataset.mark === marked; m.classList.toggle("on", on); m.setAttribute("aria-pressed", String(on)); m.toggleAttribute("data-own", on); m.title = on ? "Press again to take it back" : ""; });
+  was.textContent = earlier || ""; was.hidden = !earlier;
+  if (note !== undefined) { box.defaultValue = note; box.value = typed; }
+}
+const pressed = { key: "", until: 0 };  // a double click, or a key held down, must not save a mark and take it back again
 async function saveMark(b) {
-  const box = $(b.dataset.note), note = box ? box.value.trim() : "", pick = b.dataset.pick, said = MARK_LABEL[b.dataset.mark], { review, answer } = LAST || {}, key = `${b.dataset.fid} ${b.dataset.mark}`;
-  if (key === pressed.key && performance.now() < pressed.until) return;
-  const undo = "own" in b.dataset && (!box || note === box.defaultValue.trim());  // pressed again with another note, it saves the note
-  Object.assign(pressed, { key, until: Infinity });
+  const pick = b.dataset.pick, mark = b.dataset.mark, said = MARK_LABEL[mark], key = `${b.dataset.fid} ${mark}`, again = key === pressed.key && performance.now() < pressed.until;
+  Object.assign(pressed, { key, until: performance.now() + 500 });
+  if (again) return;
+  const { review, answer } = LAST || {}, f = pick === undefined ? {} : review.findings[pick], x = pick === undefined ? {} : answer.findings[pick], turn = x.turn = {};
+  const box = $(b.dataset.note), note = box.value.trim(), lit = b.parentElement.querySelector("[data-own]");
+  const before = { marked: lit && lit.dataset.mark, earlier: b.closest("#judge, .find").querySelector("[data-earlier]").textContent, note: box.defaultValue };
+  const undo = b === lit && note === before.note.trim();  // pressed again with another note, it saves the note
+  const show = (now) => {
+    if (x.turn !== turn) return;  // he has pressed another one since
+    Object.assign(x, { marked: now.marked, earlier: now.earlier }); if (now.note !== undefined) f.prior_mark = { note: now.note };
+    const open = pick !== undefined && LAST && LAST.review === review, tile = open && document.querySelector(`#tiles .tile[data-tile="${pick}"]`);  // he may have another answer or another room open by now
+    if (tile) tile.className = "tile" + (now.marked ? " m-" + now.marked : "");
+    const here = b.isConnected ? b : open && document.querySelector(`#judge [data-pick="${pick}"][data-mark="${mark}"]`);
+    if (here) drawMark(here, now);
+  };
+  if (undo && note) f.draft = box.value; else delete f.draft;
+  show(undo ? { marked: null, earlier: before.earlier, note: "" } : { marked: mark, earlier: "", note });
   try {
-    const res = await postMark(b, undo ? "undo" : b.dataset.mark, undo ? "" : note);
+    const res = await postMark(b, undo ? "undo" : mark, undo ? "" : note);
     BOOT.counter_metric = res.counter_metric || BOOT.counter_metric; renderMarksChip();
-    if (pick !== undefined) {
-      review.findings[Number(pick)].prior_mark = { note }; Object.assign(answer.findings[Number(pick)], { marked: res.marked, earlier: res.earlier });
-      const tile = LAST && LAST.review === review && document.querySelector(`#tiles .tile[data-tile="${pick}"]`);  // he may have another answer or another room open by now
-      if (tile) { tile.className = "tile" + (res.marked ? " m-" + res.marked : ""); if (tile.getAttribute("aria-pressed") === "true") pickFinding(Number(pick)); }
-    }
-    await loadRequirements($("version").value);
-    toast(undo ? `Taken back: ${said}.` + (res.dropped_regressions.length ? " The test it made is gone too." : "")
+    show({ marked: res.marked, earlier: res.earlier });
+    toast(undo ? `Taken back: ${said}. There is no mark on this in ${b.dataset.version} now.` + (note ? " Your note is still in the box." : "") + (res.dropped_regressions.length ? " The test it made is gone too." : "")
       : `Saved: ${said}. Press it again to take it back.` + (res.regression_case ? ` Not repeating this is now one of the app's own tests (${res.regression_case.id}).` : ""));
-    const same = document.querySelector(`${pick !== undefined ? "#judge" : `#mineGrid [data-requirement="${b.dataset.requirement}"]`}${pick !== undefined ? " " : ""}[data-mark="${b.dataset.mark}"]`);
-    if (same && pressed.key === key) keepFocus(same);
-  } catch (err) { toast("Could not save the mark: " + err.message); }
-  finally { if (pressed.key === key) pressed.until = performance.now() + 500; }
+    stale = true;
+  } catch (err) { if (note && x.turn === turn) f.draft = note; show(before); toast("Could not save the mark: " + err.message); }
+  await refreshCards();
 }
-// A note typed after the mark goes with that mark: it is saved when he presses Enter or leaves the box. The page stays as it is, so that nothing he is about to press moves away.
+// A note typed after the mark goes with that mark: it is saved when he presses Enter or leaves the box. On his way to one of its own buttons it waits, because that press saves it.
 async function saveNote(box) {
   const b = document.querySelector(`[data-own][data-note="${box.id}"]`), note = box.value.trim(), before = box.defaultValue;
   if (!b || note === before.trim()) return;
-  const f = b.dataset.pick === undefined ? {} : LAST.review.findings[Number(b.dataset.pick)];
-  box.defaultValue = note;
-  try { await postMark(b, b.dataset.mark, note); f.prior_mark = { ...f.prior_mark, note }; toast(note ? "Your note is saved." : "Your note is taken out."); }
-  catch (err) { box.defaultValue = before; toast("Could not save the note: " + err.message); }
+  const f = b.dataset.pick === undefined ? {} : LAST.review.findings[b.dataset.pick];
+  box.defaultValue = note; f.prior_mark = { note }; delete f.draft;
+  try { await postMark(b, b.dataset.mark, note); toast(note ? "Your note is saved." : "Your note is taken out."); }
+  catch (err) { box.defaultValue = before; f.prior_mark = { note: before }; f.draft = note; toast("Could not save the note: " + err.message); }
+  await refreshCards();
 }
-let held = null;  // one of the note's own buttons, pressed and not let go yet: its click saves the note, and must not find it saved already and take the mark back
+let held = null;  // the button the mouse went down on: some browsers never give it the keyboard
+const goesWith = (b, box) => Boolean(b && b.dataset && b.dataset.mark && b.dataset.note === box.id);
 document.addEventListener("mousedown", (e) => { held = e.target.closest("[data-mark]"); });
-document.addEventListener("mouseup", (e) => { const b = held, box = b && $(b.dataset.note); held = null; if (box && !b.contains(e.target)) saveNote(box); });
-document.addEventListener("change", (e) => { if (e.target.matches(".note-in") && !(held && held.dataset.note === e.target.id)) saveNote(e.target); });
+document.addEventListener("mouseup", (e) => { const b = held; held = null; if (b && b.isConnected && !b.contains(e.target)) saveNote($(b.dataset.note)); });
+document.addEventListener("focusout", (e) => {
+  const box = e.target.matches(".note-in") ? e.target : e.target.dataset.mark && $(e.target.dataset.note), to = e.relatedTarget;
+  if (box && to !== box && !goesWith(to, box) && !goesWith(held, box)) saveNote(box);
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing && e.target.matches(".note-in")) saveNote(e.target); });
+document.addEventListener("input", (e) => { if (e.target.id === "markNote") LAST.review.findings[document.querySelector("#judge [data-pick]").dataset.pick].draft = e.target.value; });  // a room he comes back to still has the note he began
 document.addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.mark) saveMark(b);

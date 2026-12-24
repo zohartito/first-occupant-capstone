@@ -250,10 +250,14 @@ def test_the_ai_decides_whether_unknown_words_pick_out_rooms() -> None:
 
 
 def test_a_nickname_for_a_group_it_knows_is_not_an_unknown_group() -> None:
-    for rule in ("The children's rooms, i.e. the micro bedrooms, need 100 sf clear.", "Micro bedrooms (the kids' rooms) need 100 sf clear.", "The kids' rooms (micro bedrooms) need 100 sf clear.", "Micro bedrooms, meaning the kids' rooms, need 100 sf clear."):
+    for rule in ("The children's rooms, i.e. the micro bedrooms, need 100 sf clear.", "Micro bedrooms (the kids' rooms) need 100 sf clear.", "The kids' rooms (micro bedrooms) need 100 sf clear.", "Micro bedrooms, meaning the kids' rooms, need 100 sf clear.",
+                 "Micro bedrooms, also called nursery rooms, need 100 sf clear.", "Micro bedrooms (also known as nursery rooms) need 100 sf clear.", "The nursery rooms, known as micro bedrooms, need 100 sf clear."):
         assert overlooked(rule, clear(100, MICRO)) is None, (rule, overlooked(rule, clear(100, MICRO)))
         assert overlooked(rule, clear(100)), rule
-    for rule in ("Bedrooms without a closet need 130 sf clear.", "Micro bedrooms (the ones with a closet) need 100 sf clear."): assert overlooked(rule, clear(130)), rule
+    placed = "The kids' bedrooms in Building D (the micro bedrooms) need 100 sf clear."
+    assert overlooked(placed, clear(100, {"all_of": [MICRO, D]})) is None and overlooked(placed, clear(100, MICRO)), overlooked(placed, clear(100, {"all_of": [MICRO, D]}))
+    for rule in ("Bedrooms without a closet need 130 sf clear.", "Micro bedrooms (the ones with a closet) need 100 sf clear.", "Bedrooms called suites need 130 sf clear.", "The kids' bedrooms with a balcony (micro bedrooms) need 130 sf clear."):
+        assert overlooked(rule, clear(130)) and overlooked(rule, clear(130, MICRO)), rule
     exempt = "Bedrooms in Building D don't have to meet this: every bedroom needs at least 130 sf clear."
     assert overlooked(exempt, clear(130, NOT_D)) is None and overlooked(exempt, clear(130, D)), overlooked(exempt, clear(130, NOT_D))
 

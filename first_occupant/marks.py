@@ -150,6 +150,8 @@ def record_mark(
         resolved_rule = rule_text or ctx.get("rule_text")
         if mk == "wrong" and not resolved_rule:
             raise ValueError(f"Cannot record 'wrong' mark for {fid!r} on {version!r}: no matching stored finding found (pass --rule or check finding ID)")
+        if mk != UNDO and not ctx and _from_his_marks(marks, version.strip(), fid, exp_metric, author, None):  # without its limit it would show nowhere, and still count
+            raise ValueError(f"Cannot record {mk!r} mark for {fid!r} on {version!r}: the marks on it so far are for other rules, and the limit of {rule_text!r} is not known (review that rule on {version} first)")
         rec = {
             "mark_id": f"M{next_id:04d}", "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
             "author": author, "version": version.strip(), "finding_id": fid,
