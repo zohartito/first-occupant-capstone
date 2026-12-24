@@ -14,9 +14,9 @@ from .mentions import FLOOR, HOMES, NAMED, ROOM, UNIT, plain
 _VAGUE_FLOORS = re.compile(rf"\b(?:(?:upper|lower|middle)(?:most)?\s+{FLOOR}|(?:top|highest|bottom|lowest)\s+(?:(?:\d|two|three)\s+)?(?:floors|levels|storeys|stories))\b", re.I)
 _SAID_WHICH = re.compile(r"[\s(,:=-]+(?:(?:i\.?e\.?|meaning|that\s+is|so|on|from|only|the)[\s,:]+)*@level\b", re.I)  # "upper floors (4th and up)"
 _THAT_IS = r"(?:i\.?\s?e\.?|meaning|that\s+is|namely|a\.?k\.?a\.?|in\s+other\s+words|(?:also\s+)?(?:known\s+as|called))[\s,]+"
-_NICKNAME = r"(?:(?:the|our)\s+)?(?:[\w'’-]+\s+){1,2}(?:bed)?rooms?"
+_NICKNAME = r"(?:(?:the|our)\s+)?(?:(?:[\w'’-]+\s+){1,2}(?:bed)?rooms?|(?:small|smaller|smallest|tiny|little)\s+ones)"
 _PLACED = r"((?:\s+(?:in|on|of)\s+(?:the\s+)?@(?:building|level|home_bedrooms)\s+\w+(?:\s+homes?)?)*)"
-_SAME_ROOMS = re.compile(rf"(@room\s+\w+)\s*(?:\(\s*(?:{_THAT_IS})?{_NICKNAME}\s*\)|,?\s*{_THAT_IS}{_NICKNAME}\b)|\b{_NICKNAME}{_PLACED}\s*(?:\(\s*(?:{_THAT_IS})?|,?\s*{_THAT_IS})(?:the\s+)?(@room\s+\w+)\s*\)?", re.I)  # "micro bedrooms (the kids' rooms)"
+_SAME_ROOMS = re.compile(rf"(@room\s+\w+)\s*(?:\(\s*(?:{_THAT_IS})?{_NICKNAME}\s*\)|(?!\s*(?:known|called)\b),?\s*{_THAT_IS}{_NICKNAME}\b)|\b{_NICKNAME}{_PLACED}\s*(?:\(\s*(?:{_THAT_IS})?|,?\s*{_THAT_IS})(?:the\s+)?(@room\s+\w+)\s*\)?", re.I)  # "micro bedrooms (the kids' rooms)", not "bedrooms known as the quiet rooms"
 _NOT_SAVED = re.compile(
     rf"\bBCC\b|\b(?i:building|bldg|tower|parcel)\s+(?-i:[B-CE-Z]|A[02-9])\b|\b(?:basement|cellar|mezzanine|attic)\b|\b(?:corner|accessible|ADA|affordable|market[\s-]rate|end|(?:north|south|east|west|street|courtyard|garden|alley)(?:ern)?(?:[\s-]*(?:facing|side))?)\s+(?:[\w-]+\s+)?{ROOM}\b"
     rf"|\b(?:{ROOM}|ones)\s+with(?:out)?\s+an?\s+(?:[\w-]+\s+)?closet\b|\b{ROOM}\s+(?:that\s+)?(?:are\s+)?(?:fac(?:e|ing)|overlook(?:ing)?|next\s+to|adjacent\s+to|beside|near|(?:directly\s+)?(?:above|over|below|under)\s+the\s+(?:trash|laundry|mail|lobby|garage|parking|class|kitchen|elevator|lift|stair|street|amenity|entr))\b[\w\s]{{0,20}}", re.I)
@@ -67,10 +67,14 @@ _CONDITIONS = _words("if when whenever where wherever unless except excluding")
 _PLACES = _words("north south east west northern southern eastern western street courtyard garden alley corner wing tower podium attic basement cellar mezzanine roof rooftop phase corridor hallway lobby elevator stair stairs balcony terrace "
                  "children kids seniors elderly guests students families couples parents teenagers adults visitors")
 _TYPES = _words("studio studios penthouse penthouses townhouse townhouses townhome townhomes loft lofts duplex duplexes triplex triplexes maisonette maisonettes dorm dorms")
+_ABBREVIATED = _words("br brs bdr bdrs typ approx")
+_RELATIVE = _words("that which whose where who")
 _JOINING = _LEADS | _words("a an the their its own only one that which whose where who to of end used shared")
 
-_REASON = re.compile(r"\b(?:so(?:\s+that)?|because|since|in\s+order\s+(?:to|that)|per|according\s+to|based\s+on|as\s+(?:the|required|stated|noted|shown|it)|(?:under|in|by)\s+(?:the\s+)?(?:[\w-]+\s+){0,2}(?:code|law|ordinance|standards?)"
+_REASON = re.compile(r"\b(?:so(?:\s+that)?|because|since|in\s+order\s+(?:to|that)|per|according\s+to|based\s+on|(?<!known\s)(?<!such\s)(?<!to\s)as\s+(?:the|required|stated|noted|shown|it)|(?:under|in|by)\s+(?:the\s+)?(?:[\w-]+\s+){0,2}(?:code|law|ordinance|standards?)"
                      r"|measur(?:ed|ing)|taken|counted|calculated)\b[^,.;:#]*", re.I)
+_NARROWS_NOTHING = re.compile(  # "including the ones on level 3", "(also called nurseries)"
+    r"\b(?:including|even|not\s+(?:just|only|merely))\s+(?=[^,.;:()#]*(?:§|\b(?:bedrooms|rooms|ones|those)\b))(?:(?!\b(?:must|shall|should|needs?|requires?|may|ought)\b)[^,.;:()#])*|(?<=[(,])\s*(?:also\s+(?:known\s+as|called)|a\.?k\.?a\.?)\s[^,.;:()#]*(?=[),])", re.I)
 _AFTERTHOUGHT = re.compile(r"(#[^.;]*?)\b(?:to\s+[a-z]+|which\s+(?:is|means|makes))\b[^,.;:#]*", re.I)  # "130 sf clear to be livable"
 _TO_FLAG = re.compile(r"\W*(?:please\s+)?(?:flag|mark|send|list|report|reject|highlight|call)\b", re.I)  # "flag a bedroom for review"
 
@@ -94,6 +98,7 @@ def unplaced(text: str) -> str | None:
     """The words of one sentence that may pick out rooms the data can't place, such as "with a balcony"; None when there are none."""
     text = _SAME_ROOMS.sub(lambda m: m[1] or m[3] + m[2], _VAGUE_FLOORS.sub(lambda m: " " if _SAID_WHICH.match(m.string, m.end()) else m[0], text))  # "the upper floors, levels 3 to 5"
     text = LIMIT.sub(" # ", NAMED.sub(lambda m: " bedrooms " if m[1] == "room" else " § ", text))
+    text = _NARROWS_NOTHING.sub(", ", text)
     text = _AFTERTHOUGHT.sub(r"\1", _REASON.sub(" ", re.sub(rf"#{UNIT}(?:uare)?(?:\.?\s*(?:ft|feet|foot|m(?:et(?:er|re)s?)?)\b\.?)?", "#", text)))
     said, low = _split(text)
     def is_word(i: int) -> bool: return 0 <= i < len(low) and low[i][:1].isalpha()
@@ -107,7 +112,7 @@ def unplaced(text: str) -> str | None:
         while odd > start and (low[odd - 1] in _JOINING or low[odd - 1].isdigit()): odd -= 1
         return " ".join(w for w in said[odd:end] if w != "§")
 
-    nouns = [i for i, w in enumerate(low) if w in _NOUNS and not (i and low[i - 1] in _OTHER_ROOMS)]
+    nouns = [i for i, w in enumerate(low) if w in _NOUNS | {"ones", "those"} and not (i and low[i - 1] in _OTHER_ROOMS)]
     for i in nouns:
         after, at = low[i + 1] if i + 1 < len(low) else ".", i
         modified = after in _AFTER or is_word(i + 1) and after.endswith(("ing", "ed")) and after not in _HARMLESS
@@ -116,10 +121,15 @@ def unplaced(text: str) -> str | None:
         named_size = low[at:i] and set(low[at:i]) <= _SIZES and low.count("#") > 1  # "small bedrooms (under 100 sf) have to be at least 9 ft wide"
         if at < i and not named_size and not (low[at:i] == ["single"] and at and (low[at - 1] in ("every", "each", "no") or low[max(0, at - 2):at] == ["not", "a"])):
             if not (set(low[at:i]) <= {"kids", "children", "kid", "child"} and low[i].startswith("play")): return " ".join(said[at:i + 1])  # "Guest bedrooms"
-        relative = after in ("that", "which", "whose", "where", "who")
+        relative = after in _RELATIVE
         end = until(i + 1, _DEMANDS if relative else _VERBS)
         if modified and not (after == "for" and _TO_FLAG.match(text)) and (found := quote(i + 1, end)): return found  # "with a balcony"
+    group = _NOUNS | _HOMES | {"§"}
     for i, word in enumerate(low):
+        if i and word in ("(", "["):  # "Bedrooms in Building D (street side)", "130 sf clear (street side only)"
+            end = next((j for j in range(i, len(low)) if low[j] in (")", "]")), len(low))
+            if any(is_word(j) and (low[j] not in _HARMLESS | _BEFORE | _ABBREVIATED if low[i - 1] in group else low[j] in _PLACES) for j in range(i, end)): return " ".join(w for w in said[i + 1:end] if w != "§")
+        if word in _RELATIVE and i > 1 and (low[i - 1] == "§" or low[i - 1] == "," and low[i - 2] in group) and (found := quote(i, until(i + 1, _DEMANDS))): return found  # "on level 3 that get sun"
         if word in _CONDITIONS and quote(i + 1, end := until(i + 1, frozenset())): return " ".join(said[i:end])  # "if they face the street"
         if word in _TYPES: return quote(max(0, i - 2), i + 1)
     if low and low[0] in _LEADS and nouns and (end := until(0, frozenset())) < nouns[0] and low[end] in (",", ":") and (found := quote(0, end)): return found  # "On the north side, bedrooms ..."

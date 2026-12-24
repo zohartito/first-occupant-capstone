@@ -69,7 +69,9 @@ def test_rooms_the_rule_leaves_out_are_not_checked() -> None:
 
 def test_rooms_that_are_only_said_to_be_included_change_nothing() -> None:
     for rule in ("Every bedroom, micro bedrooms too, needs 130 sf clear.", "Every bedroom needs 130 sf clear, micro bedrooms included.", "Every bedroom needs 130 sf clear. Building D is not exempt.",
-                 "Every bedroom needs 130 sf clear. This also applies to micro bedrooms.", "Every bedroom, micro bedrooms as well, needs 130 sf clear."):
+                 "Every bedroom needs 130 sf clear. This also applies to micro bedrooms.", "Every bedroom, micro bedrooms as well, needs 130 sf clear.",
+                 "Every bedroom, including the ones on level 3, needs 130 sf clear.", "Every bedroom (including the ones in Building D) needs 130 sf clear.", "Every bedroom including bedrooms on level 3 needs 130 sf clear.",
+                 "Every bedroom, even the ones on level 3, needs 130 sf clear.", "All bedrooms, not just the ones in Building D, need 130 sf clear.", "Every bedroom needs 130 sf clear, including all the rooms in Building D."):
         assert overlooked(rule, clear(130)) is None, f"{rule} -> {overlooked(rule, clear(130))}"
         for only in (MICRO, NOT_MICRO, D, NOT_D): assert overlooked(rule, clear(130, only)), f"{rule} accepted {only}"
 
@@ -260,6 +262,26 @@ def test_a_nickname_for_a_group_it_knows_is_not_an_unknown_group() -> None:
         assert overlooked(rule, clear(130)) and overlooked(rule, clear(130, MICRO)), rule
     exempt = "Bedrooms in Building D don't have to meet this: every bedroom needs at least 130 sf clear."
     assert overlooked(exempt, clear(130, NOT_D)) is None and overlooked(exempt, clear(130, D)), overlooked(exempt, clear(130, NOT_D))
+
+
+def test_a_note_that_narrows_a_group_is_read_too() -> None:
+    level_3 = is_("level", 3)
+    for group, only, notes in (
+            ("Bedrooms in Building D", D, ("(the ones facing the street)", "(only those with balconies)", "(street side)", "(facing the street)", "[the street-facing ones]", ", specifically the ones facing the street,", ", but only the ones with balconies,", "(not the ones facing the street)")),
+            ("Bedrooms on level 3", level_3, ("(the accessible ones)", "(south wing)", ", the south-facing ones,", "- the ones by the stair -", "that get sun", ", which face the street,")), ("Micro bedrooms", MICRO, ("(the north-facing ones)", "(with a window)")),
+            ("Bedrooms", None, (", i.e. the ones with windows,", "known as the quiet rooms", "referred to as the quiet rooms", "(accessible)", "(with a balcony)", "such as the corner ones"))):
+        for note in notes: assert overlooked(f"{group} {note} need 130 sf clear.", clear(130, only)), f"{group} {note}"
+    for rule, only in (("Bedrooms in Building D need 130 sf clear (street side only).", D), ("In Building D, the ones facing the street need 130 sf clear.", D)): assert overlooked(rule, clear(130, only)), rule
+
+
+def test_a_note_that_narrows_nothing_is_not_asked_about() -> None:
+    level_3 = is_("level", 3)
+    for group, only, notes in (
+            ("Bedrooms in Building D", D, ("(even the small ones)", "(all of them)", "(the smaller building)")), ("Bedrooms on level 3", level_3, ("(all of those in the plan)", "(third floor)")), ("Micro bedrooms", MICRO, ("(the smallest ones)", "(the small ones)", "(also called nurseries)")),
+            ("All bedrooms", None, ("(including the ones on level 3)", "(small or large)", "(yes, all of them)", ", including those facing the street,", ", even the ones in the corner,")), ("Bedrooms", D, ("(only the ones in Building D)",))):
+        for note in notes: assert overlooked(f"{group} {note} need 130 sf clear.", clear(130, only)) is None, (group, note, overlooked(f"{group} {note} need 130 sf clear.", clear(130, only)))
+    for more in ("(the usual minimum)", "(flag those that don't)", "; list the ones that fail", "(mark the ones that fail)", ", no matter which ones", ", as the code says", ". Show me the ones that don't"):
+        assert overlooked(f"Every bedroom needs 130 sf clear{more if more[0] in ',;.' else ' ' + more}.", clear(130)) is None, more
 
 
 # ---------- homes the data can't tell apart ----------

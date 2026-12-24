@@ -24,7 +24,7 @@ from .store import DEFAULT_DATA_DIR, version_sort_key
 
 SLICE_B = Path(__file__).resolve().parent.parent
 MODELS = Path(os.environ.get("FIRST_OCCUPANT_MODELS") or Path.home() / "projects/Fall 2026/302A/P3/massing")
-READER = (SLICE_B / "extract" / "extract_versions.py", SLICE_B / "routes.py")
+READER = (SLICE_B / "extract" / "extract_versions.py", SLICE_B / "routes.py", SLICE_B / "egress.py")
 
 
 def _rows(folder: Path) -> list[dict[str, Any]]:
@@ -56,6 +56,7 @@ class Library:
         self.reader_mark = hashlib.sha256(b"".join(p.read_bytes() for p in READER)).hexdigest()[:12]
         self.reading: str | None = None
         self.failed: dict[str, tuple[str, str]] = {}  # version: (the save that failed, why)
+        self._read_here: set[tuple[str, str]] = set()  # an open copy that measures differently may write over one: the two must not take turns for ever
         self._stop = threading.Event()
 
     # ---------- what is on disk ----------
@@ -81,7 +82,7 @@ class Library:
         ready, fresh = [], []
         for version in sorted(found, key=version_sort_key, reverse=True):
             stamp = self._stamp(found[version])
-            if stamp == have.get(version) or stamp == self.failed.get(version, ("",))[0]: continue
+            if stamp in (have.get(version), self.failed.get(version, ("",))[0]) or (version, stamp) in self._read_here: continue
             if time.time() - max(p.stat().st_mtime for p in found[version]) < self.settle_s: fresh.append(version)
             else: ready.append((version, found[version], stamp))
         return ready, fresh, unfinished
@@ -109,7 +110,7 @@ class Library:
             part.replace(self.folder / f"{version}.json")
             rows = [r for r in _rows(self.folder) if r["version"] != version] + [{**row, "max_height_ft": data["building"].get("max_height_ft"), "d_trash_sf": data["building"].get("d_trash_sf"), "stamp": stamp}]
             atomic_write_json(self.folder / "index.json", {"versions": sorted(rows, key=lambda r: version_sort_key(r["version"]))})
-            self.failed.pop(version, None)
+            self.failed.pop(version, None); self._read_here.add((version, stamp))
         except Exception as err: self.failed[version] = (stamp, str(err).rstrip(".") or type(err).__name__)
         finally: self.reading = None; part.unlink(missing_ok=True)
 

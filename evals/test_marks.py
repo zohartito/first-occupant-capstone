@@ -197,10 +197,11 @@ def test_a_mark_on_a_rule_nobody_can_find_is_not_saved_without_its_limit() -> No
     """It would show nowhere, and still count."""
     with Marks() as m:
         m.mark("wrong"); before = m.marks.read_text()
-        for how in ("right", "accept", "change", "wrong"):
-            try: record_mark(version="v55", finding_id="building:max_height_ft", metric="max_height_ft", mark=how, rule_text="A rule he never marked.", marks_path=m.marks, store_dir=m.root / "none", regressions_path=m.tests)
-            except ValueError as err: assert "v55" in str(err) and "A rule he never marked." in str(err), err
-            else: raise AssertionError(f"{how!r} was saved without a limit")
+        for how, version, rule in [(how, version, "A rule he never marked.") for how in ("right", "accept", "change", "wrong") for version in ("v55", "v73")] + [("right", "v73", None)]:
+            for metric in ("max_height_ft", None):
+                try: record_mark(version=version, finding_id="building:max_height_ft", metric=metric, mark=how, rule_text=rule, marks_path=m.marks, store_dir=m.root / "none", regressions_path=m.tests)
+                except ValueError as err: assert version in str(err) and (rule or "") in str(err), err
+                else: raise AssertionError(f"{how!r} on {version} was saved without a limit")
         assert m.marks.read_text() == before and m.cases() == ["M0001"] and m.shown() == ("wrong", ""), m.shown()
 
 

@@ -4,6 +4,7 @@
 """
 from __future__ import annotations
 
+import ast
 import fcntl
 import json
 import os
@@ -17,7 +18,7 @@ SLICE_B = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SLICE_B))
 
 from first_occupant import store
-from first_occupant.library import Library, all_versions, read_model
+from first_occupant.library import READER, Library, all_versions, read_model
 from first_occupant.store import DEFAULT_DATA_DIR, load_version_data
 
 
@@ -74,6 +75,26 @@ def test_a_version_is_read_again_only_when_it_changed() -> None:
         assert shelf.read == ["v73", "v72", "v72"], shelf.read
         later = shelf.library(); later.reader_mark = "a new way of measuring"; later.check()
         assert shelf.read[3:] == ["v73", "v72"], shelf.read
+
+
+def test_a_change_in_any_file_that_measures_reads_the_models_again() -> None:
+    """The mark on a saved version is made from the reader's files. Each file of this app that the reader loads has to be one of them."""
+    needed, left = set(), {SLICE_B / "extract" / "extract_versions.py"}
+    while left:
+        needed.add(path := left.pop())
+        named = {n for node in ast.walk(ast.parse(path.read_text())) for n in ([a.name for a in node.names] if isinstance(node, ast.Import) else [node.module or ""] if isinstance(node, ast.ImportFrom) else [])}
+        left |= {p for n in named if (p := SLICE_B / (n.replace(".", "/") + ".py")).is_file()} - needed
+    assert needed == set(READER), {p.name for p in needed ^ set(READER)}
+
+
+def test_two_open_copies_that_measure_differently_do_not_take_turns_for_ever() -> None:
+    with Shelf("v72", "v73") as shelf:
+        old, new = shelf.library(), shelf.library(); new.reader_mark = "another way of measuring"
+        for _ in range(3): old.check(); new.check()
+        assert shelf.read == ["v73", "v72"] * 2, shelf.read
+        shelf.save("v73", "a longer model")
+        for _ in range(3): old.check(); new.check()
+        assert shelf.read == ["v73", "v72"] * 2 + ["v73"] * 2, shelf.read
 
 
 def test_a_model_still_being_saved_is_left_alone() -> None:

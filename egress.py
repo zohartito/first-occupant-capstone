@@ -1,7 +1,7 @@
 """Does anything stand across a home's drawn way to the street or to its lift? (plain code, no LLM, <=250 lines)
 
 Reads the solids in the plan data (`things[].prisms[]`) and closes every stretch of the route graph that one of them
-crosses. A home left with no open way is "blocked". A home that stays open is "unmeasured", never passed, because
+crosses, unless a person can step round it close to the line. A home left with no open way is "blocked". A home that stays open is "unmeasured", never passed, because
 the plan data does not hold everything in the 3D model; things close beside its entry line are named as a hint. This is a check of the drawings, not of any building code.
 """
 from __future__ import annotations
@@ -17,6 +17,8 @@ Solid = tuple[str, tuple[float, float, float, float], list[list[Point]]]  # name
 STEP_FT = 0.25  # lower things are floor finishes; a 6 in curb counts as standing in the way
 HEAD_FT = 80 / 12  # things that start higher than this pass overhead
 BESIDE_FT = 16 / 12  # half of the 32 in wide body P3's own walk audit used
+ASIDE_FT = 2.0  # how far the middle of that body may leave the drawn line to step round a thing
+GRID_FT = 0.25
 EDGE_FT = 1e-6
 OPENS_OR_NOT_SOLID = {"door", "fire-rated tag"}  # a door opens; a tag is a label drawn around glass that is there too
 LIFT_DOOR = re.compile(r"\blift\b.* door L\d+$")  # lift doors open too, but the plan data files them under "frame"
@@ -94,6 +96,66 @@ def _closed_stretches(adj: dict[Node, list[Any]], solids: dict[int, list[Solid]]
     return closed
 
 
+def _walked(n: Node, v: Node, solids: list[Solid]) -> list[Point]:
+    """Points along the drawn stretch from n towards v, up to the first solid."""
+    (ax, ay), (bx, by) = n[1:], v[1:]
+    steps = max(1, math.ceil(math.hypot(bx - ax, by - ay) / GRID_FT))
+    points = [(ax + (bx - ax) * i / steps, ay + (by - ay) * i / steps) for i in range(steps + 1)]
+    near = _near(points[0], points[-1], solids, 0.0)
+    inside = (i for i, p in enumerate(points) if any(_inside(p, rings) or i and _crosses(points[i - 1], p, rings) for _, _, rings in near))
+    return points[:next(inside, None)]
+
+
+def _stepped_round(group: set[Node], adj: dict[Node, list[Any]], solids: list[Solid]) -> list[set[Node]]:
+    """The nodes of some closed stretches, in sets that a body can walk between. It starts and ends on open parts of the drawn lines."""
+    lines = {(u, v) for u in group for v, _, _ in adj[u] if v[0] == u[0]}
+    xs, ys = [p[1] for line in lines for p in line], [p[2] for line in lines for p in line]
+    near = _near((min(xs), min(ys)), (max(xs), max(ys)), solids, ASIDE_FT + BESIDE_FT)
+    fits: dict[tuple[int, int], bool] = {}
+
+    def fit(cell: tuple[int, int]) -> bool:
+        if cell not in fits:
+            p = (cell[0] * GRID_FT, cell[1] * GRID_FT)
+            fits[cell] = (any(_to_segment(p, u[1:], v[1:]) <= ASIDE_FT for u, v in lines)
+                          and not any(_inside(p, rings) or any(_to_segment(p, a, b) < BESIDE_FT for a, b in _edges(rings)) for _, _, rings in _near(p, p, near, BESIDE_FT)))
+        return fits[cell]
+
+    def beside(p: Point) -> list[tuple[int, int]]:
+        i, j = round(p[0] / GRID_FT), round(p[1] / GRID_FT)
+        return [(i + di, j + dj) for di in (-1, 0, 1) for dj in (-1, 0, 1) if fit((i + di, j + dj))]
+
+    starts = {n: {cell for v, _, _ in adj[n] if v[0] == n[0] for p in _walked(n, v, near) for cell in beside(p)} for n in group}
+    sets: list[set[Node]] = []
+    for n in group:
+        if any(n in known for known in sets): continue
+        seen, stack = set(starts[n]), list(starts[n])
+        while stack:
+            i, j = stack.pop()
+            for cell in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
+                if cell not in seen and fit(cell):
+                    seen.add(cell)
+                    stack.append(cell)
+        sets.append({n} | {m for m in group if starts[m] & seen})
+    return sets
+
+
+def _open_round(closed: dict[frozenset[Node], list[str]], adj: dict[Node, list[Any]], solids: dict[int, list[Solid]]) -> dict[Node, list[Any]]:
+    """The route graph with a way round each thing that can be stepped round. Stretches passed that way are taken out of closed."""
+    links, left = {u: list(edges) for u, edges in adj.items()}, {n for pair in closed for n in pair}
+    while left:
+        group, stack = set(), [left.pop()]
+        while stack:
+            u = stack.pop()
+            group.add(u)
+            stack += [v for v, _, _ in adj[u] if v not in group and frozenset((u, v)) in closed]
+        left -= group
+        for known in _stepped_round(group, adj, solids[next(iter(group))[0]]):
+            for u, v in ((u, v) for u in known for v in known if u != v):
+                closed.pop(frozenset((u, v)), None)
+                links[u].append((v, 0.0, "round a thing"))
+    return links
+
+
 def _beside_entry(name: str, adj: dict[Node, list[Any]], solids: dict[int, list[Solid]]) -> list[str]:
     """Solids that come within BESIDE_FT of the home's own entry line."""
     found = set()
@@ -148,6 +210,7 @@ def egress_summary(data: dict[str, Any], adj: dict[Node, list[Any]], landmarks: 
     unchecked = _why_nothing_was_checked(data, adj)
     solids = {} if unchecked else {level: _solids_at_body_height(data, level) for level in {node[0] for node in adj}}
     closed = {} if unchecked else _closed_stretches(adj, solids)
+    adj = _open_round(closed, adj, solids)
     exits = {node for name, node in landmarks.items() if name.startswith("ROW:")}
     one_level = {u: [edge for edge in edges if edge[0][0] == u[0]] for u, edges in adj.items()}
     street, lift = {}, {}

@@ -599,7 +599,7 @@ let CARDS = null;  // the version the cards are about
 async function loadRequirements(v) {
   let q; try { q = await api("/api/requirements?version=" + encodeURIComponent(v)); } catch (e) { $("reqHead").innerHTML = `<p class="muted">Could not check the requirements on ${esc(v)}: ${esc(e.message)}</p>`; $("mine").hidden = true; return; }
   if (v !== $("version").value) return;
-  if (unsaved) { stale = true; return; }  // they follow once the last mark is saved
+  if (unsaved && CARDS === v) { stale = true; return; }  // they follow once the last mark is saved
   $("reqHead").innerHTML = `<p class="verdict ${q.tone}">${esc(q.headline)}</p>${q.detail ? `<p class="muted" style="margin-top:6px">${esc(q.detail)}</p>` : ""}`;
   $("mineKicker").textContent = `Project requirements · ${q.version}`; $("mineTitle").textContent = `${q.met} of ${q.of} met`;
   const typed = CARDS === q.version ? [...document.querySelectorAll("#mineGrid .note-in")].filter((x) => x.value !== x.defaultValue).map((x) => [x.id, x.value]) : [];
@@ -673,7 +673,7 @@ async function saveNote(box) {
   if (!b || note === before.trim()) return;
   const f = b.dataset.pick === undefined ? {} : LAST.review.findings[b.dataset.pick];
   box.defaultValue = note; f.prior_mark = { note }; delete f.draft;
-  try { await postMark(b, b.dataset.mark, note); toast(note ? "Your note is saved." : "Your note is taken out."); }
+  try { await postMark(b, b.dataset.mark, note); stale = true; toast(note ? "Your note is saved." : "Your note is taken out."); }
   catch (err) { box.defaultValue = before; f.prior_mark = { note: before }; f.draft = note; toast("Could not save the note: " + err.message); }
   await refreshCards();
 }
