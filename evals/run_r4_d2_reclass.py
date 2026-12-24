@@ -15,7 +15,8 @@ from typing import Any
 SLICE_B = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SLICE_B))
 
-from evals.run_d2_brief import BRIEF_TXT, LOGISTICS_SECTIONS, segment_brief
+from evals.brief import as_saved, brief_text
+from evals.run_d2_brief import LOGISTICS_SECTIONS, segment_brief
 from first_occupant.agent import DEFAULT_ENDPOINT, DEFAULT_MODEL, review_rule
 from first_occupant.store import load_version_data
 
@@ -28,7 +29,8 @@ def main() -> int:
     r1_d2 = json.loads((SLICE_B / "runs/d2-brief/brief_classification.json").read_text())
     r1_by_id = {s["id"]: s for s in r1_d2["sentences"]}
 
-    sents = segment_brief(BRIEF_TXT.read_text())
+    brief = brief_text()
+    sents = segment_brief(brief)
     v55 = load_version_data("v55")
     route_keys = [
         k for k in (
@@ -40,7 +42,7 @@ def main() -> int:
     print(f"R4 D2 reclassification on v55 ({len(sents)} sentences, route fields={route_keys})", flush=True)
 
     classified: list[dict[str, Any]] = []
-    trace_lines: list[str] = []
+    trace: list[dict[str, Any]] = []
     counts = {"checkable": 0, "cannot_check": 0, "needs_clarification": 0}
 
     for item in sents:
@@ -57,7 +59,7 @@ def main() -> int:
             continue
 
         rev = review_rule(text, v55, endpoint=DEFAULT_ENDPOINT, model=DEFAULT_MODEL)
-        trace_lines.append(json.dumps({"group": "r4_d2_reclass", "case_id": sid, "version": "v55", "review": rev}))
+        trace.append({"group": "r4_d2_reclass", "case_id": sid, "version": "v55", "review": rev})
         st = rev["status"]
         if st == "checked" and rev["specs_run"]:
             cls = "checkable"
@@ -90,8 +92,6 @@ def main() -> int:
         delta = f" [WAS {prev_cls}]" if cls != prev_cls else ""
         print(f"  [{sid}] {cls:19s} ({rev['latency_s']:4.2f}s){delta} | {text[:72]}", flush=True)
 
-    (OUT_DIR / "trace.jsonl").write_text("\n".join(trace_lines) + "\n")
-
     # Verify D4 agreement remains >= 98%
     from verify_all import check_d4
     d4_ok, d4_msg = check_d4()
@@ -107,7 +107,7 @@ def main() -> int:
 
     doc = {
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
-        "source_brief": "data/brief_302a_verbatim.txt (Arch 302al_FA26_P3.pdf, 6 pages)",
+        "source_brief": "Arch 302al_FA26_P3.pdf, 6 pages (the course's text, so only the lines that became checks are quoted here)",
         "model": DEFAULT_MODEL,
         "endpoint": DEFAULT_ENDPOINT,
         "route_fields_exposed": route_keys,
@@ -131,6 +131,10 @@ def main() -> int:
         "d4_audit_evidence": d4_msg,
         "sentences": classified,
     }
+    doc, trace = as_saved(doc, trace, sents, brief)
+    classified = doc["sentences"]
+    newly_checkable = [r for r in classified if r["id"] in doc["newly_checkable_ids"]]
+    (OUT_DIR / "trace.jsonl").write_text("\n".join(json.dumps(t) for t in trace) + "\n")
     (OUT_DIR / "d2_reclassification.json").write_text(json.dumps(doc, indent=2))
 
     md = [

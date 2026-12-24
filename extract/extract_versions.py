@@ -3,10 +3,14 @@
 Hard rules enforced:
 - 302A/ is strictly READ-ONLY. No imports from 302A/ (avoids __pycache__ writes).
 - Never drives Rhino; reads saved .3dm files with rhino3dm only.
-- Uses only Zohar's own P3 massing versions and the course P3 brief PDF.
+- Uses only Zohar's own P3 massing versions and, where there is a copy, the course P3 brief PDF (its text stays in the home folder).
+
+    python3 extract/extract_versions.py                          every version shipped with this repo, into data/
+    python3 extract/extract_versions.py --only v73 --out v73.json   one version, as the app does for newer saves (first_occupant/library.py)
 """
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import math
@@ -20,7 +24,6 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-import pypdf
 import rhino3dm as r3
 import shapely
 from shapely import affinity
@@ -31,8 +34,10 @@ from shapely.prepared import prep
 SLICE_B = Path(__file__).resolve().parent.parent
 DATA_DIR = SLICE_B / "data"
 VERSIONS_DIR = DATA_DIR / "versions"
-MASSING_ROOT = Path("<HOME>/projects/Fall 2026/302A/P3/massing")
-BRIEF_PDF = Path("<HOME>/projects/Fall 2026/302A/brightspace/P3 - MID-RISE/Arch 302al_FA26_P3.pdf")
+MASSING_ROOT = Path(os.environ.get("FIRST_OCCUPANT_MODELS") or Path.home() / "projects/Fall 2026/302A/P3/massing")
+BRIEF_PDF = Path(os.environ.get("FIRST_OCCUPANT_BRIEF") or Path.home() / "projects/Fall 2026/302A/brightspace/P3 - MID-RISE/Arch 302al_FA26_P3.pdf")
+BRIEF_TXT = Path.home() / ".first-occupant" / "brief_302a_verbatim.txt"  # not in the repo: see evals/brief.py
+LAST_SHIPPED = 55  # the app reads later versions itself and keeps them on the computer it runs on
 
 D = 27.0
 MIN_SF = 120.0
@@ -138,7 +143,7 @@ def rings_to_poly(rings: list[list[tuple[float, float]]]) -> Any:
 
 
 def straighten(nodes: np.ndarray, start: np.ndarray, end: np.ndarray, tris: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """The outline with its damaged runs redrawn. Walls stand upright and square, but the skins of v52-v69 have faces joined to
+    """The outline with its damaged runs redrawn. Walls stand upright and square, but some skins from v52 on have faces joined to
     the wrong corners, which slope across a room or cut its corner off. The corners are still right: the wall turns at one."""
     normals = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
     normals /= np.maximum(np.linalg.norm(normals, axis=1), 1e-12)[:, None]
@@ -569,6 +574,10 @@ def extract_building_metrics(
     }
 
 
+class DamagedModel(RuntimeError):
+    """The .3dm file itself does not open."""
+
+
 def extract_one_version(src: dict[str, Any]) -> dict[str, Any]:
     t0 = time.time()
     ver = src["version"]
@@ -577,7 +586,7 @@ def extract_one_version(src: dict[str, Any]) -> dict[str, Any]:
 
     m = r3.File3dm.Read(str(model_path))
     if m is None:
-        raise RuntimeError(f"Failed to read {model_path}")
+        raise DamagedModel("its model file is damaged, or was not saved completely")
 
     layers = {l.Index: l.FullPath for l in m.Layers}
     layer_on = {l.FullPath: l.Visible for l in m.Layers}
@@ -870,22 +879,21 @@ def extract_one_version(src: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def extract_brief_verbatim() -> dict[str, Any]:
-    raw_bytes = BRIEF_PDF.read_bytes()
+def extract_brief_verbatim(pdf: Path = BRIEF_PDF, out_path: Path = BRIEF_TXT) -> dict[str, Any] | None:
+    """The brief is the course's text, so it goes to the home folder and not into the repo. None when this computer has no copy of the PDF."""
+    if not pdf.is_file(): return None
+    import pypdf
+
+    raw_bytes = pdf.read_bytes()
     sha = hashlib.sha256(raw_bytes).hexdigest()
-    reader = pypdf.PdfReader(str(BRIEF_PDF))
+    reader = pypdf.PdfReader(str(pdf))
     pages = []
     for i, page in enumerate(reader.pages, 1):
         pages.append(f"--- PAGE {i} ---\n{page.extract_text() or ''}")
     full_text = "\n\n".join(pages)
-    out_path = DATA_DIR / "brief_302a_verbatim.txt"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(full_text)
-    return {
-        "source_pdf": str(BRIEF_PDF),
-        "sha256": sha,
-        "pages": len(reader.pages),
-        "output_txt": str(out_path.relative_to(SLICE_B)),
-    }
+    return {"source_pdf": str(pdf), "sha256": sha, "pages": len(reader.pages)}
 
 
 def audit_186_vs_17() -> dict[str, Any]:
@@ -993,7 +1001,24 @@ def validate_against_saved(extracted_by_ver: dict[str, dict[str, Any]], sources:
     }
 
 
+def read_one(version: str, out: Path) -> None:
+    """One finished model, for the app. If it can't be read, the reason is the last line on stderr."""
+    folders = [d for d in sorted(MASSING_ROOT.glob(f"*-{version}")) if (d / "rhino" / f"P3_MODEL_{version.upper()}_ZT.3dm").is_file()]
+    if not folders: raise SystemExit(f"there is no finished {version} model in {MASSING_ROOT}")
+    src = find_canonical_sources(folders[-1])
+    if not src["v7_input"]: raise SystemExit("it was saved without its floor data (v7_input.json)")
+    try: data = extract_one_version(src)
+    except DamagedModel as err: raise SystemExit(str(err))
+    except Exception as err: raise SystemExit(f"its floor data or its layers are not laid out as expected ({type(err).__name__}: {err})")
+    if not data["bedrooms_count"]: raise SystemExit("no bedroom was found in it")
+    out.write_text(json.dumps(data, indent=1))
+
+
 def main() -> None:
+    ap = argparse.ArgumentParser(description="Measure saved P3 models. They are only read.")
+    ap.add_argument("--only", help="read just this version, such as v73"); ap.add_argument("--out", type=Path, help="where to write it")
+    args = ap.parse_args()
+    if args.only: read_one(args.only, args.out or Path(f"{args.only}.json")); return
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     VERSIONS_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -1012,7 +1037,7 @@ def main() -> None:
             "egress_json": str(v41_dir / "checks/variants/v41a/egress.json") if (v41_dir / "checks/variants/v41a/egress.json").exists() else None,
             "saved_bedroom_json": None,
         })
-    extractable = [s for s in sources if s["model_3dm"] and s["v7_input"] and s["version"]]
+    extractable = [s for s in sources if s["model_3dm"] and s["v7_input"] and s["version"] and version_sort_key(s["version"])[0] <= LAST_SHIPPED]
     extractable.sort(key=lambda s: version_sort_key(s["version"]))
 
     print(f"Found {len(all_dirs)} massing dirs; {len(extractable)} have canonical .3dm + v7_input.json")
@@ -1092,7 +1117,7 @@ def main() -> None:
         "core_range_v29_to_v55_versions": [v for v in usable_vers if version_sort_key(v)[0] >= 29],
         "stretch_pre_v29_versions": [v for v in usable_vers if version_sort_key(v)[0] < 29],
         "v54_note": v54_note,
-        "brief_302a": brief_meta,
+        "brief_302a": brief_meta or json.loads((DATA_DIR / "inventory.json").read_text()).get("brief_302a"),
         "audit_186_vs_17": audit_meta,
         "saved_bedroom_json_validation": validation,
         "errors": errors,

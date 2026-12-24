@@ -69,8 +69,7 @@
   "brief_302a": {
     "source_pdf": "<HOME>/projects/Fall 2026/302A/brightspace/P3 - MID-RISE/Arch 302al_FA26_P3.pdf",
     "sha256": "a80a493939c4816cc0eb2b51c9d7f2dee49e75e216a0f2fc7a2368897caefbc1",
-    "pages": 6,
-    "output_txt": "data/brief_302a_verbatim.txt"
+    "pages": 6
   },
   "audit_186_vs_17": {
     "checks_bedrooms_dir_total_files": 17,
