@@ -6,7 +6,8 @@ from typing import Any
 
 from .marks import DEFAULT_MARKS_PATH, annotate_review_with_marks
 from .tools import run_check
-from .wording import NAMES, answer_in_words, measured
+from .names import NAMES
+from .wording import answer_in_words, measured
 
 
 def _total(metric: str, op: str, value: Any) -> dict[str, Any]: return {"metric": metric, "op": op, "value": value}

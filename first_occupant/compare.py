@@ -10,7 +10,8 @@ from .conditions import in_words, tidy
 from .store import diff_reviews
 from .tools import BUILDING_METRICS, eval_clause, evidence_gate, run_check
 from .trace_view import explain_spec_plain
-from .wording import NAMES, YES_NO, against, finding_in_words, first_up, gap, measured, plainly
+from .names import NAMES, YES_NO
+from .wording import against, finding_in_words, first_up, gap, measured, plainly
 
 _WORST = (False, None, True)
 

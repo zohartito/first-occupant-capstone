@@ -267,7 +267,7 @@ function renderTopAndMarks() {
 
   const regs = BOOT.user_regressions || [];
   $("regsTable").innerHTML = regs.length ? `<table><thead><tr><th>Case</th><th>Ver</th><th>Finding</th><th>Rule</th></tr></thead><tbody>${regs.slice().reverse().map((r) =>
-    `<tr><td class="mono">${esc(r.id)}</td><td>${esc(r.version)}</td><td class="mono">${esc(r.finding_id)}</td><td>${esc(r.rule_text)}</td></tr>`).join("")}</tbody></table>`
+    `<tr><td class="mono">${esc(r.id)}</td><td>${esc(r.version)}</td><td class="mono">${esc(r.forbidden_finding_id)}</td><td>${esc(r.rule_text)}</td></tr>`).join("")}</tbody></table>`
     : `<p class="muted">0 user regressions yet — mark any false alarm <strong>Wrong</strong> to create one automatically.</p>`;
 }
 

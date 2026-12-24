@@ -13,12 +13,12 @@ if str(SLICE_B) not in sys.path: sys.path.insert(0, str(SLICE_B))
 from first_occupant.agent import DEFAULT_ENDPOINT, DEFAULT_MODEL, review_rule
 from first_occupant.compare import compare
 from first_occupant.library import all_versions
-from first_occupant.marks import DEFAULT_MARKS_PATH, DEFAULT_REGRESSIONS_PATH, annotate_review_with_marks, compute_counter_metric, load_marks, record_mark
+from first_occupant.marks import DEFAULT_MARKS_PATH, DEFAULT_REGRESSIONS_PATH, annotate_review_with_marks, compute_counter_metric, load_marks, record_mark, standing
 from first_occupant.render import render_plan_png
 from first_occupant.requirements import missed
 from first_occupant.store import DEFAULT_DATA_DIR, DEFAULT_STORE_DIR, VersionStore, load_version_data
 from first_occupant.trace_view import compute_mirror_summary, explain_spec_plain
-from first_occupant.wording import answer_in_words
+from first_occupant.wording import answer_in_words, mark_in_words
 
 UI_HTML_PATH = SLICE_B / "workbench_ui.html"
 PRESETS = [
@@ -123,7 +123,7 @@ def make_handler(cfg: dict[str, Any]) -> type[BaseHTTPRequestHandler]:
                 mp, rp = cfg["marks_path"], cfg["regressions_path"]
                 regs = json.loads(rp.read_text()).get("cases", []) if rp.exists() else []
                 self._send_json(200, {"versions": all_versions(cfg["data_dir"]), "presets": PRESETS, "endpoint": cfg["endpoint"], "model": cfg["model"],
-                                      "v55_findings": _load_v55_findings(mp), "marks": load_marks(mp), "counter_metric": compute_counter_metric(mp),
+                                      "v55_findings": _load_v55_findings(mp), "marks": standing(load_marks(mp)), "counter_metric": compute_counter_metric(mp),
                                       "user_regressions": regs, "dashboards": _dashboard_metrics(mp, rp)})
                 return
             if u.path == "/api/plan":
@@ -182,7 +182,9 @@ def make_handler(cfg: dict[str, Any]) -> type[BaseHTTPRequestHandler]:
                                       author="human", marks_path=cfg["marks_path"], store_dir=cfg["store_dir"], regressions_path=cfg["regressions_path"])
                     mp, rp = cfg["marks_path"], cfg["regressions_path"]
                     regs = json.loads(rp.read_text()).get("cases", []) if rp.exists() else []
-                    self._send_json(200, {**out, "marks": load_marks(mp), "user_regressions": regs, "v55_findings": _load_v55_findings(mp)})
+                    now = annotate_review_with_marks({"findings": [{**out["mark"], "id": out["mark"]["finding_id"]}]}, mp)["findings"][0]
+                    marked, earlier = mark_in_words(now)  # after an undo, what he said on another version may show again
+                    self._send_json(200, {**out, "marked": marked, "earlier": earlier, "marks": standing(load_marks(mp)), "user_regressions": regs, "v55_findings": _load_v55_findings(mp)})
                 except Exception as exc: self._send_json(400, {"error": str(exc)})
                 return
             self._send_json(404, {"error": f"Unknown route: {u.path}"})

@@ -64,6 +64,16 @@ def test_the_counts_beside_the_answer() -> None:
     assert facts(told("Every bedroom must have at least 120 sf of clear floor area.", clear(120))) == ["v55", "58 meet it", "0 do not", "2 homes not measured"]
 
 
+def test_only_homes_the_rule_could_cover_are_said_to_be_missing() -> None:
+    """v55 has no rooms for A1-L3-LINK1-2B and D-L3-LINK2-2B: two-bedroom homes on level 3, one in each building."""
+    level = lambda n, op="==": is_("level", n, op)
+    shown = lambda *checks: [f for f in facts(answer_in_words({"status": "checked", "specs_run": list(checks)}, v55)) if "home" in f and "not measured" in f]
+    for only, missing in ((None, 2), (TWO_BED, 2), (level(3), 2), (is_("level", 4, "<="), 2), (NOT_MICRO, 2), (is_("room", "BED2"), 2), (A1, 1), (D, 1), ({"all_of": [D, TWO_BED]}, 1), (is_("building", "D", "!="), 1),
+                          (level(4), 0), (level("top"), 0), (is_("home_bedrooms", 3), 0), (MICRO, 0), (is_("home", "D-L3-02"), 0), ({"any_of": [level(4), {"all_of": [D, level(3)]}]}, 1)):
+        assert shown(clear(100, only)) == ([f"{missing} home{'s' * (missing > 1)} not measured"] if missing else []), (only, shown(clear(100, only)))
+    assert shown(clear(100, D), clear(100, {"all_of": [A1, level(4)]})) == ["1 home not measured"] and shown({**clear(60), "applies_to": "playroom"}) == [], "two groups, and playrooms"
+
+
 def test_a_rule_that_flags_rooms() -> None:
     under = lambda limit, only=None: {**clear(limit, only), "op": "<"}
     for rule, spec, tone, headline in (

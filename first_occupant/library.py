@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from . import store
-from .marks import _atomic_write_json
+from .regressions import atomic_write_json
 from .store import DEFAULT_DATA_DIR, version_sort_key
 
 SLICE_B = Path(__file__).resolve().parent.parent
@@ -108,7 +108,7 @@ class Library:
             row = {k: data.get(k) for k in ("version", "date", "source_dir", "source_model", "bedrooms_count", "playrooms_count", "bedrooms_under_120_clear")}
             part.replace(self.folder / f"{version}.json")
             rows = [r for r in _rows(self.folder) if r["version"] != version] + [{**row, "max_height_ft": data["building"].get("max_height_ft"), "d_trash_sf": data["building"].get("d_trash_sf"), "stamp": stamp}]
-            _atomic_write_json(self.folder / "index.json", {"versions": sorted(rows, key=lambda r: version_sort_key(r["version"]))})
+            atomic_write_json(self.folder / "index.json", {"versions": sorted(rows, key=lambda r: version_sort_key(r["version"]))})
             self.failed.pop(version, None)
         except Exception as err: self.failed[version] = (stamp, str(err).rstrip(".") or type(err).__name__)
         finally: self.reading = None; part.unlink(missing_ok=True)

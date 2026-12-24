@@ -13,6 +13,7 @@ SLICE_B = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SLICE_B))
 
 from first_occupant.marks import annotate_review_with_marks, record_mark
+from first_occupant.store import VersionStore
 from first_occupant.wording import finding_in_words
 
 
@@ -70,11 +71,11 @@ def test_a_mark_can_bring_the_finding_it_is_about() -> None:
         assert out["regression_case"]["flagged_spec"] == about["spec"]
 
 
-def told(first: dict, mark: str, later: dict) -> tuple[str | None, str]:
+def told(first: dict, mark: str, later: dict, note: str = "") -> tuple[str | None, str]:
     """Mark `first`, then see `later`: which button shows as pressed, and what is said about the earlier mark."""
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder)
-        record_mark(version=first["version"], finding_id=first["id"], mark=mark, metric=first["metric"], context={**first, "rule_text": "A rule."}, marks_path=root / "marks.json", store_dir=root, regressions_path=root / "r.json")
+        record_mark(version=first["version"], finding_id=first["id"], mark=mark, note=note, metric=first["metric"], context={**first, "rule_text": "A rule."}, marks_path=root / "marks.json", store_dir=root, regressions_path=root / "r.json")
         out = finding_in_words(annotate_review_with_marks({"findings": [{**later, "target_type": "building"}]}, marks_path=root / "marks.json")["findings"][0], {})
         return out["marked"], out["earlier"]
 
@@ -87,6 +88,7 @@ def test_an_earlier_mark_is_said_in_words() -> None:
         ("accept", now("<=", 75, 78.293), "accept", "You accepted this in v55 at 78.3 ft."),
         ("accept", now(">", 75, 78.293, mode="flag_if"), "accept", "You accepted this in v55 at 78.3 ft."),
         ("accept", now("<=", 75, 80), None, "You accepted this in v55 at 78.3 ft. It is worse now, so it counts again."),
+        ("accept", now("<=", 75, 78.33), None, "You accepted this in v55 at 78.29 ft. It is worse now, so it counts again."),  # not "at 78.3 ft" beside a height of 78.3 ft
         ("accept", now("<=", 70, 78.293), None, "You accepted this in v55 when the limit was at most 75 ft, so it counts again."),
         ("accept", finding("<=", 70, 78.293), None, "You accepted this in v55 when the limit was at most 75 ft, so it counts again."),
         ("right", tall, "right", ""),
@@ -101,6 +103,119 @@ def test_a_mark_without_a_number_is_still_said() -> None:
     way = {"id": "building:all_units_continuous_egress_to_row", "version": "v55", "metric": "all_units_continuous_egress_to_row", "op": "==", "threshold": True, "value": False, "unit": "bool", "mode": "pass_if"}
     assert told(way, "accept", {**way, "version": "v60"}) == ("accept", "You accepted this in v55.")
     assert told({k: v for k, v in finding("<=", 75, 78.3).items() if k not in ("op", "threshold", "value")}, "accept", finding("<=", 75, 78.3, version="v73")) == (None, "You accepted this in v55, with no number saved, so it counts again.")
+
+
+def test_an_earlier_mark_comes_with_its_note_and_with_at_most() -> None:
+    ways = {"id": "building:homes_reaching_lift", "version": "v29", "metric": "homes_reaching_lift", "op": ">=", "threshold": 40, "value": 14, "unit": "homes", "mode": "pass_if",
+            "evidence": [{"metric": "homes_reaching_lift", "op": ">=", "threshold": 40, "value": 14, "at_most": True, "unit": "homes", "passed": False}]}
+    assert told(ways, "change", {**ways, "version": "v73"}, "move the core") == (None, "You said you'd change this in v29, when it was at most 14. Your note: “move the core”")
+    assert told(ways, "change", {**ways, "version": "v73"}) == (None, "You said you'd change this in v29, when it was at most 14.")
+    assert told(finding("<=", 75, 78.293), "accept", finding("<=", 75, 80, version="v73"), "the parapet") == (None, "You accepted this in v55 at 78.3 ft. It is worse now, so it counts again. Your note: “the parapet”")
+
+
+# ---------- taking a mark back ----------
+class Marks:
+    """A marks file and a file of the app's own tests, both empty, and one finding to mark."""
+
+    def __enter__(self) -> "Marks":
+        self.folder = tempfile.TemporaryDirectory(); self.root = Path(self.folder.name); self.marks, self.tests = self.root / "marks.json", self.root / "tests.json"
+        return self
+
+    def __exit__(self, *_: object) -> None: self.folder.cleanup()
+
+    def mark(self, how: str, version: str = "v55", author: str = "human", limit: float = 75, note: str = "") -> dict:
+        about = {**finding("<=", limit, 78.3, version=version), "rule_text": f"No building may be taller than {limit} feet.", "spec": {"applies_to": "building", "metric": "max_height_ft", "op": "<=", "value": limit}}
+        return record_mark(version=version, finding_id=about["id"], metric="max_height_ft", mark=how, note=note, author=author, context=about, marks_path=self.marks, store_dir=self.root, regressions_path=self.tests)
+
+    def shown(self, version: str = "v55", limit: float = 75) -> tuple[str | None, str]:
+        out = annotate_review_with_marks({"findings": [{**finding("<=", limit, 78.3, version=version), "target_type": "building"}]}, marks_path=self.marks)["findings"][0]
+        said = finding_in_words(out, {})
+        return said["marked"], said["earlier"]
+
+    def cases(self) -> list[str]: return [c["source_mark_id"] for c in json.loads(self.tests.read_text())["cases"]] if self.tests.exists() else []
+
+
+def test_a_mark_can_be_taken_back() -> None:
+    for how in ("right", "wrong", "change", "accept"):
+        with Marks() as m:
+            m.mark(how)
+            assert m.shown()[0] == how and len(m.cases()) == (how == "wrong"), how
+            out = m.mark("undo")
+            assert m.shown() == (None, "") and m.cases() == [], (how, m.shown(), m.cases())
+            assert (out["counter_metric"]["human_marks"], out["counter_metric"]["wrong_share_pct"]) == (0, None), out["counter_metric"]
+            assert [x["mark"] for x in json.loads(m.marks.read_text())["marks"]] == [how, "undo"], "what happened stays on file"
+            m.mark("accept"); assert m.shown()[0] == "accept", "it can be marked again"
+
+
+def test_taking_a_mark_back_brings_back_what_was_said_on_another_version() -> None:
+    with Marks() as m:
+        m.mark("accept", "v55"); m.mark("right", "v73"); m.mark("wrong", "v73")
+        assert m.shown("v73")[0] == "wrong"
+        m.mark("undo", "v73")
+        assert m.shown("v73") == ("accept", "You accepted this in v55 at 78.3 ft.") and m.shown("v55") == ("accept", ""), (m.shown("v73"), m.shown("v55"))
+
+
+def test_only_a_mark_that_is_there_can_be_taken_back() -> None:
+    with Marks() as m:
+        m.mark("wrong", author="agent"); m.mark("accept", "v55")
+        for version, author in (("v73", "human"), ("v73", "agent")):
+            try: m.mark("undo", version, author); raise AssertionError("nothing to take back, yet no error")
+            except ValueError as err: assert "no mark" in str(err), err
+        m.mark("undo", "v55", "agent")
+        assert m.shown() == ("accept", "") and m.cases() == [], "an agent takes back its own mark, never his"
+
+
+def test_wrong_makes_one_test_and_a_change_of_mind_removes_it() -> None:
+    with Marks() as m:
+        m.mark("wrong"); m.mark("wrong", note="the parapet does not count")
+        assert m.cases() == ["M0002"], m.cases()
+        m.mark("wrong", "v73"); assert m.cases() == ["M0002", "M0003"]
+        m.mark("right"); assert m.cases() == ["M0003"], m.cases()
+
+
+def test_marks_at_two_limits_are_kept_apart() -> None:
+    with Marks() as m:
+        m.mark("wrong"); m.mark("right", limit=70)
+        assert m.shown() == ("wrong", "") and m.shown(limit=70) == ("right", ""), (m.shown(), m.shown(limit=70))
+        assert m.cases() == ["M0001"], "marking another rule right says nothing about this one"
+        m.mark("undo", limit=70)
+        assert m.shown() == ("wrong", "") and m.cases() == ["M0001"], (m.shown(), m.cases())
+        assert m.shown("v73", 60) == (None, "You marked this wrong in v55 when the limit was at most 75 ft."), m.shown("v73", 60)
+
+
+def test_the_latest_word_on_another_version_does_not_hide_this_ones_own() -> None:
+    with Marks() as m:
+        m.mark("accept", "v55"); m.mark("right", "v73")
+        assert m.shown("v55") == ("accept", "") and m.shown("v73") == ("right", ""), (m.shown("v55"), m.shown("v73"))
+        assert m.shown("v80") == (None, "You marked this right in v73 at 78.3 ft."), m.shown("v80")
+
+
+def test_a_mark_keeps_the_limit_of_the_rule_it_was_made_on() -> None:
+    with Marks() as m:
+        for label, limit in (("a", 60), ("b", 75), ("workbench", 70)):
+            f = {**finding("<=", limit, 78.3), "tool_call_id": "rc-1"}
+            VersionStore(m.root).save({"version": "v55", "rule_text": f"At most {limit} ft.", "findings": [f], "specs_run": [{"applies_to": "building", "metric": "max_height_ft", "op": "<=", "value": limit}]}, label=label)
+        for limit in (75, 60, 70):
+            out = record_mark(version="v55", finding_id="building:max_height_ft", metric="max_height_ft", mark="wrong", rule_text=f"At most {limit} ft.", marks_path=m.marks, store_dir=m.root, regressions_path=m.tests)
+            assert (out["mark"]["threshold"], out["mark"]["spec"]["value"]) == (limit, limit), (limit, out["mark"])
+        assert len(m.cases()) == 3, "three rules, three tests"
+
+
+def test_one_file_of_marks_leaves_the_tests_of_another_alone() -> None:
+    with Marks() as his, Marks() as other:
+        his.mark("wrong"); other.tests = his.tests
+        other.mark("wrong", "v73"); other.mark("undo", "v73")
+        assert [c["version"] for c in json.loads(his.tests.read_text())["cases"]] == ["v55"], "both marks are called M0001"
+
+
+def test_a_mark_whose_test_cannot_be_saved_changes_nothing() -> None:
+    with Marks() as m:
+        m.tests = m.root / "tests" / "tests.json"; m.mark("wrong")
+        m.tests.parent.chmod(0o500)
+        try: m.mark("wrong", note="again"); raise AssertionError("it was saved after all")
+        except PermissionError: pass
+        finally: m.tests.parent.chmod(0o700)
+        assert m.cases() == ["M0001"] and [x["mark_id"] for x in json.loads(m.marks.read_text())["marks"]] == ["M0001"], m.cases()
 
 
 def main() -> int:

@@ -4,7 +4,7 @@ from __future__ import annotations
 import argparse, json
 from pathlib import Path
 from .agent import DEFAULT_ENDPOINT, DEFAULT_MODEL, review_brief, review_rule
-from .marks import DEFAULT_MARKS_PATH, DEFAULT_REGRESSIONS_PATH, VALID_MARKS, annotate_review_with_marks, record_mark
+from .marks import DEFAULT_MARKS_PATH, DEFAULT_REGRESSIONS_PATH, UNDO, VALID_MARKS, annotate_review_with_marks, record_mark
 from .store import DEFAULT_DATA_DIR, DEFAULT_STORE_DIR, VersionStore, build_timeline, diff_reviews, load_version_data
 from .trace_view import render_trace_cli
 from .wording import in_short
@@ -30,9 +30,9 @@ def main(argv: list[str] | None = None) -> int:
     p_tl.add_argument("--marks", type=Path); p_tl.add_argument("--keyed-by-rule", action="store_true")
     p_tl.add_argument("--out-json", type=Path); p_tl.add_argument("--out-html", type=Path)
 
-    p_mk = sub.add_parser("mark", help="Record a human mark on a finding (right|wrong|change|accept)")
+    p_mk = sub.add_parser("mark", help="Record a human mark on a finding (right|wrong|change|accept), or take it back (undo)")
     p_mk.add_argument("--version", required=True); p_mk.add_argument("--finding", required=True)
-    p_mk.add_argument("--as", dest="mark", required=True, choices=VALID_MARKS); p_mk.add_argument("--note", default="")
+    p_mk.add_argument("--as", dest="mark", required=True, choices=(*VALID_MARKS, UNDO)); p_mk.add_argument("--note", default="")
     p_mk.add_argument("--rule"); p_mk.add_argument("--store", type=Path, default=DEFAULT_STORE_DIR)
     p_mk.add_argument("--marks", type=Path); p_mk.add_argument("--regressions", type=Path, default=DEFAULT_REGRESSIONS_PATH)
 

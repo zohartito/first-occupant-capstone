@@ -25,7 +25,7 @@ from first_occupant.library import Library, all_versions
 from first_occupant.marks import DEFAULT_MARKS_PATH, DEFAULT_REGRESSIONS_PATH
 from first_occupant.requirements import check_requirements
 from first_occupant.store import DEFAULT_DATA_DIR, DEFAULT_STORE_DIR, load_version_data
-from first_occupant.wording import room_name
+from first_occupant.names import room_name
 from workbench import make_handler
 
 ROOT = Path(__file__).resolve().parent

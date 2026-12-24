@@ -130,6 +130,23 @@ def test_a_mark_on_a_requirement_the_version_meets_is_refused() -> None:
         assert status == 400 and "building:min_mail_sf" in out["error"], (status, out)
 
 
+def test_a_mark_can_be_taken_back_from_the_page() -> None:
+    height = {"finding_id": "building:max_height_ft", "metric": "max_height_ft", "requirement": "height"}
+    with Screen([check(clear(130, TWO_BED))]) as screen:
+        mark = lambda how, **about: screen.send("/api/mark", {"mark": how, **about})
+        assert mark("accept", version="v53", **height)[1]["marked"] == "accept"
+        _, wrong = mark("wrong", version="v55", **height)
+        assert (wrong["marked"], wrong["earlier"], len(wrong["user_regressions"])) == ("wrong", "", 1), wrong
+        _, back = mark("undo", version="v55", **height)
+        assert (back["marked"], back["earlier"]) == (None, "You accepted this in v53 at 78.25 ft. It is worse now, so it counts again."), (back["marked"], back["earlier"])
+        assert back["dropped_regressions"] == [wrong["regression_case"]["id"]] and back["user_regressions"] == [] and [(m["version"], m["mark"]) for m in back["marks"]] == [("v53", "accept")], back["marks"]
+        status, out = mark("undo", version="v55", **height)
+        assert status == 400 and "no mark" in out["error"], (status, out)
+        _, rev = screen.send("/api/review", {"version": "v55", "rule": TWO_BED_RULE})
+        room = {"version": "v55", "finding_id": rev["review"]["findings"][0]["id"], "metric": "clear_sf", "rule_text": TWO_BED_RULE}
+        assert mark("change", note="move the wall", **room)[1]["marked"] == "change" and mark("undo", **room)[1]["marked"] is None
+
+
 def test_a_room_has_the_same_name_in_the_3d_view_as_in_the_answer() -> None:
     with Screen([check(clear(500))]) as screen:
         _, rooms = screen.send("/api/rooms?version=v55")

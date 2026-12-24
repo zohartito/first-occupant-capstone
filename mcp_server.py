@@ -147,7 +147,7 @@ def mark_finding(
     marks_file: str = "",
     regressions_file: str = "",
 ) -> dict[str, Any]:
-    """Record an agent-authored mark (right|wrong|change|accept); server hardcodes author='agent' and confines file paths."""
+    """Record an agent-authored mark (right|wrong|change|accept), or take back the agent's own with undo; server hardcodes author='agent' and confines file paths."""
     sdir = _store_path(store_dir or None)
     mpath = _marks_path(store_dir or None, marks_file or None)
     rpath = _safe_path(regressions_file, sdir / "user_regressions.json" if store_dir else DEFAULT_REGRESSIONS_PATH)

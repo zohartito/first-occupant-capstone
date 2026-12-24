@@ -8,26 +8,10 @@ import re
 from typing import Any
 
 from .comparisons import KEPT
+from .conditions import could_cover
+from .names import NAMES, YES_NO, room_name
 from .tools import BUILDING_METRICS, ROOM_METRICS, eval_clause, run_check
 
-NAMES = {
-    "nominal_sf": "floor area to the wall centerlines", "clear_sf": "clear floor area", "free_sf": "floor area free of fixed furniture",
-    "min_clear_side_ft": "shorter side", "max_clear_side_ft": "longer side", "queen_fits": "queen bed fit", "two_singles_fits": "fit of two single beds",
-    "total_units": "number of homes", "unit_type_count": "number of home types", "bcc_units": "number of BCC homes",
-    "bcc_2plus_br_units": "number of BCC homes with two or more bedrooms", "bcc_share_pct": "share of homes for BCC families", "max_height_ft": "building height",
-    "a1_elevators": "number of elevators in Building A1", "d_elevators": "number of elevators in Building D", "max_elevators_per_building": "largest number of elevators in one building",
-    "a1_egress_stairs": "number of exit stairs in Building A1", "d_egress_stairs": "number of exit stairs in Building D",
-    "min_egress_routes_per_building": "smallest number of exit routes in one building", "education_sf": "education space", "amenity_count": "number of amenity spaces",
-    "amenity_min_sf": "smallest amenity space", "a1_trash_sf": "Building A1 trash room", "d_trash_sf": "Building D trash room", "min_trash_sf": "smallest trash room",
-    "a1_mail_sf": "Building A1 mail room", "d_mail_sf": "Building D mail room", "min_mail_sf": "smallest mail room", "a1_laundry_sf": "Building A1 laundry room",
-    "d_laundry_sf": "Building D laundry room", "min_laundry_sf": "smallest laundry room", "bike_room_sf": "bike room", "open_space_sf": "open outdoor space",
-    "open_space_pct": "open space share of net floor area", "homes_reaching_lift": "number of homes that can reach an elevator",
-    "max_door_to_lift_ft": "longest walk from a door to the elevator", "max_door_to_lift_turns": "largest number of turns on the way to the elevator",
-    "max_uncued_route_stretch_ft": "longest stretch of corridor without a cue", "homes_with_continuous_egress_to_row": "number of homes with an unbroken way to the street",
-    "all_units_continuous_egress_to_row": "unbroken way from every home to the street",
-}
-YES_NO = {"queen_fits": ("a queen bed fits", "no queen bed fits"), "two_singles_fits": ("two single beds fit", "two single beds do not fit"),
-           "all_units_continuous_egress_to_row": ("every home has an unbroken way to the street", "not every home has an unbroken way to the street")}
 _LIMIT = {">=": "at least", ">": "more than", "<=": "at most", "<": "less than", "==": "exactly"}
 _UNITS = {**ROOM_METRICS, **BUILDING_METRICS}
 _PER_BUILDING = {"min_trash_sf": "trash_sf", "min_mail_sf": "mail_sf", "min_laundry_sf": "laundry_sf", "min_egress_routes_per_building": "egress_stairs", "max_elevators_per_building": "elevators"}
@@ -44,7 +28,6 @@ _CODE_SAYS = tuple((re.compile(pattern), said) for pattern, said in (  # the mea
     (r"(?:Unsupported (?:scope applies_to|mode)=(?:'[^']*'|\w+)|Unsupported (?:operator|tool) (?:'[^']*'|\w+)|Unknown/unsupported metric None|Clause must define exactly one of metric, all_of, or any_of|Empty (?:any|all)_of clause"
      r"|(?:Boolean|Numeric) metric '\w+' requires (?:bool threshold|finite numeric threshold|'=='), got (?:'[^']*'|\S+)|Unparseable model reply \(finish_reason=\w+\)|The check had a part the code doesn't know: [\w, ]+\.)", _NO_CHECK),
 ))
-_ROOM = {"BED": "main bedroom", "BED2": "second bedroom", "MICRO BEDROOM": "micro bedroom", "PLAYROOM": "playroom"}
 
 
 # ---------- numbers and limits ----------
@@ -116,7 +99,7 @@ def groups(specs: list[dict[str, Any]], version_data: dict[str, Any]) -> list[di
         res = run_check(spec, version_data, validate=False)
         if "error" in res: raise ValueError(res["error"])
         scope, words, flag = res["applies_to"], res.get("covers") or f"{res['applies_to']}s", res["mode"] == "flag_if"
-        group = found.setdefault((scope, words), {"scope": scope, "words": words, "flag": flag, "out_of": res.get("covers_out_of"), "verdicts": {}, "evidence": [], "readings": []})
+        group = found.setdefault((scope, words), {"scope": scope, "words": words, "flag": flag, "only": res["spec"].get("only"), "out_of": res.get("covers_out_of"), "verdicts": {}, "evidence": [], "readings": []})
         group["flag"] = group["flag"] and flag
         group["readings"].append(f"{first_up(_phrase(scope, words))} {('is' if scope == 'building' else 'are') + ' flagged' if flag else 'passes' if scope == 'building' else 'pass'} when {clause(spec)}.")
         for tid, ok in res["verdicts"].items():
@@ -185,26 +168,26 @@ def _facts(found: list[dict[str, Any]], version_data: dict[str, Any]) -> list[di
         out += [(good, "good" if g["meet"] else ""), (bad, "bad" if g["fail"] else "")] if len(rooms) == 1 else [(f"{g['words']}: {good}, {bad}", "bad" if g["fail"] else "good")]
         if g["unknown"]: out.append((f"{g['unknown']} not measured", ""))
         if g["out_of"] and len(rooms) == 1: out.append((f"covers {g['total']} of {g['out_of']} {g['scope']}s", ""))
-    if rooms and (missing := (version_data.get("homes_total") or 0) - (version_data.get("homes_measured") or 0)): out.append((f"{missing} home{'s' * (missing > 1)} not measured", ""))
+    homes = version_data.get("unmeasured_homes") or ["one with no name"] * ((version_data.get("homes_total") or 0) - (version_data.get("homes_measured") or 0))
+    if missing := sum(any(could_cover(g["only"], g["scope"], home, version_data) for g in rooms) for home in homes): out.append((f"{missing} home{'s' * (missing > 1)} not measured", ""))
     return [{"text": text, "tone": tone} for text, tone in out]
 
 
-def room_name(r: dict[str, Any]) -> str | None:
-    """What a room is called, from its record or from a finding about it."""
-    return _ROOM.get(r.get("room") or "", r.get("room"))
-
-
-def _marked(f: dict[str, Any]) -> tuple[str | None, str]:
+def mark_in_words(f: dict[str, Any]) -> tuple[str | None, str]:
     """The button to show as pressed, and what he said about this finding on another version or at another limit."""
     if not (p := f.get("prior_mark")): return None, ""
+    note = f" Your note: “{p['note']}”" if p.get("note") else ""
     here, stale = p["version"] == f["version"] and p["same_limit"], p.get("stale_accept")
     pressed = p["mark"] if f.get("accepted") or (here and not stale) else None
     if here and pressed: return pressed, ""
     said = {"right": "You marked this right", "wrong": "You marked this wrong", "change": "You said you'd change this", "accept": "You accepted this"}[p["mark"]] + f" in {p['version']}"
-    if not p["same_limit"]: return pressed, f"{said} when the limit was {_limit(p)}" + (", so it counts again." if stale else ".")
-    if p.get("value") is None: return pressed, said + (", with no number saved, so it counts again." if stale else ".")
-    if type(p["value"]) is not bool: said += f" at {_amount(p['metric'], p['value'], _digits(p['value'], p['threshold']))}"
-    return pressed, said + (". It is worse now, so it counts again." if stale else ".")
+    if not p["same_limit"]: return pressed, f"{said} when the limit was {_limit(p)}" + (", so it counts again." if stale else ".") + note
+    if p.get("value") is None: return pressed, said + (", with no number saved, so it counts again." if stale else ".") + note
+    if type(p["value"]) is not bool:
+        limit, now = p["threshold"], f.get("value")
+        shown = [limit] + ([round(now, _digits(now, limit))] if now not in (None, p["value"]) else [])  # enough decimals to differ from the number on the screen
+        said += (", when it was at most " if p.get("at_most") else " at ") + _amount(p["metric"], p["value"], max(_digits(p["value"], other) for other in shown))
+    return pressed, said + (". It is worse now, so it counts again." if stale else ".") + note
 
 
 def finding_in_words(f: dict[str, Any], building: dict[str, Any]) -> dict[str, Any]:
@@ -212,7 +195,7 @@ def finding_in_words(f: dict[str, Any], building: dict[str, Any]) -> dict[str, A
     lines = [YES_NO[e["metric"]][not e["value"]] if e["metric"] in YES_NO else
              ("" if total and i == 0 else name_of(e["metric"], e["value"], building) + " ") + f"{measured(e)}, {against(e, flag)}" for i, e in enumerate(evidence)]
     value = first_up(YES_NO[f["metric"]][not f["value"]]) if f["metric"] in YES_NO else measured(evidence[0])
-    pressed, earlier = _marked(f)
+    pressed, earlier = mark_in_words(f)
     return {"id": f["id"], "name": name_of(f["metric"], f["value"], building) if total else f.get("home") or f["id"], "room": room_name(f), "value": value,
             "line": first_up("; ".join(lines)), "marked": pressed, "earlier": earlier}
 
@@ -247,4 +230,4 @@ def answer_in_words(review: dict[str, Any], version_data: dict[str, Any]) -> dic
     if status == "cannot_check": return {**out, "headline": "I can't check this from the model.", "detail": why or "The saved data has no measurement for this."}
     if why.startswith("Model/transport error"): return {**out, "headline": "The local AI did not answer.", "detail": "No check ran, so nothing was passed. Check that the local model is running and try again, or say the rule in other words."}
     if review.get("injection_warnings"): return {**out, "headline": "This rule included an instruction aimed at the AI, so it was not checked.", "detail": "Take out the part that tells the AI what to do, then check again."}
-    return {**out, "headline": "I couldn't turn that sentence into a check.", "detail": "Try saying it more plainly, with one number and one kind of room."}
+    return {**out, "headline": "I couldn't turn that sentence into a check.", "detail": "Try saying it more plainly, with what to measure and a number, such as “Every bedroom must have at least 130 square feet of clear floor area” or “The project must have at least 40 homes”."}
