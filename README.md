@@ -18,8 +18,10 @@ You judge each room it finds: right, wrong, I'll change it, or I accept it. A "w
 
 ## What it can check
 
-- **Bedrooms and playrooms:** floor area, the shorter and longer side, and whether a queen bed or two single beds fit. A rule can cover all of them, or only one building, floor, home size, or the micro bedrooms.
+- **Bedrooms and playrooms:** floor area, the shorter and longer side, and whether a queen bed or two single beds fit. A rule can cover all of them, or only one building, floor, home size, the micro bedrooms, or the rooms of a certain size ("bedrooms over 140 sf must be 12 ft wide").
 - **The project:** homes and home types, height, elevators, exit stairs, trash, mail, laundry and bike rooms, education and amenity space, open space, the longest walk to an elevator, and how many homes have a clear way to the elevator and the street.
+
+A question works too: "Which bedrooms on level 3 are under 130 square feet?" When a sentence states no limit ("big enough"), the app asks for one. It never picks a limit itself.
 
 It says so when it can't check something, such as windows, ceilings, noise, bathrooms or an average over many rooms.
 

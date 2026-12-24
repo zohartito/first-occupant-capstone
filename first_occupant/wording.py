@@ -8,10 +8,9 @@ import re
 from typing import Any
 
 from .conditions import could_cover
-from .names import NAMES, YES_NO, room_name
+from .names import HOW_MUCH, NAMES, YES_NO, room_name
 from .tools import BUILDING_METRICS, ROOM_METRICS, eval_clause, run_check
 
-_LIMIT = {">=": "at least", ">": "more than", "<=": "at most", "<": "less than", "==": "exactly"}
 _UNITS = {**ROOM_METRICS, **BUILDING_METRICS}
 _PER_BUILDING = {"min_trash_sf": "trash_sf", "min_mail_sf": "mail_sf", "min_laundry_sf": "laundry_sf", "min_egress_routes_per_building": "egress_stairs", "max_elevators_per_building": "elevators"}
 _NO_CHECK = "The AI did not write a check that could run."
@@ -51,7 +50,7 @@ def measured(e: dict[str, Any]) -> str:
 
 def _limit(e: dict[str, Any]) -> str:
     limit = e["threshold"] if "threshold" in e else e["value"]
-    return f"{_LIMIT.get(e['op'], e['op'])} {_amount(e['metric'], limit, max(2, _digits(e['value'], limit)))}"
+    return f"{HOW_MUCH.get(e['op'], e['op'])} {_amount(e['metric'], limit, max(2, _digits(e['value'], limit)))}"
 
 
 def against(e: dict[str, Any], flag: bool) -> str:

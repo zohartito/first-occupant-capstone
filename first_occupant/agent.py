@@ -11,6 +11,7 @@ from .tools import convert_units, evidence_gate, run_check
 DEFAULT_ENDPOINT = "http://127.0.0.1:8080/v1/chat/completions"
 DEFAULT_MODEL = "mlx-community/Qwen3.8-27B-4bit"
 LOCAL_HOSTS = {"127.0.0.1", "localhost", "desktop-zt", "::1"}
+TOO_LONG = "That is a long text, and I check one rule at a time. Paste one sentence, or a few that belong together."
 AS_TEXT = """That tool call could not be read. Make no tool call now. Write only one JSON object: the spec, with "mode", "assumptions" and "injection_warnings" inside it if there are any; or {"cannot_check": "<why>"}; or {"needs_clarification": "<question>"}."""
 
 SYSTEM_PROMPT = """You convert an architecture design rule written in plain language into tool calls that deterministic code runs over a housing model.
@@ -113,9 +114,9 @@ def review_rule(
     conversion_notes, injection_warnings = [], []
     reasons, pending = [], []  # why something can't be checked; refused checks the AI may still correct, as (scope, error)
     ran: list[tuple[dict[str, Any], list[str]]] = []  # the calls behind specs_run, each with what it assumed
-    errors, clarification_question, asked_again = 0, None, False
+    errors, clarification_question, asked_again = 0, TOO_LONG if validate and len(rule_text) > 1000 else None, False
 
-    for turn in range(1, max_turns + 1):
+    for turn in range(1, 1 if clarification_question else max_turns + 1):
         t_llm = time.perf_counter()
         try:
             payload, lat_s = _post_chat(endpoint, model, messages, active_tools)

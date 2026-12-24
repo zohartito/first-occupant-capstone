@@ -1,13 +1,16 @@
-"""Rules about only some rooms: a home size, the micro bedrooms, a floor, a building, "all except" (<=250 lines).
+"""Rules about only some rooms: a home size, the micro bedrooms, a floor, a building, "all except", those over 140 sf (<=250 lines).
 
 A room check may carry `only`, which picks the rooms the rule covers. It is written like the rule itself
 (metric/op/value, all_of, any_of) but tests facts about the room and its home, and may also use "!=".
 """
 from __future__ import annotations
 
+import math
 import operator
 import re
 from typing import Any, Iterator
+
+from .names import HOW_MUCH, NAMES
 
 _COMPARE = {">=": operator.ge, ">": operator.gt, "<=": operator.le, "<": operator.lt, "==": operator.eq, "!=": operator.ne}
 _OPPOSITE = {"==": "!=", "!=": "==", ">=": "<", ">": "<=", "<=": ">", "<": ">="}
@@ -15,6 +18,9 @@ numbers = {word: n for n, words in enumerate(("one first ground", "two second", 
                                                  "nine ninth", "ten tenth", "eleven eleventh", "twelve twelfth"), 1)
             for word in words.split()}
 _ROOMS = {"BED": "main bedrooms", "BED2": "second bedrooms", "MICRO BEDROOM": "micro bedrooms", "PLAYROOM": "playrooms"}
+_MEASURES = {"clear_sf": "ft²", "free_sf": "ft²", "nominal_sf": "ft²", "min_clear_side_ft": "ft", "max_clear_side_ft": "ft"}
+_BEDS = {"queen_fits": "a queen bed", "two_singles_fits": "two single beds"}
+SIZES = {*_MEASURES, *_BEDS}  # a condition may also name a size or a bed: "bedrooms over 140 sf", "playrooms that fit a queen"
 _SAY_WHICH = 'A condition must say which rooms it covers, for example "only": {"metric": "level", "op": "==", "value": 3}.'
 
 
@@ -61,7 +67,10 @@ def tidy(only: Any) -> dict[str, Any]:
     op = {"=": "==", "in": "==", "not in": "!="}.get(said_op := str(only.get("op", "==")), said_op)
     if isinstance(value, list) and op in ("==", "!="):
         return tidy({"any_of" if op == "==" else "all_of": [{"metric": fact, "op": op, "value": v} for v in value]})
-    if not isinstance(fact, str) or fact not in _FACTS: raise ValueError(f"The saved data can't pick rooms by {fact!r}, only by {', '.join(_FACTS)}.")
+    if not isinstance(fact, str) or fact not in {*_FACTS, *SIZES}: raise ValueError(f"The saved data can't pick rooms by {fact!r}, only by {', '.join(_FACTS)}.")
+    if fact in _BEDS and op in ("==", "!=") and type(value) is bool: return {"metric": fact, "op": "==", "value": value == (op == "==")}
+    if fact in _MEASURES and op in _COMPARE and type(value) in (int, float) and math.isfinite(value): return {"metric": fact, "op": op, "value": value}
+    if fact in SIZES: raise ValueError(f"Rooms can't be picked by {fact} with {op!r} and {value!r}.")
     said = str(value).strip().lower()
     if fact == "home" and re.fullmatch(r"\w+[\s-]*(?:b|br|bed(?:room)?s?)", said): fact = "home_bedrooms"  # "1B" is a size, not a home's name
     known = _FACTS[fact](said)
@@ -102,7 +111,7 @@ def but_not(only: dict[str, Any]) -> dict[str, Any]:
     """The condition for all the other rooms."""
     for group, other in (("all_of", "any_of"), ("any_of", "all_of")):
         if group in only: return {other: [but_not(c) for c in only[group]]}
-    return {**only, "op": _OPPOSITE[only["op"]]}
+    return {**only, "value": not only["value"]} if only["metric"] in _BEDS else {**only, "op": _OPPOSITE[only["op"]]}
 
 
 def _phrases(parts: list[dict[str, Any]], scope: str) -> str:
@@ -123,6 +132,10 @@ def _phrase(only: dict[str, Any], scope: str) -> str:
     if "any_of" in only and any(c.get("op") == "!=" for c in only["any_of"]): return f"other than {in_words(but_not(only), scope)}"  # not "other than micro bedrooms or not in Building D"
     if "any_of" in only: return " or ".join(_phrase(c, scope) for c in only["any_of"])
     fact, op, value = only["metric"], only["op"], only["value"]
+    if fact in _BEDS: return f"that {'' if value else 'don’t '}fit {_BEDS[fact]}".replace("’", "'")
+    if fact in _MEASURES:
+        much = f"{HOW_MUCH[op]} {round(value, 2):,g} {_MEASURES[fact]}"
+        return f"with a {NAMES[fact]} of {much}" if _MEASURES[fact] == "ft" else f"with {much} of {NAMES[fact]}"
     if fact == "room": return f"{'other than' if op == '!=' else 'that are'} {_ROOMS[value]}"
     if fact == "home_bedrooms" and op not in ("==", "!="):
         return "in homes with " + {">=": "{} or more bedrooms", ">": "more than {} bedrooms", "<=": "{} or fewer bedrooms", "<": "fewer than {} bedrooms"}[op].format(value)
@@ -160,8 +173,15 @@ def could_cover(only: dict[str, Any] | None, scope: str, home: str, version_data
     rooms, said = [facts_of(r) for r in version_data["rooms"]], re.fullmatch(r"(A1|D)-L(\d+)-.+-(\d)B", home)
     alike = [r for r in rooms if said and r["home_bedrooms"] == int(said[3])]
     if not alike: return True
-    picked, place = number_floors(only, rooms) if only else None, {"building": said[1], "level": int(said[2]), "home": home}
+    picked, place = number_floors(places, rooms) if only and (places := _any_size(only)) else None, {"building": said[1], "level": int(said[2]), "home": home}
     return any(r["type"] == scope and (not picked or holds(picked, {**r, **place})) for r in alike)
+
+
+def _any_size(only: dict[str, Any]) -> dict[str, Any] | None:
+    """The condition without its sizes and beds: nobody knows those in a home that was not measured."""
+    if "any_of" in only: return None if None in (parts := [_any_size(c) for c in only["any_of"]]) else {"any_of": parts}
+    if "all_of" in only: return {"all_of": parts} if (parts := [p for c in only["all_of"] if (p := _any_size(c))]) else None
+    return None if only["metric"] in SIZES else only
 
 
 def groups(spec: dict[str, Any]) -> Iterator[tuple[str, list[dict[str, Any]]]]:

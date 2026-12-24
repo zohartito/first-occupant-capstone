@@ -21,6 +21,7 @@ _SHORTER = [(re.compile(pattern, re.I), short) for pattern, short in (  # "the t
     (r"\bw/o\b", "without"), (r"\bw/\s*", "with "),
     (r"\b(does|do|did|is|are|was|were|has|have|had|could|would|should|must|ca|wo)nt\b", r"\1n't"),
     (rf"(\d),(\d{{1,2}})(?={UNIT})", r"\1.\2"),  # "2,9 m"
+    (rf"(?<![\w.,-])(\d+(?:\.\d+)?)\s?k(?={UNIT})", lambda m: f"{float(m[1]) * 1000:.0f}"),  # "5k sf"
     (r"\bnon[\s-]+(?=(?:micro|main|primary|master|principal|second|secondary|building|bldg|parcel)\b)", "not "),
     (r"\b(min|max)\.(?=\s+(?-i:[a-z0-9]))", r"\1"),
     (rf"\b(?:(?:between|from|within|of)\s+)?(?<![\w@.,-])(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)(?={UNIT})(\s*[^\s\d.,;:)]+)",  # "110-170 sf"

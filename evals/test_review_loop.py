@@ -157,6 +157,20 @@ def test_a_limit_nobody_stated_is_never_answered() -> None:
     assert (review["status"], review["clarification_question"]) == ("ask_clarification", "Which size is big enough?"), (review["status"], review["clarification_question"])
 
 
+def test_a_limit_added_to_a_stated_one_is_named() -> None:
+    """The rule does state a limit. The reader is told which other one the AI added, and what the rule comes to without it."""
+    wide, area = {"metric": "min_clear_side_ft", "op": ">=", "value": 12}, {"metric": "clear_sf", "op": ">=", "value": 120}
+    narrow = sum(r["type"] == "bedroom" and r["min_clear_side_ft"] < 12 for r in v55["rooms"])
+    for spec, added in (({"applies_to": "bedroom", "all_of": [wide, {**area, "value": 150}]}, "whether the clear floor area is at least 150 ft²"), ({"applies_to": "bedroom", **wide, "only": {"metric": "clear_sf", "op": ">", "value": 150}}, "150 ft²")):
+        with Model([check(spec)]) as model: review = model.review("Every bedroom must be at least 12 feet wide.")
+        said = review["clarification_question"] or ""
+        assert (review["status"], failing(review)) == ("ask_clarification", []) and added in said and f"{narrow} of 58 bedrooms do not meet it." in said and "doesn't state one" not in said, (review["status"], said)
+    with Model([check({"applies_to": "bedroom", "all_of": [wide, area]})], [check({"applies_to": "bedroom", **wide})]) as model: review = model.review("Every bedroom must be at least 12 feet wide.")
+    assert (review["status"], len(failing(review)), len(model.asked)) == ("checked", narrow, 2), review["status"]
+    with Model([check({"applies_to": "bedroom", "all_of": [wide, area]})]) as model: review = model.review("Every bedroom must be at least 12 feet wide.")  # no bedroom is under 120 sf, so there is nothing to ask, and it isn't saved with the rule
+    assert (review["status"], review["specs_run"]) == ("checked", [{"applies_to": "bedroom", **wide}]), (review["status"], review["specs_run"])
+
+
 def test_a_limit_said_in_other_words_is_not_made_up() -> None:
     total = lambda metric, op, value, **more: {"applies_to": "building", "metric": metric, "op": op, "value": value, **more}
     side = lambda value, op=">=": {"applies_to": "bedroom", "metric": "min_clear_side_ft", "op": op, "value": value}
@@ -173,6 +187,11 @@ def test_a_limit_said_in_other_words_is_not_made_up() -> None:
     ):
         said = overlooked(rule, spec, (), v55)
         assert said is None or "state" not in said["error"], (rule, said)
+    for rule, spec in (("At least one in five homes must go to BCC families.", total("bcc_share_pct", ">=", 20)), ("Education space must be 5k sf or more.", total("education_sf", ">=", 5000)), ("Education space of at least 5.2k square feet.", total("education_sf", ">=", 5200))):
+        with Model([check(spec)]) as model: review = model.review(rule)
+        assert (review["status"], len(model.asked)) == ("checked", 1), (rule, review["status"], review["cannot_check_reason"], review["clarification_question"])
+    with Model([check(total("bcc_units", ">=", 12))]) as model: review = model.review("At least one in five homes must go to BCC families.")
+    assert review["status"] == "cannot_check" and "“At least 1 in 5 homes”" in review["cannot_check_reason"], (review["status"], review["cannot_check_reason"])
     with Model([check(total("total_units", ">=", 46))]) as model: review = model.review("The project must have at least 40 homes.", brief_context="Replace the 6 homes that stood on Parcel D.")  # the number is in the brief's other lines
     assert review["status"] == "checked", (review["status"], review["clarification_question"], review["cannot_check_reason"])
 
@@ -196,8 +215,52 @@ def test_a_group_written_as_a_field_is_read_as_the_group() -> None:
         assert (review["status"], failing(review), len(model.asked)) == ("checked", right, 1), (spec, review["status"], review["cannot_check_reason"])
 
 
+def test_the_sides_of_a_room_with_only_an_area_are_not_guessed() -> None:
+    """A trash room of 8 by 13 ft has more than 100 sf and is not 10 by 10."""
+    with Model([check({"applies_to": "building", "metric": "min_trash_sf", "op": ">=", "value": 100})]) as model: review = model.review("Each trash room must be at least 10 by 10 feet.", load_version_data("v29"))
+    assert (review["status"], failing(review), len(model.asked)) == ("cannot_check", [], 1) and "sides" in review["cannot_check_reason"], (review["status"], review["cannot_check_reason"])
+
+
+def test_a_condition_counts_only_the_rooms_it_is_about() -> None:
+    """"Playrooms that fit a queen must ..." says nothing about the others, so they neither meet the rule nor miss it, whichever way the AI writes that."""
+    rooms = {kind: [r for r in v55["rooms"] if r["type"] == kind] for kind in ("bedroom", "playroom")}
+    queen, big, d = {"metric": "queen_fits", "op": "==", "value": True}, {"metric": "clear_sf", "op": ">", "value": 140}, {"metric": "building", "op": "==", "value": "D"}
+    area, side = ({"metric": metric, "op": ">=", "value": value} for metric, value in (("clear_sf", 90), ("min_clear_side_ft", 12)))
+    not_big, no_queen = {**big, "op": "<="}, {**queen, "value": False}
+    for rule, specs, meant, line, words in (
+        ("Playrooms that fit a queen bed must be at least 90 sf.", ({"applies_to": "playroom", **area, "only": queen}, {"applies_to": "playroom", "any_of": [no_queen, area]}, {"applies_to": "playroom", "any_of": [area, no_queen]}),
+         [r["id"] for r in rooms["playroom"] if r["queen_fits"]], "Clear floor area 77.7 ft², needs at least 90 ft²", "2 of 3 playrooms that fit a queen bed do not meet this rule."),
+        ("Bedrooms in Building D over 140 sf must be 12 ft wide.", ({"applies_to": "bedroom", **side, "only": {"all_of": [d, big]}}, {"applies_to": "bedroom", "only": d, "any_of": [not_big, side]}),
+         [r["id"] for r in rooms["bedroom"] if r["building"] == "D" and r["clear_sf"] > 140], "Shorter side 11.6 ft, needs at least 12 ft", "1 of 12 bedrooms in Building D, with more than 140 ft² of clear floor area, does not meet this rule."),
+    ):
+        for spec in specs:
+            with Model([check(spec)]) as model: review = model.review(rule)
+            said = answer_in_words(review, v55)
+            assert (review["status"], said["headline"], len(model.asked)) == ("checked", words, 1), (spec, review["status"], said["headline"], said["detail"])
+            assert set(said["verdicts"]) == set(meant) and {f["line"] for f in said["findings"]} == {line}, (spec, said["verdicts"], said["findings"])
+    for spec in ({"applies_to": "bedroom", **side, "value": 20, "only": {**big, "value": 300}}, {"applies_to": "bedroom", "any_of": [{**not_big, "value": 300}, {**side, "value": 20}]}):
+        with Model([check(spec)]) as model: review = model.review("Bedrooms over 300 sf must be at least 20 ft wide.")
+        assert (review["status"], review["cannot_check_reason"]) == ("cannot_check", "No bedrooms with more than 300 ft² of clear floor area were measured in v55."), (spec, review["status"], review["cannot_check_reason"])
+    both = {"applies_to": "bedroom", "all_of": [{"any_of": [not_big, side]}, {"any_of": [not_big, queen]}]}
+    with Model([check(both)]) as model: review = model.review("Bedrooms over 140 sf must be 12 ft wide and fit a queen bed.")
+    assert review["specs_run"] == [{"applies_to": "bedroom", "only": big, "all_of": [side, queen]}], (review["status"], review["specs_run"])
+    for rule in ("Bedrooms where a queen fits must be at least 11 ft wide.", "Any bedroom where a queen bed can fit needs to be 11 ft wide."):
+        with Model([check({"applies_to": "bedroom", **side, "value": 11, "only": queen})]) as model: review = model.review(rule)
+        assert (review["status"], len(model.asked)) == ("checked", 1), (rule, review["status"], review["clarification_question"])
+    turned = {"applies_to": "bedroom", **side, "only": {"all_of": [d, not_big]}}  # the smaller ones: the opposite of what the rule says
+    with Model([check(turned)]) as model: review = model.review("Bedrooms in Building D over 140 sf must be 12 ft wide.")
+    assert (review["status"], failing(review), len(model.asked)) == ("ask_clarification", [], 2), (review["status"], failing(review))
+    mixed = {"applies_to": "bedroom", **side, "only": {"any_of": [d, big]}}
+    with Model([check(mixed)]) as model: review = model.review("Bedrooms in Building D or over 140 sf must be 12 ft wide.")
+    assert review["status"] in ("ask_clarification", "cannot_check") and not failing(review), review["status"]
+
+
+def test_a_very_long_text_is_not_read_as_one_rule() -> None:
+    with Model([check(clear(120))]) as model: review = model.review("Every bedroom must have at least 120 sf of clear floor area. " * 60)
+    assert (review["status"], model.asked, review["findings"]) == ("ask_clarification", [], []) and "one rule at a time" in review["clarification_question"], (review["status"], review["clarification_question"])
+
+
 def test_rooms_picked_by_a_size_or_a_bed() -> None:
-    """"Playrooms that can fit a queen need ..." says nothing about the ones that can't, so those pass. `only` picks rooms by place and kind, not by size."""
     queen, rooms = {"metric": "queen_fits", "op": "==", "value": True}, {kind: [r for r in v55["rooms"] if r["type"] == kind] for kind in ("bedroom", "playroom")}
     third = {"metric": "level", "op": "==", "value": 3}
     small = [r["id"] for r in rooms["playroom"] if r["queen_fits"] and r["min_clear_side_ft"] < 8.5]
@@ -255,7 +318,7 @@ def test_a_part_of_a_check_that_changes_nothing_is_looked_at_again() -> None:
     assert (review["status"], len(failing(review)), len(model.asked)) == ("checked", 2, 2), (review["status"], len(failing(review)), len(model.asked))
     with Model([check(every)]) as model: review = model.review(rule)
     said = answer_in_words(review, v55)["detail"]
-    assert review["status"] == "ask_clarification" and "9 of 10 playrooms do not meet it." in said and "2 of 10 playrooms do not meet it." in said, (review["status"], said)
+    assert review["status"] == "ask_clarification" and "9 of 10 playrooms do not meet it." in said and "2 of 3 playrooms that fit a queen bed do not meet it." in said, (review["status"], said)
 
 
 def test_a_check_in_a_shape_nobody_expects_is_an_error_not_a_crash() -> None:
@@ -263,6 +326,12 @@ def test_a_check_in_a_shape_nobody_expects_is_an_error_not_a_crash() -> None:
     for odd in ({"all_of": 5}, {"any_of": "clear_sf"}, {"all_of": [size, 7]}, {"all_of": [size, {"any_of": 3}]}, {"any_of": [size, {"all_of": {"metric": "clear_sf"}}]}, {"all_of": {"metric": "clear_sf"}}, {"metric": ["clear_sf"], "op": ">=", "value": 120}):
         with Model([check({"applies_to": "bedroom", **odd})]) as model: review = model.review("Every bedroom needs at least 120 sf of clear floor area.")
         assert review["status"] != "checked" and not review["findings"], (odd, review["status"])
+
+
+def test_a_condition_in_a_shape_nobody_expects_is_an_error_not_a_crash() -> None:
+    for only in ({"metric": ["level"], "op": "==", "value": 3}, {"metric": {"a": 1}, "value": 3}, {"any_of": "level 3"}, {"any_of": 5}, {"any_of": [None]}, {"metric": "clear_sf", "op": ">", "value": "big"}, {"metric": "clear_sf"}, {"all_of": [{"metric": "queen_fits", "op": ">", "value": 1}]}, ["level", 3], "level 3", 3):
+        with Model([check({**clear(130), "only": only})]) as model: review = model.review("Every bedroom on level 3 must have at least 130 sf of clear floor area.")
+        assert review["status"] in ("cannot_check", "ask_clarification") and not review["findings"], (only, review["status"])
 
 
 def test_the_top_floor_of_one_building_or_all_of_the_other() -> None:
@@ -328,7 +397,7 @@ def test_a_check_that_says_more_takes_the_place_of_the_first_one() -> None:
     small, both_beds = {"metric": "clear_sf", "op": ">=", "value": 80}, {"metric": "queen_fits", "op": "==", "value": False}
     whole = {"applies_to": "playroom", "any_of": [small, both_beds]}
     with Model([check({"applies_to": "playroom", **small})], [check(whole)]) as model: rev = model.review("Playrooms that take a queen still need 80 sf clear minimum.")
-    assert rev["specs_run"] == [whole] and "a queen bed" in model.asked[1][-1]["content"], (rev["specs_run"], model.asked[1][-1])
+    assert rev["specs_run"] == [{"applies_to": "playroom", "only": {**both_beds, "value": True}, **small}] and "a queen bed" in model.asked[1][-1]["content"], (rev["specs_run"], model.asked[1][-1])
     or_bigger = {"any_of": [{"metric": "queen_fits", "op": "==", "value": True}, {"metric": "clear_sf", "op": ">=", "value": 130}]}
     with Model([check(clear(120))], [check({"applies_to": "bedroom", **or_bigger})]) as model:  # another number for the same thing: both limits hold
         rev = model.review("Every bedroom must have at least 120 sf of clear floor area. One that can't take a queen bed needs 130 sf of clear floor area.")

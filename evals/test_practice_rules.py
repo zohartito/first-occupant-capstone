@@ -21,7 +21,7 @@ from first_occupant.rule_words import overlooked
 RULES = json.loads((HERE / "practice_rules.json").read_text())
 BEDS = ("queen_fits", "two_singles_fits")
 OPPOSITE, TURNED = ({">=": "<", ">": "<=", "<=": ">", "<": ">="}, {">=": "<=", ">": "<", "<=": ">=", "<": ">"})
-MOST = 0.89  # how many of the wrong checks have to be refused; 1188 of 1325 were on December 24, 2026
+MOST = 0.89  # how many of the wrong checks have to be refused; 1194 of 1325 were on December 24, 2026
 
 
 def limits(condition: dict[str, Any]) -> list[dict[str, Any]]:

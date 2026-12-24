@@ -19,6 +19,7 @@ NAMES = {
     "max_uncued_route_stretch_ft": "longest stretch of corridor without a cue", "homes_with_continuous_egress_to_row": "number of homes with an unbroken way to the street",
     "all_units_continuous_egress_to_row": "unbroken way from every home to the street",
 }
+HOW_MUCH = {">=": "at least", ">": "more than", "<=": "at most", "<": "less than", "==": "exactly", "!=": "other than"}
 YES_NO = {"queen_fits": ("a queen bed fits", "no queen bed fits"), "two_singles_fits": ("two single beds fit", "two single beds do not fit"),
            "all_units_continuous_egress_to_row": ("every home has an unbroken way to the street", "not every home has an unbroken way to the street")}
 _ROOM = {"BED": "main bedroom", "BED2": "second bedroom", "MICRO BEDROOM": "micro bedroom", "PLAYROOM": "playroom"}

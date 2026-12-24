@@ -9,11 +9,11 @@ import json
 import re
 from typing import Any, Collection, Iterator
 
-from .comparisons import misread
-from .conditions import in_words, tidy
+from .conditions import SIZES, in_words, tidy
 from .left_out import another_number
 from .limits import at_odds
 from .mentions import FLOOR, HOMES, mentions, plain, shorten
+from .misreadings import about_those, as_tests, misread
 from .stated import about, check_of, clauses, limits_in, states_limit, untested, well_formed
 from .tools import run_check
 from .unplaced import FOR_EACH, out_of_reach, some_homes, unknown_group, unplaced
@@ -44,10 +44,12 @@ def answer(rule: str, spec: dict[str, Any], version_data: dict[str, Any], tool_c
     """Run the AI's check if it answers the rule. A refusal with a "hint" is worth sending back to the AI; without one, no other check would do.
     `asked` holds the hints it already got: when it looked again and sent the same reading, the reader gets the question. `context` is the brief's other lines."""
     if spec.get("only") in (None, {}, []): spec = {k: v for k, v in spec.items() if k != "only"}
-    res = run_check(spec, version_data, tool_call_id, mode=mode)
-    if not well_formed(spec): return {**res, "error": res.get("error") or "The check had a shape the code doesn't know.", "hint": _CORRECT_IT, "findings": [], "verdicts": {}}
-    missed = overlooked(rule, {**spec, "mode": mode}, asked, version_data, context)
-    error, text = res.get("error", ""), " ".join(s for s, _ in about(rule, spec))
+    if not well_formed(spec): return {**(res := run_check(spec, version_data, tool_call_id, mode=mode)), "error": res.get("error") or "The check had a shape the code doesn't know.", "hint": _CORRECT_IT, "findings": [], "verdicts": {}}
+    sent, spec = {**spec, "mode": mode}, as_tests({**spec, "mode": mode})
+    text = " ".join(s for s, _ in about(rule, spec))
+    def run(check: dict[str, Any]) -> dict[str, Any]: return run_check({k: v for k, v in about_those(text, check).items() if k != "mode"}, version_data, tool_call_id, mode=mode)
+    res = run(sent)
+    missed, error = overlooked(rule, spec, asked, version_data, context), res.get("error", "")
     broken = bool(error) and not error.startswith(_NO_SECOND_TRY)  # the check itself is wrong, whatever the rule says
     if missed and not error.startswith(_RULE_AT_ODDS[:2]) and not (broken and "hint" in missed):
         return {"tool_call_id": tool_call_id, **{k: v for k, v in missed.items() if k in ("error", "hint")}, "findings": [], "verdicts": {}}
@@ -56,10 +58,10 @@ def answer(rule: str, spec: dict[str, Any], version_data: dict[str, Any], tool_c
     if broken: res["hint"] = _CORRECT_IT
     area = next((c["metric"] for c in clauses(spec) if c.get("metric") in _AREA), None)
     if area and not error and not _AREA_SAID.search(text): res["assumption"] = f"The rule doesn't say how to measure the area, so this used the {_AREA[area]}."
-    if not asked or error or not (doubt := next((said for said in objections(rule, {**spec, "mode": mode}, version_data, context) if "if_kept" in said), None)): return res
-    other = doubt.get("other")
-    if other and run_check(other, version_data, validate=False).get("verdicts") == res["verdicts"]: return res  # whichever was meant, every room gets the same answer
-    question = doubt["if_kept"].replace("[this]", comes_to({**spec, "mode": mode}, version_data)).replace("[other]", comes_to(other, version_data) if other else "")
+    if not asked or error or not (doubt := next((said for said in objections(rule, spec, version_data, context) if "if_kept" in said), None)): return res
+    other = about_those(text, doubt["other"]) if doubt.get("other") else None
+    if other and (same := run(other)).get("verdicts") == res["verdicts"]: return same if "extra" in doubt else res  # whichever was meant, every room gets the same answer
+    question = doubt["if_kept"].replace("[this]", comes_to(about_those(text, sent), version_data)).replace("[other]", comes_to(other, version_data) if other else "")
     return {"tool_call_id": tool_call_id, "question": question, "findings": [], "verdicts": {}}
 
 
@@ -69,10 +71,14 @@ def overlooked(rule: str, spec: dict[str, Any], asked: Collection[str] = (), ver
 
 
 def objections(rule: str, spec: dict[str, Any], version_data: dict[str, Any] | None = None, context: str | None = None) -> Iterator[dict[str, Any]]:
-    """What the rule's words say against this check, as {"error", "hint"?, "if_kept"?, "other"?}. No hint: no other check could answer the rule.
+    """What the rule's words say against this check, as {"error", "hint"?, "if_kept"?, "other"?, "extra"?}. No hint: no other check could answer the rule.
     One with "if_kept" is only a doubt. It is the question for the reader if the AI looks again and keeps its check: [this] and [other] stand for what that check and the other reading's come to."""
     if stray := sorted({key for c in clauses(spec) for key in c} - _PARTS):
         yield {"error": f"The check had a part the code doesn't know: {', '.join(stray)}.", "hint": "Limit rooms with `only`."}; return
+    spec = as_tests(spec)
+    if isinstance(spec.get("only"), dict) and any(c.get("metric") == size for c in clauses(spec["only"]) for size in SIZES):  # "bedrooms in Building D or over 140 sf": there is nothing in the words to hold this against
+        yield {"error": "The AI's check picked rooms by their place or by their size, whichever is true, and that can't be double-checked, so it was not used.",
+               "hint": "Send one run_check for each group of rooms, each with its own `only`."}; return
     if other := another_number(rule, spec, context, version_data): yield other; return  # nothing else matters then
     told, scope = about(rule, spec), spec.get("applies_to")
     text = " ".join(s for s, _ in told)

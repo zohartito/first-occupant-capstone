@@ -30,7 +30,7 @@ def well_formed(spec: Any) -> bool:
 def clauses(spec: dict[str, Any]) -> Iterator[dict[str, Any]]:
     yield spec
     for group in ("all_of", "any_of"):
-        for clause in spec.get(group) or []:
+        for clause in spec[group] if isinstance(spec.get(group), list) else ():
             if isinstance(clause, dict): yield from clauses(clause)
 
 

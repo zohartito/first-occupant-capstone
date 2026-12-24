@@ -33,10 +33,10 @@ def _must(spec: dict[str, Any]) -> list[dict[str, Any]]:
 _TURNED = {">=": "<", ">": "<=", "<=": ">", "<": ">="}
 
 
-def _turned(test: dict[str, Any]) -> dict[str, Any] | None:
+def turned(test: dict[str, Any]) -> dict[str, Any] | None:
     """What passes, for a test that says what to flag, and the other way round. None for "exactly 5", whose opposite no check can say."""
     for group, other in (("all_of", "any_of"), ("any_of", "all_of")):
-        if group in test: return {other: inner} if None not in (inner := [_turned(t) for t in test[group]]) else None
+        if group in test: return {other: inner} if None not in (inner := [turned(t) for t in test[group]]) else None
     if type(test.get("value")) is bool: return {**test, "value": not test["value"]}
     return {**test, "op": _TURNED[test["op"]]} if test.get("op") in _TURNED else None
 
@@ -45,7 +45,7 @@ def must_meet(spec: dict[str, Any]) -> list[dict[str, Any]] | None:
     """The tests a room has to meet, every one of them, whether the check says what passes or what to flag."""
     flag = spec.get("mode") == "flag_if"
     tests = spec.get("any_of" if flag else "all_of") or [{k: v for k, v in spec.items() if k in ("metric", "op", "value", "all_of", "any_of")}]
-    return tests if not flag else turned if None not in (turned := [_turned(t) for t in tests]) else None
+    return tests if not flag else passing if None not in (passing := [turned(t) for t in tests]) else None
 
 
 def _same_way(a: dict[str, Any], b: dict[str, Any]) -> bool: return "metric" in a and (a["metric"], a["op"][:1]) == (b.get("metric"), b.get("op", "")[:1])
@@ -66,7 +66,7 @@ def apart(specs: list[dict[str, Any]], version_data: dict[str, Any]) -> list[dic
             if not rooms[few] or not rooms[few] < rooms[wide] or rooms[few] <= gone or not any(_looser(a, b) for a in own for b in general): continue
             only, flag = out[few]["only"], out[few].get("mode") == "flag_if"
             tests = own + [b for b in general if b not in own and not any(_same_way(a, b) for a in own)]
-            out[few] = _bare({**{k: v for k, v in out[few].items() if k in ("applies_to", "only", "mode")}, "any_of" if flag else "all_of": [_turned(t) for t in tests] if flag else tests})
+            out[few] = bare({**{k: v for k, v in out[few].items() if k in ("applies_to", "only", "mode")}, "any_of" if flag else "all_of": [turned(t) for t in tests] if flag else tests})
             out[wide] = {**out[wide], "only": tidy({"all_of": [*filter(None, [out[wide].get("only")]), but_not(tidy(only))]})}
             gone |= rooms[few]
     return out
@@ -83,12 +83,12 @@ def settle(ids: list[str], specs: list[dict[str, Any]], trace: list[dict[str, An
     return final, [copy.deepcopy(f) for call_id in ids for f in steps[call_id]["result"]["findings"]], None
 
 
-def _bare(spec: dict[str, Any]) -> dict[str, Any]:
+def bare(spec: dict[str, Any]) -> dict[str, Any]:
     """The same check without a group around a single limit."""
     for group, other in (("all_of", "any_of"), ("any_of", "all_of")):
         tests = spec.get(group)
         if isinstance(tests, list) and len(tests) == 1 and isinstance(tests[0], dict) and "metric" not in spec and other not in spec:
-            return _bare({**{k: v for k, v in spec.items() if k != group}, **tests[0]})
+            return bare({**{k: v for k, v in spec.items() if k != group}, **tests[0]})
     return spec
 
 
@@ -96,18 +96,11 @@ _FOR_BOTH = {(what, up): metric for what, up, metric in (("trash_sf", ">", "min_
                                                           ("egress_stairs", ">", "min_egress_routes_per_building"), ("elevators", "<", "max_elevators_per_building"))}
 
 
-def _as_meant(spec: Any, flag: bool) -> Any:
-    """The check with two habits of the local model put right: a group written as a field, {"metric": "any_of", "value": [...]}, and a size or a bed in `only`.
-    `only` picks rooms by place and kind, so "playrooms that fit a queen need ..." becomes a check that the other playrooms pass."""
+def _as_meant(spec: Any) -> Any:
+    """The check with a habit of the local model put right: a group written as a field, {"metric": "any_of", "value": [...]}."""
     if not isinstance(spec, dict): return spec
     if spec.get("metric") in ("all_of", "any_of") and isinstance(spec.get("value"), list): spec = {**{k: v for k, v in spec.items() if k not in ("metric", "op", "value")}, spec["metric"]: spec["value"]}
-    spec = {k: [_as_meant(c, flag) for c in v] if k in ("all_of", "any_of") and isinstance(v, list) else v for k, v in spec.items()}
-    only = spec.get("only")
-    parts = only.get("all_of", [only]) if isinstance(only, dict) else []
-    sizes = [p for p in parts if p.get("metric") in ROOM_METRICS]
-    if not sizes or None in (others := sizes if flag else [_turned(p) for p in sizes]): return spec
-    group, rest, test = "all_of" if flag else "any_of", [p for p in parts if p not in sizes], {k: v for k, v in spec.items() if k in ("metric", "op", "value", "all_of", "any_of")}
-    return {**{k: v for k, v in spec.items() if k not in (*test, "only")}, **({"only": {"all_of": rest}} if rest else {}), group: [*others, *(test[group] if group in test else [test])]}
+    return {k: [_as_meant(c) for c in v] if k in ("all_of", "any_of") and isinstance(v, list) else _as_meant(v) if k == "only" else v for k, v in spec.items()}
 
 
 def _every_building(spec: dict[str, Any], flag: bool) -> dict[str, Any]:
@@ -119,14 +112,14 @@ def _every_building(spec: dict[str, Any], flag: bool) -> dict[str, Any]:
         for test in [t for t in tests if isinstance(t, dict) and t.get("metric") == f"a1_{what}" and str(t.get("op"))[:1] == ({"<": ">", ">": "<"}[way] if flag else way)]:
             if (other := {**test, "metric": f"d_{what}"}) in tests:
                 tests[tests.index(test)] = {**test, "metric": metric}; tests.remove(other)
-    return _bare({**spec, group: tests})
+    return bare({**spec, group: tests})
 
 
 def _read(call: dict[str, Any]) -> tuple[str, dict[str, Any]] | None:
     """Which rooms a run_check call is about, and what it says. None for any other call, or a check that cannot run."""
     try:
         args = json.loads(call["function"]["arguments"]); mode = args.get("mode") or args["spec"].get("mode") or "pass_if"
-        spec = args["spec"] = _every_building(_bare(args["spec"]), mode == "flag_if"); only = spec.get("only") or args.get("only") or None
+        spec = args["spec"] = _every_building(bare(args["spec"]), mode == "flag_if"); only = spec.get("only") or args.get("only") or None
         if call["function"]["name"] != "run_check" or _validate_spec(spec, BUILDING_METRICS if spec["applies_to"] == "building" else ROOM_METRICS, mode): return None
         return json.dumps([spec["applies_to"], mode, only and tidy(only)], sort_keys=True), args
     except (KeyError, TypeError, ValueError, AttributeError): return None
@@ -140,7 +133,7 @@ def same_rooms(a: dict[str, Any], b: dict[str, Any]) -> bool:
 def _put_right(call: dict[str, Any]) -> dict[str, Any]:
     try:
         args = json.loads(call["function"]["arguments"])
-        spec = _as_meant({**args["spec"], **({"only": args.pop("only")} if args.get("only") else {})}, "flag_if" in (args.get("mode"), args["spec"].get("mode")))
+        spec = _as_meant({**args["spec"], **({"only": args.pop("only")} if args.get("only") else {})})
         return call if spec == args["spec"] else {**call, "function": {**call["function"], "arguments": json.dumps({**args, "spec": spec})}}
     except (KeyError, TypeError, ValueError, AttributeError): return call  # not a check, or broken: whoever runs it says so
 
@@ -173,7 +166,7 @@ def _join(a: dict[str, Any], b: dict[str, Any], corrected: bool) -> dict[str, An
         again = [part for n in new for part in _parts(n)]
         old = [t for t in old if not any("metric" in t and (t["metric"], t.get("op")) == (n.get("metric"), n.get("op")) for n in new) and not all(part in again for part in _parts(t))]
     tests = [*old, *(t for t in new if t not in old)]
-    both = {**a, "spec": _every_building(_bare({**{k: v for k, v in a["spec"].items() if k in ("applies_to", "only", "mode")}, group: tests}), flag)}
+    both = {**a, "spec": _every_building(bare({**{k: v for k, v in a["spec"].items() if k in ("applies_to", "only", "mode")}, group: tests}), flag)}
     for said in ("assumptions", "injection_warnings"):
         if texts := [*([] if corrected and b.get(said) else a.get(said) or []), *(b.get(said) or [])]: both[said] = texts
     if note := "; ".join(filter(None, (a.get("conversion_note"), b.get("conversion_note")))): both["conversion_note"] = note

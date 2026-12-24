@@ -7,12 +7,17 @@ from typing import Any
 
 from .comparisons import BEDS, COMPARED, NAMES_IT, NUMBER, limits_said
 from .conditions import groups, narrow
+from .limits import bare
 from .mentions import plain, shorten
+from .misreadings import as_tests
 from .stated import clauses, let_off, states_limit
 from .tools import BUILDING_METRICS
 from .units import amounts
+from .wording import clause
 
 _STATED = re.compile(rf"{COMPARED}|\b(?:exactly|precisely)\s+(?P<exact>{NUMBER})", re.I)
+_SHARE = re.compile(r"\s+(?:in|(?:out\s+)?of)\s+(?:every\s+)?([1-9]\d*)\b", re.I)  # "at least 1 in 5 homes" is 20%
+_SIDES = re.compile(r"\d\s*(?:ft\b|feet\b|foot\b|['’′])?\s*(?:x|×|by)\s*\d", re.I)  # "10 by 10 feet"
 _QUOTED = re.compile(r"“[^”]*”|\"(?=[A-Za-z])[^\"]*\"")  # words the rule only repeats, such as an instruction planted in a schedule
 _ABOUT_A_CHOICE = re.compile(r"\s+(?:(?:of\s+)?(?:(?:the|these|those|its|\d+|other)\s+)*(?:dimensions?|sides?|directions?|conditions?|tests?|limits?|requirements?|options?|layouts?|criteri(?:a|on)|following|these|those|them|measurements?|things?)\b"
                              r"|(?:must|has\s+to|is|holds?)\b|of\s+the\s+\d+\W|of\s*:)", re.I)  # "at least one of these two dimensions" counts tests, not the design
@@ -23,6 +28,7 @@ _ONE_KIND = re.compile(r"\b(?:bed|play|bd)\s?rooms?\b|\bbdrms?\b|\bbrs?\b|@room\
 
 def unchecked(rule: str, specs: list[dict[str, Any]], context: str | None = None, version_data: dict[str, Any] | None = None) -> str | None:
     """What the rule says and none of these checks covers, as a sentence; None when nothing is left out."""
+    specs = [*map(as_tests, specs)]
     if words := _limit(rule, specs, context): return f"The rule also says “{words}”."
     others = {"bedroom", "playroom"} - {spec.get("applies_to") for spec in specs}
     text = _said(rule)
@@ -43,17 +49,30 @@ def another_number(rule: str, spec: dict[str, Any], context: str | None = None, 
     """What to say when this check tests a number that isn't the rule's. When the rule states a limit, no other number will do; when it states none, only the reader can say which one is meant."""
     rounded = any(type(c.get("value")) in (int, float) and "metric" in c and not states_limit(rule, {"metric": c["metric"], "value": c["value"]}) for c in clauses(spec))
     if rounded and (words := _limit(rule, [spec], context)):  # 130, for "at least 120 sf"
+        if _SIDES.search(words) and any(BUILDING_METRICS.get(c.get("metric")) == "ft2" for c in clauses(spec)):  # 8 by 13 ft is more than 100 sf, and not 10 by 10
+            return {"error": f"The rule says “{words}”. The saved data has only the area of this room, so it can't check its sides."}
         return {"error": f"The rule says “{words}”, but the AI's check tested another number, so it was not used.", "hint": f"The rule says “{words}”, and your check tests another number. Run it again with the number from the rule."}
-    if not _made_up(rule, spec, context, version_data): return None
+    if not (extra := _made_up(rule, spec, context, version_data)): return None
     scope = spec.get("applies_to")
+    if stated := _without(spec, extra):
+        return {"error": "The AI's check also tested a limit that the rule doesn't state, so the check was not used.",
+                "hint": f"The rule doesn't state this limit: {' and '.join(map(clause, extra))}. Run the check again without it, or, if the rule does ask for it, send exactly the same check again.",
+                "if_kept": f"The AI also looked at something I can't find in the rule: whether {' and whether '.join(map(clause, extra))}. Going by the rule's own words: [other] If you want the other limit too, add it to the rule.", "other": stated, "extra": extra}
     like = "The trash room must have at least 100 square feet" if scope == "building" else f"Every {scope} must have at least {130 if scope == 'bedroom' else 80} square feet"
     return {"error": "The rule doesn't state the limit that the AI's check tested, so the check was not used.",
             "hint": "The rule doesn't state that limit. Never choose one yourself. If the rule does state a limit, run the check with it. If it doesn't, call ask_clarification(kind='clarification') and ask which limit is meant.",
             "if_kept": f"I only check limits, and this doesn't state one. Say what has to be true, for example “{like}.”"}
 
 
-def _made_up(rule: str, spec: dict[str, Any], context: str | None, version_data: dict[str, Any] | None) -> bool:
-    """Whether this check tests a number or a bed that nothing in the rule accounts for: "big enough" is not 120 sf."""
+def _without(test: dict[str, Any], extra: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """The check without these tests; None when nothing is left of it."""
+    group = next((g for g in ("all_of", "any_of") if g in test), None)
+    if not group: return None if any(test["metric"] == e["metric"] and test["op"] == e["op"] and test["value"] == e["value"] for e in extra) else test
+    return bare({**test, group: kept}) if (kept := [t for c in test[group] if (t := _without(c, extra))]) else None
+
+
+def _made_up(rule: str, spec: dict[str, Any], context: str | None, version_data: dict[str, Any] | None) -> list[dict[str, Any]]:
+    """The tests in this check whose number or bed nothing in the rule accounts for: "big enough" is not 120 sf."""
     text, total = f"{shorten(rule)} {shorten(context or '')}", spec.get("applies_to") == "building"
     said = [amounts(text, m.start()) for m in re.finditer(r"(?<![\w.-])\d|(?<=\dx)\d|(?<=['’′\"”″]x)\d", text)]
     alone, homes = [s[0] for s in said], {version_data.get("homes_total"), version_data.get("building", {}).get("total_units")} if version_data else None
@@ -66,7 +85,7 @@ def _made_up(rule: str, spec: dict[str, Any], context: str | None, version_data:
         if count and (any(abs(a - value) == 1 for a in alone) or _WHOLE_PROJECT.search(text) and (homes is None or value in homes)): return True  # "more than 40" is 41, and "every home" all 46
         return any(math.isclose(worked_out, value, rel_tol=5e-3) for i, a in enumerate(alone) for b in alone[i + 1:] for worked_out in
                    (a + b, abs(a - b), a * b, a * (1 + b / 100), a * (1 - b / 100), b * (1 + a / 100), b * (1 - a / 100), 100 * a / (b or 1)))  # 40 and 6 more, 120 ± 10, 10% over 5,000, 1 in 5
-    return not _OTHER_NUMBERS.search(text) and not all(accounted(c["metric"], c.get("value")) for c in clauses(spec) if "metric" in c)
+    return [] if _OTHER_NUMBERS.search(text) else [{k: c.get(k) for k in ("metric", "op", "value")} for c in clauses(spec) if "metric" in c and not accounted(c["metric"], c.get("value"))]
 
 
 def _said(rule: str) -> str: return _QUOTED.sub(lambda m: " " * len(m[0]), shorten(rule))
@@ -81,10 +100,12 @@ def _limit(rule: str, specs: list[dict[str, Any]], context: str | None) -> str |
     def met(said: list[float]) -> bool: return any(math.isclose(a, v, rel_tol=2e-4, abs_tol=1e-6) for a in said for v in used)
     for m in _STATED.finditer(text):
         said = amounts(text, m.start(next(g for g in ("number", "earlier", "exact") if m[g])))
+        if share := _SHARE.match(text, m.end()): said.append(100 * said[0] / float(share[1]))
         if _ABOUT_A_CHOICE.match(text, m.end()) or beds and _ABOUT_BEDS.match(text, m.end()) or met(said) or m[0].lower().endswith("the 1"): continue  # "bigger than the one in D" has no number
         if any(math.isclose(said[0] + n, v) for n in numbers if n != said[0] for v in used): continue  # "at least 40", and 6 more elsewhere, is 46
         start = m.start() - len(re.search(r"(?:\b(?:no|not)\s+)?$", text[:m.start()])[0])
-        return plain(text[start:m.end()] + NAMES_IT.match(text, m.end())[0])
+        end = (share or m).end()
+        return plain(text[start:end] + NAMES_IT.match(text, end)[0])
     for limit in limits_said(text):  # "... and fit a queen", "... and 9 ft on the short side"
         if limit.words and limit.more_passes is not None and limit.bed not in {t["metric"] for t in tested} and not met(limit.amounts): return limit.words
     return let_off(text, specs)  # "... micro bedrooms may be 80 sf"
