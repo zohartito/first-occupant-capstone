@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import os
+import socket
 import sys
 import tempfile
 import threading
@@ -166,6 +167,12 @@ def test_another_website_cannot_use_the_app() -> None:
         assert not screen.cfg["marks_path"].exists() and screen.model.asked == []
         for headers in ({"Origin": f"http://127.0.0.1:{port}"}, {"Origin": f"http://localhost:{port}", "Host": f"localhost:{port}"}, {}):
             assert screen.send("/api/mark", mark, **headers)[0] == 200, headers
+
+
+def test_a_request_that_lies_about_its_length_gets_its_answer_at_once() -> None:
+    with Screen() as screen, socket.create_connection(("127.0.0.1", screen.server.server_port), timeout=2) as line:
+        line.sendall(b"POST /api/mark HTTP/1.1\r\nHost: example.com\r\nContent-Length: -1\r\n\r\n")  # and the line stays open
+        assert b" 403 " in line.recv(100)
 
 
 def test_an_old_copy_of_the_app_can_be_told_from_a_new_one() -> None:

@@ -218,7 +218,7 @@ def finding_in_words(f: dict[str, Any], building: dict[str, Any]) -> dict[str, A
 
 
 def _doubts(found: list[dict[str, Any]], specs: list[dict[str, Any]]) -> list[str]:
-    most = [f"{g['fail']} of {g['total']} is most of them. If the rule meant the opposite, it would be {g['meet']}." for g in found if g["total"] >= 10 and g["fail"] > g["total"] / 2]
+    most = [f"{g['fail']} of {g['total']} is {'most' if g['meet'] else 'all'} of them. If the rule meant the opposite, it would be {g['meet']}." for g in found if g["total"] >= 10 and g["fail"] > g["total"] / 2]
     exact = [c for s in specs for c in (s.get("all_of") or [s]) if c.get("op") == "==" and _UNITS.get(c.get("metric"), "bool") != "bool"]
     return most + [f"This asks for exactly {_amount(c['metric'], c['value'], 2)}. If the rule means at least {_amount(c['metric'], c['value'], 2)}, say “at least”." for c in exact]
 

@@ -1,12 +1,12 @@
 # First Occupant
 
-First Occupant checks a housing model against rules written in plain English. A local AI turns the rule into a check, and plain Python measures the Rhino model. Nothing leaves the computer.
+First Occupant checks a housing model against rules written in plain English. A local AI turns the rule into a check, and plain Python measures the Rhino model. Nothing goes to the cloud.
 
 It is a capstone project for TAC 376 at USC, and it reads the saved versions of P3, a housing project from the 302A studio.
 
 ## Use it
 
-You need Python 3.11 and a local AI server at `http://127.0.0.1:8080` that serves `mlx-community/Qwen3.8-27B-4bit`.
+You need Python 3.11 and a local AI server at `http://127.0.0.1:8080` that serves `mlx-community/Qwen3.8-27B-4bit`. To use another one, such as Ollama, add `--endpoint` and `--model`. The app only talks to this computer or your own Tailscale network.
 
 ```bash
 python3 workbench_simple.py

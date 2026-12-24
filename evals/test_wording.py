@@ -176,6 +176,8 @@ def test_a_check_that_could_not_run_is_explained_without_code_words() -> None:
 def test_doubts_are_said_plainly() -> None:
     out = told("Flag any micro bedroom with less than 125 sf of clear floor area.", reply=[check({**clear(125, MICRO), "op": "<"}, mode="flag_if")])
     assert out["doubts"] == ["8 of 10 is most of them. If the rule meant the opposite, it would be 2."], out["doubts"]
+    out = told("Every playroom must have at least 150 sf of clear floor area.", {"applies_to": "playroom", "metric": "clear_sf", "op": ">=", "value": 150})
+    assert out["doubts"] == ["10 of 10 is all of them. If the rule meant the opposite, it would be 0."], out["doubts"]
     out = told("Provide 40 homes.", {"applies_to": "building", "metric": "total_units", "op": "==", "value": 40})
     assert out["doubts"] == ["This asks for exactly 40. If the rule means at least 40, say “at least”."], out["doubts"]
     assert told("Every bedroom must have at least 130 sf of clear floor area.", clear(130))["doubts"] == []

@@ -263,9 +263,11 @@ def test_the_answer_says_which_area_was_measured_when_the_rule_does_not() -> Non
 
 
 def test_the_reader_is_told_once_how_the_area_was_measured() -> None:
-    said = ["Area basis not stated in rule; using clear_sf by default.", "'Family-size' read as three or more bedrooms."]
-    with Model([check(clear(120), assumptions=said)]) as model: rev = model.review("Every bedroom must be at least 120 square feet.")
-    assert len(rev["assumptions"]) == 2 and rev["assumptions"][0] == said[1] and "doesn't say" in rev["assumptions"][1], rev["assumptions"]
+    family = "'Family-size' read as three or more bedrooms."
+    for basis in ("Area basis not stated in rule; using clear_sf by default.", "Area basis not stated in the rule; using clear floor area (inside finished wall faces).",
+                  "Interpreted 'square feet' as clear floor area."):
+        with Model([check(clear(120), assumptions=[basis, family])]) as model: rev = model.review("Every bedroom must be at least 120 square feet.")
+        assert len(rev["assumptions"]) == 2 and rev["assumptions"][0] == family and "doesn't say" in rev["assumptions"][1], (basis, rev["assumptions"])
 
 
 def test_a_limit_the_ai_left_out_is_asked_for_once_then_owned_up_to() -> None:

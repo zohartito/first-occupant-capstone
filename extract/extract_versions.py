@@ -1001,6 +1001,11 @@ def validate_against_saved(extracted_by_ver: dict[str, dict[str, Any]], sources:
     }
 
 
+def save(path: Path, doc: dict[str, Any], indent: int = 1) -> None:
+    """data/ is public, so a path in it never says whose computer it came from."""
+    path.write_text(json.dumps(doc, indent=indent).replace(json.dumps(str(Path.home()))[1:-1], "<HOME>"))
+
+
 def read_one(version: str, out: Path) -> None:
     """One finished model, for the app. If it can't be read, the reason is the last line on stderr."""
     folders = [d for d in sorted(MASSING_ROOT.glob(f"*-{version}")) if (d / "rhino" / f"P3_MODEL_{version.upper()}_ZT.3dm").is_file()]
@@ -1011,7 +1016,7 @@ def read_one(version: str, out: Path) -> None:
     except DamagedModel as err: raise SystemExit(str(err))
     except Exception as err: raise SystemExit(f"its floor data or its layers are not laid out as expected ({type(err).__name__}: {err})")
     if not data["bedrooms_count"]: raise SystemExit("no bedroom was found in it")
-    out.write_text(json.dumps(data, indent=1))
+    save(out, data)
 
 
 def main() -> None:
@@ -1073,7 +1078,7 @@ def main() -> None:
         rec = results[v]
         # Canonical alias label: v29 is v29-final (matches harness.py / BRIEF.md naming)
         out_path = VERSIONS_DIR / f"{v}.json"
-        out_path.write_text(json.dumps(rec, indent=1))
+        save(out_path, rec)
         index_rows.append({
             "version": v,
             "alias": "v29-final" if v == "v29" else None,
@@ -1106,7 +1111,7 @@ def main() -> None:
         "v54_note": v54_note,
         "versions": index_rows,
     }
-    (VERSIONS_DIR / "index.json").write_text(json.dumps(index_doc, indent=2))
+    save(VERSIONS_DIR / "index.json", index_doc, indent=2)
 
     inventory_doc = {
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
@@ -1123,7 +1128,7 @@ def main() -> None:
         "errors": errors,
         "all_dirs": sources,
     }
-    (DATA_DIR / "inventory.json").write_text(json.dumps(inventory_doc, indent=2))
+    save(DATA_DIR / "inventory.json", inventory_doc, indent=2)
     print("\n=== VALIDATION VS SAVED checks/bedrooms/bedrooms-*.json ===")
     print(json.dumps({k: v for k, v in validation.items() if k != "per_version"}, indent=2))
     print(f"\nDone in {round(time.time() - t_start, 1)}s. Usable versions: {len(usable_vers)} (core v29..v55: {index_doc['core_range_v29_to_v55_count']})")

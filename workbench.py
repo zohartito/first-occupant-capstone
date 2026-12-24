@@ -100,7 +100,7 @@ def make_handler(cfg: dict[str, Any]) -> type[BaseHTTPRequestHandler]:
             if not super().parse_request(): return False
             host, origin = self.headers.get("Host") or "", self.headers.get("Origin")
             if host.rsplit(":", 1)[0] in ("127.0.0.1", "localhost", "[::1]") and origin in (None, f"http://{host}"): return True
-            self.rfile.read(min(int(self.headers.get("Content-Length") or 0), 1 << 20))
+            self.rfile.read(max(0, min(int(self.headers.get("Content-Length") or 0), 1 << 20)))
             self._send_json(403, {"error": "Only First Occupant's own page can use this address."}); return False
 
         def _send_json(self, code: int, payload: Any) -> None:

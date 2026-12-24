@@ -1,10 +1,11 @@
-"""The studio brief is the course's text: this repo keeps what was measured against it, not the brief.
+"""What stays out of this public repo: the studio brief, which is the course's text, and where things are on somebody's computer.
 
 Run: python3 evals/test_brief_stays_out.py
 """
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 from importlib.util import find_spec
@@ -57,6 +58,23 @@ def test_reading_every_model_keeps_the_brief_out_of_the_repo() -> None:
         said = reader.extract_brief_verbatim(Path(tmp) / "brief.pdf", out)
         assert out.read_text().startswith("--- PAGE 1 ---") and said["pages"] == 1, said
         assert "output_txt" not in said and len(said["sha256"]) == 64, said
+
+
+def test_reading_every_model_leaves_out_whose_computer_it_was() -> None:
+    if missing := [m for m in ("numpy", "rhino3dm", "shapely") if find_spec(m) is None]: return print(f"     (skipped: this Python has no {', '.join(missing)})")
+    from extract import extract_versions as reader
+    with TemporaryDirectory() as tmp:
+        out = Path(tmp) / "inventory.json"
+        reader.save(out, {"v73": {"model_3dm": str(Path.home() / "models" / "v73.3dm")}})
+        assert json.loads(out.read_text()) == {"v73": {"model_3dm": "<HOME>/models/v73.3dm"}}, out.read_text()
+
+
+def test_no_file_says_whose_computer_it_came_from() -> None:
+    listed = subprocess.run(["git", "ls-files", "-z"], cwd=SLICE_B, capture_output=True, text=True)
+    if listed.returncode: return print("     (skipped: a copy without git)")
+    home = re.compile(rb"/(?:Users|home)/\w|[A-Z]:\\{1,2}Users\\{1,2}\w")
+    files = [SLICE_B / name for name in listed.stdout.split("\0") if name]
+    assert not (named := [str(p.relative_to(SLICE_B)) for p in files if p.is_file() and home.search(p.read_bytes())]), named
 
 
 if __name__ == "__main__":

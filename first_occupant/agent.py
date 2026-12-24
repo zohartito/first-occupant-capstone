@@ -169,7 +169,7 @@ def review_rule(
                             del ran[i], specs_run[i]; findings = [f for f in findings if f["tool_call_id"] != earlier["id"]]
                             next(s for s in tool_trace if s["result"].get("tool_call_id") == earlier["id"])["result"] = {"tool_call_id": earlier["id"], "error": "Withdrawn: a later check covers this and more of the rule."}
                             break
-                    ran.append((tc, [t for t in told if not ("assumption" in res and "clear_sf" in t)] + _texts(res.get("assumption")) + _texts(res.get("reading"))))
+                    ran.append((tc, [t for t in told if not ("assumption" in res and re.search("(?i)clear(_sf| floor)|area basis", t))] + _texts(res.get("assumption")) + _texts(res.get("reading"))))
                     specs_run.append(spec); findings.extend(copy.deepcopy(res["findings"]))
                 conversion_notes.extend(note); injection_warnings.extend(warned)
             else:
