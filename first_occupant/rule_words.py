@@ -38,6 +38,8 @@ _AREA_SAID = re.compile(r"\b(?:clear|net|inside|interior|finished|usable|free|un
 _DENIES = re.compile(r"\b(?:no|not|nothing|never|cannot|lacks?|missing|without)\b|n[’']t\b", re.I)
 _FACT_NAMED = {"level": rf"\b{FLOOR}\b", "building": r"\b(?:buildings?|parcels?|towers?)\b", "room": r"\b(?:micro|main|second|(?:kind|type)s?\s+of\s+(?:bed)?rooms?|(?:bed)?room\s+(?:kind|type)s?)\b",
                "home_bedrooms": r"\b(?:\w+[\s-]bedroom|(?:number|count)\s+of\s+bedrooms|bedroom\s+count|(?:home|unit|apartment)\s+(?:size|type)s?)\b"}
+_HOME_TYPES = re.compile(rf"\b\d+\s+(?:[\w-]+\s+)?(?:{HOMES}\s+types?|types?\s+of\s+{HOMES})\b", re.I)
+_IF_THAT_IS_ALL = "If that was all that was missing, run the check. If something else is missing, call ask_clarification(kind='cannot_check') again."
 
 
 def answer(rule: str, spec: dict[str, Any], version_data: dict[str, Any], tool_call_id: str, mode: str = "pass_if", asked: Collection[str] = (), context: str | None = None) -> dict[str, Any]:
@@ -130,15 +132,16 @@ def _who_is_that(words: str, spec: dict[str, Any]) -> dict[str, Any]:
 
 
 def known_after_all(rule: str, reason: str) -> str | None:
-    """What to tell the AI when it says the data lacks a floor, building, kind of room or home size that the data does have; None when it may be right."""
+    """What to tell the AI when it says the data lacks a floor, building, kind of room, home size or count of home types that the data does have; None when it may be right."""
     if not _DENIES.search(reason): return None
     text, scope = shorten(rule), "playroom" if re.search(r"\bplayrooms?\b", rule, re.I) else "bedroom"
     named = {m.fact for m in mentions(text)}
+    if _HOME_TYPES.search(text) and re.search(r"\btypes?\b", reason, re.I) and not named & {"level", "building"} and not FOR_EACH.search(text):
+        return f"The saved data does have unit_type_count, the number of different home types in the whole project. {_IF_THAT_IS_ALL}"
     if not any(fact in named and re.search(words, reason, re.I) for fact, words in _FACT_NAMED.items()) or not re.search(r"\b(?:bed|play)?rooms?\b|@room\b", text, re.I): return None
     limit = next((check_of(said, at, scope) for said, at, _ in untested(rule, {"applies_to": scope})), None)
     if not limit or out_of_reach(text) or unplaced(text) or not (only := readings(rule, limit)[0][0]): return None
-    return (f"The saved data does give every room's building, level, kind and home size. With run_check, `only` picks these rooms: {json.dumps(only)}. "
-            "If that was all that was missing, run the check. If something else is missing, call ask_clarification(kind='cannot_check') again.")
+    return f"The saved data does give every room's building, level, kind and home size. With run_check, `only` picks these rooms: {json.dumps(only)}. {_IF_THAT_IS_ALL}"
 
 
 def _another_total(text: str, rule: str, spec: dict[str, Any]) -> dict[str, Any] | None:

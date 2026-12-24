@@ -338,6 +338,23 @@ def test_a_wrong_no_about_what_is_saved_is_questioned_once() -> None:
         assert (said["detail"], len(model.asked)) == (why, 1), (rule, said["detail"], len(model.asked))
 
 
+def test_a_wrong_no_about_the_number_of_home_types_is_questioned_too() -> None:
+    share, types = {"metric": "bcc_share_pct", "op": ">=", "value": 20}, {"metric": "unit_type_count", "op": "==", "value": 3}
+    part, whole = {"applies_to": "building", **share}, {"applies_to": "building", "all_of": [types, share]}
+    for named in ("dwelling types", "different home types", "types of apartments"):
+        rule, no = f"The project needs exactly three {named}, and at least 20 percent of homes for BCC families.", f"The saved model does not record the number of {named} in the scheme."
+        refusal = call("ask_clarification", {"kind": "cannot_check", "question": no})
+        review, said, model = answer(rule, [check(part)], [refusal], [check(whole)])
+        assert (review["status"], review["specs_run"]) == ("checked", [whole]), (rule, review["status"], review["cannot_check_reason"])
+        assert "unit_type_count" in json.loads(model.asked[2][-1]["content"])["hint"], model.asked[2][-1]
+        review, said, model = answer(rule, [check(part)], [refusal])  # it may be right after all
+        assert (review["status"], review["cannot_check_reason"], len(model.asked)) == ("partial", no, 3), (review["status"], review["cannot_check_reason"], len(model.asked))
+    for rule, why in (("Every floor must have at least three unit types.", "The saved data doesn't give the number of unit types on each floor."), ("Building D must have at least two home types.", "Home types are not saved for one building."),
+                      ("The project must have at least three types of amenity spaces.", "The saved data doesn't name the types of amenity spaces."), ("At least two home types must have a balcony.", "The saved data has no balconies.")):
+        review, said, model = answer(rule, [call("ask_clarification", {"kind": "cannot_check", "question": why})])
+        assert (review["status"], said["detail"], len(model.asked)) == ("cannot_check", why, 1), (rule, review["status"], said["detail"], len(model.asked))
+
+
 def main() -> int:
     failed = 0
     for name, test in [(n, f) for n, f in globals().items() if n.startswith("test_")]:

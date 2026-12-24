@@ -521,8 +521,9 @@ def test_a_limit_the_ai_left_out_is_asked_for_once_then_owned_up_to() -> None:
     assert (rev["status"], rev["specs_run"], len(model.asked)) == ("checked", [whole], 2) and "exactly 3 home types" in model.asked[1][-1]["content"], (rev["status"], rev["specs_run"], model.asked[-1][-1])
     with Model([check(part)]) as model: rev = model.review(rule)
     assert (rev["status"], rev["specs_run"], len(model.asked)) == ("partial", [part], 2) and "exactly 3 home types" in rev["cannot_check_reason"], (rev["status"], rev["cannot_check_reason"], len(model.asked))
-    with Model([check(part), call("ask_clarification", {"kind": "cannot_check", "question": "Home types are not saved."})]) as model: rev = model.review(rule)
-    assert (rev["status"], rev["cannot_check_reason"], len(model.asked)) == ("partial", "Home types are not saved.", 1), (rev["status"], rev["cannot_check_reason"], len(model.asked))
+    parking = "The project needs at least 30 parking stalls and at least 20 percent of homes for BCC families."
+    with Model([check(part), call("ask_clarification", {"kind": "cannot_check", "question": "Parking is not saved."})]) as model: rev = model.review(parking)
+    assert (rev["status"], rev["cannot_check_reason"], len(model.asked)) == ("partial", "Parking is not saved.", 1), (rev["status"], rev["cannot_check_reason"], len(model.asked))
 
 
 def test_one_limit_in_a_wrapper_is_just_that_limit() -> None:
