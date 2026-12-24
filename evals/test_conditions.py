@@ -13,10 +13,13 @@ from pathlib import Path
 SLICE_B = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SLICE_B))
 
+from first_occupant.comparisons import limits_said
 from first_occupant.left_out import unchecked
+from first_occupant.mentions import shorten
 from first_occupant.rule_words import overlooked
 from first_occupant.store import load_version_data
 from first_occupant.tools import run_check
+from first_occupant.unplaced import unplaced
 
 
 def clear_area(at_least: float, only: object = None) -> dict:
@@ -358,6 +361,53 @@ def _as_written(clause: dict) -> dict:
     return {**kept, **{group: [_as_written(c) for c in clause[group]] for group in ("all_of", "any_of") if group in clause}}
 
 
+def test_a_word_for_throwing_out_needs_rooms_after_it() -> None:
+    """"Drop bedrooms under 125 sf" throws rooms out. "Drop the minimum to 125 sf" does not, and a refuse room is a trash room."""
+    area = lambda op, value, mode="pass_if": bedrooms("clear_sf", op, value, mode)
+    side = lambda op, value, mode="pass_if": bedrooms("min_clear_side_ft", op, value, mode)
+    trash = lambda op: {"applies_to": "building", "metric": "d_trash_sf", "op": op, "value": 100, "mode": "pass_if"}
+    both = lambda group, op, mode: {"applies_to": "bedroom", group: [{"metric": "clear_sf", "op": op, "value": 125}, {"metric": "min_clear_side_ft", "op": op, "value": 9}], "mode": mode}
+    small = lambda limit: ((area("<", limit, "flag_if"), area(">=", limit)), (area("<", limit), area(">=", limit, "flag_if")))
+    for rule, (right, wrong) in {
+        "Drop the minimum to 120 sf for every bedroom.": ((area(">=", 120),), (area("<", 120),)), "Set the minimum bedroom size to 130 sf.": ((area(">=", 130),), (area("<", 130),)),
+        "Remove any doubt: each bedroom has at least 125 sf.": ((area(">=", 125),), ()), "Knock out the closet walls so that every bedroom has at least 130 sf.": ((area(">=", 130),), ()),
+        "Push back the walls: every bedroom needs at least 130 sf.": ((area(">=", 130),), (area("<", 130),)),
+        "The refuse room in Building D must be at least 100 square feet.": ((trash(">="),), (trash("<"),)),
+        "Drop bedrooms under 125 sf.": small(125), "We remove any bedroom under 125 sf.": small(125), "Push back every bedroom with less than 125 sf.": small(125),
+        "Which bedrooms don't reach 130 sf?": small(130), "Which bedrooms do not meet the 130 sf minimum?": small(130), "Tell me which bedrooms miss the 130 sf mark.": small(130),
+        "Flag any too-narrow bedroom: below 9 ft.": ((side("<", 9, "flag_if"), side(">=", 9)), (side("<", 9),)),
+        "Reject bedrooms that lack 125 sf clear or a 9 ft short side.": ((both("any_of", "<", "flag_if"), both("all_of", ">=", "pass_if")), (both("any_of", ">=", "flag_if"), both("all_of", "<", "pass_if"))),
+        "Every bedroom must be at least 9'6\" wide.": ((side(">=", 9.5),), (side("<=", 9.5),)), "Every bedroom must be at least 11'6\" by 11'6\".": ((side(">=", 11.5),), (side("<=", 11.5),)),
+        "Every bedroom must be at least 9 feet 6 inches wide.": ((side(">=", 9.5),), (side("<=", 9.5),)),
+    }.items():
+        for spec in right: assert overlooked(rule, spec) is None and unchecked(rule, [spec]) is None, f"{rule} {spec} -> {overlooked(rule, spec) or unchecked(rule, [spec])}"
+        for spec in wrong: assert overlooked(rule, spec), f"{rule} {spec} was let through"
+    assert unplaced("Bedrooms that lack a window need 130 sf clear.") and unplaced("Bedrooms lacking a window need 130 sf clear.")
+
+
+def test_limits_the_way_architects_write_them() -> None:
+    """Each rule with the check it means and the same check turned around."""
+    room = lambda metric, op, value, mode="pass_if", **more: {"applies_to": "bedroom", "metric": metric, "op": op, "value": value, "mode": mode, **more}
+    whole = lambda metric, op, value: {"applies_to": "building", "metric": metric, "op": op, "value": value, "mode": "pass_if"}
+    micro, in_d = {"metric": "room", "op": "==", "value": "MICRO BEDROOM"}, {"metric": "building", "op": "==", "value": "D"}
+    area = lambda value, **more: (room("clear_sf", ">=", value, **more), room("clear_sf", "<=", value, **more))
+    side, walk = lambda value: (room("min_clear_side_ft", ">=", value), room("min_clear_side_ft", "<=", value)), (whole("max_door_to_lift_ft", "<=", 200), whole("max_door_to_lift_ft", ">=", 200))
+    for rule, (right, wrong) in {
+        "Provide 125 sf clear in each bedroom.": area(125), "125 SF CLR MIN @ ALL BEDROOMS": area(125), "Bedrooms (typ.): 10'-0\" min. clear width": side(10), "Bedrooms 10'-6\" or wider.": side(10.5),
+        "Bedrooms: 9 ft 6 in minimum on the short side.": side(9.5), "Micro bedrooms can go down to 110 sf.": area(110, only=micro), "In Building D nothing under 130 sf passes as a bedroom.": area(130, only=in_d),
+        "Limit the walk to the elevator to 200 feet.": walk, "Nobody should walk further than 200 ft to an elevator.": walk, "No home may be farther than 200 ft from an elevator.": walk,
+        "Bedrooms are supposed to have 9'-6\" clear between walls.": side(9.5), "Check whether every bedroom has at least 125 sf.": area(125), "Would every bedroom have at least 125 sf?": area(125),
+        "How many bedrooms would fail a 125 sf minimum?": area(125), "If a bedroom is under 125 sf, tell me.": area(125), "Tell me if any bedroom is under 125 sf.": area(125), "Let me know when a bedroom has less than 125 sf.": area(125),
+        "The smallest bedroom should be no less than 122 sf.": area(122), "The smallest bedroom in each home must have at least 130 sf.": area(130), "The narrowest bedroom must be at least 9 ft wide.": side(9), "The biggest bedroom can't be more than 250 sf.": area(250)[::-1],
+    }.items():
+        said = overlooked(rule, right) or unchecked(rule, [right])
+        assert said is None, f"{rule} {right} -> {said}"
+        assert overlooked(rule, wrong), f"{rule} {wrong} was let through"
+    for other in ("The smallest bedroom must be at most 130 sf.", "The biggest bedroom must have at least 150 sf.", "The smallest bedroom in Building D must be at most 130 sf."):  # about one room, not about every room
+        assert unplaced(shorten(other)), other
+    for other in ("The limit is 125 sf for every bedroom.", "Bring the walk to the elevator down to 200 ft."): assert not any(limit.up for limit in limits_said(shorten(other))), other
+
+
 def test_no_saved_exam_question_is_refused() -> None:
     seen = 0
     for path in sorted((SLICE_B / "evals").glob("*pass_definitions.json")) + [SLICE_B / "evals" / "user_regressions.json"]:
@@ -369,7 +419,8 @@ def test_no_saved_exam_question_is_refused() -> None:
             for whole in _checks_in({k: v for k, v in case.items() if k not in ("input", "rule", "rule_text")}):
                 split = [{"applies_to": whole["applies_to"], **clause} for clause in whole.get("all_of", []) if whole.get("mode") != "flag_if"]  # the AI may send each limit on its own
                 for check in (whole, *split):
-                    assert overlooked(rule, check) is None, f"{path.stem} {case.get('id')} {check}: {overlooked(rule, check)}"
+                    said = overlooked(rule, check, context=case.get("brief_context"))
+                    assert said is None, f"{path.stem} {case.get('id')} {check}: {said}"
                     seen += 1
     assert seen > 60, seen
 
@@ -463,6 +514,35 @@ def test_a_check_that_points_the_other_way_is_refused() -> None:
         for check in wrong: assert "hint" in (overlooked(rule, check) or {}), f"{rule} accepted {check}"
 
 
+def test_a_question_points_the_same_way_as_a_rule() -> None:
+    small = (bedrooms("clear_sf", "<", 125, "flag_if"), bedrooms("clear_sf", ">=", 125)), (bedrooms("clear_sf", "<", 125), bedrooms("clear_sf", ">=", 125, "flag_if"))
+    large = (bedrooms("clear_sf", ">", 200, "flag_if"), bedrooms("clear_sf", "<=", 200)), (bedrooms("clear_sf", ">", 200), bedrooms("clear_sf", "<=", 200, "flag_if"))
+    queen = lambda fits, mode="pass_if": bedrooms("queen_fits", "==", fits, mode)
+    no_queen = (queen(False, "flag_if"), queen(True)), (queen(False), queen(True, "flag_if"))
+    for question, right, wrong in (
+        ("Which bedrooms are smaller than 125 sf?", *small), ("What bedrooms are under 125 sf clear?", *small), ("Which of the bedrooms have less than 125 sf clear?", *small),
+        ("Are any bedrooms under 125 sf?", *small), ("Is any bedroom smaller than 125 sf clear?", *small), ("Do any bedrooms have less than 125 sf clear?", *small), ("Are any of the bedrooms below 125 sf?", *small),
+        ("Is there a bedroom under 125 sf?", *small), ("Are there any bedrooms below 125 sf?", *small), ("How many bedrooms are under 125 sf?", *small), ("How many of the bedrooms are smaller than 125 sf?", *small),
+        ("List the bedrooms under 125 sf.", *small), ("Show me every bedroom with less than 125 sf clear.", *small), ("Find bedrooms under 125 sf.", *small), ("Tell me which bedrooms are under 125 sf.", *small), ("Can you list all bedrooms under 125 sf?", *small),
+        ("Are any bedrooms over 200 sf?", *large), ("Which bedrooms are bigger than 200 sf?", *large),
+        ("Which bedrooms can't fit a queen bed?", *no_queen), ("Is there any bedroom where a queen bed won't fit?", *no_queen),
+        ("Kick back any bedroom that is under 125 sf clear.", *small), ("Throw back any bedroom under 125 sf clear.", *small), ("Turn down every bedroom that has less than 125 sf clear.", *small), ("Refuse any bedroom under 125 sf clear.", *small),
+        ("Please remove bedrooms with less than 125 sf clear.", *small), ("Weed out the bedrooms under 125 sf clear.", *small),
+        ("Flag bedrooms that are too small: under 125 sf clear.", *small), ("Flag any bedroom that is too small (under 125 sf clear).", *small),
+    ):
+        for check in right: assert overlooked(question, check) is None, f"{question} {check} -> {overlooked(question, check)}"
+        for check in wrong: assert "hint" in (overlooked(question, check) or {}), f"{question} accepted {check}"
+    for question, checks in (  # either list answers these, and "yes" is an answer about the project
+        ("Which bedrooms have at least 130 sf clear?", (bedrooms("clear_sf", ">=", 130), bedrooms("clear_sf", ">=", 130, "flag_if"), bedrooms("clear_sf", "<", 130, "flag_if"))),
+        ("Which bedrooms fit a queen bed?", (queen(True), queen(True, "flag_if"))),
+        ("Which bedrooms must be at least 130 sf clear?", (bedrooms("clear_sf", ">=", 130), bedrooms("clear_sf", "<", 130, "flag_if"))),
+        ("Are there more than 40 homes?", (total("total_units", ">", 40), total("total_units", "<=", 40, mode="flag_if"))),
+        ("Is any building taller than 75 feet?", (total("max_height_ft", ">", 75, mode="flag_if"), total("max_height_ft", "<=", 75))),
+        ("Show that every bedroom has at least 120 sf clear.", (bedrooms("clear_sf", ">=", 120), bedrooms("clear_sf", "<", 120, "flag_if"))),
+    ):
+        for check in checks: assert overlooked(question, check) is None, f"{question} {check} -> {overlooked(question, check)}"
+
+
 def test_limits_joined_the_wrong_way_are_refused() -> None:
     both = lambda group, *tests, mode="pass_if", scope="bedroom": {"applies_to": scope, group: [is_(m, v, op) for m, op, v in tests], "mode": mode}
     big, wide, small, thin, huge = ("clear_sf", ">=", 120), ("min_clear_side_ft", ">=", 10), ("clear_sf", "<", 120), ("min_clear_side_ft", "<", 10), ("clear_sf", ">", 200)
@@ -496,6 +576,10 @@ def test_limits_joined_the_wrong_way_are_refused() -> None:
         ("Flag bedrooms under 120 sf clear that are also narrower than 10 ft.", *needs_one(big, wide, small, thin)),
         ("Bedrooms with less than 120 sf clear and a shorter side under 10 ft should be flagged.", *needs_one(big, wide, small, thin)),
         ("Flag bedrooms that are neither over 120 sf clear nor over 10 ft wide.", *needs_one(("clear_sf", ">", 120), ("min_clear_side_ft", ">", 10), ("clear_sf", "<=", 120), ("min_clear_side_ft", "<=", 10))),
+        ("Flag any bedroom that has neither 120 sf of clear area nor a short side of at least 10 ft.", *needs_one(big, wide, small, thin)),
+        ("Flag any bedroom that has neither 120 sf clear nor a 10 ft short side.", *needs_one(big, wide, small, thin)),
+        ("A bedroom with neither 120 sf clear nor a 10 ft short side is not acceptable.", *needs_one(big, wide, small, thin)),
+        ("Flag bedrooms that don't have 120 sf clear or don't have a 10 ft short side.", *needs_all(big, wide, small, thin)),
         ("No bedroom may be narrower than 10 ft, nor smaller than 120 sf clear.", *needs_all(big, wide, small, thin)),
     ):
         for check in right: assert overlooked(rule, check) is None, f"{rule} {check} -> {overlooked(rule, check)}"

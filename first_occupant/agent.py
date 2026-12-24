@@ -156,7 +156,7 @@ def review_rule(
                 asked = {**(args["spec"] if isinstance(args.get("spec"), dict) else {}), **{k: v for k, v in args.items() if k != "spec" and v not in (None, [], "")}}
                 mode, scope = {"mode": str(asked.pop("mode", None) or "pass_if")}, asked.get("applies_to")
                 told, note, warned = (_texts(asked.pop(k, None)) for k in ("assumptions", "conversion_note", "injection_warnings"))
-                res = answer(rule_text, asked, version_data, cid, asked=[s["result"].get("hint") for s in tool_trace], **mode) if validate else run_check(asked, version_data, cid, validate=False, **mode)
+                res = answer(rule_text, asked, version_data, cid, asked=[s["result"].get("hint") for s in tool_trace], context=brief_context, **mode) if validate else run_check(asked, version_data, cid, validate=False, **mode)
                 spec = {**res.get("spec", {}), **(mode if mode["mode"] == "flag_if" else {})}
                 if "error" not in res and spec in specs_run: res = {"tool_call_id": cid, "note": "This check already ran, and its result stands."}
                 elif pending: pending.pop(next((i for i, (earlier, _) in enumerate(pending) if earlier == scope), 0))  # the refused check this one corrects

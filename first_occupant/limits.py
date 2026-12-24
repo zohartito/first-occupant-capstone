@@ -96,6 +96,20 @@ _FOR_BOTH = {(what, up): metric for what, up, metric in (("trash_sf", ">", "min_
                                                           ("egress_stairs", ">", "min_egress_routes_per_building"), ("elevators", "<", "max_elevators_per_building"))}
 
 
+def _as_meant(spec: Any, flag: bool) -> Any:
+    """The check with two habits of the local model put right: a group written as a field, {"metric": "any_of", "value": [...]}, and a size or a bed in `only`.
+    `only` picks rooms by place and kind, so "playrooms that fit a queen need ..." becomes a check that the other playrooms pass."""
+    if not isinstance(spec, dict): return spec
+    if spec.get("metric") in ("all_of", "any_of") and isinstance(spec.get("value"), list): spec = {**{k: v for k, v in spec.items() if k not in ("metric", "op", "value")}, spec["metric"]: spec["value"]}
+    spec = {k: [_as_meant(c, flag) for c in v] if k in ("all_of", "any_of") and isinstance(v, list) else v for k, v in spec.items()}
+    only = spec.get("only")
+    parts = only.get("all_of", [only]) if isinstance(only, dict) else []
+    sizes = [p for p in parts if p.get("metric") in ROOM_METRICS]
+    if not sizes or None in (others := sizes if flag else [_turned(p) for p in sizes]): return spec
+    group, rest, test = "all_of" if flag else "any_of", [p for p in parts if p not in sizes], {k: v for k, v in spec.items() if k in ("metric", "op", "value", "all_of", "any_of")}
+    return {**{k: v for k, v in spec.items() if k not in (*test, "only")}, **({"only": {"all_of": rest}} if rest else {}), group: [*others, *(test[group] if group in test else [test])]}
+
+
 def _every_building(spec: dict[str, Any], flag: bool) -> dict[str, Any]:
     """The same limit on A1 and on D, as the one number saved for every building, so that one rule has one answer and one mark."""
     group = "any_of" if flag else "all_of"
@@ -123,12 +137,20 @@ def same_rooms(a: dict[str, Any], b: dict[str, Any]) -> bool:
     return bool(one and other) and one[0] == other[0]
 
 
+def _put_right(call: dict[str, Any]) -> dict[str, Any]:
+    try:
+        args = json.loads(call["function"]["arguments"])
+        spec = _as_meant({**args["spec"], **({"only": args.pop("only")} if args.get("only") else {})}, "flag_if" in (args.get("mode"), args["spec"].get("mode")))
+        return call if spec == args["spec"] else {**call, "function": {**call["function"], "arguments": json.dumps({**args, "spec": spec})}}
+    except (KeyError, TypeError, ValueError, AttributeError): return call  # not a check, or broken: whoever runs it says so
+
+
 def together(calls: list[dict[str, Any]], ran: Iterable[dict[str, Any]] = ()) -> list[dict[str, Any]]:
     """The AI's tool calls, with the limits it sent separately for the same rooms joined in one check, so each room gets one answer.
     `ran` holds its checks from earlier turns; a limit it sends again, with the number corrected, takes the old one's place."""
     out, asked = [], {read[0]: read[1] for call in ran if (read := _read(call))}
     mine: dict[str, dict[str, Any]] = {}
-    for call in calls:
+    for call in map(_put_right, calls):
         if not (read := _read(call)): out.append(call); continue
         key, args = read
         if key in mine: earlier = json.loads(mine[key]["function"]["arguments"])

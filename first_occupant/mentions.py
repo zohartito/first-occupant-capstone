@@ -15,8 +15,9 @@ _ORDINAL = r"(?:\d{1,2}(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|sev
 INCHES = (r"in\b(?!\s+(?:(?:the|an?|each|every|all|any|both|either|those|these|this|that|our|my|its|their|total|buildings?|bldgs?|towers?|parcels?|A\.?1|D|levels?|floors?|homes?|units?|apartments?|micro|main|second|one|two|three|four|five)\b|@|\d-?\s*B))")
 UNIT = rf"\s*(?:sf|sq|square|ft|feet|foot|m2|m²|m\b|cm|mm|{INCHES}|inch|%|percent|['’′\"″])"  # "level 2 in Building D" has no inches
 _AMOUNT = r"(\d[\d,]*(?:\.\d+)?)\s*(sf\b|sq(?:uare)?\.?\s*(?:ft|feet|foot|m(?:et(?:er|re)s?)?)\b|ft\b|feet\b|m2\b|m²|cm\b|mm\b|m\b|in(?:ch(?:es)?)?\b|%|percent\b)"
+_KINDS = re.compile(r"\b(?:(main|primary|master|principal)|second|secondary|2nd)(?:\s+(?:bedrooms|ones))?\b", re.I)
 _SHORTER = [(re.compile(pattern, re.I), short) for pattern, short in (  # "the third floor" -> "the @level third", "two-bedroom homes" -> "@home_bedrooms 2 homes"
-    (r"[–—]", "-"),
+    (r"[–—]", "-"), (r"@(?=\s)", "at"),  # "125 sf min @ all bedrooms"; "@level 3" below is a mark of this file's own
     (r"\bw/o\b", "without"), (r"\bw/\s*", "with "),
     (r"\b(does|do|did|is|are|was|were|has|have|had|could|would|should|must|ca|wo)nt\b", r"\1n't"),
     (rf"(\d),(\d{{1,2}})(?={UNIT})", r"\1.\2"),  # "2,9 m"
@@ -29,6 +30,7 @@ _SHORTER = [(re.compile(pattern, re.I), short) for pattern, short in (  # "the t
     (rf"\b(?:between|from|within)\s+{_AMOUNT[:-1]})?\s+(?:and|to)\s+{_AMOUNT}", lambda m: f"at least {m[1]} {m[2] or m[4]} and at most {m[3]} {m[4]}"),
     (r"\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b", lambda m: str(numbers[m[1].lower()])),
     (r"\b(?:home\s+)?((?:A1|D)-L\d+-\d+)(?:-\d+B)?\b", r"@home \1"),
+    (r"\((?:\s*(?:both|all|the|main|primary|master|principal|second|secondary|2nd|micro|and|or|bedrooms|ones|[,&/]))+\s*\)", lambda m: _KINDS.sub(lambda k: f"@room {'main' if k[1] else 'second'}", m[0])),  # "every bedroom (main, second and micro)"
     (rf"\b(?:main|primary|master|principal)(?=(?:{LIST}(?:second|secondary|2nd|micro))+\s+bed(?:room)?s?\b)", "@room main"),  # "main and second bedrooms"
     (rf"\b(?:second|secondary|2nd)(?=(?:{LIST}(?:main|primary|master|principal|micro))+\s+bed(?:room)?s?\b)", "@room second"),
     (r"\bmicro(?:[\s-]*(?:bed)?rooms?|s)?\b", "@room micro"),

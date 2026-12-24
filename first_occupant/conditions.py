@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import operator
 import re
-from typing import Any
+from typing import Any, Iterator
 
 _COMPARE = {">=": operator.ge, ">": operator.gt, "<=": operator.le, "<": operator.lt, "==": operator.eq, "!=": operator.ne}
 _OPPOSITE = {"==": "!=", "!=": "==", ">=": "<", ">": "<=", "<=": ">", "<": ">="}
@@ -162,6 +162,15 @@ def could_cover(only: dict[str, Any] | None, scope: str, home: str, version_data
     if not alike: return True
     picked, place = number_floors(only, rooms) if only else None, {"building": said[1], "level": int(said[2]), "home": home}
     return any(r["type"] == scope and (not picked or holds(picked, {**r, **place})) for r in alike)
+
+
+def groups(spec: dict[str, Any]) -> Iterator[tuple[str, list[dict[str, Any]]]]:
+    """Every all_of and any_of in a check, with the tests in it."""
+    for group in ("all_of", "any_of"):
+        if isinstance(spec.get(group), list):
+            yield group, [t for t in spec[group] if isinstance(t, dict)]
+            for test in spec[group]:
+                if isinstance(test, dict): yield from groups(test)
 
 
 def metrics_in(spec: dict[str, Any]) -> list[str]:

@@ -29,7 +29,7 @@ R2_MODULES = (
     "first_occupant/compare.py", "first_occupant/requirements.py", "first_occupant/library.py",
     "first_occupant/conditions.py",
     "first_occupant/comparisons.py", "first_occupant/left_out.py",
-    "first_occupant/limits.py",
+    "first_occupant/limits.py", "first_occupant/questions.py",
     "first_occupant/mentions.py",
     "first_occupant/rule_words.py", "first_occupant/which_rooms.py", "first_occupant/stated.py", "first_occupant/unplaced.py",
     "first_occupant/units.py",

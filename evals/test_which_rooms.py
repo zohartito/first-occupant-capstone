@@ -155,7 +155,7 @@ Bedrooms in accessible homes must be at least 130 sf clear.
 Bedrooms in family homes must be at least 130 sf clear.
 Bedrooms in BCC homes must be at least 130 sf clear.
 The largest bedroom in each home must be at least 130 sf clear.
-The smallest bedroom in each home must be at least 130 sf clear.
+The smallest bedroom in each home must be at most 130 sf clear.
 At least one bedroom in each home must be 130 sf clear.
 Bedrooms at the end of a corridor must be at least 130 sf clear.
 Bedrooms used by two people must be at least 130 sf clear.
@@ -267,7 +267,7 @@ def test_a_nickname_for_a_group_it_knows_is_not_an_unknown_group() -> None:
 def test_a_note_that_narrows_a_group_is_read_too() -> None:
     level_3 = is_("level", 3)
     for group, only, notes in (
-            ("Bedrooms in Building D", D, ("(the ones facing the street)", "(only those with balconies)", "(street side)", "(facing the street)", "[the street-facing ones]", ", specifically the ones facing the street,", ", but only the ones with balconies,", "(not the ones facing the street)")),
+            ("Bedrooms in Building D", D, ("(the ones facing the street)", "(only those with balconies)", "(street side)", "(facing the street)", "[the street-facing ones]", "(street side of the building)", "(the ones in the tower)", ", specifically the ones facing the street,", ", but only the ones with balconies,", "(not the ones facing the street)")),
             ("Bedrooms on level 3", level_3, ("(the accessible ones)", "(south wing)", ", the south-facing ones,", "- the ones by the stair -", "that get sun", ", which face the street,")), ("Micro bedrooms", MICRO, ("(the north-facing ones)", "(with a window)")),
             ("Bedrooms", None, (", i.e. the ones with windows,", "known as the quiet rooms", "referred to as the quiet rooms", "(accessible)", "(with a balcony)", "such as the corner ones"))):
         for note in notes: assert overlooked(f"{group} {note} need 130 sf clear.", clear(130, only)), f"{group} {note}"
@@ -277,7 +277,8 @@ def test_a_note_that_narrows_a_group_is_read_too() -> None:
 def test_a_note_that_narrows_nothing_is_not_asked_about() -> None:
     level_3 = is_("level", 3)
     for group, only, notes in (
-            ("Bedrooms in Building D", D, ("(even the small ones)", "(all of them)", "(the smaller building)")), ("Bedrooms on level 3", level_3, ("(all of those in the plan)", "(third floor)")), ("Micro bedrooms", MICRO, ("(the smallest ones)", "(the small ones)", "(also called nurseries)")),
+            ("Bedrooms in Building D", D, ("(even the small ones)", "(all of them)", "(the smaller building)", "(the one on Melrose)", "(the client's building)", "(the tall one)", "(see sheet A-201)", "(sheet A2.1)", "(see brief p. 3)", "(from the v55 schedule)")), ("Bedrooms on level 3", level_3, ("(all of those in the plan)", "(third floor)")), ("Micro bedrooms", MICRO, ("(the smallest ones)", "(the small ones)", "(also called nurseries)", "(see sheet A-201)")), ("Main bedrooms", is_("room", "BED"), ("(the primary ones)", "(the big ones)", "(the primary bedrooms)")),
+            ("Every bedroom", None, ("(main, second and micro)", "(main, second or micro)", "(micro, main and second)", "(see sheets A-201 and A-202)")),
             ("All bedrooms", None, ("(including the ones on level 3)", "(small or large)", "(yes, all of them)", ", including those facing the street,", ", even the ones in the corner,")), ("Bedrooms", D, ("(only the ones in Building D)",))):
         for note in notes: assert overlooked(f"{group} {note} need 130 sf clear.", clear(130, only)) is None, (group, note, overlooked(f"{group} {note} need 130 sf clear.", clear(130, only)))
     for more in ("(the usual minimum)", "(flag those that don't)", "; list the ones that fail", "(mark the ones that fail)", ", no matter which ones", ", as the code says", ". Show me the ones that don't"):

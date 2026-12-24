@@ -7,16 +7,21 @@ from __future__ import annotations
 
 import re
 
-from .comparisons import LIMIT
+from .comparisons import LIMIT, limits_said
 from .mentions import FLOOR, HOMES, NAMED, ROOM, UNIT, plain
 
 # ---------- what no check can answer ----------
 _VAGUE_FLOORS = re.compile(rf"\b(?:(?:upper|lower|middle)(?:most)?\s+{FLOOR}|(?:top|highest|bottom|lowest)\s+(?:(?:\d|two|three)\s+)?(?:floors|levels|storeys|stories))\b", re.I)
 _SAID_WHICH = re.compile(r"[\s(,:=-]+(?:(?:i\.?e\.?|meaning|that\s+is|so|on|from|only|the)[\s,:]+)*@level\b", re.I)  # "upper floors (4th and up)"
 _THAT_IS = r"(?:i\.?\s?e\.?|meaning|that\s+is|namely|a\.?k\.?a\.?|in\s+other\s+words|(?:also\s+)?(?:known\s+as|called))[\s,]+"
-_NICKNAME = r"(?:(?:the|our)\s+)?(?:(?:[\w'’-]+\s+){1,2}(?:bed)?rooms?|(?:small|smaller|smallest|tiny|little)\s+ones)"
+_NICKNAME = r"(?:(?:the|our)\s+)?(?:(?:[\w'’-]+\s+){1,2}(?:bed)?rooms?|(?:small|smaller|smallest|tiny|little|big|bigger|biggest|large|larger|largest|primary|main|master|principal|secondary|second)\s+ones)"
 _PLACED = r"((?:\s+(?:in|on|of)\s+(?:the\s+)?@(?:building|level|home_bedrooms)\s+\w+(?:\s+homes?)?)*)"
 _SAME_ROOMS = re.compile(rf"(@room\s+\w+)\s*(?:\(\s*(?:{_THAT_IS})?{_NICKNAME}\s*\)|(?!\s*(?:known|called)\b),?\s*{_THAT_IS}{_NICKNAME}\b)|\b{_NICKNAME}{_PLACED}\s*(?:\(\s*(?:{_THAT_IS})?|,?\s*{_THAT_IS})(?:the\s+)?(@room\s+\w+)\s*\)?", re.I)  # "micro bedrooms (the kids' rooms)", not "bedrooms known as the quiet rooms"
+_THE_BUILDING = re.compile(r"(@building\s+\w+)\s*[(\[]\s*(?:(?:the|our|that|an?)\s+)?(?:(?!(?:of|in|on|at|inside|side|half|end|wing|part)\b)[\w'’-]+\s+){0,3}?(?:1|one|building|bldg|tower|parcel|block)\b(?:\s+(?:on|at|by|near|facing|next|along|beside|across|behind|with)\b[^()\[\]]*)?\s*[)\]]", re.I)  # "Building D (the one on Melrose)"
+_A_SOURCE = re.compile(r"[(\[]\s*(?:(?:see|per|ref|refer\s+to|cf|from|as\s+(?:shown|noted|listed)\s+(?:on|in))\b\.?\s*)?(?:the\s+)?(?:(?!(?:ones?|those|rooms?|side|north|south|east|west)\b)[\w.'’-]+\s+){0,2}?"
+                       r"(?:sheets?|drawings?|dwgs?|pages?|pp?|sections?|figures?|figs?|details?|notes?|tables?|schedules?|brief|specs?|specifications?|code|program|appendix|addendum|model)\b\.?"
+                       r"(?:[\s,.&§-]*(?:and\b|pages?\b|sheets?\b|pp?\b|sections?\b|no\b|number\b|[A-Z]{0,3}-?\d[\w.-]*))*\s*[)\]]", re.I)  # "(see sheet A-201)", "(from the v55 schedule)"
+_THE_SMALLEST = re.compile(rf"\b(?:the\s+)?(?:(smallest|narrowest|tightest|tiniest|shortest)|largest|biggest|widest|longest)\s+(?={ROOM}\b|@room\b)", re.I)
 _NOT_SAVED = re.compile(
     rf"\bBCC\b|\b(?i:building|bldg|tower|parcel)\s+(?-i:[B-CE-Z]|A[02-9])\b|\b(?:basement|cellar|mezzanine|attic)\b|\b(?:corner|accessible|ADA|affordable|market[\s-]rate|end|(?:north|south|east|west|street|courtyard|garden|alley)(?:ern)?(?:[\s-]*(?:facing|side))?)\s+(?:[\w-]+\s+)?{ROOM}\b"
     rf"|\b(?:{ROOM}|ones)\s+with(?:out)?\s+an?\s+(?:[\w-]+\s+)?closet\b|\b{ROOM}\s+(?:that\s+)?(?:are\s+)?(?:fac(?:e|ing)|overlook(?:ing)?|next\s+to|adjacent\s+to|beside|near|(?:directly\s+)?(?:above|over|below|under)\s+the\s+(?:trash|laundry|mail|lobby|garage|parking|class|kitchen|elevator|lift|stair|street|amenity|entr))\b[\w\s]{{0,20}}", re.I)
@@ -45,7 +50,7 @@ _NOUNS = _words("bedroom bedrooms room rooms playroom playrooms")
 _OTHER_ROOMS = _words("living dining bath class activity trash mail package laundry amenity elevator common store storage utility community meeting rest wash bin")  # "a living room" is not a bedroom
 _SIZES = _words("small smaller large larger big bigger long longer short shorter wide wider narrow narrower tight tighter")
 _VERBS = _words("must shall should need needs require requires has have had is are was were be may can cannot could will would won do does did get gets hold holds take takes fit fits measure measures offer offers provide provides include includes "
-                "contain contains included exempt exempted excluded pass passes fail fails come comes meet meets ought want wants fall falls drop drops go goes work works count counts qualify qualifies deserve deserves exceed exceeds accept accepts keep keeps carry carries "
+                "contain contains included exempt exempted excluded pass passes fail fails come comes meet meets ought want wants fall falls drop drops go goes work works count counts qualify qualifies deserve deserves exceed exceeds accept accepts keep keeps carry carries lack lacks miss misses "
                 "and or but while whereas yet so because unless except if when whenever than then as per to")
 _DEMANDS = _words("must shall should need needs require requires may ought")  # "bedrooms that face the street must ...": the first verb is not the main one
 _HARMLESS = _SIZES | _NOUNS | _VERBS | _words(
@@ -59,7 +64,8 @@ _HARMLESS = _SIZES | _NOUNS | _VERBS | _words(
     "resident residents tenant tenants occupant occupants everyone everybody anyone exception exceptions otherwise possible feasible required necessary applicable allowed acceptable enough comfortable comfort livable liveable habitable "
     "brief code rule rules requirement requirements limit limits condition conditions test tests option options standard standards course program schedule guideline guidelines spec specs specification says said states review compliance")
 _BEFORE = (_HARMLESS - _SIZES - _words("smallest largest shortest longest narrowest widest interior inside outside open free least most")) | _words(  # "Guest bedrooms", but not "Flag bedrooms" or "private bedrooms"
-    "non not exempting exempt excluding ignoring ignore skipping skip omitting omit disregarding disregard leaving besides me flag reject mark highlight check make sure give want ensure verify see list find show allow size design plan draw build set leave leaves call report confirm permit avoid prohibit "
+    "what how many non not exempting exempt excluding ignoring ignore skipping skip omitting omit disregarding disregard leaving besides me flag reject mark highlight check make sure give want ensure verify see list find show allow size design plan draw build set leave leaves call report confirm permit avoid prohibit "
+    "remove drop scrap toss discard decline deny dismiss refuse redo veto block ban bar return bounce disallow circle tag kick throw send hand push knock weed rule cross strike "
     "like prefer expect new individual typical regular normal residential private decent sleeping legal actual given conforming compliant proper good remaining respective")
 _LEADS = _words("in on at along for near by under over above below behind beside inside outside within facing next off with without")
 _AFTER = _LEADS | _words("of from to between through that which whose where who upstairs downstairs adjacent close opposite")  # what can follow a noun to say which ones; "bedroom schedule" is another thing
@@ -96,6 +102,9 @@ def _split(text: str) -> tuple[list[str], list[str]]:
 
 def unplaced(text: str) -> str | None:
     """The words of one sentence that may pick out rooms the data can't place, such as "with a balcony"; None when there are none."""
+    text = _THE_BUILDING.sub(r"\1", _A_SOURCE.sub(" ", text))
+    if (which := _THE_SMALLEST.search(text)) and (limits := limits_said(text)) and all(limit.more_passes is bool(which[1]) for limit in limits): text = _THE_SMALLEST.sub("every ", text)  # it has 122 sf when they all do
+    text = re.sub(r"\btoo-(?=small|big|large|narrow|tight|short)", "too ", text)
     text = _SAME_ROOMS.sub(lambda m: m[1] or m[3] + m[2], _VAGUE_FLOORS.sub(lambda m: " " if _SAID_WHICH.match(m.string, m.end()) else m[0], text))  # "the upper floors, levels 3 to 5"
     text = LIMIT.sub(" # ", NAMED.sub(lambda m: " bedrooms " if m[1] == "room" else " § ", text))
     text = _NARROWS_NOTHING.sub(", ", text)
@@ -119,7 +128,7 @@ def unplaced(text: str) -> str | None:
         if not modified and is_word(i + 1) and after not in _HARMLESS: continue  # "the bedroom schedule"
         while is_word(at - 1) and i - at < 3 and low[at - 1] not in _BEFORE: at -= 1
         named_size = low[at:i] and set(low[at:i]) <= _SIZES and low.count("#") > 1  # "small bedrooms (under 100 sf) have to be at least 9 ft wide"
-        if at < i and not named_size and not (low[at:i] == ["single"] and at and (low[at - 1] in ("every", "each", "no") or low[max(0, at - 2):at] == ["not", "a"])):
+        if at < i and not named_size and not (at and low[at - 1] == "too") and not (low[at:i] == ["single"] and at and (low[at - 1] in ("every", "each", "no") or low[max(0, at - 2):at] == ["not", "a"])):
             if not (set(low[at:i]) <= {"kids", "children", "kid", "child"} and low[i].startswith("play")): return " ".join(said[at:i + 1])  # "Guest bedrooms"
         relative = after in _RELATIVE
         end = until(i + 1, _DEMANDS if relative else _VERBS)

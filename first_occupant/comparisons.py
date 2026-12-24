@@ -9,7 +9,9 @@ import math
 import re
 from typing import Any, Iterator, NamedTuple
 
+from .conditions import groups
 from .mentions import plain
+from .questions import as_rule
 from .units import amounts
 from .wording import clause
 
@@ -17,40 +19,45 @@ from .wording import clause
 NUMBER = r"\d[\d,]*(?:\.\d+)?"
 _NOT_A_LEVEL = r"(?<![\w@.,-])(?<!@level )(?<!@home_bedrooms )"
 _THAN = r"\s+(?:th[ae]n\s+|or\s+equal\s+to\s+|of\s+|the\s+|a\s+|about\s+)*"  # "less then" and "less of" are common slips
-_MORE = r"(?:more|greater|larger|bigger|wider|longer|taller|higher|deeper)"
+_MORE = r"(?:more|greater|larger|bigger|wider|longer|taller|higher|deeper|further|farther)"
 _LESS = r"(?:less|fewer|smaller|narrower|shorter|lower|shallower|tighter)"
 _OF_WHAT = rf"\b(?:\s+(?!(?:and|or|but|with|per|for|in|on)\b)[a-z][\w-]*){{0,5}}?(?:{_THAN}|\s*[:=]\s*)"  # "min dimension of 9 ft", "maximum height: 75 ft"
+_INCHES = r"(?:(?:['’′]|\s*(?:ft|feet|foot)\b\.?)\s*-?\s*\d+(?:\s*[¼½¾⅛⅜⅝⅞]|\s+\d/\d+)?\s*(?:[\"”″]|in\b|inch(?:es)?\b))?"  # the rest of 10'-6"
 _PAST = rf"\b(?:(?P<up1>{_MORE}(?=\s+(?:th[ae]n|of)\b)|over|above|beyond|past|exceed(?:s|ed|ing)?)|{_LESS}(?=\s+(?:th[ae]n|of)\b)|under|below|short(?=\s+of\b))\b{_THAN}"  # going past a number
-COMPARED = (rf"(?:(?P<past>{_PAST})|(?P<up2>\b(?:at\s*least|starts?\s+at|as\s+(?:small|low|narrow|short|little)\s+as)\b{_THAN}|\bmin(?:imum)?{_OF_WHAT}|[>≥]=?\s*)"
-             rf"|\b(?:within|up\s+to|at\s*most|tops?\s+out\s+at|capped\s+at|limited\s+to|as\s+(?:large|big|high|wide|long|much)\s+as)\b{_THAN}|\b(?:max(?:imum)?|cap){_OF_WHAT}|[<≤]=?\s*)(?P<number>{NUMBER})"
-             rf"|{_NOT_A_LEVEL}(?P<earlier>{NUMBER})(?:\s*(?:sf|ft|m2|m²|m|['’′\"″])?\s*(?P<plus>\+)|\s*(?:(?!(?:and|or|but|with|an?|the|each|every|that|which|its?|at|as)\b)[^\s\d.;,]+\s+){{0,5}}?"
+COMPARED = (rf"(?:(?P<past>{_PAST})|(?P<up2>\b(?:at\s*least|starts?\s+at|(?:can|may|could)\s+(?:go|be|get|drop|come|shrink)\s+down\s+to|as\s+(?:small|low|narrow|short|little)\s+as)\b{_THAN}|\bmin(?:imum)?{_OF_WHAT}|[>≥]=?\s*)"
+             rf"|\b(?:within|up\s+to|at\s*most|tops?\s+out\s+at|capped\s+at|limited\s+to|as\s+(?:large|big|high|wide|long|much)\s+as)\b{_THAN}|\b(?:max(?:imum)?|cap|(?<!the )(?<!a )limit(?=\s+(?:the|every|each|all|any)\b)(?:\s+[a-z][\w-]*){{0,4}}?){_OF_WHAT}|[<≤]=?\s*)(?P<number>{NUMBER})"
+             rf"|{_NOT_A_LEVEL}(?P<earlier>{NUMBER}){_INCHES}(?:\s*(?:sf|ft|m2|m²|m|['’′\"″])?\s*(?P<plus>\+)|\s*(?:(?!(?:and|or|but|with|an?|the|each|every|that|which|its?|at|as)\b)[^\s\d.;,]+\s+){{0,5}}?"
              rf"(?:(?:or|and)\s+(?:(?P<up3>{_MORE}|above|over|up|better)|(?:{_LESS}|below|under))|(?P<up4>min(?:imum)?)|max(?:imum)?)\b(?!\s+(?:than\s+)?[\d@]))")
 BEDS = {"queen_fits": ("queen", "a queen bed"), "two_singles_fits": ("singles", "two single beds")}
 BED = r"(?P<queen>\bqueen\b)|(?P<singles>\b(?:(?:2|pair\s+of)[\s-]+)?(?:singles|twins)\b|\b(?:2|pair\s+of)[\s-]+(?:single|twin)\b|\b(?:single|twin)(?:[\s-]*sized?)?\s+beds?\b)"
-_BARE = rf"{_NOT_A_LEVEL}(?P<bare>{NUMBER})(?=\s*-?\s*(?:sf|sq|ft|feet|foot|m2|m²|cm|mm|m\b|inch|['’′\"″]))"
+_BARE = rf"{_NOT_A_LEVEL}(?<!\d['’′])(?<!\d['’′] )(?<!\dft )(?<!\d ft )(?<!\d feet )(?<!\d foot )(?P<bare>{NUMBER})(?=\s*-?\s*(?:sf|sq|ft|feet|foot|m2|m²|cm|mm|m\b|inch|['’′\"″]))"
 LIMIT = re.compile(f"{COMPARED}|{BED}|{_BARE}", re.I)
 
 # ---------- the words around them ----------
 _NOT = r"(?:\bnot|n[’']t|\bnever|\bcannot)"
-_NOT_JUST_BEFORE = re.compile(rf"(?:{_NOT}|\bno|\bnor|\bneither|\bwithout|\black(?:s|ing)?)\s+(?:(?:be|been|have|has|is|are|measure|drop|dip|sink|shrink|fall|go|get|come|end|run|leave|to|in|up|out|any|it|them|even|ever)\s+){{0,4}}$", re.I)
+_NOT_JUST_BEFORE = re.compile(rf"(?:{_NOT}|\bno|\bnor|\bneither|\bwithout|\black(?:s|ing)?|\bmiss(?:es|ing)?)\s+(?:(?:be|been|have|has|is|are|measure|drop|dip|sink|shrink|fall|go|get|come|end|run|leave|reach|hit|meet|offer|provide|give|to|in|up|out|any|it|them|even|ever|an?|the|its|full)\s+){{0,4}}$", re.I)
 _NO_ROOM_FOR = re.compile(rf"(?:(?:{_NOT}|\bno\s+(?:room|space)\s+for|\bunable\s+to|\btoo\s+(?:small|tight|narrow|short|little)\s+(?:for|to)|\bwithout|\bfails?\s+to|\black(?:s|ing)?|\bneither|\bnor)\s+"
                           r"(?:(?:be|able|to|have|has|enough|any|room|space|for|really|comfortably|even|take|fit|hold|accept|accommodate|contain|support)\s+){0,5}(?:(?:an?|the|both|either|at\s+least|1)\s+){0,2}|\bno\s+)$", re.I)
 _WONT_FIT = re.compile(rf"(?:[\s-]*sized?)?(?:\s+beds?)?\s+(?:\w*{_NOT}|(?:can|will|do|does|would|could)\s+not)\s+(?:\w+\s+)?(?:fit|work|go)\b", re.I)
 _ROOMS = r"(?:(?:bed|play|bd)?roo?ms?|bdrms?|brs?|homes?|units?|buildings?|spaces?(?!\s+for\b)|ones?|1(?=\s+(?:that|which|whose|where)\b)|those|anything|everything|any|@room\s+\w+)"
-_DEMANDS = re.compile(r"\b(?:must|shall|should|needs?|ha(?:s|ve)\s+to|ought|requires?|wants?)\b", re.I)
+_DEMANDS = re.compile(r"\b(?:must|shall|should|needs?|ha(?:s|ve)\s+to|ought|requires?|wants?|supposed)\b", re.I)
 _VERB = re.compile(rf"{_DEMANDS.pattern}|\b(?:may|can(?:not|['’]t)?|could|will|won['’]t|ha(?:s|ve)|is|are|isn['’]t|aren['’]t|be|gets?|goes?|fits?|takes?|holds?|works?|pass(?:es)?|keep|give|provide|leave|make)\b", re.I)
 _PROHIBITS = re.compile(r"\b(?:can(?:not|['’]t)|(?:may|must|should|shall|could|will|might)(?:\s+not|n['’]t)|won['’]t)\b", re.I)
-_NEEDS = re.compile(rf"{_DEMANDS.pattern}(?:.*\b(?:be|have|clear|offer|provide|get|reach|hit|measure|either|both|an?|the|of|about|around|roughly))?\s*$", re.I)  # "needs 130 sf" means at least
+_NEEDS = re.compile(rf"{_DEMANDS.pattern}(?:.*\b(?:be|have|clear|offer|provide|get|reach|hit|measure|either|both|an?|the|of|about|around|roughly))?\s*$|^\W*(?:please\s+)?(?:provide|ensure|maintain)\s+$", re.I)  # "needs 130 sf" means at least
 _THE_MOST = re.compile(r"\b(?:longest|largest|biggest|widest|tallest|highest|deepest|farthest|furthest|walk|distance|height)\b|^[^.;\d]*\b(?:max|most|limit|cap)", re.I)  # "the longest walk must be 200 ft" does not
 _NOT_THOSE = re.compile(rf"\b(?:except(?:ing)?(?:\s+for)?|exclud(?:e|ing)|other\s+than|not|outside(?:\s+of)?|besides|(?:apart|aside)\s+from|but)\s+(?:(?:the|those|any|all|an?|in|on|for|of|that|are|is|ones?|{_ROOMS})\s+)*@\w+\s+[\w-]+", re.I)  # "all bedrooms except the micro ones"
-_FLAGS = re.compile(r"\b(?:flag|reject|highlight|mark|call\s+out|kick\s+out|throw\s+out|send\s+back|rule\s+out|warn)\b", re.I)
+_FLAGS = re.compile(r"\b(?:flag|reject|highlight|mark|warn|call\s+out|kick\s+out|throw\s+out|send\s+back|rule\s+out)\b|(?:\b(?:(?:kick|throw|toss|send|hand|push|knock|bounce|turn|weed|cross|strike|filter)\s+(?:out|back|away|down|off)"  # these only
+                    r"|refuse|remove|drop|scrap|toss|discard|decline|deny|dismiss|redo|veto|ban|disallow)|^\W*(?:please\s+)?(?:block|bar|bounce|circle|tag))"  # with rooms after them: "drop the minimum" and "the refuse room" throw nothing out
+                    r"(?=\s+(?:(?:any|all|every|each|of|the|these|those|our|an?|new|small\w*|tiny|narrow\w*|tight|undersized)\s+)*(?:(?:bed|play|bd)rooms?|(?<!refuse )rooms?|bdrms?|brs?|homes?|units?|ones?|1|those|(?:any|every)thing|@room\s+\w+)\b)", re.I)
 _TURNS = (_FLAGS, *(re.compile(pattern, re.I) for pattern in (  # each one makes the words after it describe what fails
-    r"\b(?:fails?|avoid|prohibit|forbid|unacceptable|violat\w*|non-?compliant|disqualif\w*|inadequate|illegal|a\s+problem|too\s+(?:small|big|large|narrow|tight))\b", r"\b(?:neither|unless)\b",
-    r"(?:^|[,;:]\s*|\b(?:and|but|or|be|that|ensure|sure|is|are|want|accept|allow)\s+)(?:no|none|nothing|not\s+(?:a\s+single|1))\b|\b(?:under\s+no\s+circumstances?|in\s+no\s+case)\b",
+    r"\b(?:fails?|avoid|prohibit|forbid|violat\w*|disqualif\w*)\b", r"\b(?:neither|unless)\b",
+    r"(?:^|[,;:]\s*|@\w+\s+[\w-]+\s+|\b(?:and|but|or|be|that|ensure|sure|is|are|want|accept|allow)\s+)(?:no|none|nothing|nobody|not\s+(?:a\s+single|1))\b|\b(?:under\s+no\s+circumstances?|in\s+no\s+case)\b",
     rf"{_NOT}\s+(?:be\s+)?(?:have|contain|include|allow(?:ed)?|accept(?:able)?|permit(?:ted)?|provide|use|want|let|ok(?:ay)?|fine|compliant)\b")))
+_TOO_SMALL = re.compile(r"\b(?:unacceptable|non-?compliant|inadequate|illegal|a\s+problem|too\s+(?:small|big|large|narrow|tight))\b", re.I)  # "flag the ones that are too small (under 120 sf)" says it once
+_LACKS = re.compile(r"(?:\b(?:miss(?:es|ing)?|(?<!under )(?<!below )(?<!above )(?<!over )(?<!than )(?<!least )(?<!most )neither|(?P<nor>nor)|without|lack(?:s|ing)?|ha(?:s|ve)\s+no)|(?:\bdo(?:es)?\s+not|\bdo(?:es)?n['’]t)\s+(?:even\s+)?(?:have|get|reach|meet|offer|provide|hit|give))\s+(?:(?:an?|the|its|even|full)\s+)*$", re.I)  # "has neither 140 sf nor ..."
 _UNCLEAR = re.compile(rf"\b(?:nor|except|otherwise|until|without|instead|list|find|show|report|identify|count|exclude|skip|ignore|which|whether|worried|tell\s+me|let\s+me\s+know|(?:check|look|watch|search|scan)(?:\s+out)?\s+for"
                       rf"|(?:is|are)\s+there|do(?:es)?\s+any|how\s+many|outside|no|none|nothing)\b|{_NOT}", re.I)
-_KNOWN_START = re.compile(rf"^\W*(?:$|{_ROOMS}\b|(?:nominal|clear|net|free|floor|area|size|width|length|short\w*|long\w*|small\w*|large\w*|either|after|every|each|all|the|an?|both|only|for|in|on|at|of|with|new|micro|main|second|its?|their|there|we|i|you|they|please|make|ensure|keep|check|verify|provide|give|building|if|when|where|min|max)\b|@|\d)", re.I)
+_KNOWN_START = re.compile(rf"^\W*(?:$|(?:set|raise|lower|drop|increase|reduce|change|relax|move)\s+(?:the|our|its)\s+$|{_ROOMS}\b|(?:nominal|clear|net|free|floor|area|size|width|length|short\w*|long\w*|small\w*|large\w*|either|after|every|each|all|the|an?|both|only|for|in|on|at|of|with|new|micro|main|second|its?|their|there|we|i|you|they|please|make|ensure|keep|check|verify|provide|give|building|if|when|where|min|max)\b|@|\d)", re.I)
 _IF = re.compile(r"\b(?:if|when(?:ever)?(?!\s+measured)|where(?:ver)?|once)\b|^\W*(?:should|were)\s+(?:an?|any|the|its?)\b", re.I)
 _THE_REASON = re.compile(r"\b(?:so(?:\s+that)?|because|since|enough|sized|meant|intended|designed)\s+(?:\w+\s+){0,3}$", re.I)  # "130 sf, so that a queen bed fits"
 _NOT_ASKED = re.compile(rf"(?:[\s-]*sized?)?(?:\s+beds?)?\s+(?:(?:is|are)\s+)?(?:optional\b|\w*{_NOT}\s+(?:an?\s+)?(?:alternative|needed|required|necessary|matter)\b)", re.I)
@@ -60,7 +67,7 @@ _PASSES = re.compile(r"\b(?:pass(?:es)?|ok(?:ay)?|fine|acceptable|allowed|good|v
 _THEN_FAILS = re.compile(rf"^(?:(?!\b(?:or|otherwise|else|if|unless|except|so|less|more|smaller|larger|bigger|{_ROOMS[3:-1]})\b)[^.;\d])*?(?:{_NOT}\s+(?:be\s+|going\s+to\s+)?(?:allowed|permitted|acceptable|ok(?:ay)?|enough|good|fine|pass|work|comply|do|count|cut\s+it)"
                          r"|\bfail(?:s|ure)?|\bno[\s-]go|(?:[=:]|[-=]>|→)\s*(?:flag(?:ged)?|reject(?:ed)?|no)|\b(?:is|are|be|gets?)\s+(?:rejected|flagged|unacceptable|unusable|illegal|out|a\s+problem|a\s+(?:red\s+)?flag|too\s+(?:small|big|large|narrow|tight)))\b", re.I)
 _THEN_PASSES = re.compile(r"^[^.;\d]*?\b(?:(?:is|are)\s+(?:ok(?:ay)?|fine|good|acceptable|allowed)|pass(?:es)?|qualif(?:y|ies))\b(?!\s+(?:only|if|when|as|provided))", re.I)
-_FLAG_IT = re.compile(r"\b(?:flag|reject)\s+(?:it|them|that|the)\b|\b(?:it|they|that)(?:['’]s|\s+(?:is|are|gets?))?\s+(?:fails?|flagged|rejected|out)\b", re.I)
+_FLAG_IT = re.compile(r"\b(?:flag|reject)\s+(?:it|them|that|the)\b|\b(?:it|they|that)(?:['’]s|\s+(?:is|are|gets?))?\s+(?:fails?|flagged|rejected|out)\b|\b(?:tell|warn|alert|notify)\s+me\b|\blet\s+me\s+know\b", re.I)
 _IF_NOT = re.compile(r"\b(?:otherwise|if\s+not|or\s+else|failing\s+that|alternatively|else)\b", re.I)
 _EITHER = re.compile(rf"\bor\b(?!\s+(?:{_MORE[3:-1]}|{_LESS[3:-1]}|above|over|up|below|under|so|{_ROOMS[3:-1]})\b)|\b(?:either|neither|nor|unless|except|(?:one|1|any)\s+of)\b|{_IF_NOT.pattern}", re.I)
 
@@ -104,9 +111,7 @@ _LET_OFF = re.compile(r"\b(?:do(?:es)?(?:n[’']t|\s+not)\s+(?:have|need)|need(?
 
 def _in_sentence(sentence: str) -> list[_Said]:
     """The limits of one sentence in order, each read from the words between it and the one before."""
-    sentence = _LET_OFF.sub(" ", sentence)  # who is let off is for which_rooms; it doesn't turn the limit around
-    everyone = re.match(r"\W*(?:does|do|is|are|has|have|can|will)\s+(?=(?:every|each|all|both)\b)", sentence, re.I)  # "does every bedroom have at least 120 sf?"
-    if everyone: sentence = sentence[everyone.end():]
+    sentence, trusted = as_rule(_LET_OFF.sub(" ", sentence))  # who is let off is for which_rooms; it doesn't turn the limit around
     found, out = [*LIMIT.finditer(sentence)], []
     if not found: return []
     tail, end, part = sentence[found[-1].end():], 0, 0  # part: the limit this part of the sentence began with
@@ -145,15 +150,16 @@ def _in_sentence(sentence: str) -> list[_Said]:
             if re.search(r"[,;]\s*(?:but|while|whereas)\b", lead, re.I) and _VERB.search(sentence[:end]): part = n  # "needs 115 sf, but one under 8 ft wide fails"
             if out[-1].negated and not no and link and not re.search(r"\b(?:is|are|has|fits|takes|needs|measures)\b", lead, re.I):  # one "not" for both: "must not be under 120 or over 200"
                 if re.search(r"\b(?:have|fit|take|hold)\b", lead, re.I) and not _PROHIBITS.search(sentence[:end]): role = link = None  # "that don't fit a queen or have under 120 sf"
-                else: negated, link = True, "and" if link == "or" else "or" if role == "fails" else None
+                else: negated, link = True, None if re.search(r"\b(?:lack|miss)", sentence[:end], re.I) else "and" if link == "or" else "or" if role == "fails" else None  # "that lack A or B": one of them, or both?
         at = m.start(next((g for g in ("number", "earlier", "bare") if m[g]), 0))
         up = bool(bed or any(m[f"up{i}"] for i in (1, 2, 3, 4)) or m["plus"])
-        if m["bare"]: up = True if role == "asks" and not negated and _NEEDS.search(who) and not _THE_MOST.search(who) and not _THE_MOST.match(rest) else None
+        short = _LACKS.search(lead) if negated else None
+        if m["bare"]: up = True if (short and (not short["nor"] or n and out[-1].up) if negated else role == "asks" and _NEEDS.search(who)) and not _THE_MOST.search(who) and not _THE_MOST.match(rest) else None
         if _THE_REASON.search(lead) or _NOT_ASKED.match(rest): role = link = None
         words = BEDS[bed][1] if bed else plain(m[0] + NAMES_IT.match(sentence, m.end())[0]) if m["bare"] else None
         out.append(_Said([] if bed else amounts(sentence, at), bed, up, negated, role, link, words)); end = m.end()
     if _THEN_FAILS.match(tail): fail_so_far()
-    if "?" in sentence and not everyone: return [s._replace(role=None, link=None) for s in out]
+    if not trusted: out = [s if trusted is None and (s.role == "asks" or bool(found[i]["past"] or s.up is False) != s.negated) else s._replace(role=None, link=None) for i, s in enumerate(out)]
     for i in range(len(out) - 1, 0, -1):  # "A, B or C": the last word joins them all
         if (out[i - 1].role, out[i].role) == ("asks", "fails"): out[i] = out[i]._replace(link="all")  # "needs 115 sf, but one under 8 ft wide fails"
         if out[i].link is None and out[i].role is not None:
@@ -189,6 +195,7 @@ def _describes_failing(who: str, going_on: bool = False) -> bool | None:
     who, turns, alone = _NOT_THOSE.sub(" those ", who), 0, bool(re.search(r"\bunless\b", who, re.I))
     for turn in _TURNS:
         if turn.search(who): turns += 1; who = turn.sub(" ~ ", who)
+    if not turns and _TOO_SMALL.search(who): turns, who = 1, _TOO_SMALL.sub(" ~ ", who)
     if alone and turns == 1 or _UNCLEAR.search(who) or not (turns or going_on or _DEMANDS.search(who) or _KNOWN_START.match(who)): return None
     return turns % 2 == 1
 
@@ -209,7 +216,9 @@ def misread(text: str, spec: dict[str, Any]) -> dict[str, Any] | None:
     if wrong := [test for test in tests if turned_around(test)]:
         less, more = ("false", "true") if wrong[0]["metric"] in BEDS else (f"below {wrong[0]['value']:g}", f"above {wrong[0]['value']:g}")
         passes, fails = (less, more) if asks_more(wrong[0]) == flag else (more, less)
-        return _doubt("point the wrong way", f"{who} passes when {wrong[0]['metric']} is {passes} and fails when it is {fails}", "turn that comparison around", "which way this limit goes", who, spec, _turn(spec, wrong, flag))
+        fixed, change = _turn(spec, wrong, flag), "turn that comparison around"
+        if (then := misread(text, fixed)) and then["other"] and "join" in then["error"]: fixed, change = then["other"], f"{change} and {then['change']}"  # "micro bedrooms over 100 sf need 9 ft"
+        return _doubt("point the wrong way", f"{who} passes when {wrong[0]['metric']} is {passes} and fails when it is {fails}", change, "which way this limit goes", who, spec, fixed)
     for group, members in groups(spec):
         one_enough = (group == "any_of") ^ flag
         places = sorted(p[0] for t in members if "metric" in t and t in tests and len(p := [i for i in about(t) if said[i].more_passes in (None, asks_more(t) ^ flag)]) == 1)
@@ -230,16 +239,8 @@ def _turn(spec: dict[str, Any], wrong: list[dict[str, Any]], flag: bool) -> dict
 def _doubt(problem: str, does: str, change: str, unsure: str, who: str, spec: dict[str, Any], other: dict[str, Any] | None) -> dict[str, Any]:
     when = f"{who} {'is flagged' if spec.get('mode') == 'flag_if' else 'passes'} when"
     ways = f"If {when} {clause(spec)}: [this] If {when} {clause(other)}: [other] Which did you mean?" if other else f"The way the AI read it: [this] If that is not what you meant, say it in other words."
-    return {"error": f"The AI's check may {problem}, so it was not used.", "if_kept": f"I can't tell {unsure}. {ways}", "other": other,
+    return {"error": f"The AI's check may {problem}, so it was not used.", "if_kept": f"I can't tell {unsure}. {ways}", "other": other, "change": change,
             "hint": f"With this check, {does}. A second reading of the rule's words says the opposite. Read the rule again and decide. If your check is right, send exactly the same one again. If not, {change}."}
-
-
-def groups(spec: dict[str, Any]) -> Iterator[tuple[str, list[dict[str, Any]]]]:
-    for group in ("all_of", "any_of"):
-        if isinstance(spec.get(group), list):
-            yield group, [t for t in spec[group] if isinstance(t, dict)]
-            for test in spec[group]:
-                if isinstance(test, dict): yield from groups(test)
 
 
 def _readable(spec: dict[str, Any]) -> Iterator[dict[str, Any]]:

@@ -14,6 +14,7 @@ SLICE_B = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SLICE_B))
 
 from first_occupant.agent import review_rule
+from first_occupant.rule_words import overlooked
 from first_occupant.store import load_version_data
 from first_occupant.wording import answer_in_words
 
@@ -136,6 +137,95 @@ def test_a_question_never_counts_with_a_number_the_rule_does_not_say() -> None:
     assert not any(wrong in f"{said['headline']} {said['detail']}" for wrong in ("13 of 58", "2 of 15")), said
     with Model([check(clear(130))], [check(clear(130))], [check(clear(120, d))]) as model: review = model.review(rule)
     assert (review["status"], failing(review), answer_in_words(review, v55)["headline"]) == ("checked", [], "All 15 measured bedrooms in Building D meet this rule."), review["clarification_question"]
+
+
+def test_a_limit_nobody_stated_is_never_answered() -> None:
+    """The AI has to pick a number for these, and any number it picks gives an answer that looks real."""
+    homes, some = {"applies_to": "building", "metric": "total_units", "op": ">=", "value": 40}, {"applies_to": "building", "metric": "total_units", "op": ">=", "value": 1}
+    queen, third = {"applies_to": "bedroom", "metric": "queen_fits", "op": "==", "value": True}, {"metric": "level", "op": "==", "value": 3}
+    for rule, spec in (("Are the bedrooms big enough?", clear(120)), ("Which bedrooms are too small?", {**clear(120), "op": "<", "mode": "flag_if"}), ("What's the smallest bedroom?", clear(1)), ("What's the smallest bedroom?", clear(120)), ("Hello", clear(120)),
+                       ("Show me the bedrooms on level 3.", clear(120, third)), ("Does it meet the brief?", homes), ("Which home is the biggest?", clear(120)), ("Every bedroom must be comfortable.", queen), ("The bedrooms should be generous.", clear(150)),
+                       ("How many homes are there?", some), ("How tall is Building A1?", {**homes, "metric": "max_height_ft", "op": "<=", "value": 75}),
+                       ("Is the A1 trash room bigger than the one in D?", {**homes, "metric": "a1_trash_sf", "op": ">", "value": 63}), ("Is the A1 trash room bigger than the one in D?", {**homes, "metric": "a1_trash_sf", "value": 110})):
+        with Model([check(spec)]) as model: review = model.review(rule)
+        said = answer_in_words(review, v55)
+        assert review["status"] in ("ask_clarification", "cannot_check") and not review["findings"] and len(model.asked) == 2, (rule, spec, review["status"], len(model.asked))
+        assert f" {spec['value']:g} " not in said["detail"] and " of 58" not in said["detail"], (rule, said["detail"])  # what a made-up number comes to is no help
+        told = json.loads(model.asked[1][-1]["content"])["hint"]
+        assert "ask_clarification" in told, (rule, told)
+    with Model([check(clear(120))], [call("ask_clarification", {"question": "Which size is big enough?", "kind": "clarification"})]) as model: review = model.review("Are the bedrooms big enough?")
+    assert (review["status"], review["clarification_question"]) == ("ask_clarification", "Which size is big enough?"), (review["status"], review["clarification_question"])
+
+
+def test_a_limit_said_in_other_words_is_not_made_up() -> None:
+    total = lambda metric, op, value, **more: {"applies_to": "building", "metric": metric, "op": op, "value": value, **more}
+    side = lambda value, op=">=": {"applies_to": "bedroom", "metric": "min_clear_side_ft", "op": op, "value": value}
+    beds = lambda metric: {"applies_to": "bedroom", "metric": metric, "op": "==", "value": True}
+    lifts = {"applies_to": "building", "all_of": [{"metric": "a1_elevators", "op": ">=", "value": 1}, {"metric": "d_elevators", "op": ">=", "value": 1}]}
+    for rule, spec in (
+        ("Every home must reach an elevator on its own floor.", total("homes_reaching_lift", ">=", 46)), ("All homes need a clear way out to the street.", total("homes_with_continuous_egress_to_row", "==", 46)), ("Do all homes have a clear way out to the street?", total("all_units_continuous_egress_to_row", "==", True)),
+        ("Every building must have its own elevator.", lifts), ("No building may be without an elevator.", lifts), ("The project needs an amenity room.", total("amenity_count", ">=", 1)), ("There has to be a bike room.", total("bike_room_sf", ">", 0)),
+        ("The project must have more than 40 homes.", total("total_units", ">=", 41)), ("There must be fewer than 4 home types.", total("unit_type_count", "<=", 3)), ("The project needs 40 homes, plus the 6 that stood on Parcel D.", total("total_units", ">=", 46)),
+        ("Every bedroom needs a hundred and thirty square feet.", clear(130)), ("At least a fifth of the homes must be for BCC families.", total("bcc_share_pct", ">=", 20)), ("One in five homes must be for BCC families.", total("bcc_share_pct", ">=", 20)), ("No home may be more than two hundred feet from an elevator.", total("max_door_to_lift_ft", "<=", 200)),
+        ("Every bedroom must have at least 11 m² of clear floor area.", clear(118.403)), ("Every bedroom must be at least 9'-6\" wide.", side(9.5)), ("Every bedroom must be at least 10'-4\" wide.", side(10.333)), ("Every bedroom must be at least 290 cm wide.", side(9.5144)), ("Every bedroom must be at least 3 yards wide.", side(9)),
+        ("Every bedroom must sleep two.", beds("two_singles_fits")), ("Every bedroom must be big enough for a queen.", beds("queen_fits")), ("There must be room for a queen-size mattress in every bedroom.", beds("queen_fits")),
+        ("At least two out of every hundred homes must be for BCC families.", total("bcc_share_pct", ">=", 2)), ("Bedrooms need twice the 60 sf that code asks for.", clear(120)), ("A quarter of the homes must be for BCC families.", total("bcc_share_pct", ">=", 25)), ("The majority of the site must be open space.", total("open_space_pct", ">", 50)),
+    ):
+        said = overlooked(rule, spec, (), v55)
+        assert said is None or "state" not in said["error"], (rule, said)
+    with Model([check(total("total_units", ">=", 46))]) as model: review = model.review("The project must have at least 40 homes.", brief_context="Replace the 6 homes that stood on Parcel D.")  # the number is in the brief's other lines
+    assert review["status"] == "checked", (review["status"], review["clarification_question"], review["cannot_check_reason"])
+
+
+def test_a_rounded_number_goes_back_to_the_ai() -> None:
+    for rule, near, exact in (("Every bedroom must have at least 11 m² of clear floor area.", clear(118), clear(118.403)), ("Every bedroom must be at least 2.9 m wide.", clear(9.5) | {"metric": "min_clear_side_ft"}, clear(9.514) | {"metric": "min_clear_side_ft"})):
+        with Model([check(near)], [check(exact)]) as model: review = model.review(rule)
+        assert (review["status"], len(model.asked)) == ("checked", 2) and "The rule says" in json.loads(model.asked[1][-1]["content"])["hint"], (rule, review["status"], len(model.asked))
+    for rule in ("Every bedroom must be at least 10x12 ft.", "Every bedroom must be at least 10' x 12'.", "Every bedroom must be at least 10'x12'."):
+        both = {"applies_to": "bedroom", "all_of": [{"metric": "min_clear_side_ft", "op": ">=", "value": 10}, {"metric": "max_clear_side_ft", "op": ">=", "value": 12}]}
+        with Model([check(both)]) as model: review = model.review(rule)
+        assert review["status"] == "checked", (rule, review["status"], [s["result"].get("error") for s in review["tool_trace"]])
+
+
+def test_a_group_written_as_a_field_is_read_as_the_group() -> None:
+    """Qwen often writes {"metric": "any_of", "value": [...]}. Sending that back costs a whole turn and says nothing new."""
+    rule, tests = "Every bedroom needs 140 sf of clear floor area or a long side of 13 ft.", [{"metric": "clear_sf", "op": ">=", "value": 140}, {"metric": "max_clear_side_ft", "op": ">=", "value": 13}]
+    right = [r["id"] for r in v55["rooms"] if r["type"] == "bedroom" and r["clear_sf"] < 140 and r["max_clear_side_ft"] < 13]
+    for spec in ({"applies_to": "bedroom", "any_of": tests}, {"applies_to": "bedroom", "metric": "any_of", "value": tests}, {"applies_to": "bedroom", "metric": "any_of", "op": "==", "value": tests}):
+        with Model([check(spec)]) as model: review = model.review(rule)
+        assert (review["status"], failing(review), len(model.asked)) == ("checked", right, 1), (spec, review["status"], review["cannot_check_reason"])
+
+
+def test_rooms_picked_by_a_size_or_a_bed() -> None:
+    """"Playrooms that can fit a queen need ..." says nothing about the ones that can't, so those pass. `only` picks rooms by place and kind, not by size."""
+    queen, rooms = {"metric": "queen_fits", "op": "==", "value": True}, {kind: [r for r in v55["rooms"] if r["type"] == kind] for kind in ("bedroom", "playroom")}
+    third = {"metric": "level", "op": "==", "value": 3}
+    small = [r["id"] for r in rooms["playroom"] if r["queen_fits"] and r["min_clear_side_ft"] < 8.5]
+    narrow = [r["id"] for r in rooms["bedroom"] if r["clear_sf"] < 130 and r["min_clear_side_ft"] < 10 and r["level"] == 3]
+    side = lambda scope, value, only: {"applies_to": scope, "metric": "min_clear_side_ft", "op": ">=", "value": value, "only": only}
+    assert small and narrow
+    for rule, spec, fail in (
+        ("Playrooms that can fit a queen must have a short side of 8'-6\" or more.", side("playroom", 8.5, queen), small),
+        ("Bedrooms on level 3 under 130 sf clear need a short side of at least 10 ft.", side("bedroom", 10, {"all_of": [third, {"metric": "clear_sf", "op": "<", "value": 130}]}), narrow),
+        ("Flag playrooms that can fit a queen and have a short side under 8'-6\".", {**side("playroom", 8.5, queen), "op": "<", "mode": "flag_if"}, small),
+    ):
+        with Model([check(spec)]) as model: review = model.review(rule)
+        assert (review["status"], failing(review), len(model.asked)) == ("checked", fail, 1), (rule, review["status"], failing(review), review["cannot_check_reason"], review["clarification_question"])
+
+
+def test_both_mistakes_in_a_check_are_named_at_once() -> None:
+    """"Micro bedrooms over 100 sf need ..." lets the smaller ones off. The AI asks for both, so its first limit has to be turned around, and one of the two has to be enough."""
+    micro, side = {"metric": "room", "op": "==", "value": "MICRO BEDROOM"}, {"metric": "min_clear_side_ft", "op": ">=", "value": 9.5}
+    rule = "Micro bedrooms over 100 sf need a 9'-6\" short side at least."
+    wrong, right = ({"applies_to": "bedroom", "only": micro, group: [{"metric": "clear_sf", "op": op, "value": 100}, side]} for group, op in (("all_of", ">"), ("any_of", "<=")))
+    with Model([check(wrong)], [check(right)]) as model: review = model.review(rule)
+    hint = json.loads(model.asked[1][-1]["content"])["hint"]
+    assert "turn that comparison around" in hint and "any_of instead of all_of" in hint, hint
+    assert (review["status"], failing(review), len(model.asked)) == ("checked", [r["id"] for r in v55["rooms"] if r["room"] == "MICRO BEDROOM" and r["min_clear_side_ft"] < 9.5], 2), (review["status"], failing(review), review["clarification_question"])
+    neither = {"applies_to": "bedroom", "any_of": [{"metric": "clear_sf", "op": ">=", "value": 140}, {"metric": "max_clear_side_ft", "op": ">=", "value": 12.916667}], "mode": "flag_if"}
+    with Model([check(neither)]) as model: review = model.review("Flag any bedroom that has neither 140 sf of clear area nor a long side of at least 12'-11\".")
+    both = sum(r["type"] == "bedroom" and r["clear_sf"] < 140 and r["max_clear_side_ft"] < 12 + 11 / 12 for r in v55["rooms"])
+    assert review["status"] == "ask_clarification" and f"{both} of 58 bedrooms are flagged by it." in review["clarification_question"], (both, review["clarification_question"])
 
 
 def test_readings_that_come_to_the_same_rooms_are_not_asked_about() -> None:

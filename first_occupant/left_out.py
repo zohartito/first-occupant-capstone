@@ -5,10 +5,11 @@ import math
 import re
 from typing import Any
 
-from .comparisons import BEDS, COMPARED, NAMES_IT, NUMBER, groups, limits_said
-from .conditions import narrow
+from .comparisons import BEDS, COMPARED, NAMES_IT, NUMBER, limits_said
+from .conditions import groups, narrow
 from .mentions import plain, shorten
 from .stated import clauses, let_off, states_limit
+from .tools import BUILDING_METRICS
 from .units import amounts
 
 _STATED = re.compile(rf"{COMPARED}|\b(?:exactly|precisely)\s+(?P<exact>{NUMBER})", re.I)
@@ -30,10 +31,42 @@ def unchecked(rule: str, specs: list[dict[str, Any]], context: str | None = None
     return None
 
 
-def its_own_number(rule: str, spec: dict[str, Any]) -> str | None:
-    """The limit in the rule's words, when this check tests a number that the rule doesn't have in its place: 130, for "at least 120 sf"."""
-    made_up = [c for c in clauses(spec) if type(c.get("value")) in (int, float) and not states_limit(rule, {"metric": c["metric"], "value": c["value"]})]
-    return _limit(rule, [spec], None) if made_up else None
+_OTHER_NUMBERS = re.compile(r"(?<!@level )\b(?:(?:thir|four|fif|six|seven|eigh|nine)teen|(?:twen|thir|for|fif|six|seven|eigh|nine)ty|hundreds?|thousands?|dozens?|half|halves|thirds?|quarters?|fourths?|fifths?|sixths?|eighths?|tenths?|twice|doubled?\s+the|tripled?\s+the|pairs?|couples?|majority|most\s+of)\b", re.I)
+_BED_SAID = re.compile(r"\b(?:beds?|queens?|kings?|twins?|singles?|doubles?|bunks?|mattress(?:es)?|sleeps?|sleeping|furnish\w*)\b", re.I)
+_WAY_OUT_SAID = re.compile(r"\b(?:streets?|sidewalk|egress|exits?|ways?|out(?:side|doors)?|routes?|paths?|escape|evacuat\w*|leave|reach\w*|access\w*|connect\w*|walk\w*)\b", re.I)
+_ONE_SAID = re.compile(r"\b(?:must|shall|should|needs?|requires?|ha(?:s|ve)|includ\w+|provid\w+|contains?|gets?|without|no|(?:is|are)\s+there|do(?:es)?)\b", re.I)  # "every building must have its own elevator"
+_WANTS_TO_KNOW = re.compile(r"^\W*(?:what|which|who|whose|where|when|why|how)\b", re.I)
+_WHOLE_PROJECT = re.compile(r"\b(?:every(?:one|body)?|each|all|any(?:one|body)?|no|none|nobody|entire|whole)\b", re.I)
+
+
+def another_number(rule: str, spec: dict[str, Any], context: str | None = None, version_data: dict[str, Any] | None = None) -> dict[str, Any] | None:
+    """What to say when this check tests a number that isn't the rule's. When the rule states a limit, no other number will do; when it states none, only the reader can say which one is meant."""
+    rounded = any(type(c.get("value")) in (int, float) and "metric" in c and not states_limit(rule, {"metric": c["metric"], "value": c["value"]}) for c in clauses(spec))
+    if rounded and (words := _limit(rule, [spec], context)):  # 130, for "at least 120 sf"
+        return {"error": f"The rule says “{words}”, but the AI's check tested another number, so it was not used.", "hint": f"The rule says “{words}”, and your check tests another number. Run it again with the number from the rule."}
+    if not _made_up(rule, spec, context, version_data): return None
+    scope = spec.get("applies_to")
+    like = "The trash room must have at least 100 square feet" if scope == "building" else f"Every {scope} must have at least {130 if scope == 'bedroom' else 80} square feet"
+    return {"error": "The rule doesn't state the limit that the AI's check tested, so the check was not used.",
+            "hint": "The rule doesn't state that limit. Never choose one yourself. If the rule does state a limit, run the check with it. If it doesn't, call ask_clarification(kind='clarification') and ask which limit is meant.",
+            "if_kept": f"I only check limits, and this doesn't state one. Say what has to be true, for example “{like}.”"}
+
+
+def _made_up(rule: str, spec: dict[str, Any], context: str | None, version_data: dict[str, Any] | None) -> bool:
+    """Whether this check tests a number or a bed that nothing in the rule accounts for: "big enough" is not 120 sf."""
+    text, total = f"{shorten(rule)} {shorten(context or '')}", spec.get("applies_to") == "building"
+    said = [amounts(text, m.start()) for m in re.finditer(r"(?<![\w.-])\d|(?<=\dx)\d|(?<=['’′\"”″]x)\d", text)]
+    alone, homes = [s[0] for s in said], {version_data.get("homes_total"), version_data.get("building", {}).get("total_units")} if version_data else None
+    def accounted(metric: str, value: Any) -> bool:
+        if metric in BEDS: return bool(_BED_SAID.search(text.replace("_", " ")))
+        if type(value) is bool: return bool(_WAY_OUT_SAID.search(text))
+        if type(value) not in (int, float) or any(math.isclose(a, value, rel_tol=5e-3) for s in said for a in s): return True
+        count = total and BUILDING_METRICS.get(metric) not in ("ft", "ft2", "%")
+        if value == 0 or value == 1 and count: return bool(_ONE_SAID.search(text)) and not _WANTS_TO_KNOW.match(rule)
+        if count and (any(abs(a - value) == 1 for a in alone) or _WHOLE_PROJECT.search(text) and (homes is None or value in homes)): return True  # "more than 40" is 41, and "every home" all 46
+        return any(math.isclose(worked_out, value, rel_tol=5e-3) for i, a in enumerate(alone) for b in alone[i + 1:] for worked_out in
+                   (a + b, abs(a - b), a * b, a * (1 + b / 100), a * (1 - b / 100), b * (1 + a / 100), b * (1 - a / 100), 100 * a / (b or 1)))  # 40 and 6 more, 120 ± 10, 10% over 5,000, 1 in 5
+    return not _OTHER_NUMBERS.search(text) and not all(accounted(c["metric"], c.get("value")) for c in clauses(spec) if "metric" in c)
 
 
 def _said(rule: str) -> str: return _QUOTED.sub(lambda m: " " * len(m[0]), shorten(rule))
@@ -48,7 +81,7 @@ def _limit(rule: str, specs: list[dict[str, Any]], context: str | None) -> str |
     def met(said: list[float]) -> bool: return any(math.isclose(a, v, rel_tol=2e-4, abs_tol=1e-6) for a in said for v in used)
     for m in _STATED.finditer(text):
         said = amounts(text, m.start(next(g for g in ("number", "earlier", "exact") if m[g])))
-        if _ABOUT_A_CHOICE.match(text, m.end()) or beds and _ABOUT_BEDS.match(text, m.end()) or met(said): continue
+        if _ABOUT_A_CHOICE.match(text, m.end()) or beds and _ABOUT_BEDS.match(text, m.end()) or met(said) or m[0].lower().endswith("the 1"): continue  # "bigger than the one in D" has no number
         if any(math.isclose(said[0] + n, v) for n in numbers if n != said[0] for v in used): continue  # "at least 40", and 6 more elsewhere, is 46
         start = m.start() - len(re.search(r"(?:\b(?:no|not)\s+)?$", text[:m.start()])[0])
         return plain(text[start:m.end()] + NAMES_IT.match(text, m.end())[0])
