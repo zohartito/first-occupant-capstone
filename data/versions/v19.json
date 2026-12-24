@@ -4,7 +4,7 @@
  "source_dir": "2026-11-01-v19",
  "source_model": "P3_MODEL_V19_ZT.3dm",
  "source_v7_input": "2026-11-01-v19/build/variants/v19/v7_input.json",
- "extraction_s": 5.63,
+ "extraction_s": 10.23,
  "homes_total": 46,
  "homes_measured": 44,
  "unmeasured_homes": [
@@ -44,7 +44,15 @@
   "total_measured_bedrooms": 58,
   "open_space_sf": 25933.4,
   "net_floor_sf": 43493.0,
-  "open_space_pct": 59.6
+  "open_space_pct": 59.6,
+  "homes_reaching_lift": null,
+  "homes_reaching_lift_at_most": 14,
+  "max_door_to_lift_ft": 170.0,
+  "max_door_to_lift_turns": 6,
+  "max_uncued_route_stretch_ft": 151.5,
+  "homes_with_continuous_egress_to_row": null,
+  "homes_with_continuous_egress_to_row_at_most": 14,
+  "all_units_continuous_egress_to_row": false
  },
  "rooms": [
   {
@@ -183,14 +191,14 @@
    "kind": "3B",
    "plan": "3B",
    "nominal_sf": 162.0,
-   "clear_sf": 144.8,
-   "free_sf": 139.7,
+   "clear_sf": 145.5,
+   "free_sf": 140.4,
    "min_clear_side_ft": 11.33,
-   "max_clear_side_ft": 12.93,
+   "max_clear_side_ft": 12.99,
    "queen_fits": true,
    "two_singles_fits": true,
    "clear_bounds_local_ft": [
-    0.41,
+    0.35,
     15.0,
     13.34,
     26.33
@@ -309,14 +317,14 @@
    "kind": "3B",
    "plan": "3B",
    "nominal_sf": 162.0,
-   "clear_sf": 144.8,
-   "free_sf": 139.7,
+   "clear_sf": 145.5,
+   "free_sf": 140.4,
    "min_clear_side_ft": 11.33,
-   "max_clear_side_ft": 12.93,
+   "max_clear_side_ft": 12.99,
    "queen_fits": true,
    "two_singles_fits": true,
    "clear_bounds_local_ft": [
-    0.41,
+    0.35,
     15.0,
     13.34,
     26.33
@@ -1191,9 +1199,9 @@
    "kind": "3B",
    "plan": "3B_END",
    "nominal_sf": 120.0,
-   "clear_sf": 112.0,
-   "free_sf": 112.0,
-   "min_clear_side_ft": 9.58,
+   "clear_sf": 112.8,
+   "free_sf": 112.8,
+   "min_clear_side_ft": 9.64,
    "max_clear_side_ft": 12.0,
    "queen_fits": true,
    "two_singles_fits": true,
@@ -1201,7 +1209,7 @@
     21.0,
     17.0,
     33.0,
-    26.58
+    26.64
    ],
    "world_poly_ft": [
     [
@@ -1233,17 +1241,17 @@
    "kind": "3B",
    "plan": "3B_END",
    "nominal_sf": 100.0,
-   "clear_sf": 90.8,
-   "free_sf": 90.8,
-   "min_clear_side_ft": 9.58,
-   "max_clear_side_ft": 9.59,
+   "clear_sf": 91.9,
+   "free_sf": 91.9,
+   "min_clear_side_ft": 9.64,
+   "max_clear_side_ft": 9.65,
    "queen_fits": true,
    "two_singles_fits": true,
    "clear_bounds_local_ft": [
     35.0,
     17.0,
-    44.59,
-    26.58
+    44.65,
+    26.64
    ],
    "world_poly_ft": [
     [
@@ -1275,9 +1283,9 @@
    "kind": "3B",
    "plan": "3B_END",
    "nominal_sf": 162.0,
-   "clear_sf": 145.3,
-   "free_sf": 140.1,
-   "min_clear_side_ft": 11.63,
+   "clear_sf": 146.0,
+   "free_sf": 140.9,
+   "min_clear_side_ft": 11.69,
    "max_clear_side_ft": 12.83,
    "queen_fits": true,
    "two_singles_fits": true,
@@ -1285,7 +1293,7 @@
     0.67,
     15.0,
     13.5,
-    26.63
+    26.69
    ],
    "world_poly_ft": [
     [
@@ -1317,9 +1325,9 @@
    "kind": "3B",
    "plan": "3B_END",
    "nominal_sf": 120.0,
-   "clear_sf": 112.0,
-   "free_sf": 112.0,
-   "min_clear_side_ft": 9.58,
+   "clear_sf": 112.7,
+   "free_sf": 112.7,
+   "min_clear_side_ft": 9.64,
    "max_clear_side_ft": 12.0,
    "queen_fits": true,
    "two_singles_fits": true,
@@ -1327,7 +1335,7 @@
     21.0,
     17.0,
     33.0,
-    26.58
+    26.64
    ],
    "world_poly_ft": [
     [
@@ -1359,17 +1367,17 @@
    "kind": "3B",
    "plan": "3B_END",
    "nominal_sf": 100.0,
-   "clear_sf": 90.8,
-   "free_sf": 90.8,
-   "min_clear_side_ft": 9.58,
-   "max_clear_side_ft": 9.59,
+   "clear_sf": 91.9,
+   "free_sf": 91.9,
+   "min_clear_side_ft": 9.64,
+   "max_clear_side_ft": 9.65,
    "queen_fits": true,
    "two_singles_fits": true,
    "clear_bounds_local_ft": [
     35.0,
     17.0,
-    44.59,
-    26.58
+    44.65,
+    26.64
    ],
    "world_poly_ft": [
     [
@@ -1401,17 +1409,17 @@
    "kind": "2B",
    "plan": "2B",
    "nominal_sf": 146.2,
-   "clear_sf": 136.2,
-   "free_sf": 125.6,
+   "clear_sf": 136.9,
+   "free_sf": 126.3,
    "min_clear_side_ft": 11.25,
-   "max_clear_side_ft": 12.58,
+   "max_clear_side_ft": 12.64,
    "queen_fits": true,
    "two_singles_fits": true,
    "clear_bounds_local_ft": [
     10.0,
     14.0,
     21.25,
-    26.58
+    26.64
    ],
    "world_poly_ft": [
     [
@@ -1443,17 +1451,17 @@
    "kind": "2B",
    "plan": "2B",
    "nominal_sf": 146.2,
-   "clear_sf": 129.9,
-   "free_sf": 119.3,
+   "clear_sf": 130.5,
+   "free_sf": 119.9,
    "min_clear_side_ft": 10.58,
-   "max_clear_side_ft": 12.58,
+   "max_clear_side_ft": 12.64,
    "queen_fits": true,
    "two_singles_fits": true,
    "clear_bounds_local_ft": [
     21.25,
     14.0,
     31.83,
-    26.58
+    26.64
    ],
    "world_poly_ft": [
     [

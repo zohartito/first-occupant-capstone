@@ -4,8 +4,11 @@ Completely independent of first_occupant/ product code and extract/extract_versi
 Part A: Reads Zohar's raw pre-computed `checks/bedrooms/bedrooms-*-16-10.json` directly from 302A/
         across v29-final..v36 (8 versions x 6 rooms = 48 rooms).
 Part B: Independently recomputes clear_sf & min/max clear sides directly from raw `.3dm` + `v7_input.json`
-        using a clean-room raster grid (0.05 ft pixel grid over floor minus wall/barrier boxes/polygons)
+        using a clean-room raster grid (0.01 ft pixel grid over floor minus wall/barrier boxes/polygons)
         on sampled rooms across v23, v24, v40, v44, v50, v53, v55 (7 versions x 6 rooms = 42 rooms).
+        Only solids the model shows count. From v50 on the shown walls and floors are "one skin" meshes. Some faces of the
+        v52-v69 skins slope across a room; a wall is upright, so what a skin fills counts as wall only where it does so at
+        every height in WALL_HEIGHTS.
 Total: 90 independent room ground-truth verdicts across 15 versions (far exceeding the >=40 requirement).
 """
 from __future__ import annotations
@@ -57,6 +60,8 @@ RAW_3DM_SOURCES = [
     ("v55", MASSING / "2026-11-30-v55/rhino/P3_MODEL_V55_ZT.3dm", MASSING / "2026-11-30-v55/build/variants/v55/v7_input.json"),
 ]
 
+LATTICE_FT = 0.01
+WALL_HEIGHTS = (0.05, 4.0, 7.95)  # ft above the floor: just over it, the cut, just under the heads of the windows
 M2_TO_FT2 = 10.763910416709722
 ELEVEN_M2_FT2 = 11.0 * M2_TO_FT2  # 118.40301...
 
@@ -152,24 +157,79 @@ def _world_to_home_local(poly: Polygon, home: dict[str, Any], width: float) -> P
     return p
 
 
+def _shown_layers(model: Any) -> dict[int, bool]:
+    """Layer index -> True when the layer and every layer above it are switched on."""
+    by_id = {str(l.Id): l for l in model.Layers}
+
+    def on(layer: Any) -> bool:
+        return layer is None or (layer.Visible and on(by_id.get(str(layer.ParentLayerId))))
+
+    return {l.Index: on(l) for l in model.Layers}
+
+
+def _mesh_cut(mesh: Any, z: float) -> np.ndarray:
+    """World-plan segments where a mesh crosses height z, each directed with the solid on its left."""
+    corners = np.array([(p.X, p.Y, p.Z) for p in mesh.Vertices])
+    faces = np.array([mesh.Faces[i] for i in range(len(mesh.Faces))])
+    tris = corners[np.vstack((faces[:, :3], faces[faces[:, 2] != faces[:, 3]][:, [0, 2, 3]]))]
+    segs = []
+    for tri in tris[(tris[:, :, 2].min(1) < z) & (tris[:, :, 2].max(1) >= z)]:
+        normal = np.cross(tri[1] - tri[0], tri[2] - tri[0])
+        a, b = [(p + (q - p) * (z - p[2]) / (q[2] - p[2]))[:2] for p, q in zip(tri, np.roll(tri, -1, axis=0)) if (p[2] >= z) != (q[2] >= z)]
+        segs.append((b, a) if (b[1] - a[1]) * normal[0] - (b[0] - a[0]) * normal[1] < 0 else (a, b))
+    return np.array(segs).reshape(-1, 2, 2)
+
+
+def _cut_to_home_local(segs: np.ndarray, home: dict[str, Any], width: float) -> np.ndarray:
+    turn = math.radians(-home["angle"])
+    x, y = segs[:, :, 0] - home["origin"][0], segs[:, :, 1] - home["origin"][1]
+    u, v = x * math.cos(turn) - y * math.sin(turn), x * math.sin(turn) + y * math.cos(turn)
+    if home.get("mirror"):  # a mirrored outline runs the other way round; _inside_cut only asks whether the sum is zero
+        u = width - u
+    return np.stack((u, v), axis=2)
+
+
+def _inside_cut(segs: np.ndarray, xs: np.ndarray, ys: np.ndarray) -> np.ndarray:
+    """Lattice points inside a cut mesh: signed crossings summed along each lattice line, in x and in y; both must agree."""
+    def scan(lines: np.ndarray, points: np.ndarray, i: int) -> np.ndarray:
+        inside = np.zeros((len(lines), len(points)), dtype=bool)
+        a, b = segs[:, 0], segs[:, 1]
+        for k, c in enumerate(lines + 1.3e-5):  # nudged so that no line runs exactly along a wall face
+            hit = (a[:, i] <= c) != (b[:, i] <= c)
+            s, e = a[hit], b[hit]
+            at = s[:, 1 - i] + (e[:, 1 - i] - s[:, 1 - i]) * (c - s[:, i]) / (e[:, i] - s[:, i])
+            order = np.argsort(at)
+            turns = np.concatenate(([0], np.cumsum(np.where(e[:, i] > s[:, i], 1, -1)[order])))
+            inside[k] = turns[np.searchsorted(at[order], points)] != 0
+        return inside
+
+    return scan(xs, ys, 0) & scan(ys, xs, 1).T
+
+
 def _raster_clear_and_free(
     floor_poly: Polygon,
     obstacle_poly: Polygon,
     storage_poly: Polygon,
     room_box: tuple[float, float, float, float],
-    step: float = 0.05,
+    step: float = LATTICE_FT,
+    floor_cuts: list[np.ndarray] | None = None,
+    wall_cuts: list[list[np.ndarray]] | None = None,
 ) -> tuple[float, float, float, float]:
-    """Independent vectorized 0.05 ft lattice + 4-connected BFS largest interior region, plus fixed-storage subtraction."""
+    """Independent vectorized lattice + 4-connected BFS largest interior region, plus fixed-storage subtraction."""
     from collections import deque
     import shapely
 
     x0, y0, x1, y1 = room_box
-    xs = np.arange(x0 + step / 2.0, x1, step)
-    ys = np.arange(y0 + step / 2.0, y1, step)
+    # points sit halfway between whole steps: one that fell exactly on a face would let the room leak out along it
+    xs, ys = (np.arange(math.ceil(lo / step - 0.5 - 1e-6), math.ceil(hi / step - 0.5 - 1e-6)) * step + step / 2.0 for lo, hi in ((x0, x1), (y0, y1)))
     if len(xs) == 0 or len(ys) == 0:
         return 0.0, 0.0, 0.0, 0.0
     xx, yy = np.meshgrid(xs, ys, indexing="ij")
     mask = shapely.contains_xy(floor_poly, xx, yy)
+    for segs in floor_cuts or []:
+        mask = mask | _inside_cut(segs, xs, ys)
+    for cuts in wall_cuts or []:  # one skin, cut at every height in WALL_HEIGHTS
+        mask = mask & ~np.logical_and.reduce([_inside_cut(segs, xs, ys) for segs in cuts])
     if not obstacle_poly.is_empty:
         mask = mask & (~shapely.contains_xy(obstacle_poly, xx, yy))
 
@@ -238,6 +298,9 @@ def sample_from_raw_3dm() -> list[dict[str, Any]]:
         hmap = {h["name"]: h for h in v7["homes"] if h["name"] in target_homes}
         m = r3.File3dm.Read(str(mpath))
         layers = {l.Index: l.FullPath for l in m.Layers}
+        layer_on = _shown_layers(m)
+        shown = lambda o: o.Attributes.Visible and layer_on.get(o.Attributes.LayerIndex, False)
+        skins = [o.Geometry for o in m.Objects if isinstance(o.Geometry, r3.Mesh) and shown(o) and "one skin" in layers.get(o.Attributes.LayerIndex, "").lower()]
         objs_by_home: dict[str, list[Any]] = {k: [] for k in hmap}
         for o in m.Objects:
             nm = o.Attributes.Name or ""
@@ -256,8 +319,12 @@ def sample_from_raw_3dm() -> list[dict[str, Any]]:
                 continue
             cut_z = float(h["z"]) + 4.0
             objs = objs_by_home[hname]
-            floors = [_world_to_home_local(_solid_footprint_2d(o.Geometry), h, w) for o in objs if (o.Attributes.Name or "") == hname + " floor"]
-            if not floors:
+            floors = [_world_to_home_local(_solid_footprint_2d(o.Geometry), h, w) for o in objs if (o.Attributes.Name or "") == hname + " floor" and shown(o)]
+            crossing = lambda z: [g for g in skins if g.GetBoundingBox().Min.Z < z < g.GetBoundingBox().Max.Z]
+            slab_z = float(h["z"]) - 0.5
+            floor_cuts = [_cut_to_home_local(_mesh_cut(g, slab_z), h, w) for g in crossing(slab_z)]
+            wall_cuts = [[_cut_to_home_local(_mesh_cut(g, float(h["z"]) + up), h, w) for up in WALL_HEIGHTS] for g in crossing(cut_z)]
+            if not floors and not floor_cuts:
                 continue
             floor_p = unary_union(floors)
 
@@ -274,6 +341,7 @@ def sample_from_raw_3dm() -> list[dict[str, Any]]:
                 bb = o.Geometry.GetBoundingBox()
                 spans_cut = (bb.Min.Z - 1e-6 <= cut_z <= bb.Max.Z + 1e-6)
                 lp = layers.get(o.Attributes.LayerIndex, "")
+                # hidden or not, the partition's name tells which side is the bedroom, and furniture sits on a switched-off layer
                 if nm == hname + " sliding wardrobe partition":
                     gp = _world_to_home_local(_solid_footprint_2d(o.Geometry), h, w)
                     ward_x = (gp.bounds[0], gp.bounds[2])
@@ -292,7 +360,7 @@ def sample_from_raw_3dm() -> list[dict[str, Any]]:
                             ward_x = (b[0], b[2])
                 is_w = (nm != hname + " floor") and (lp in wall_layers or nm.endswith(wall_suffixes) or " wall infill" in nm or " lining - side" in nm)
                 is_bar = nm.endswith(" door") or " window " in nm or " glass" in nm or " door " in nm
-                if spans_cut and (is_w or is_bar):
+                if spans_cut and (is_w or is_bar) and shown(o):
                     obs_polys.append(_world_to_home_local(_solid_footprint_2d(o.Geometry), h, w))
 
             rc = base_rect[(plan_k, rname)]
@@ -307,7 +375,7 @@ def sample_from_raw_3dm() -> list[dict[str, Any]]:
 
             obs_u = unary_union(obs_polys) if obs_polys else Polygon()
             stor_u = unary_union(storage_polys) if storage_polys else Polygon()
-            clear_sf, free_sf, min_s, max_s = _raster_clear_and_free(floor_p, obs_u, stor_u, rc, step=0.05)
+            clear_sf, free_sf, min_s, max_s = _raster_clear_and_free(floor_p, obs_u, stor_u, rc, step=LATTICE_FT, floor_cuts=floor_cuts, wall_cuts=wall_cuts)
             rtype = "playroom" if rname == "PLAYROOM" else "bedroom"
             samples.append({
                 "version": ver,
@@ -315,7 +383,7 @@ def sample_from_raw_3dm() -> list[dict[str, Any]]:
                 "home": hname,
                 "room": rname,
                 "type": rtype,
-                "source_method": "independent_0_05ft_lattice_on_raw_3dm",
+                "source_method": "independent_0_01ft_lattice_on_shown_solids",
                 "source_file": str(mpath.relative_to(MASSING)),
                 "metrics": {
                     "clear_sf": clear_sf,
@@ -339,7 +407,7 @@ def main() -> None:
         "description": (
             "Independent D4 ground truth computed without importing first_occupant/ or extract/extract_versions.py. "
             "Part A reads raw saved checks/bedrooms/bedrooms-*-16-10.json from 302A (v29-v36). "
-            "Part B integrates raw .3dm floor-minus-walls on an independent 0.05 ft point lattice (v23, v24, v40, v44, v50, v53, v55)."
+            "Part B integrates raw .3dm floor-minus-walls on an independent 0.01 ft point lattice, shown solids only (v23, v24, v40, v44, v50, v53, v55)."
         ),
         "part_a_count": len(part_a),
         "part_b_count": len(part_b),

@@ -4,7 +4,7 @@
  "source_dir": "2026-11-01-v22",
  "source_model": "P3_MODEL_V22_ZT.3dm",
  "source_v7_input": "2026-11-01-v22/build/variants/v22/v7_input.json",
- "extraction_s": 5.77,
+ "extraction_s": 9.89,
  "homes_total": 46,
  "homes_measured": 44,
  "unmeasured_homes": [
@@ -44,7 +44,15 @@
   "total_measured_bedrooms": 58,
   "open_space_sf": 25815.4,
   "net_floor_sf": 43493.0,
-  "open_space_pct": 59.4
+  "open_space_pct": 59.4,
+  "homes_reaching_lift": null,
+  "homes_reaching_lift_at_most": 14,
+  "max_door_to_lift_ft": 170.0,
+  "max_door_to_lift_turns": 6,
+  "max_uncued_route_stretch_ft": 167.5,
+  "homes_with_continuous_egress_to_row": null,
+  "homes_with_continuous_egress_to_row_at_most": 14,
+  "all_units_continuous_egress_to_row": false
  },
  "rooms": [
   {

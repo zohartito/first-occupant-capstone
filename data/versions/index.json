@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T18:43:03-0800",
+  "generated_at": "2026-12-22T16:56:21-0800",
   "usable_versions_count": 51,
   "core_range_v29_to_v55_count": 27,
   "v54_note": {
@@ -133,9 +133,9 @@
       "date": "2026-10-28",
       "source_dir": "2026-10-28-v14",
       "source_model": "P3_MODEL_V14_ZT.3dm",
-      "bedrooms_count": 62,
-      "playrooms_count": 10,
-      "bedrooms_under_120_clear": 10,
+      "bedrooms_count": 54,
+      "playrooms_count": 8,
+      "bedrooms_under_120_clear": 8,
       "max_height_ft": 74.5,
       "d_trash_sf": 144.0,
       "file": "data/versions/v14.json"

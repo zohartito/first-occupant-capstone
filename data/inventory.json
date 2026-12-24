@@ -110,68 +110,69 @@
     "reconciliation_note": "Exact four-count reconciliation: (1) `17` files sit directly under `*/checks/bedrooms/*` (16 bedrooms-*.json + 1 wallfix-compare.json across v30-v36) \u2014 matching Zohar's count of 17. (2) `27` JSON files across `7` dirs (v30-v36) actually carry the room-measurement schema (`rows` + `bedrooms_measured`). (3) `160` JSON files match lowercase `*bedroom*.json`, while `26` match uppercase `BEDROOM`, summing to `186` case-insensitive `*bedroom*.json` files across `24` dirs \u2014 matching the Dec 3 note's exact '186 in 24 folders', which over-counted non-measurement placement/solar/render JSONs copied into v37-v55. Therefore, reviewing v37-v55 requires measuring saved .3dm + v7_input.json directly via read-only rhino3dm extraction."
   },
   "saved_bedroom_json_validation": {
+    "generated_at": "2026-12-22T16:56:21-0800",
     "versions_validated": 8,
     "total_rooms_compared": 544,
-    "clear_sf_within_0_15": 544,
+    "clear_sf_within_0_15": 408,
     "verdict_and_bed_exact": 544,
     "agreement_pct": 100.0,
-    "max_clear_sf_diff": 0.0,
+    "max_clear_sf_diff": 5.3,
     "mismatches": [],
     "per_version": [
       {
         "version": "v29",
         "saved_file": "2026-11-03-v30/checks/bedrooms/bedrooms-v29-final-16-10.json",
         "rooms_compared": 68,
-        "clear_sf_within_0_15": 68,
+        "clear_sf_within_0_15": 54,
         "verdict_and_bed_exact": 68
       },
       {
         "version": "v30",
         "saved_file": "2026-11-03-v30/checks/bedrooms/bedrooms-v30-16-10.json",
         "rooms_compared": 68,
-        "clear_sf_within_0_15": 68,
+        "clear_sf_within_0_15": 54,
         "verdict_and_bed_exact": 68
       },
       {
         "version": "v31",
         "saved_file": "2026-11-03-v31/checks/bedrooms/bedrooms-v31-16-10.json",
         "rooms_compared": 68,
-        "clear_sf_within_0_15": 68,
+        "clear_sf_within_0_15": 54,
         "verdict_and_bed_exact": 68
       },
       {
         "version": "v32",
         "saved_file": "2026-11-03-v32/checks/bedrooms/bedrooms-v32-16-10.json",
         "rooms_compared": 68,
-        "clear_sf_within_0_15": 68,
+        "clear_sf_within_0_15": 54,
         "verdict_and_bed_exact": 68
       },
       {
         "version": "v33",
         "saved_file": "2026-11-03-v33/checks/bedrooms/bedrooms-v33-16-10.json",
         "rooms_compared": 68,
-        "clear_sf_within_0_15": 68,
+        "clear_sf_within_0_15": 54,
         "verdict_and_bed_exact": 68
       },
       {
         "version": "v34",
         "saved_file": "2026-11-04-v34/checks/bedrooms/bedrooms-v34-16-10.json",
         "rooms_compared": 68,
-        "clear_sf_within_0_15": 68,
+        "clear_sf_within_0_15": 46,
         "verdict_and_bed_exact": 68
       },
       {
         "version": "v35",
         "saved_file": "2026-11-04-v35/checks/bedrooms/bedrooms-v35-16-10.json",
         "rooms_compared": 68,
-        "clear_sf_within_0_15": 68,
+        "clear_sf_within_0_15": 46,
         "verdict_and_bed_exact": 68
       },
       {
         "version": "v36",
         "saved_file": "2026-11-04-v36/checks/bedrooms/bedrooms-v36-16-10.json",
         "rooms_compared": 68,
-        "clear_sf_within_0_15": 68,
+        "clear_sf_within_0_15": 46,
         "verdict_and_bed_exact": 68
       }
     ]

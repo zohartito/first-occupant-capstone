@@ -76,8 +76,13 @@ def eval_clause(clause: dict[str, Any], target: dict[str, Any], allowed: dict[st
         sub = [eval_clause(c, target, allowed) for c in clause["all_of"]]; vs = [v for v, _ in sub]
         return (False, [e for v, es in sub if v is False for e in es]) if False in vs else ((None if None in vs else True), [e for _, es in sub for e in es])
     metric, op, val = clause.get("metric"), clause.get("op"), clause.get("value")
-    if metric not in allowed or op not in OPS or target.get(metric) is None: return None, []
-    measured = target[metric]; passed = OPS[op](measured, val)
+    if metric not in allowed or op not in OPS: return None, []
+    if (measured := target.get(metric)) is None:  # no exact count, but the most it can be may still settle the rule
+        if (limit := target.get(f"{metric}_at_most")) is None: return None, []
+        within = OPS[">=" if op == "==" else op](limit, val)
+        if within != (op in ("<", "<=")): return None, []
+        return within, [{"metric": metric, "op": op, "threshold": val, "value": limit, "at_most": True, "unit": allowed[metric], "passed": within}]
+    passed = OPS[op](measured, val)
     return passed, [{"metric": metric, "op": op, "threshold": val, "value": measured, "unit": allowed[metric], "passed": passed}]
 
 
@@ -173,9 +178,9 @@ def run_check(spec: dict[str, Any], version_data: dict[str, Any], tool_call_id: 
         verdicts[tid] = passed
         if passed is False:
             num_ctx = ({k: t[k] for k in ("nominal_sf", "clear_sf", "free_sf", "min_clear_side_ft", "max_clear_side_ft") if k in t}
-                       if scope != "building" else {lead["metric"]: lead["value"], **({"homes_with_continuous_egress_to_row": t["homes_with_continuous_egress_to_row"]} if type(lead["value"]) is bool and "homes_with_continuous_egress_to_row" in t else {})})
+                       if scope != "building" else {lead["metric"] + ("_at_most" if lead.get("at_most") else ""): lead["value"], **({"homes_with_continuous_egress_to_row": t["homes_with_continuous_egress_to_row"]} if type(lead["value"]) is bool and "homes_with_continuous_egress_to_row" in t else {})})
             lbl = "flag_if" if eff_mode == "flag_if" else "req"
-            detail = "; ".join(f"{e['metric']}={e['value']} {e['unit']} ({lbl} {e['op']} {e['threshold']})" for e in flagged_ev)
+            detail = "; ".join(f"{e['metric']}={'at most ' if e.get('at_most') else ''}{e['value']} {e['unit']} ({lbl} {e['op']} {e['threshold']})" for e in flagged_ev)
             findings.append({"id": tid, "target_type": scope, "version": ver, "home": t.get("home"), "room": t.get("room"),
                              "metric": lead["metric"], "op": lead["op"], "threshold": lead["threshold"], "value": lead["value"],
                              "unit": lead["unit"], "mode": eff_mode, "evidence": flagged_ev, "numeric_context": num_ctx,

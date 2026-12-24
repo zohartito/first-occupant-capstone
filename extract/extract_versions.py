@@ -13,13 +13,16 @@ import math
 import os
 import re
 import time
+from collections import Counter
 from concurrent.futures import ProcessPoolExecutor, as_completed
+from itertools import accumulate
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pypdf
 import rhino3dm as r3
+import shapely
 from shapely import affinity
 from shapely.geometry import LineString, Polygon, box
 from shapely.ops import polygonize, unary_union
@@ -106,7 +109,12 @@ PLANS: dict[str, dict[str, Any]] = {
 PLANS["3B_BCC"] = PLANS["3B"]
 
 WALL_LAYERS = ("Homes::Walls and floors", "Homes::Window boxes (Melrose and the link)")
-WALL_NAMES = (" walls", " sliding wardrobe partition", " bedroom partition (V30)")
+SKIN_LAYER = "body - one skin"  # v50 on: each building's walls and slabs joined into meshes that name no home
+FLEX = (21, 17, 45, 27)         # the back room of the three-bed plans, split into a micro bedroom and a playroom
+SOLIDS = (r3.Extrusion, r3.Brep, r3.Mesh)
+MAX_GAP = 1.5                   # ft of missing face closed in a mesh's outline: the one-skin meshes lack a few thin ones
+HAIRLINE = 0.01                 # ft: two floors joined only by a gap twice this wide are not one room
+SQUARE = 0.9999                 # how square a wall's face must be: under this it is turned more than 0.8 degrees off
 EXCLUDED_HEIGHT_LAYER_TOKENS = (
     "context", "site", "neighbor", "existing", "street", "tree",
     "camera", "view", "section", "grid", "annotation", "label", "chunk",
@@ -123,13 +131,116 @@ def outline_pts(x0: float, x1: float, a: float | None, b: float | None, cd: floa
     return [(x0, 0), (a, 0), (a, cd), (b, cd), (b, 0), (x1, 0), (x1, D), (x0, D), (x0, 0)]
 
 
-def geom_to_poly(g: Any) -> Polygon:
+def rings_to_poly(rings: list[list[tuple[float, float]]]) -> Any:
+    """A profile less its openings; an open line, as in a sheet with no thickness, fills nothing."""
+    rings = [ring for ring in rings if len(set(ring)) > 2 and math.dist(ring[0], ring[-1]) < 1e-3]
+    return Polygon(rings[0], rings[1:]).buffer(0) if rings else Polygon()
+
+
+def straighten(nodes: np.ndarray, start: np.ndarray, end: np.ndarray, tris: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """The outline with its damaged runs redrawn. Walls stand upright and square, but the skins of v52-v69 have faces joined to
+    the wrong corners, which slope across a room or cut its corner off. The corners are still right: the wall turns at one."""
+    normals = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
+    normals /= np.maximum(np.linalg.norm(normals, axis=1), 1e-12)[:, None]
+    crooked = (np.abs(normals[:, :2]).max(1) < SQUARE) & (start != end)
+    keep, left, redrawn = ~crooked, set(np.flatnonzero(crooked).tolist()), []
+    while left:
+        run, reach = [], [left.pop()]
+        while reach:
+            run.append(i := reach.pop())
+            touching = {j for j in left if {start[j], end[j]} & {start[i], end[i]}}
+            left -= touching
+            reach += touching
+        ends = Counter(start[run].tolist())
+        ends.subtract(end[run].tolist())
+        if np.abs(normals[run, 2]).max() < 0.01 or sorted(k for k in ends.values() if k) != [-1, 1]:
+            keep[run] = True  # an upright wall drawn at an angle, or a shape of its own
+            continue
+        a, b = max(ends, key=ends.get), min(ends, key=ends.get)
+        corners = tris[run].reshape(-1, 3)[:, :2]
+        turns = np.array(((nodes[a][0], nodes[b][1]), (nodes[b][0], nodes[a][1])))
+        nodes = np.vstack((nodes, min(turns, key=lambda turn: np.hypot(*(corners - turn).T).min())))
+        redrawn += [(a, len(nodes) - 1), (len(nodes) - 1, b)]
+    more = np.array(redrawn, int).reshape(-1, 2)
+    return nodes, np.append(start[keep], more[:, 0]), np.append(end[keep], more[:, 1])
+
+
+def mesh_section(g: r3.Mesh, z: float, walls: bool = False) -> Any:
+    """What a mesh fills at height z: the cells of its outline there that the outline winds round. Damaged walls are redrawn first."""
+    if not len(g.Faces):
+        return Polygon()
+    corners = np.array([(p.X, p.Y, p.Z) for p in g.Vertices])
+    faces = np.array([g.Faces[i] for i in range(len(g.Faces))])
+    tris = corners[np.vstack((faces[:, :3], faces[faces[:, 2] != faces[:, 3]][:, [0, 2, 3]]))]
+    above = tris[:, :, 2] >= z
+    crossing = above.any(1) & ~above.all(1)
+    tris, above, each = tris[crossing], above[crossing], np.arange(crossing.sum())
+    lone = np.where(above.sum(1) == 1, above.argmax(1), above.argmin(1))  # the corner alone on its side of the plane
+
+    def meets(step: int) -> np.ndarray:
+        a, b = tris[each, lone], tris[each, (lone + step) % 3]
+        return (a + (b - a) * ((z - a[:, 2]) / (b[:, 2] - a[:, 2]))[:, None])[:, :2]
+
+    # directed so that the solid is always on the same side
+    up = above[each, lone][:, None]
+    start, end = np.where(up, meets(1), meets(2)), np.where(up, meets(2), meets(1))
+    nodes, at = np.unique(np.round(np.vstack((start, end)), 3), axis=0, return_inverse=True)
+    start, end = at.reshape(2, -1)
+    if walls:
+        nodes, start, end = straighten(nodes, start, end, tris)
+    # where a face is missing, an edge stops and none goes on: join it to the nearest one that starts from nowhere
+    short = np.bincount(end, minlength=len(nodes)) - np.bincount(start, minlength=len(nodes))
+    stops, starts = (list(np.repeat(np.arange(len(nodes)), np.maximum(n, 0))) for n in (short, -short))
+    while stops:
+        gap = np.hypot(*(nodes[stops][:, None] - nodes[starts]).T).T
+        i, j = np.unravel_index(gap.argmin(), gap.shape)
+        if gap[i, j] > MAX_GAP:
+            break
+        start, end = np.append(start, stops.pop(i)), np.append(end, starts.pop(j))
+    edges = np.stack((nodes[start], nodes[end]), axis=1)[start != end]
+    solid = []
+    for cell in polygonize(unary_union(shapely.linestrings(edges))):
+        p = cell.representative_point()
+        a, b = (edges - (p.x, p.y)).transpose(1, 0, 2)
+        turn = np.arctan2(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0], (a * b).sum(1)).sum()
+        if abs(turn) > math.pi:
+            solid.append(cell)
+    return unary_union(solid)
+
+
+def sideways_section(g: r3.Extrusion, z: float) -> Any:
+    """What a wall drawn in elevation and extruded through its thickness fills at height z: openings there stay open."""
+    start, end, t = g.PathStart, g.PathEnd, g.PathTangent
+    along = (-t.Y, t.X)  # the way the elevation runs in plan
+    rings = []
+    for k in range(g.ProfileCount):
+        points = g.Profile3d(k, 0).ToNurbsCurve().Points
+        rings.append([((q.X - start.X) * along[0] + (q.Y - start.Y) * along[1], q.Z) for q in points])
+    elevation = rings_to_poly(rings)
+    if elevation.is_empty:
+        return elevation
+    u0, _, u1, _ = elevation.bounds
+    hit = elevation.intersection(LineString([(u0 - 1, z), (u1 + 1, z)]))
+    pieces = []
+    for part in getattr(hit, "geoms", [hit]):
+        if part.length > 1e-6:
+            a, _, b, _ = part.bounds
+            pieces.append(Polygon([(p.X + u * along[0], p.Y + u * along[1]) for p, u in ((start, a), (start, b), (end, b), (end, a))]))
+    return unary_union(pieces)
+
+
+def geom_to_poly(g: Any, z: float, walls: bool = False) -> Any:
+    """Plan of an upright solid, or of what a mesh or a sideways extrusion fills at height z."""
+    if isinstance(g, r3.Mesh):
+        return mesh_section(g, z, walls)
     if isinstance(g, r3.Extrusion):
+        if abs(g.PathTangent.Z) < 0.01:
+            return sideways_section(g, z)
         rings = []
         for k in range(g.ProfileCount):
             c = g.Profile3d(k, 0).ToNurbsCurve()
             rings.append([(q.X, q.Y) for q in c.Points])
-        return Polygon(rings[0], rings[1:]).buffer(0)
+        return rings_to_poly(rings)
     if isinstance(g, r3.Brep):
         z = min(v.Location.Z for v in g.Vertices)
         edges = []
@@ -160,26 +271,52 @@ def to_local(g: Any, h: dict[str, Any], w: float) -> Any:
     return g
 
 
-def local_to_world_poly(rect: tuple[float, float, float, float], h: dict[str, Any], w: float) -> list[list[float]]:
-    g = box(*rect)
+def to_world(g: Any, h: dict[str, Any], w: float) -> Any:
     if h.get("mirror"):
         g = affinity.scale(affinity.translate(g, -w, 0), xfact=-1, origin=(0, 0))
     g = affinity.rotate(g, h["angle"], origin=(0, 0))
-    g = affinity.translate(g, h["origin"][0], h["origin"][1])
-    return [[round(x, 2), round(y, 2)] for x, y in list(g.exterior.coords)[:-1]]
+    return affinity.translate(g, h["origin"][0], h["origin"][1])
+
+
+def local_to_world_poly(rect: tuple[float, float, float, float], h: dict[str, Any], w: float) -> list[list[float]]:
+    return [[round(x, 2), round(y, 2)] for x, y in list(to_world(box(*rect), h, w).exterior.coords)[:-1]]
+
+
+def on_wall_layer(o: Any, layers: dict[int, str]) -> bool:
+    lp = layers.get(o.Attributes.LayerIndex, "")
+    return lp in WALL_LAYERS or SKIN_LAYER in lp.lower()
 
 
 def is_wall(o: Any, home: str, layers: dict[int, str]) -> bool:
     nm = o.Attributes.Name or ""
     if nm == home + " floor":
         return False
-    lp = layers.get(o.Attributes.LayerIndex, "")
     return (
-        lp in WALL_LAYERS
-        or nm.endswith(WALL_NAMES)
+        on_wall_layer(o, layers)
+        or nm.endswith(" walls")
+        or " sliding wardrobe partition" in nm
+        or " bedroom partition" in nm
         or " wall infill" in nm
         or " lining - side" in nm
     )
+
+
+def dividing_wall(wall: Any, room: tuple[float, float, float, float]) -> tuple[float, float] | None:
+    """x-range of the wall that crosses a room from front to back, or None. It may leave a doorway or be hollow."""
+    x0, y0, x1, y1 = room[0] + 1.0, room[1] + 0.6, room[2] - 1.0, room[3] - 1.2  # clear of the room's own four walls
+    inside = wall.intersection(box(x0, y0, x1, y1))
+    xs = sorted({round(float(x), 3) for x in shapely.get_coordinates(inside)[:, 0]})
+    walls: list[tuple[float, float, float]] = []  # x-range, and the share of the room's depth it crosses
+    for a, b in zip(xs, xs[1:]):
+        share = inside.intersection(box(a, y0, b, y1)).area / ((b - a) * (y1 - y0))
+        if share < 0.6:  # leaves more than a 3 ft doorway: a closet or a stub
+            continue
+        if walls and a - walls[-1][1] < 3.0:  # the two faces of one wardrobe
+            a, _, most = walls.pop()
+            share = max(share, most)
+        walls.append((a, b, share))
+    walls = [w for w in walls if w[0] > x0 + 0.01 and w[1] < x1 - 0.01]  # one that reaches the edge is a side wall
+    return max(walls, key=lambda w: w[2])[:2] if walls else None
 
 
 def bed_fits(free: Polygon, room_bounds: tuple[float, float, float, float], size: tuple[float, float], pair: bool = False) -> dict[str, Any]:
@@ -443,7 +580,9 @@ def extract_one_version(src: dict[str, Any]) -> dict[str, Any]:
         raise RuntimeError(f"Failed to read {model_path}")
 
     layers = {l.Index: l.FullPath for l in m.Layers}
-    layer_vis = {l.Index: l.Visible for l in m.Layers}
+    layer_on = {l.FullPath: l.Visible for l in m.Layers}
+    # a layer shows only if every layer above it is on as well
+    layer_vis = {i: all(layer_on.get(p, True) for p in accumulate(path.split("::"), "{}::{}".format)) for i, path in layers.items()}
     d_in = json.loads(v7_path.read_text())
 
     # V30_SLABEDGE cut_floors from geometry.json if available
@@ -458,17 +597,22 @@ def extract_one_version(src: dict[str, Any]) -> dict[str, Any]:
             pass
 
     home_names = [h["name"] for h in d_in["homes"]]
-    home_prefixes = [(nm, nm + " ") for nm in home_names]
     by_home: dict[str, list[Any]] = {}
+    shown_walls: list[tuple[Any, Any]] = []
     max_z = 0.0
 
     for o in m.Objects:
         nm = o.Attributes.Name or ""
-        for hnm, pref in home_prefixes:
-            if nm.startswith(pref):
-                by_home.setdefault(hnm, []).append(o)
-                break
-        if o.Attributes.Visible and layer_vis.get(o.Attributes.LayerIndex, True):
+        shown = o.Attributes.Visible and layer_vis.get(o.Attributes.LayerIndex, True)
+        # Only what the model shows counts: replaced walls stay in the file, hidden. Furniture is kept on a layer that is off.
+        if shown or (o.Attributes.Visible and " furniture " in nm):
+            for hnm in home_names:
+                if f" {hnm} " in f" {nm} ":
+                    by_home.setdefault(hnm, []).append(o)
+                    break
+        if shown and on_wall_layer(o, layers):
+            shown_walls.append((o, o.Geometry.GetBoundingBox()))
+        if shown:
             lp = layers.get(o.Attributes.LayerIndex, "").lower()
             if not any(tok in lp for tok in EXCLUDED_HEIGHT_LAYER_TOKENS):
                 bb = o.Geometry.GetBoundingBox()
@@ -478,6 +622,16 @@ def extract_one_version(src: dict[str, Any]) -> dict[str, Any]:
     rooms_out: list[dict[str, Any]] = []
     unmeasured_homes: list[str] = []
     homes_measured = 0
+    plans: dict[tuple[str, float], Any] = {}
+
+    def plan_at(o: Any, height: float) -> Any:
+        key = (str(o.Attributes.Id), height)
+        if key not in plans:
+            plans[key] = geom_to_poly(o.Geometry, height, on_wall_layer(o, layers))
+        return plans[key]
+
+    def footprint(o: Any) -> Any:
+        return plan_at(o, sum(zrange(o.Geometry)) / 2.0)
 
     for h in d_in["homes"]:
         name = h["name"]
@@ -503,34 +657,34 @@ def extract_one_version(src: dict[str, Any]) -> dict[str, Any]:
         pspec = PLANS[plan_key]
         w = pspec["w"]
         cut = z + 4.0
+        outline = Polygon(outline_pts(0.0, w, *(pspec["notch"] or (None, None)), pspec["cd"]))
+        around = to_world(outline.buffer(1.0, join_style=2), h, w)
+        x0, y0, x1, y1 = around.bounds
+        # walls and slabs are found by where they stand: since v45 many are joined across homes and name none
+        nearby = [o for o, bb in shown_walls if bb.Min.X < x1 and bb.Max.X > x0 and bb.Min.Y < y1 and bb.Max.Y > y0]
 
-        def spans(o: Any) -> bool:
-            if not isinstance(o.Geometry, (r3.Extrusion, r3.Brep)):
-                return False
-            z0, z1 = zrange(o.Geometry)
-            return z0 - 1e-6 <= cut <= z1 + 1e-6
+        def filled(things: list[Any], height: float) -> Any:
+            """What these objects fill at a height, in the home's own coordinates."""
+            hit = [o for o in things if isinstance(o.Geometry, SOLIDS) and zrange(o.Geometry)[0] - 1e-6 <= height <= zrange(o.Geometry)[1] + 1e-6]
+            return to_local(unary_union([plan_at(o, height).intersection(around) for o in hit]), h, w)
 
         floor_objs = [o for o in objs if (o.Attributes.Name or "") == name + " floor"]
-        if not floor_objs:
+        # its own floor piece, and whatever slab stands there half way down; not a window box (a bay) or the roof of the home below
+        slab = filled([
+            o for o in nearby
+            if layers[o.Attributes.LayerIndex] != WALL_LAYERS[1] and not (o.Attributes.Name or "").endswith(" roof")
+        ], z - 0.5)
+        floor = to_local(unary_union([footprint(o) for o in floor_objs]), h, w).union(slab)
+        wall = filled([*nearby, *(o for o in objs if is_wall(o, name, layers))], cut)
+        # a home stands on its own floor and has walls inside it: a neighbour's slab or party wall does not make it measurable
+        inside = outline.buffer(-1.0, join_style=2)
+        if floor.intersection(inside).area < 0.5 * inside.area or wall.intersection(inside).area < 1.0:
             unmeasured_homes.append(name)
             continue
-
-        walls = [o for o in objs if spans(o) and is_wall(o, name, layers)]
-        struct = [
-            o for o in objs
-            if spans(o)
-            and layers.get(o.Attributes.LayerIndex, "").startswith("Structure")
-            and not is_wall(o, name, layers)
-        ]
-        struct_g = to_local(unary_union([geom_to_poly(o.Geometry) for o in struct]), h, w) if struct else Polygon()
-        wall = to_local(unary_union([geom_to_poly(o.Geometry) for o in walls]), h, w) if walls else Polygon()
-        floor = to_local(unary_union([geom_to_poly(o.Geometry) for o in floor_objs]), h, w)
-        if floor.is_empty:
-            unmeasured_homes.append(name)
-            continue
+        struct_g = filled([o for o in objs if layers.get(o.Attributes.LayerIndex, "").startswith("Structure") and not is_wall(o, name, layers)], cut)
 
         furn = [
-            ((o.Attributes.Name or "")[len(name) + 1:], to_local(geom_to_poly(o.Geometry), h, w), zrange(o.Geometry))
+            ((o.Attributes.Name or "")[len(name) + 1:], to_local(footprint(o), h, w), zrange(o.Geometry))
             for o in objs
             if " furniture " in (o.Attributes.Name or "")
         ]
@@ -547,26 +701,24 @@ def extract_one_version(src: dict[str, Any]) -> dict[str, Any]:
             return any(max(abs(s[0] - q[0]), abs(s[1] - q[1])) < 0.05 for q in bed_sizes)
 
         storage = [g for k, g, _ in furn if k in ("furniture fixed", "furniture knee", "furniture shower") and not g.is_empty and not movable(g)]
-        barrier_objs = [
+        barrier = filled([
             o for o in objs
-            if isinstance(o.Geometry, (r3.Extrusion, r3.Brep))
-            and (
-                (o.Attributes.Name or "").endswith(" door")
-                or " window " in (o.Attributes.Name or "")
-                or " glass" in (o.Attributes.Name or "")
-                or " door " in (o.Attributes.Name or "")
-            )
-            and spans(o)
-        ]
-        barrier = to_local(unary_union([geom_to_poly(o.Geometry) for o in barrier_objs]), h, w) if barrier_objs else Polygon()
+            if (o.Attributes.Name or "").endswith(" door")
+            or " window " in (o.Attributes.Name or "")
+            or " glass" in (o.Attributes.Name or "")
+            or " door " in (o.Attributes.Name or "")
+        ], cut)
 
-        ward_obj = next((o for o in objs if (o.Attributes.Name or "") == name + " sliding wardrobe partition"), None)
+        # a three-bed's micro bedroom ends at the wall that stands across the back room: a wardrobe, or a thin partition
+        # with the micro bedroom beyond it. With no wall there it ends at the wardrobe's furniture box.
         ward = None
-        split = next((o for o in objs if (o.Attributes.Name or "") == name + " bedroom partition (V30)"), None)
-        if h.get("kind") == "3B" and split is None:
-            if ward_obj is not None:
-                wg = to_local(geom_to_poly(ward_obj.Geometry), h, w)
-                ward = {"local_x": [round(wg.bounds[0], 3), round(wg.bounds[2], 3)]}
+        split = None
+        if h.get("kind") == "3B":
+            divider = dividing_wall(wall, FLEX)
+            if divider and divider[1] - divider[0] < 1.5:
+                split = sum(divider) / 2.0
+            elif divider:
+                ward = {"local_x": list(divider)}
             else:
                 cands = [
                     (k, g, zz) for k, g, zz in furn
@@ -582,11 +734,9 @@ def extract_one_version(src: dict[str, Any]) -> dict[str, Any]:
 
         rects = [r for r in pspec["rooms"] if r[0] != "FLEX" or not pspec["check_rooms"]] + list(pspec["check_rooms"])
         if split is not None:
-            sg = to_local(geom_to_poly(split.Geometry), h, w)
-            xm = (sg.bounds[0] + sg.bounds[2]) / 2.0
             rects = [r for r in rects if r[0] not in ("FLEX", "MICRO BEDROOM", "PLAYROOM")] + [
-                ("MICRO BEDROOM", (xm, 17, 45, 27)),
-                ("PLAYROOM", (21, 17, xm, 27)),
+                ("MICRO BEDROOM", (split, *FLEX[1:])),
+                ("PLAYROOM", (*FLEX[:2], split, FLEX[3])),
             ]
         if ward and not pspec["check_rooms"] and any(rn == "FLEX" for rn, _ in rects):
             fx = next(rc for rn, rc in rects if rn == "FLEX")
@@ -605,19 +755,16 @@ def extract_one_version(src: dict[str, Any]) -> dict[str, Any]:
                 for rn, rc in rects
             ]
 
-        notch = pspec["notch"]
-        outline = Polygon(outline_pts(0.0, w, *(notch or (None, None)), pspec["cd"]))
-
         # V30_SLABEDGE restoration: either listed in geometry.json, or inferred if slab-edge-lap objects exist (v49..v55)
         set_back = cut_floors.get(name + " floor")
         if set_back is None and any(" - slab edge lap (V30)" in (o.Attributes.Name or "") for o in objs):
             set_back = 1.0 / 3.0
 
         envelope = floor
-        if set_back is not None:
+        if set_back is not None and floor_objs:
             on_line = [
                 o for o in objs
-                if isinstance(o.Geometry, (r3.Extrusion, r3.Brep))
+                if isinstance(o.Geometry, SOLIDS)
                 and (
                     (is_wall(o, name, layers) and layers.get(o.Attributes.LayerIndex, "") != WALL_LAYERS[1])
                     or " - slab edge lap (V30)" in (o.Attributes.Name or "")
@@ -628,7 +775,7 @@ def extract_one_version(src: dict[str, Any]) -> dict[str, Any]:
                 )
             ]
             if on_line:
-                cover = unary_union([to_local(geom_to_poly(o.Geometry), h, w) for o in on_line])
+                cover = unary_union([to_local(footprint(o), h, w) for o in on_line])
                 envelope = floor.union(floor.buffer(set_back + 1e-3, join_style=2).intersection(cover))
         envelope = outline.intersection(envelope)
 
@@ -645,7 +792,7 @@ def extract_one_version(src: dict[str, Any]) -> dict[str, Any]:
             def biggest(gg: Any) -> Polygon:
                 return max((q for q in getattr(gg, "geoms", [gg]) if q.area > 1e-6), key=lambda q: q.area, default=Polygon())
 
-            clear = biggest(g.difference(wall).difference(barrier))
+            clear = biggest(g.difference(wall).difference(barrier).buffer(-HAIRLINE, join_style=2)).buffer(HAIRLINE, join_style=2)
             if ward:
                 clear = clear.difference(box(ward["local_x"][0], 17.17, ward["local_x"][1], 26.3))
             free = clear.difference(unary_union(storage)) if storage else clear
@@ -691,16 +838,17 @@ def extract_one_version(src: dict[str, Any]) -> dict[str, Any]:
     beds = [r for r in rooms_out if r["type"] == "bedroom"]
     plays = [r for r in rooms_out if r["type"] == "playroom"]
     building = extract_building_metrics(d_in, max_z, src.get("egress_json"), len(beds))
-    if d_in.get("paths") and any(h.get("entry_route") for h in d_in.get("homes", [])):
+    # v6-v11 draw no stair flights and v6-v17 give no floor heights: ways to the street or lift can't be told from them
+    if all(d_in.get(k) for k in ("paths", "flights", "levels")) and any(h.get("entry_route") for h in d_in.get("homes", [])):
         import sys
         if str(SLICE_B) not in sys.path:
             sys.path.insert(0, str(SLICE_B))
         from routes import summarize_v55_routes
         rsum = summarize_v55_routes(d_in)
         for k in (
-            "homes_reaching_lift", "max_door_to_lift_ft", "max_door_to_lift_turns",
+            "homes_reaching_lift", "homes_reaching_lift_at_most", "max_door_to_lift_ft", "max_door_to_lift_turns",
             "max_uncued_route_stretch_ft", "homes_with_continuous_egress_to_row",
-            "all_units_continuous_egress_to_row",
+            "homes_with_continuous_egress_to_row_at_most", "all_units_continuous_egress_to_row",
         ):
             building[k] = rsum[k]
 

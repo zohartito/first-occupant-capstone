@@ -1882,12 +1882,12 @@
       "home": "D-L4-01-3B",
       "room": "MICRO BEDROOM",
       "type": "bedroom",
-      "source_method": "independent_0_05ft_lattice_on_raw_3dm",
+      "source_method": "independent_0_01ft_lattice_on_shown_solids",
       "source_file": "2026-11-23-v53/rhino/P3_MODEL_V53_ZT.3dm",
       "metrics": {
-        "clear_sf": 121.9,
-        "free_sf": 115.1,
-        "min_clear_side_ft": 9.55,
+        "clear_sf": 122.3,
+        "free_sf": 115.6,
+        "min_clear_side_ft": 9.63,
         "max_clear_side_ft": 13.0
       },
       "verdicts": {
@@ -2003,12 +2003,12 @@
       "home": "D-L4-01-3B",
       "room": "MICRO BEDROOM",
       "type": "bedroom",
-      "source_method": "independent_0_05ft_lattice_on_raw_3dm",
+      "source_method": "independent_0_01ft_lattice_on_shown_solids",
       "source_file": "2026-11-30-v55/rhino/P3_MODEL_V55_ZT.3dm",
       "metrics": {
-        "clear_sf": 121.9,
-        "free_sf": 115.1,
-        "min_clear_side_ft": 9.55,
+        "clear_sf": 122.3,
+        "free_sf": 115.6,
+        "min_clear_side_ft": 9.63,
         "max_clear_side_ft": 13.0
       },
       "verdicts": {
@@ -2078,5 +2078,6 @@
         "dim_10x12_clear": true
       }
     }
-  ]
+  ],
+  "corrected": "2026-12-22: D-L4-01-3B:MICRO BEDROOM in v53 and v55 measured again by evals/independent_d4_truth.py from the solids the models show. They were 121.9 sf from walls the models hide. The other 40 raw .3dm entries keep their 0.05 ft lattice sizes; the corrected script gives all 40 the same verdicts."
 }
