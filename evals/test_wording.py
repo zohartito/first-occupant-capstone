@@ -240,10 +240,32 @@ def test_rooms_that_left_the_rule_are_not_called_fixed() -> None:
     assert out["states"][second["id"]] == {"state": "gone", "words": "not measured in v99"}, out["states"]
 
 
+def test_a_later_version_is_told_what_each_problem_was_before() -> None:
+    """On the newest version, each room that fails now says how it was in the earlier one, and the problems that went away are listed."""
+    out, were, are = compared("v29", "v55", clear(130, TWO_BED)), under("v29", 130, "2B"), under("v55", 130, "2B")
+    assert {i: w["state"] for i, w in out["before"].items()} == {i: "still" if i in were else "new" for i in are}, out["before"]
+    assert out["before"][min(were & are)]["words"] == "already failing in v29"
+    out = compared("v27", "v55", clear(120))
+    assert out["before"] == {} and {f["id"] for f in out["no_longer"]} == under("v27", 120), out["no_longer"]
+    assert sorted({f["words"] for f in out["no_longer"]}) == ["fixed in v55", "not in v55"] and all(f["name"] and f["room"] and f["line"] for f in out["no_longer"]), out["no_longer"]
+    assert compared("v53", "v55", TRASH)["before"] == {"building:min_trash_sf": {"state": "new", "words": "met this rule in v53"}}
+    assert compared("v53", "v55", TRASH)["no_longer"] == []
+
+    old, new = copy.deepcopy(v55), copy.deepcopy(v55)
+    new.update(version="v99", requested_version="v99")
+    added, unmeasured, moved = [r for r in old["rooms"] if r["id"] in under("v55", 130, "2B")][:3]
+    old["rooms"] = [r for r in old["rooms"] if r["id"] != added["id"]]; unmeasured["clear_sf"] = None; moved["kind"] = "3B"
+    before = compare([clear(130, TWO_BED)], "any", old, new)["answer"]["before"]
+    assert [before[r["id"]]["words"] for r in (added, unmeasured, moved)] == ["not in v55", "not measured in v55", "not covered by this rule in v55"], before
+
+
 def test_flagged_rooms_compared() -> None:
     out = compared("v27", "v55", {**clear(120), "op": "<", "mode": "flag_if"})
     assert says(out) == ("pass", "v27: 10 of 58 flagged → v55: 0 of 58 flagged (9 no longer flagged, 1 not in v55)"), says(out)
     assert facts(out)[1:] == ["9 no longer flagged", "1 not in v55", "0 still flagged", "0 newly flagged"], facts(out)
+    flagged = {**clear(120), "op": "<", "mode": "flag_if"}
+    assert {w["words"] for w in compared("v31", "v29", flagged)["before"].values()} == {"not flagged in v31"}
+    assert {w["words"] for w in compared("v27", "v29", flagged)["before"].values()} == {"already flagged in v27"}
 
 
 def test_totals_compared() -> None:

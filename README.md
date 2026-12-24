@@ -25,7 +25,7 @@ Open space is a share of the net floor area, not of the site. Sizes are measured
 
 ## New versions
 
-While the screen is open, the app looks for finished models that it hasn't read, measures them in the background (about 40 seconds each) and moves to the newest. It only reads them. This needs the packages in `requirements.txt`:
+While the screen is open, the app looks for finished models that it hasn't read, measures them in the background (about 20 seconds each) and moves to the newest. It only reads them. This needs the packages in `requirements.txt`:
 
 ```bash
 pip install -r requirements.txt

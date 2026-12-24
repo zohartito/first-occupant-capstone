@@ -44,20 +44,29 @@ def _apart(spec: dict[str, Any]) -> list[dict[str, Any]]:
 
 # ---------- in words ----------
 def _answer(limits: list[dict[str, Any]], reviews: list[dict[str, Any]], diff: dict[str, Any], was: dict[str, Any], now: dict[str, Any], old: dict[str, Any], new: dict[str, Any]) -> dict[str, Any]:
-    """Tone, headline, detail and facts like any other answer; `states` says what became of each finding, and `new` lists the new problems."""
+    """Tone, headline, detail and facts like any other answer. Told from the old version: `states` says what became of each finding, and `new` lists the new
+    problems. Told from the new one: `before` says how each finding was, and `no_longer` lists the problems that went away."""
     a, b = old["requested_version"], new["requested_version"]
     rooms, totals = [s for s in limits if s["applies_to"] != "building"], [s for s in limits if s["applies_to"] == "building"]
     flags = {f["id"]: f["mode"] == "flag_if" for review in reviews for f in review["findings"]}
-    here = {r["id"] for r in new["rooms"]}
-    left = {i: f"not in {b}" if i not in here else f"not measured in {b}" if i in now else f"not covered by this rule in {b}" for i in diff["gone_ids"]}
+    left = {i: _absent(i, now, new) for i in diff["gone_ids"]}
     states = {i: {"state": "gone", "words": words} for i, words in left.items()}
     states |= {i: {"state": "fixed", "words": f"{'no longer flagged' if flags[i] else 'fixed'} in {b}"} for i in diff["fixed_ids"]}
     states |= {i: {"state": "still", "words": f"still {'flagged' if flags[i] else 'failing'} in {b}"} for i in diff["unchanged_ids"]}
+    before = {i: {"state": "still", "words": f"already {'flagged' if flags[i] else 'failing'} in {a}"} for i in diff["unchanged_ids"]}
+    before |= {i: {"state": "new", "words": f"{'not flagged' if flags[i] else 'met this rule'} in {a}" if was.get(i) else _absent(i, was, old)} for i in diff["new_ids"]}
     parts = sorted(([_totals(totals, a, b, old, new)] if totals else []) + ([_rooms(rooms, a, b, was, now, diff, left)] if rooms else []), key=lambda p: ("fail", "hold", "pass").index(p["tone"]))
     first, rest = parts[0], parts[1:]
     return {"tone": first["tone"], "headline": first["headline"], "detail": " ".join([f"{p['headline']}." for p in rest] + [p["detail"] for p in parts if p["detail"]]),
-            "facts": [{"text": text, "tone": tone} for text, tone in [(f"{a} → {b}", ""), *(fact for p in parts for fact in p["facts"])]], "states": states,
-            "new": [finding_in_words(f, new["building"]) for f in reviews[1]["findings"] if f["id"] in diff["new_ids"]]}
+            "facts": [{"text": text, "tone": tone} for text, tone in [(f"{a} → {b}", ""), *(fact for p in parts for fact in p["facts"])]], "states": states, "before": before,
+            "new": [finding_in_words(f, new["building"]) for f in reviews[1]["findings"] if f["id"] in diff["new_ids"]],
+            "no_longer": [{**finding_in_words(f, old["building"]), "words": states[f["id"]]["words"]} for f in reviews[0]["findings"] if f["id"] not in diff["unchanged_ids"]]}
+
+
+def _absent(room: str, verdicts: dict[str, Any], vd: dict[str, Any]) -> str:
+    """Why a room has no verdict in a version."""
+    v = vd["requested_version"]
+    return f"not in {v}" if room not in {r["id"] for r in vd["rooms"]} else f"not measured in {v}" if room in verdicts else f"not covered by this rule in {v}"
 
 
 def _rooms(specs: list[dict[str, Any]], a: str, b: str, was: dict[str, Any], now: dict[str, Any], diff: dict[str, Any], left: dict[str, str]) -> dict[str, Any]:

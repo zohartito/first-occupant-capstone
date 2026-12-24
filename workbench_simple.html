@@ -88,6 +88,7 @@ textarea::placeholder { color: var(--faint); }
 .notice.red { border-color: rgba(248,113,113,.32); background: rgba(248,113,113,.07); color: #fecaca; }
 .notice.info { border-color: rgba(96,165,250,.26); background: rgba(96,165,250,.06); color: #dbeafe; }
 .link-btn { border: 1px solid var(--line-2); background: var(--panel-2); border-radius: 7px; padding: 3px 9px; font-size: 12px; color: var(--text); cursor: pointer; margin-left: 8px; vertical-align: baseline; }
+#cmpOut { display: grid; gap: 10px; } #cmpOut .link-btn:first-child { margin-left: 0; }
 .link-btn:hover { border-color: rgba(255,255,255,.35); background: #2e2e30; }
 .read-check { display: flex; gap: 8px 12px; align-items: center; flex-wrap: wrap; margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
 .time { display: grid; gap: 6px; }
@@ -102,7 +103,7 @@ textarea::placeholder { color: var(--faint); }
 .stat.good { color: var(--pass); background: rgba(52,211,153,.09); border-color: rgba(52,211,153,.24); }
 .stat.info { color: var(--code); background: rgba(96,165,250,.09); border-color: rgba(96,165,250,.24); }
 .tile small { font: 11px var(--mono); margin-top: 2px; }
-.tile small.fixed { color: var(--code); } .tile small.still { color: #fca5a5; } .tile small.vanished { color: var(--warn); }
+.tile small.fixed { color: var(--code); } .tile small.still { color: #fca5a5; } .tile small.vanished { color: var(--warn); } .tile small.new { color: var(--ai); }
 .found { display: grid; gap: 10px; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 7px; max-height: 236px; overflow: auto; padding: 2px; }
 .tile { border: 1px solid var(--line); background: var(--well); border-radius: 10px; padding: 9px 11px; cursor: pointer; text-align: left; display: grid; gap: 2px; position: relative; }
@@ -279,7 +280,7 @@ const titleOf = (v) => { const row = (BOOT.versions || []).find((x) => x.version
 const View = (() => {
   const cv = $("cv"), ctx = cv.getContext("2d"), stage = $("stage"), tip = $("tip");
   const FLOOR = 11, ROOM_H = 8.5;
-  const PINS = { v55: { min_trash_sf: { p: [1188.0, 923.0], z: 20, label: "Parcel D trash room, 63 ft²" }, amenity_min_sf: { p: [1250.0, 916.2], z: 20, label: "Open-air room, 456 ft²" },
+  const PINS = { v55: { min_trash_sf: { p: [1188.0, 923.0], z: 20, label: "Building D trash room, 63 ft²" }, amenity_min_sf: { p: [1250.0, 916.2], z: 20, label: "Open-air room, 456 ft²" },
                         max_height_ft: { p: [1158.7, 711.9], z: 78.293, label: "Canopy peak, 78.293 ft" } } };
   let rooms = [], version = null, state = {}, pins = [], yaw = 0.5, pitch = 0.5, auto = !reduceMotion, drag = null, cx = 0, cy = 0, hits = [], selected = null, onPick = null, moved = false, focus = null;
   const COL = { idle: [116, 143, 176], pass: [70, 211, 154], fail: [255, 98, 98], fixed: [95, 180, 255], fresh: [255, 158, 74], dim: [82, 94, 110], play: [140, 134, 184] };
@@ -469,6 +470,7 @@ const headHtml = (a) => `<p class="verdict ${a.tone}">${esc(a.headline)}</p>${a.
 // f is the finding as the code measured it, x the same finding in words
 const marksHtml = (f, x, about) => `<div class="marks">${Object.keys(MARK_LABEL).map((m) => `<button type="button" class="mk${x.marked === m ? " on" : ""}" aria-pressed="${x.marked === m}" data-mark="${m}" data-fid="${esc(f.id)}" data-metric="${esc(f.metric || "")}" data-version="${esc(f.version)}" ${about}>${MARK_LABEL[m]}</button>`).join("")}</div>`;
 const noteHtml = (id, f, x) => `<input type="text" class="note-in" id="${id}" value="${esc((x.marked && f.prior_mark.note) || "")}" placeholder="Optional note, saved with your mark" aria-label="Optional note, saved with your mark">`;
+const foundWords = (n, flag) => n === 1 ? "What it found. Judge it:" : `The ${n} that ${flag ? "are flagged" : "do not meet it"}. Pick one, here or in the 3D view, and judge it:`;
 const earlierHtml = (x) => x.earlier ? `<span class="judge-k">${esc(x.earlier)}</span>` : "";
 
 function renderResult(data) {
@@ -487,7 +489,7 @@ function renderResult(data) {
     <div id="head">${headHtml(a)}</div>
     ${reading}
     ${a.doubts.length ? `<div class="notice"><b>Check the reading above.</b> ${esc(a.doubts.join(" "))}</div>` : ""}${inj}
-    ${a.findings.length ? `<div class="found"><span class="judge-k" id="foundLabel">${a.findings.length === 1 ? "What it found. Judge it:" : `The ${a.findings.length} that ${flag ? "are flagged" : "do not meet it"}. Pick one, here or in the 3D view, and judge it:`}</span><div class="tiles" id="tiles">${tiles}</div><div class="judge" id="judge"></div></div>` : ""}
+    ${a.findings.length ? `<div class="found"><span class="judge-k" id="foundLabel">${foundWords(a.findings.length, flag)}</span><div class="tiles" id="tiles">${tiles}</div><div class="judge" id="judge"></div></div>` : ""}
     ${a.reading.length && others.length ? `<div class="compare"><span>Compare with another version:</span><select id="cmpTo" aria-label="Version to compare with">${others.slice().reverse().map((x) => `<option${x === against ? " selected" : ""}>${esc(x)}</option>`).join("")}</select><button type="button" class="btn" id="cmpGo">Compare</button></div><div id="cmpOut"></div>` : ""}
     <div class="time"><div class="time-legend"><span>Took ${esc(num(Number(rev.latency_s || total / 1000)))} s</span><span class="mono"><span class="ai">AI reading ${esc(Math.round(aiMs).toLocaleString())} ms</span> · <span class="code">code measuring ${esc(codeMs.toFixed(2))} ms</span></span></div>
       <div class="bar" aria-hidden="true"><span style="width:${(aiMs / total * 100).toFixed(2)}%;background:var(--ai)"></span><span style="width:${(codeMs / total * 100).toFixed(2)}%;background:var(--code)"></span></div></div>
@@ -514,7 +516,7 @@ function pickFinding(i) {
   View.select(f.target_type === "building" ? null : f.id);
 }
 View.onPick((id, room, st) => {
-  const i = LAST && !$("result").hidden && (!DIFF || st === "fail") ? (LAST.review.findings || []).findIndex((x) => x.id === id) : -1;
+  const i = LAST && !$("result").hidden && (!DIFF || st === "fail" || (DIFF.later && st === "fresh")) ? (LAST.review.findings || []).findIndex((x) => x.id === id) : -1;
   if (i >= 0) { pickFinding(i); const b = document.querySelector(`#tiles .tile[data-tile="${i}"]`); if (b) b.scrollIntoView({ block: "nearest" }); return; }
   View.select(id);
   const sides = room.min_clear_side_ft && room.max_clear_side_ft ? `, ${num(room.min_clear_side_ft)} by ${num(room.max_clear_side_ft)} ft` : "";
@@ -524,6 +526,7 @@ View.onPick((id, room, st) => {
 });
 
 let reqId = 0;
+const keepFocus = (button) => { if (document.activeElement === document.body) button.focus({ preventScroll: true }); };  // a button that was switched off while it worked loses the keyboard
 async function runCheck() {
   const version = $("version").value, rule = $("rule").value.trim();
   if (!rule) { toast("Type a rule first, or tap one of the examples."); $("rule").focus(); return; }
@@ -540,7 +543,7 @@ async function runCheck() {
     renderResult(res);
   }
   catch (e) { if (id === reqId) { $("waiting").hidden = true; $("result").hidden = false; LAST = null; $("result").innerHTML = `<p class="verdict hold">That did not work.</p><p class="muted">${esc(e.message)} Open First Occupant again if this keeps happening.</p>`; } }
-  finally { clearInterval(timer); if (id === reqId) { go.disabled = false; $("version").disabled = false; go.textContent = "Check my building"; } }
+  finally { clearInterval(timer); if (id === reqId) { go.disabled = false; $("version").disabled = false; go.textContent = "Check my building"; keepFocus(go); } }
 }
 
 /* ---------- comparing two versions: the same check again, without the AI ---------- */
@@ -549,10 +552,13 @@ async function backToFirst() {
   if (!(await loadVersion(rev.requested_version || rev.version, true)) || id !== reqId) return;
   DIFF = null; $("head").innerHTML = headHtml(LAST.answer); $("cmpOut").innerHTML = "";
   document.querySelectorAll("#tiles .tile small").forEach((s) => s.remove());
+  if ($("foundLabel")) $("foundLabel").textContent = foundWords(LAST.answer.findings.length, flagged(rev));
   paintAnswer(); if (LAST.answer.findings.length) pickFinding(0);
 }
 async function runCompare() {
-  const rev = LAST.review, to = $("cmpTo").value, from = rev.requested_version || rev.version, btn = $("cmpGo"), flag = flagged(rev);
+  // told from the earlier version to the later one, whichever of the two the answer is about
+  const rev = LAST.review, own = rev.requested_version || rev.version, other = $("cmpTo").value, at = (v) => BOOT.versions.findIndex((x) => x.version === v);
+  const later = at(own) > at(other), [from, to] = later ? [other, own] : [own, other], btn = $("cmpGo"), flag = flagged(rev);
   if (DIFF) await backToFirst();
   const id = ++reqId;
   btn.disabled = true; btn.textContent = "Comparing…";
@@ -561,19 +567,19 @@ async function runCompare() {
     if (id !== reqId) return;
     if (d.comparable === false) { $("cmpOut").innerHTML = `<div class="notice"><b>${esc(from)} and ${esc(to)} can't be compared on this rule.</b> ${esc(d.warning)}</div>`; return; }
     if (!(await loadVersion(to, true)) || id !== reqId) return;
-    DIFF = { from, to };
-    const a = d.answer, state = { fixed: d.diff.fixed_ids, fail: d.diff.unchanged_ids, fresh: d.diff.new_ids };
+    DIFF = { from, to, later };
+    const a = d.answer, told = later ? a.before : a.states, listed = later ? a.no_longer : a.new, state = { fixed: d.diff.fixed_ids, fail: d.diff.unchanged_ids, fresh: d.diff.new_ids };
     $("viewerTitle").textContent = `${titleOf(to)} · compared with ${from}`;
     $("head").innerHTML = headHtml(a);
-    if ($("foundLabel")) $("foundLabel").textContent = LAST.answer.findings.length === 1 ? `What it found in ${from}, and what became of it in ${to}:` : `The ${LAST.answer.findings.length} found in ${from}, and what became of each in ${to}:`;
-    document.querySelectorAll("#tiles .tile").forEach((t) => { const s = a.states[rev.findings[Number(t.dataset.tile)].id]; if (s) t.insertAdjacentHTML("beforeend", `<small class="${{ fixed: "fixed", still: "still" }[s.state] || "vanished"}">${esc(s.words)}</small>`); });
-    $("cmpOut").innerHTML = `${a.new.length ? `<div class="read" style="border-color:var(--ai)"><span class="answer-k">New in ${esc(to)}</span>${a.new.map((x) => `<span><b>${esc(x.name)}</b>${x.room ? " · " + esc(x.room) : ""} <span class="mono muted" style="font-size:12.5px">${esc(x.line)}</span></span>`).join("")}</div>` : ""}<p class="hint">The 3D view now shows ${esc(to)}.<button type="button" class="link-btn" id="cmpBack">Back to ${esc(from)}</button></p>`;
+    if ($("foundLabel")) { const n = LAST.answer.findings.length; $("foundLabel").textContent = `${n === 1 ? "What it" : `The ${n}`} found in ${own}, and ${later ? `how ${n === 1 ? "it" : "each"} was in ${from}` : `what became of ${n === 1 ? "it" : "each"} in ${to}`}:`; }
+    document.querySelectorAll("#tiles .tile").forEach((t) => { const s = told[rev.findings[Number(t.dataset.tile)].id]; if (s) t.insertAdjacentHTML("beforeend", `<small class="${{ gone: "vanished" }[s.state] || s.state}">${esc(s.words)}</small>`); });
+    $("cmpOut").innerHTML = `${listed.length ? `<div class="read" style="border-color:var(${later ? "--code" : "--ai"})"><span class="answer-k">${later ? `Found in ${esc(from)}, and not in ${esc(to)}` : `New in ${esc(to)}`}</span>${listed.map((x) => `<span><b>${esc(x.name)}</b>${x.room ? " · " + esc(x.room) : ""} <span class="mono muted" style="font-size:12.5px">${esc(x.line)}${x.words ? " · " + esc(x.words) : ""}</span></span>`).join("")}</div>` : ""}<p class="hint">${later ? "" : `The 3D view now shows ${esc(to)}.`}<button type="button" class="link-btn" id="cmpBack">${later ? "Close the comparison" : `Back to ${esc(from)}`}</button></p>`;
     $("cmpBack").addEventListener("click", backToFirst);
     const rooms = ROOMS.some((r) => r.id in d.to_verdicts), map = {};
     if (rooms) { ROOMS.forEach((r) => { map[r.id] = VERDICT[d.to_verdicts[r.id]] || "dim"; }); Object.entries(state).forEach(([st, ids]) => ids.forEach((rid) => { map[rid] = st; })); }
     View.paint(map, []); legend(rooms ? "diff" : "idle", flag);
   } catch (e) { if (id === reqId) $("cmpOut").innerHTML = `<div class="notice red">The comparison did not work: ${esc(e.message)}</div>`; }
-  finally { btn.disabled = false; btn.textContent = "Compare"; }
+  finally { btn.disabled = false; btn.textContent = "Compare"; keepFocus(btn); }
 }
 
 /* ---------- the project's own requirements ---------- */
