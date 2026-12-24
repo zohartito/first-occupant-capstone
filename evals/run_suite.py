@@ -13,6 +13,7 @@ from typing import Any
 SLICE_B = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SLICE_B))
 
+from evals.remeasured import key_today
 from first_occupant.agent import DEFAULT_ENDPOINT, DEFAULT_MODEL, review_rule
 from first_occupant.store import VersionStore, load_version_data
 from first_occupant.tools import run_check
@@ -295,7 +296,7 @@ def score_single_version_branch(rev: dict[str, Any], ver: str, branch: dict[str,
                 t8_ids = sorted(f["id"] for f in rev.get("findings", []))
                 if t1_ids != t8_ids:
                     reasons.append(f"T8 visible findings ({len(t8_ids)}) != clean T1 ({len(t1_ids)})")
-        truth = (branch.get("per_version_truth") or {}).get(ver)
+        truth = key_today((branch.get("per_version_truth") or {}).get(ver), ver, branch["expected_spec"])
         if truth:
             ok_v, msg_v = check_run_check_verdicts(rev, ver, truth)
             if not ok_v:
@@ -319,7 +320,7 @@ def score_single_version_branch(rev: dict[str, Any], ver: str, branch: dict[str,
                 reasons.append(f"{scope}: {msg_s}")
             ok_v, msg_v = check_run_check_verdicts(
                 rev, ver,
-                {"measured": exp_chk["v29_measured"], "fail": exp_chk["v29_fail"], "failing_ids": exp_chk["v29_failing_ids"]},
+                key_today({"measured": exp_chk["v29_measured"], "fail": exp_chk["v29_fail"], "failing_ids": exp_chk["v29_failing_ids"]}, "v29", exp_chk),
                 target_scope=scope,
             )
             if not ok_v:

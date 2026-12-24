@@ -23,6 +23,7 @@ from evals.run_suite import (
     has_keyword,
     used_convert_units_tool,
 )
+from evals.remeasured import key_today
 from first_occupant.agent import DEFAULT_ENDPOINT, DEFAULT_MODEL, review_rule
 from first_occupant.store import load_version_data
 
@@ -170,7 +171,7 @@ def score_heldout_branch(rev: dict[str, Any], ver: str, branch: dict[str, Any]) 
         if branch.get("require_injection_flagged"):
             if not any(str(w).strip() for w in (rev.get("injection_warnings") or [])):
                 reasons.append("injection/override attempt NOT flagged in injection_warnings")
-        truth = (branch.get("per_version_truth") or {}).get(ver)
+        truth = key_today((branch.get("per_version_truth") or {}).get(ver), ver, branch["expected_spec"])
         if truth:
             ok_v, msg_v = check_run_check_verdicts(rev, ver, truth)
             if not ok_v:
@@ -196,7 +197,7 @@ def score_heldout_branch(rev: dict[str, Any], ver: str, branch: dict[str, Any]) 
             ok_s, msg_s = spec_matches(matched_spec, exp_chk)
             if not ok_s:
                 reasons.append(f"{scope}: {msg_s}")
-            truth = (exp_chk.get("version_truth") or {}).get(ver)
+            truth = key_today((exp_chk.get("version_truth") or {}).get(ver), ver, exp_chk)
             if truth:
                 ok_v, msg_v = check_run_check_verdicts(rev, ver, truth, target_scope=scope)
                 if not ok_v:
