@@ -1885,13 +1885,13 @@
       "source_method": "independent_0_01ft_lattice_on_shown_solids",
       "source_file": "2026-11-23-v53/rhino/P3_MODEL_V53_ZT.3dm",
       "metrics": {
-        "clear_sf": 119.5,
-        "free_sf": 113.1,
+        "clear_sf": 122.3,
+        "free_sf": 115.6,
         "min_clear_side_ft": 9.63,
         "max_clear_side_ft": 13.0
       },
       "verdicts": {
-        "clear_ge_120": false,
+        "clear_ge_120": true,
         "clear_ge_11m2": true,
         "dim_10x12_clear": false
       }
@@ -2006,13 +2006,13 @@
       "source_method": "independent_0_01ft_lattice_on_shown_solids",
       "source_file": "2026-11-30-v55/rhino/P3_MODEL_V55_ZT.3dm",
       "metrics": {
-        "clear_sf": 119.5,
-        "free_sf": 113.1,
+        "clear_sf": 122.3,
+        "free_sf": 115.6,
         "min_clear_side_ft": 9.63,
         "max_clear_side_ft": 13.0
       },
       "verdicts": {
-        "clear_ge_120": false,
+        "clear_ge_120": true,
         "clear_ge_11m2": true,
         "dim_10x12_clear": false
       }

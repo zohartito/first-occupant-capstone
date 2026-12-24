@@ -642,7 +642,7 @@
       "source_model": "P3_MODEL_V52_ZT.3dm",
       "bedrooms_count": 58,
       "playrooms_count": 10,
-      "bedrooms_under_120_clear": 1,
+      "bedrooms_under_120_clear": 0,
       "max_height_ft": 78.253,
       "d_trash_sf": 117.0,
       "file": "data/versions/v52.json"
@@ -655,7 +655,7 @@
       "source_model": "P3_MODEL_V53_ZT.3dm",
       "bedrooms_count": 58,
       "playrooms_count": 10,
-      "bedrooms_under_120_clear": 1,
+      "bedrooms_under_120_clear": 0,
       "max_height_ft": 78.253,
       "d_trash_sf": 117.0,
       "file": "data/versions/v53.json"
@@ -668,7 +668,7 @@
       "source_model": "P3_MODEL_V55_ZT.3dm",
       "bedrooms_count": 58,
       "playrooms_count": 10,
-      "bedrooms_under_120_clear": 1,
+      "bedrooms_under_120_clear": 0,
       "max_height_ft": 78.293,
       "d_trash_sf": 63.0,
       "file": "data/versions/v55.json"

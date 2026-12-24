@@ -6,7 +6,9 @@ Part A: Reads Zohar's raw pre-computed `checks/bedrooms/bedrooms-*-16-10.json` d
 Part B: Independently recomputes clear_sf & min/max clear sides directly from raw `.3dm` + `v7_input.json`
         using a clean-room raster grid (0.01 ft pixel grid over floor minus wall/barrier boxes/polygons)
         on sampled rooms across v23, v24, v40, v44, v50, v53, v55 (7 versions x 6 rooms = 42 rooms).
-        Only solids the model shows count. From v50 on the shown walls and floors are "one skin" meshes.
+        Only solids the model shows count. From v50 on the shown walls and floors are "one skin" meshes. Some faces of the
+        v52-v69 skins slope across a room; a wall is upright, so what a skin fills counts as wall only where it does so at
+        every height in WALL_HEIGHTS.
 Total: 90 independent room ground-truth verdicts across 15 versions (far exceeding the >=40 requirement).
 """
 from __future__ import annotations
@@ -58,7 +60,8 @@ RAW_3DM_SOURCES = [
     ("v55", MASSING / "2026-11-30-v55/rhino/P3_MODEL_V55_ZT.3dm", MASSING / "2026-11-30-v55/build/variants/v55/v7_input.json"),
 ]
 
-LATTICE_FT = 0.01  # at 0.05 one bedroom read 119.8 or 120.0 depending on where the lattice began; its true size is 119.5
+LATTICE_FT = 0.01
+WALL_HEIGHTS = (0.05, 4.0, 7.95)  # ft above the floor: just over it, the cut, just under the heads of the windows
 M2_TO_FT2 = 10.763910416709722
 ELEVEN_M2_FT2 = 11.0 * M2_TO_FT2  # 118.40301...
 
@@ -210,7 +213,7 @@ def _raster_clear_and_free(
     room_box: tuple[float, float, float, float],
     step: float = LATTICE_FT,
     floor_cuts: list[np.ndarray] | None = None,
-    wall_cuts: list[np.ndarray] | None = None,
+    wall_cuts: list[list[np.ndarray]] | None = None,
 ) -> tuple[float, float, float, float]:
     """Independent vectorized lattice + 4-connected BFS largest interior region, plus fixed-storage subtraction."""
     from collections import deque
@@ -225,8 +228,8 @@ def _raster_clear_and_free(
     mask = shapely.contains_xy(floor_poly, xx, yy)
     for segs in floor_cuts or []:
         mask = mask | _inside_cut(segs, xs, ys)
-    for segs in wall_cuts or []:
-        mask = mask & ~_inside_cut(segs, xs, ys)
+    for cuts in wall_cuts or []:  # one skin, cut at every height in WALL_HEIGHTS
+        mask = mask & ~np.logical_and.reduce([_inside_cut(segs, xs, ys) for segs in cuts])
     if not obstacle_poly.is_empty:
         mask = mask & (~shapely.contains_xy(obstacle_poly, xx, yy))
 
@@ -317,8 +320,10 @@ def sample_from_raw_3dm() -> list[dict[str, Any]]:
             cut_z = float(h["z"]) + 4.0
             objs = objs_by_home[hname]
             floors = [_world_to_home_local(_solid_footprint_2d(o.Geometry), h, w) for o in objs if (o.Attributes.Name or "") == hname + " floor" and shown(o)]
-            floor_cuts, wall_cuts = ([_cut_to_home_local(_mesh_cut(g, z), h, w) for g in skins if g.GetBoundingBox().Min.Z < z < g.GetBoundingBox().Max.Z]
-                                     for z in (float(h["z"]) - 0.5, cut_z))
+            crossing = lambda z: [g for g in skins if g.GetBoundingBox().Min.Z < z < g.GetBoundingBox().Max.Z]
+            slab_z = float(h["z"]) - 0.5
+            floor_cuts = [_cut_to_home_local(_mesh_cut(g, slab_z), h, w) for g in crossing(slab_z)]
+            wall_cuts = [[_cut_to_home_local(_mesh_cut(g, float(h["z"]) + up), h, w) for up in WALL_HEIGHTS] for g in crossing(cut_z)]
             if not floors and not floor_cuts:
                 continue
             floor_p = unary_union(floors)

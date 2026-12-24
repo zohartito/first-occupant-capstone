@@ -24,6 +24,7 @@ from rhino.first_occupant_rhino import extract_readonly_from_3dm
 
 Box = tuple[float, float, float, float, float, float]  # x0, y0, z0, x1, y1, z1
 Point = tuple[float, float]
+Corner = tuple[float, float, float]
 
 WALLS = "Homes::Walls and floors"
 SKIN = "Every fix (V50)::Body - one skin, the wall runs over the slab edge (S1)"
@@ -227,6 +228,37 @@ def check_one_skin_with_a_missing_sliver() -> None:
     expect(sizes(m.read(ONE_BED)).get("BED"), round((12.75 - .5) * (26.5 - 12.25) + .25 * 2.5, 1), "one-skin mesh, the bedroom wall's end face missing")
 
 
+def skin_with_damage(upright: list[Point], instead: list[tuple[Corner, Corner, Corner]]) -> dict[str, float]:
+    """The one-bed plan as a skin whose bedroom walls stand only along `upright`, with damaged faces `instead` of the rest."""
+    m = Model()
+    with_replaced_walls(m)
+    outside = [(0, 0), (22.5, 0), (22.5, 27), (0, 27), (0, 0)]
+    living, bath = ([(x0, y0), (x0, y1), (x1, y1), (x1, y0), (x0, y0)] for x0, y0, x1, y1 in ((.5, .5, 22, 11.75), (13.25, 12.25, 22, 26.5)))
+    faces = [face for ring in (outside, living, bath, upright) for a, b in zip(ring, ring[1:])
+             for face in (((*a, 0), (*b, 0), (*b, 9)), ((*a, 0), (*b, 9), (*a, 9)))]
+    mesh, (x0, y0) = r3.Mesh(), ONE_BED["origin"]
+    for face in [*faces, *instead]:
+        mesh.Faces.AddFace(*(mesh.Vertices.Add(x0 + x, y0 + y, ONE_BED["z"] + z) for x, y, z in face))
+    m.add(mesh, "A.1 body - one skin over the slab edges (S1, part 1)", m.layer(SKIN))
+    m.solid(one_bed_boxes(13)[1], ONE_BED, f"{ONE_BED['name']} floor", m.layer(WALLS))
+    return sizes(m.read(ONE_BED))
+
+
+def check_one_skin_with_a_corner_cut_off() -> None:
+    """v52-v69, D-L4-01-3B: beside the window a 10 in stub meets the side wall, and two faces cut that corner off."""
+    end, side, floor = (11.92, 25.83), (12.75, 25.83), (12.75, 16.5)
+    damaged = [((*floor, 0), (*floor, 9), (*side, 9)), ((*floor, 0), (*side, 9), (*end, 9)), ((*floor, 0), (*end, 9), (*end, 3))]
+    got = skin_with_damage([floor, (12.75, 12.25), (.5, 12.25), (.5, 26.5), (11.92, 26.5), end], damaged).get("BED")
+    expect(got, round((12.75 - .5) * (26.5 - 12.25) - .83 * .67, 1), "a corner cut off by damaged faces")
+
+
+def check_one_skin_with_a_ceiling_corner_on_the_floor() -> None:
+    """v52-v69, A1-L2-08-3B: one corner of the ceiling is drawn at the floor, so the ceiling slopes down through the room."""
+    a, low, c, d = (.5, 12.25), (.5, 26.5, 0), (12.75, 26.5), (12.75, 12.25)
+    damaged = [((*a, 0), low, (*a, 9)), (low, (*c, 0), (*c, 9)), (low, (*d, 9), (*a, 9)), (low, (*c, 9), (*d, 9))]
+    expect(skin_with_damage([c, d, a], damaged).get("BED"), BEDROOM_SF, "a room its ceiling slopes through")
+
+
 def check_window_box_is_not_floor() -> None:
     """The Melrose bedrooms: the floor stops at the wall, and the window box beyond it is a bay. Its floor laps 2 in over the slab."""
     m, name = Model(), ONE_BED["name"]
@@ -373,6 +405,7 @@ def check_no_partition() -> None:
 
 CHECKS = (check_shown_solid_walls, check_walls_joined_across_homes, check_walls_built_sideways, check_floor_split_between_pieces, check_one_skin_body, check_one_skin_with_a_missing_sliver,
           check_window_box_is_not_floor, check_roof_below_is_not_floor, check_hairline_beside_a_window, check_rebuilt_home, check_switched_off_layer, check_massing_only_home,
+          check_one_skin_with_a_corner_cut_off, check_one_skin_with_a_ceiling_corner_on_the_floor,
           check_neighbour_does_not_measure_a_home, check_odd_objects_are_skipped, check_partition_found_where_it_stands,
           check_partition_with_a_doorway, check_closet_and_side_wall_are_not_the_partition, check_no_partition)
 

@@ -10,7 +10,7 @@
 
 ![v55 Plan Locations and Height Breakdown](runs/r2-v55/v55_findings_plan.png)
 
-*(Bedroom floor plans L2–L6: [`runs/semester/plans/v55_plan.png`](runs/semester/plans/v55_plan.png) — 57/58 measured bedrooms pass; `D-L4-01-3B:MICRO BEDROOM` is `119.5 ft²`, `0.5 ft²` short. Corrected 2026-12-22.)*
+*(Bedroom floor plans L2–L6: [`runs/semester/plans/v55_plan.png`](runs/semester/plans/v55_plan.png) — 58/58 measured bedrooms pass.)*
 
 ---
 
@@ -66,4 +66,4 @@
 | `S088` (p. 4) | Open / outdoor space: 15% net floor area minimum | `open_space_pct >= 15` *(partial: site-wide ratio)* | `55.9%` (`24,008.6 / 42,926.0 ft²`) | **PASS** |
 | `S092` (p. 4) | 2 egress routes per building minimum | `min_egress_routes_per_building >= 2` *(partial: stair count)* | `2` (D) / `3` (A1) | **PASS** |
 | `S094` (p. 4) | 2 elevators max per building | `max_elevators_per_building <= 2` *(full)* | `1` (A1) / `1` (D) | **PASS** |
-| `S095` (p. 4) | All bedrooms `>= 120 ft²` & fit 1 queen or 2 singles | `clear_sf >= 120 AND (queen OR 2 singles)` *(full on measured rooms)* | `57/58` measured pass *(2 LINK unmeasured)*; `D-L4-01-3B:MICRO BEDROOM` = `119.5 ft²` *(it fits the beds)* | **FAIL** *(corrected 2026-12-22: the saved run said `58/58` because it measured walls the model hides; this page's totals, 4 flagged and 7 passing, are still that run's)* |
+| `S095` (p. 4) | All bedrooms `>= 120 ft²` & fit 1 queen or 2 singles | `clear_sf >= 120 AND (queen OR 2 singles)` *(full on measured rooms)* | `58/58` measured pass *(2 LINK unmeasured)* | **PASS** |

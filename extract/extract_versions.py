@@ -13,6 +13,7 @@ import math
 import os
 import re
 import time
+from collections import Counter
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from itertools import accumulate
 from pathlib import Path
@@ -113,6 +114,7 @@ FLEX = (21, 17, 45, 27)         # the back room of the three-bed plans, split in
 SOLIDS = (r3.Extrusion, r3.Brep, r3.Mesh)
 MAX_GAP = 1.5                   # ft of missing face closed in a mesh's outline: the one-skin meshes lack a few thin ones
 HAIRLINE = 0.01                 # ft: two floors joined only by a gap twice this wide are not one room
+SQUARE = 0.9999                 # how square a wall's face must be: under this it is turned more than 0.8 degrees off
 EXCLUDED_HEIGHT_LAYER_TOKENS = (
     "context", "site", "neighbor", "existing", "street", "tree",
     "camera", "view", "section", "grid", "annotation", "label", "chunk",
@@ -135,8 +137,36 @@ def rings_to_poly(rings: list[list[tuple[float, float]]]) -> Any:
     return Polygon(rings[0], rings[1:]).buffer(0) if rings else Polygon()
 
 
-def mesh_section(g: r3.Mesh, z: float) -> Any:
-    """What a mesh fills at height z: the cells of its outline there that the outline winds round."""
+def straighten(nodes: np.ndarray, start: np.ndarray, end: np.ndarray, tris: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """The outline with its damaged runs redrawn. Walls stand upright and square, but the skins of v52-v69 have faces joined to
+    the wrong corners, which slope across a room or cut its corner off. The corners are still right: the wall turns at one."""
+    normals = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
+    normals /= np.maximum(np.linalg.norm(normals, axis=1), 1e-12)[:, None]
+    crooked = (np.abs(normals[:, :2]).max(1) < SQUARE) & (start != end)
+    keep, left, redrawn = ~crooked, set(np.flatnonzero(crooked).tolist()), []
+    while left:
+        run, reach = [], [left.pop()]
+        while reach:
+            run.append(i := reach.pop())
+            touching = {j for j in left if {start[j], end[j]} & {start[i], end[i]}}
+            left -= touching
+            reach += touching
+        ends = Counter(start[run].tolist())
+        ends.subtract(end[run].tolist())
+        if np.abs(normals[run, 2]).max() < 0.01 or sorted(k for k in ends.values() if k) != [-1, 1]:
+            keep[run] = True  # an upright wall drawn at an angle, or a shape of its own
+            continue
+        a, b = max(ends, key=ends.get), min(ends, key=ends.get)
+        corners = tris[run].reshape(-1, 3)[:, :2]
+        turns = np.array(((nodes[a][0], nodes[b][1]), (nodes[b][0], nodes[a][1])))
+        nodes = np.vstack((nodes, min(turns, key=lambda turn: np.hypot(*(corners - turn).T).min())))
+        redrawn += [(a, len(nodes) - 1), (len(nodes) - 1, b)]
+    more = np.array(redrawn, int).reshape(-1, 2)
+    return nodes, np.append(start[keep], more[:, 0]), np.append(end[keep], more[:, 1])
+
+
+def mesh_section(g: r3.Mesh, z: float, walls: bool = False) -> Any:
+    """What a mesh fills at height z: the cells of its outline there that the outline winds round. Damaged walls are redrawn first."""
     if not len(g.Faces):
         return Polygon()
     corners = np.array([(p.X, p.Y, p.Z) for p in g.Vertices])
@@ -156,6 +186,8 @@ def mesh_section(g: r3.Mesh, z: float) -> Any:
     start, end = np.where(up, meets(1), meets(2)), np.where(up, meets(2), meets(1))
     nodes, at = np.unique(np.round(np.vstack((start, end)), 3), axis=0, return_inverse=True)
     start, end = at.reshape(2, -1)
+    if walls:
+        nodes, start, end = straighten(nodes, start, end, tris)
     # where a face is missing, an edge stops and none goes on: join it to the nearest one that starts from nowhere
     short = np.bincount(end, minlength=len(nodes)) - np.bincount(start, minlength=len(nodes))
     stops, starts = (list(np.repeat(np.arange(len(nodes)), np.maximum(n, 0))) for n in (short, -short))
@@ -197,10 +229,10 @@ def sideways_section(g: r3.Extrusion, z: float) -> Any:
     return unary_union(pieces)
 
 
-def geom_to_poly(g: Any, z: float) -> Any:
+def geom_to_poly(g: Any, z: float, walls: bool = False) -> Any:
     """Plan of an upright solid, or of what a mesh or a sideways extrusion fills at height z."""
     if isinstance(g, r3.Mesh):
-        return mesh_section(g, z)
+        return mesh_section(g, z, walls)
     if isinstance(g, r3.Extrusion):
         if abs(g.PathTangent.Z) < 0.01:
             return sideways_section(g, z)
@@ -595,7 +627,7 @@ def extract_one_version(src: dict[str, Any]) -> dict[str, Any]:
     def plan_at(o: Any, height: float) -> Any:
         key = (str(o.Attributes.Id), height)
         if key not in plans:
-            plans[key] = geom_to_poly(o.Geometry, height)
+            plans[key] = geom_to_poly(o.Geometry, height, on_wall_layer(o, layers))
         return plans[key]
 
     def footprint(o: Any) -> Any:
