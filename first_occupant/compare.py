@@ -7,10 +7,10 @@ from __future__ import annotations
 from typing import Any
 
 from .conditions import in_words, tidy
-from .store import diff_reviews
-from .tools import BUILDING_METRICS, eval_clause, evidence_gate, run_check
-from .trace_view import explain_spec_plain
 from .names import NAMES, YES_NO
+from .store import diff_reviews
+from .tools import BUILDING_METRICS, ROOM_METRICS, eval_clause, evidence_gate, run_check
+from .trace_view import explain_spec_plain
 from .wording import against, finding_in_words, first_up, gap, measured, plainly
 
 _WORST = (False, None, True)
@@ -50,18 +50,28 @@ def _answer(limits: list[dict[str, Any]], reviews: list[dict[str, Any]], diff: d
     a, b = old["requested_version"], new["requested_version"]
     rooms, totals = [s for s in limits if s["applies_to"] != "building"], [s for s in limits if s["applies_to"] == "building"]
     flags = {f["id"]: f["mode"] == "flag_if" for review in reviews for f in review["findings"]}
+    found, find = ({f["id"]: f for f in review["findings"]} for review in reviews)
     left = {i: _absent(i, now, new) for i in diff["gone_ids"]}
     states = {i: {"state": "gone", "words": words} for i, words in left.items()}
-    states |= {i: {"state": "fixed", "words": f"{'no longer flagged' if flags[i] else 'fixed'} in {b}"} for i in diff["fixed_ids"]}
-    states |= {i: {"state": "still", "words": f"still {'flagged' if flags[i] else 'failing'} in {b}"} for i in diff["unchanged_ids"]}
-    before = {i: {"state": "still", "words": f"already {'flagged' if flags[i] else 'failing'} in {a}"} for i in diff["unchanged_ids"]}
-    before |= {i: {"state": "new", "words": f"{'not flagged' if flags[i] else 'met this rule'} in {a}" if was.get(i) else _absent(i, was, old)} for i in diff["new_ids"]}
+    states |= {i: {"state": "fixed", "words": f"{'no longer flagged' if flags[i] else 'fixed'} in {b}{_number(found[i], new)}"} for i in diff["fixed_ids"]}
+    states |= {i: {"state": "still", "words": f"still {'flagged' if flags[i] else 'failing'} in {b}{_number(found[i], new, find[i])}"} for i in diff["unchanged_ids"]}
+    before = {i: {"state": "still", "words": f"already {'flagged' if flags[i] else 'failing'} in {a}{_number(find[i], old, found[i])}"} for i in diff["unchanged_ids"]}
+    before |= {i: {"state": "new", "words": f"{'not flagged' if flags[i] else 'met this rule'} in {a}{_number(find[i], old)}" if was.get(i) else _absent(i, was, old)} for i in diff["new_ids"]}
     parts = sorted(([_totals(totals, a, b, old, new)] if totals else []) + ([_rooms(rooms, a, b, was, now, diff, left)] if rooms else []), key=lambda p: ("fail", "hold", "pass").index(p["tone"]))
     first, rest = parts[0], parts[1:]
     return {"tone": first["tone"], "headline": first["headline"], "detail": " ".join([f"{p['headline']}." for p in rest] + [p["detail"] for p in parts if p["detail"]]),
             "facts": [{"text": text, "tone": tone} for text, tone in [(f"{a} → {b}", ""), *(fact for p in parts for fact in p["facts"])]], "states": states, "before": before,
             "new": [finding_in_words(f, new["building"]) for f in reviews[1]["findings"] if f["id"] in diff["new_ids"]],
             "no_longer": [{**finding_in_words(f, old["building"]), "words": states[f["id"]]["words"]} for f in reviews[0]["findings"] if f["id"] not in diff["unchanged_ids"]]}
+
+
+def _number(f: dict[str, Any], other: dict[str, Any], there: dict[str, Any] | None = None) -> str:
+    """What the other version measured, as in " (131.4 ft²)": for a finding that fails there too, the number that fails; else this one, if it now passes."""
+    if (there or f)["metric"] in YES_NO: return ""
+    if there: return f" ({'' if there['metric'] == f['metric'] else NAMES[there['metric']] + ' '}{measured(there['evidence'][0])})"
+    place = other["building"] if f["target_type"] == "building" else next(r for r in other["rooms"] if r["id"] == f["id"])
+    now = eval_clause({"metric": f["metric"], "op": f["op"], "value": f["threshold"]}, place, {**ROOM_METRICS, **BUILDING_METRICS})[1]
+    return f" ({measured(now[0])})" if now and now[0]["passed"] is not f["evidence"][0]["passed"] else ""
 
 
 def _absent(room: str, verdicts: dict[str, Any], vd: dict[str, Any]) -> str:

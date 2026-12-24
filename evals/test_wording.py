@@ -219,11 +219,15 @@ def ids(version: str) -> set[str]:
     return {r["id"] for r in load_version_data(version)["rooms"]}
 
 
+def size(version: str, room: str) -> str:
+    return f"{next(r['clear_sf'] for r in load_version_data(version)['rooms'] if r['id'] == room):.1f}".removesuffix(".0") + " ft²"
+
+
 def test_rooms_compared_between_two_versions() -> None:
     out = compared("v30", "v31", clear(120))
     assert says(out) == ("pass", "v30: 1 of 58 failed → v31: 0 of 58 failed (1 fixed)"), says(out)
     assert facts(out) == ["v30 → v31", "1 fixed", "0 still failing", "0 new"], facts(out)
-    assert out["states"] == {i: {"state": "fixed", "words": "fixed in v31"} for i in under("v30", 120)}, out["states"]
+    assert out["states"] == {i: {"state": "fixed", "words": f"fixed in v31 ({size('v31', i)})"} for i in under("v30", 120)}, out["states"]
 
     out, left = compared("v27", "v55", clear(120)), under("v27", 120) - ids("v55")
     assert len(left) == 1 and says(out) == ("pass", "v27: 10 of 58 failed → v55: 0 of 58 failed (9 fixed, 1 not in v55)"), says(out)
@@ -232,7 +236,7 @@ def test_rooms_compared_between_two_versions() -> None:
 
     out, were, are = compared("v29", "v55", clear(130, TWO_BED)), under("v29", 130, "2B"), under("v55", 130, "2B")
     assert were & are and out["tone"] == "fail" and out["headline"].startswith(f"Bedrooms in 2-bedroom homes · v29: {len(were)} of 8 failed → v55: {len(are)} of 8 failed ("), says(out)
-    assert out["states"][min(were & are)] == {"state": "still", "words": "still failing in v55"}
+    assert out["states"][min(were & are)] == {"state": "still", "words": f"still failing in v55 ({size('v55', min(were & are))})"}
 
     out = compared("v31", "v29", clear(120))
     assert says(out) == ("fail", "v31: 0 of 58 failed → v29: 10 of 58 failed (10 new)"), says(out)
@@ -256,11 +260,11 @@ def test_a_later_version_is_told_what_each_problem_was_before() -> None:
     """On the newest version, each room that fails now says how it was in the earlier one, and the problems that went away are listed."""
     out, were, are = compared("v29", "v55", clear(130, TWO_BED)), under("v29", 130, "2B"), under("v55", 130, "2B")
     assert {i: w["state"] for i, w in out["before"].items()} == {i: "still" if i in were else "new" for i in are}, out["before"]
-    assert out["before"][min(were & are)]["words"] == "already failing in v29"
+    assert out["before"][min(were & are)]["words"] == f"already failing in v29 ({size('v29', min(were & are))})"
     out = compared("v27", "v55", clear(120))
     assert out["before"] == {} and {f["id"] for f in out["no_longer"]} == under("v27", 120), out["no_longer"]
-    assert sorted({f["words"] for f in out["no_longer"]}) == ["fixed in v55", "not in v55"] and all(f["name"] and f["room"] and f["line"] for f in out["no_longer"]), out["no_longer"]
-    assert compared("v53", "v55", TRASH)["before"] == {"building:min_trash_sf": {"state": "new", "words": "met this rule in v53"}}
+    assert {f["words"] for f in out["no_longer"]} == {f"fixed in v55 ({size('v55', i)})" if i in ids("v55") else "not in v55" for i in under("v27", 120)} and all(f["name"] and f["room"] and f["line"] for f in out["no_longer"]), out["no_longer"]
+    assert compared("v53", "v55", TRASH)["before"] == {"building:min_trash_sf": {"state": "new", "words": "met this rule in v53 (117 ft²)"}}
     assert compared("v53", "v55", TRASH)["no_longer"] == []
 
     old, new = copy.deepcopy(v55), copy.deepcopy(v55)
@@ -271,13 +275,30 @@ def test_a_later_version_is_told_what_each_problem_was_before() -> None:
     assert [before[r["id"]]["words"] for r in (added, unmeasured, moved)] == ["not in v55", "not measured in v55", "not covered by this rule in v55"], before
 
 
+def test_a_number_beside_what_became_of_a_room_never_contradicts_it() -> None:
+    old, new = copy.deepcopy(v55), copy.deepcopy(v55)
+    new.update(version="v99", requested_version="v99")
+    room, other = [r for r in old["rooms"] if r["id"] in under("v55", 130)][:2]
+    here, there = (next(r for r in new["rooms"] if r["id"] == x["id"]) for x in (room, other))
+    room["queen_fits"], here["queen_fits"] = False, True  # fixed by the bed, with the same floor area
+    either = {"applies_to": "bedroom", "any_of": [is_("clear_sf", 130, ">="), is_("queen_fits", True)]}
+    assert compare([either], "any", old, new)["answer"]["states"][room["id"]] == {"state": "fixed", "words": "fixed in v99"}
+    there["clear_sf"], there["min_clear_side_ft"] = 140.0, 5.5  # big enough now, but too narrow
+    both = {"applies_to": "bedroom", "all_of": [is_("clear_sf", 130, ">="), is_("min_clear_side_ft", 7, ">=")]}
+    assert compare([both], "any", old, new)["answer"]["states"][other["id"]] == {"state": "still", "words": "still failing in v99 (shorter side 5.5 ft)"}
+    beds = {**either, "any_of": [is_("queen_fits", True)]}
+    room["queen_fits"] = here["queen_fits"] = False
+    assert compare([beds], "any", old, new)["answer"]["states"][room["id"]] == {"state": "still", "words": "still failing in v99"}, "a bed has no number"
+
+
 def test_flagged_rooms_compared() -> None:
     out = compared("v27", "v55", {**clear(120), "op": "<", "mode": "flag_if"})
     assert says(out) == ("pass", "v27: 10 of 58 flagged → v55: 0 of 58 flagged (9 no longer flagged, 1 not in v55)"), says(out)
     assert facts(out)[1:] == ["9 no longer flagged", "1 not in v55", "0 still flagged", "0 newly flagged"], facts(out)
     flagged = {**clear(120), "op": "<", "mode": "flag_if"}
-    assert {w["words"] for w in compared("v31", "v29", flagged)["before"].values()} == {"not flagged in v31"}
-    assert {w["words"] for w in compared("v27", "v29", flagged)["before"].values()} == {"already flagged in v27"}
+    for a, b, words in (("v31", "v29", "not flagged"), ("v27", "v29", "already flagged")):
+        before = compared(a, b, flagged)["before"]
+        assert before and all(w["words"] == f"{words} in {a} ({size(a, i)})" for i, w in before.items()), before
 
 
 def test_totals_compared() -> None:
@@ -295,7 +316,7 @@ def test_totals_compared() -> None:
         out = compared(old, new, spec)
         assert says(out) == (tone, headline), (says(out), headline)
     out = compared("v12", "v55", TRASH)
-    assert facts(out) == ["v12 → v55", "needs at least 100 ft²", "37 ft² short in v55"] and out["states"] == {"building:min_trash_sf": {"state": "still", "words": "still failing in v55"}}, (facts(out), out["states"])
+    assert facts(out) == ["v12 → v55", "needs at least 100 ft²", "37 ft² short in v55"] and out["states"] == {"building:min_trash_sf": {"state": "still", "words": "still failing in v55 (63 ft²)"}}, (facts(out), out["states"])
 
 
 def test_several_totals_are_compared_one_by_one() -> None:
@@ -304,7 +325,7 @@ def test_several_totals_are_compared_one_by_one() -> None:
     assert says(out) == ("fail", "v12 → v14: the project still does not meet this rule"), says(out)
     assert facts(out) == ["v12 → v14", "Smallest trash room: 99 ft² → 144 ft²", "needs at least 100 ft²", "Education space: 5,130 ft² → 4,937.5 ft²", "needs at least 5,000 ft²"], facts(out)
     assert [f["tone"] for f in out["facts"]] == ["", "good", "", "bad", ""]
-    assert out["states"] == {"building:min_trash_sf": {"state": "fixed", "words": "fixed in v14"}}, out["states"]
+    assert out["states"] == {"building:min_trash_sf": {"state": "fixed", "words": "fixed in v14 (144 ft²)"}}, out["states"]
     assert [f["id"] for f in out["new"]] == ["building:education_sf"], out["new"]
 
 
