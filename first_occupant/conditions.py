@@ -58,10 +58,10 @@ def tidy(only: Any) -> dict[str, Any]:
             parts = [p for part in only[group] for p in (tidy(part).get(group) or [tidy(part)])]
             return parts[0] if len(parts) == 1 else {group: parts}
     fact, value = only.get("metric", only.get("field")), only.get("value")
-    op = {"=": "==", "in": "==", "not in": "!="}.get(only.get("op", "=="), only.get("op", "=="))
+    op = {"=": "==", "in": "==", "not in": "!="}.get(said_op := str(only.get("op", "==")), said_op)
     if isinstance(value, list) and op in ("==", "!="):
         return tidy({"any_of" if op == "==" else "all_of": [{"metric": fact, "op": op, "value": v} for v in value]})
-    if fact not in _FACTS: raise ValueError(f"The saved data can't pick rooms by {fact!r}, only by {', '.join(_FACTS)}.")
+    if not isinstance(fact, str) or fact not in _FACTS: raise ValueError(f"The saved data can't pick rooms by {fact!r}, only by {', '.join(_FACTS)}.")
     said = str(value).strip().lower()
     if fact == "home" and re.fullmatch(r"\w+[\s-]*(?:b|br|bed(?:room)?s?)", said): fact = "home_bedrooms"  # "1B" is a size, not a home's name
     known = _FACTS[fact](said)

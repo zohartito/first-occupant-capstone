@@ -157,6 +157,24 @@ def test_when_both_readings_come_to_the_same_answer_there_is_nothing_to_ask() ->
     assert (review["status"], failing(review), len(model.asked)) == ("checked", [], 2), (review["status"], review["clarification_question"])
 
 
+def test_a_part_of_a_check_that_changes_nothing_is_looked_at_again() -> None:
+    """"At least 80 sf, and either at least 80 sf or no queen fits" says no more than "at least 80 sf". On v55, 9 of the 10 playrooms are under 80 sf, and 2 of those 9 take a queen."""
+    rule, big, no_queen = "Playrooms that take a queen bed need at least 80 sf of clear floor area.", {"metric": "clear_sf", "op": ">=", "value": 80}, {"metric": "queen_fits", "op": "==", "value": False}
+    some, every = {"applies_to": "playroom", "any_of": [big, no_queen]}, {"applies_to": "playroom", "all_of": [big, {"any_of": [big, no_queen]}]}
+    with Model([check(every)], [check(some)]) as model: review = model.review(rule)
+    assert (review["status"], len(failing(review)), len(model.asked)) == ("checked", 2, 2), (review["status"], len(failing(review)), len(model.asked))
+    with Model([check(every)]) as model: review = model.review(rule)
+    said = answer_in_words(review, v55)["detail"]
+    assert review["status"] == "ask_clarification" and "9 of 10 playrooms do not meet it." in said and "2 of 10 playrooms do not meet it." in said, (review["status"], said)
+
+
+def test_a_check_in_a_shape_nobody_expects_is_an_error_not_a_crash() -> None:
+    size = {"metric": "clear_sf", "op": ">=", "value": 120}
+    for odd in ({"all_of": 5}, {"any_of": "clear_sf"}, {"all_of": [size, 7]}, {"all_of": [size, {"any_of": 3}]}, {"any_of": [size, {"all_of": {"metric": "clear_sf"}}]}, {"all_of": {"metric": "clear_sf"}}, {"metric": ["clear_sf"], "op": ">=", "value": 120}):
+        with Model([check({"applies_to": "bedroom", **odd})]) as model: review = model.review("Every bedroom needs at least 120 sf of clear floor area.")
+        assert review["status"] != "checked" and not review["findings"], (odd, review["status"])
+
+
 def test_the_top_floor_of_one_building_or_all_of_the_other() -> None:
     a1, d = ({"metric": "building", "op": "==", "value": b} for b in ("A1", "D"))
     with Model([check(clear(130, {"any_of": [{"all_of": [a1, TOP]}, d]}))]) as model: review = model.review("Bedrooms on the top floor of Building A1 or in Building D must have at least 130 sf.")

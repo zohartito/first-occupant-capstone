@@ -21,6 +21,12 @@ _LETS_OFF = re.compile(r"\b(?:needs?\s+only|only\s+(?:needs?|ha(?:s|ve))|may|can
 
 
 # ---------- the part of the rule a check answers ----------
+def well_formed(spec: Any) -> bool:
+    """Whether the AI's check has the shape that the rest of the code walks through: every group a list of checks."""
+    return (isinstance(spec, dict) and all(isinstance(spec.get(field, ""), str) for field in ("metric", "op", "applies_to"))
+            and all(isinstance(spec[group], list) and all(map(well_formed, spec[group])) for group in ("all_of", "any_of") if spec.get(group)))
+
+
 def clauses(spec: dict[str, Any]) -> Iterator[dict[str, Any]]:
     yield spec
     for group in ("all_of", "any_of"):

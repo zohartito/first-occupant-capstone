@@ -106,8 +106,8 @@ def _validate_spec(clause: dict[str, Any], allowed: dict[str, str], mode: str = 
         if not isinstance(clause["all_of"], list) or not clause["all_of"]: return "Empty all_of clause"
         return next((e for c in clause["all_of"] if (e := _validate_spec(c, allowed, mode))), None) or _check_all_of_satisfiable(clause["all_of"], allowed)
     metric, op, val = clause.get("metric"), clause.get("op"), clause.get("value")
-    if metric not in allowed: return f"Unknown/unsupported metric {metric!r}"
-    if op not in OPS: return f"Unsupported operator {op!r}"
+    if not isinstance(metric, str) or metric not in allowed: return f"Unknown/unsupported metric {metric!r}"
+    if not isinstance(op, str) or op not in OPS: return f"Unsupported operator {op!r}"
     if allowed[metric] == "bool":
         if type(val) is not bool: return f"Boolean metric {metric!r} requires bool threshold, got {val!r}"
         return None if op == "==" else f"Boolean metric {metric!r} requires '==', got {op!r}"
