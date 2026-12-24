@@ -33,7 +33,8 @@ def without_the_brief(record: Any, brief: str, keep: Iterable[str] = ()) -> Any:
 
     def cut(text: str) -> str:
         words, out, end = _words(text), "", 0
-        hit = {j for i in range(len(words)) if tuple(w for w, *_ in words[i:i + QUOTE]) in quotes for j in range(i, i + QUOTE)}
+        said = [w for w, *_ in words]
+        hit = {j for i in range(len(words)) if tuple(said[i:i + QUOTE]) in quotes for j in range(i, i + QUOTE)}
         for i in sorted(hit):
             if i - 1 not in hit: out += text[end:words[i][1]] + "[…]"
             end = words[i][2]

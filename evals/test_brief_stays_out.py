@@ -4,6 +4,7 @@ Run: python3 evals/test_brief_stays_out.py
 """
 from __future__ import annotations
 
+import html
 import json
 import re
 import subprocess
@@ -15,9 +16,17 @@ from tempfile import TemporaryDirectory
 SLICE_B = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SLICE_B))
 
-from evals.brief import without_the_brief
+from evals.brief import BRIEF_TXT, without_the_brief
 
 BRIEF = "--- PAGE 1 ---\nThe garden should feel like a room that belongs to every family on the hill.\n* Every home needs one door wide enough for a stroller and a wheelchair.\nThe end."
+
+LEDGERS = (("runs/d2-brief/brief_classification.json", 11), ("runs/r2-routes/d2_reclassification.json", 12))  # each with how many lines became checks
+TITLE = "A Village at the Blind Children's Center"
+
+
+def saved_files() -> list[Path]:
+    listed = subprocess.run(["git", "ls-files", "-z"], cwd=SLICE_B, capture_output=True, text=True)
+    return [p for name in listed.stdout.split("\0") if name and (p := SLICE_B / name).is_file()]  # none in a copy without git
 
 
 def test_the_brief_is_not_in_the_repo() -> None:
@@ -27,11 +36,23 @@ def test_the_brief_is_not_in_the_repo() -> None:
 
 
 def test_the_saved_ledgers_name_the_page_in_place_of_the_sentence() -> None:
-    for path, lines in (("runs/d2-brief/brief_classification.json", 11), ("runs/r2-routes/d2_reclassification.json", 12)):
+    for path, lines in LEDGERS:
         sentences = json.loads((SLICE_B / path).read_text())["sentences"]
         left_out = [s for s in sentences if s["text"].startswith("(page ")]
         assert (len(sentences), len(sentences) - len(left_out)) == (149, lines), (path, len(sentences), len(left_out))
         assert not [s["id"] for s in left_out if s["classification"] == "checkable"], path
+
+
+def test_no_file_quotes_the_brief_beyond_its_title_and_the_lines_that_became_checks() -> None:
+    if not BRIEF_TXT.exists(): return print("     (skipped: the brief's text is not on this computer)")
+    keep = [TITLE, *(s["text"] for path, _ in LEDGERS for s in json.loads((SLICE_B / path).read_text())["sentences"] if s["classification"] == "checkable")]
+    said = {}
+    for path in saved_files():
+        try: text = path.read_text()
+        except UnicodeDecodeError: continue  # a picture
+        said[str(path.relative_to(SLICE_B))] = html.unescape(re.sub(r"\\+u([0-9a-fA-F]{4})", lambda m: chr(int(m[1], 16)), text)).replace("\\n", " ")
+    without = without_the_brief(said, BRIEF_TXT.read_text(), keep)
+    assert not (quoting := [name for name in said if without[name] != said[name]]), quoting
 
 
 def test_longer_quotes_are_cut_wherever_they_were_repeated() -> None:
@@ -70,11 +91,8 @@ def test_reading_every_model_leaves_out_whose_computer_it_was() -> None:
 
 
 def test_no_file_says_whose_computer_it_came_from() -> None:
-    listed = subprocess.run(["git", "ls-files", "-z"], cwd=SLICE_B, capture_output=True, text=True)
-    if listed.returncode: return print("     (skipped: a copy without git)")
     home = re.compile(rb"/(?:Users|home)/\w|[A-Z]:\\{1,2}Users\\{1,2}\w")
-    files = [SLICE_B / name for name in listed.stdout.split("\0") if name]
-    assert not (named := [str(p.relative_to(SLICE_B)) for p in files if p.is_file() and home.search(p.read_bytes())]), named
+    assert not (named := [str(p.relative_to(SLICE_B)) for p in saved_files() if home.search(p.read_bytes())]), named
 
 
 if __name__ == "__main__":

@@ -14,6 +14,8 @@ python3 workbench_simple.py
 
 The screen opens at `http://127.0.0.1:8778`. Pick a version, type a rule, and read the answer. The rooms that fail are red in the 3D view, and you can compare the version with an earlier one. The project's own requirements are checked as soon as a version is on screen, without the AI.
 
+You judge each room it finds: right, wrong, I'll change it, or I accept it. A "wrong" also becomes a test that the app must not find it again. Press the same button again to take a mark back.
+
 ## What it can check
 
 - **Bedrooms and playrooms:** floor area, the shorter and longer side, and whether a queen bed or two single beds fit. A rule can cover all of them, or only one building, floor, home size, or the micro bedrooms.
@@ -33,7 +35,7 @@ While the screen is open, the app looks for finished models that it hasn't read,
 pip install -r requirements.txt
 ```
 
-It looks in `~/projects/Fall 2026/302A/P3/massing`, or in the folder named by `FIRST_OCCUPANT_MODELS`. Each version is a folder that ends in its number, with `rhino/P3_MODEL_V73_ZT.3dm` and `build/v7_input.json` inside. The measurements go to `~/.first-occupant/versions`, not into this repository, which holds v6 to v55.
+It looks in `~/projects/Fall 2026/302A/P3/massing`, or in the folder named by `FIRST_OCCUPANT_MODELS`. Each version is a folder that ends in its number, with `rhino/P3_MODEL_V73_ZT.3dm` and `build/variants/v73/v7_input.json` inside. The measurements go to `~/.first-occupant/versions`, not into this repository, which holds v6 to v55.
 
 ## Other ways to use it
 
@@ -60,4 +62,4 @@ This runs every test in a few seconds, and GitHub runs it on each pull request. 
 - `evals/`: tests and the exam
 - `runs/`, `reviews/`, `memo/` and the other `.md` files: the record of the capstone as handed in on December 9, 2026
 
-The studio brief is course material, so its text is not in the current files.
+The studio brief is course material, so its text is not in the current files. Only the 14 requirement lines that became checks are still quoted.

@@ -2,6 +2,7 @@
 
 Every correct check of a rule must be accepted. Most wrong ones (turned around, joined the wrong way, one limit
 turned or left out) must be refused; when the words are too tangled to read, the AI's own reading stands.
+Rules that let some rooms off, or are about rooms the data can't place, are in test_which_rooms.py.
 """
 from __future__ import annotations
 
@@ -20,7 +21,7 @@ from first_occupant.rule_words import overlooked
 RULES = json.loads((HERE / "practice_rules.json").read_text())
 BEDS = ("queen_fits", "two_singles_fits")
 OPPOSITE, TURNED = ({">=": "<", ">": "<=", "<=": ">", "<": ">="}, {">=": "<=", ">": "<", "<=": ">=", "<": ">"})
-MOST = 0.85  # how many of the wrong checks have to be refused; 90% were when this was written
+MOST = 0.89  # how many of the wrong checks have to be refused; 1188 of 1325 were on December 24, 2026
 
 
 def limits(condition: dict[str, Any]) -> list[dict[str, Any]]:
