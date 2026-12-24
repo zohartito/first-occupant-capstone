@@ -9,19 +9,22 @@ import math
 import re
 from typing import Any, Callable, Iterator
 
+from .comparisons import misread
 from .conditions import holds, in_words, number_floors, tidy
-from .limits import at_odds, misread
+from .limits import at_odds
 from .mentions import FLOOR, HOMES, NAMED, ROOM, UNIT, mentions, plain, shorten
 from .tools import run_check
 from .units import amounts
 from .wording import clause
 
-_NUMBER = re.compile(r"(?<![\w@.,-])(?<!@level )(?<!@home_bedrooms )(\d[\d,]*(?:\.\d+)?)(?![\d-])|\b(?:queen|singles?)\b", re.I)
+_NUMBER = re.compile(r"(?<![\w@.,-])(?<!@level )(?<!@home_bedrooms )(\d[\d,]*(?:\.\d+)?)(?![\d-])|\b(?:queen|singles?|twins?)\b", re.I)
 _OPPOSITE = {"==": "!=", ">=": "<", ">": "<=", "<=": ">", "<": ">="}
 _REQUIRES = re.compile(rf"\b(?:must|shall|should|needs?|ha(?:s|ve)\s+to|at\s+(?:least|most)|no\s+(?:more|less|fewer|bigger|smaller)|minimum|maximum|may|fits?)\b|\d{UNIT}", re.I)
 _VAGUE_FLOORS = re.compile(rf"\b(?:(?:upper|lower|middle)(?:most)?\s+{FLOOR}|(?:top|highest|bottom|lowest)\s+(?:(?:\d|two|three)\s+)?(?:floors|levels|storeys|stories))\b", re.I)
+_SAID_WHICH = re.compile(r"[\s(,:=-]+(?:(?:i\.?e\.?|meaning|that\s+is|so|on|from|only|the)[\s,:]+)*@level\b", re.I)  # "upper floors (4th and up)"
+_OTHER_BEDS = re.compile(r"\b(?:king|bunk|crib|cot)s?(?:[\s-]*sized?)?(?:\s+beds?)?\b|\b(?:double|full)(?:[\s-]*sized?)?\s+beds?\b|\b(?:an?|1|[3-9])\s+(?:single|twin)(?:[\s-]*sized?)?\s+beds?\b|\b[2-9]\s+queen(?:[\s-]*sized?)?(?:\s+beds?)?\b", re.I)
 _NOT_SAVED = re.compile(
-    rf"\bBCC\b|\b(?:corner|accessible|ADA|affordable|market[\s-]rate|end|(?:north|south|east|west|street|courtyard|garden|alley)(?:ern)?(?:[\s-]*(?:facing|side))?)\s+(?:[\w-]+\s+)?{ROOM}\b"
+    rf"\bBCC\b|\b(?i:building|bldg|tower|parcel)\s+(?-i:[B-CE-Z]|A[02-9])\b|\b(?:basement|cellar|mezzanine|attic)\b|\b(?:corner|accessible|ADA|affordable|market[\s-]rate|end|(?:north|south|east|west|street|courtyard|garden|alley)(?:ern)?(?:[\s-]*(?:facing|side))?)\s+(?:[\w-]+\s+)?{ROOM}\b"
     rf"|\b{ROOM}\s+(?:that\s+)?(?:are\s+)?(?:fac(?:e|ing)|overlook(?:ing)?|next\s+to|adjacent\s+to|beside|near|(?:directly\s+)?(?:above|over|below|under)\s+the\s+(?:trash|laundry|mail|lobby|garage|parking|class|kitchen|elevator|lift|stair|street|amenity|entr))\b[\w\s]{{0,20}}", re.I)
 _ODD_HOMES = re.compile(  # "bedrooms in family-size homes": a kind of home the data has no word for
     rf"\b(?:bed|play)?rooms?\s+(?:in|of|inside|within)\s+(?:(?:an?|all|every|each|any|both|the|our|its|these|those|\d+)\s+(?:of\s+)?)*(?!(?:an?|all|every|each|any|both|the|our|its|these|those|new|proposed|measured|"
@@ -70,7 +73,7 @@ def _clauses(spec: dict[str, Any]) -> Iterator[dict[str, Any]]:
 
 def _about(rule: str, spec: dict[str, Any]) -> str:
     """The part of the rule this check answers: the sentences that state its limit, and any that require nothing themselves."""
-    sentences, mine = [shorten(s) for s in re.split(r";\s+|\n+|(?<=[.!?])\s+(?=[^a-z0-9])", rule)], _limits(spec)
+    sentences, mine = [shorten(s) for s in re.split(r"(?<=;)\s+|\n+|(?<=[.!?])\s+(?=[^a-z0-9])", rule)], _limits(spec)
     scope = str(spec.get("applies_to"))[:4]
     stated = [s for s in sentences if any(mine(m) for m in _NUMBER.finditer(s))] or [s for s in sentences if scope in s.lower() or "@room" in s] or sentences
     return " ".join(s for s in sentences if s in stated or not _REQUIRES.search(s))
@@ -130,15 +133,22 @@ def overlooked(rule: str, spec: dict[str, Any]) -> dict[str, Any] | None:
     text, scope = _about(rule, spec), spec.get("applies_to")
     if scope != "building" and _SOME_ROOMS.search(NAMED.sub(lambda m: " bedrooms " if m[1] == "room" else " ", text)):
         return {"error": "This rule counts, adds up or averages rooms, or asks for only some of them. The code checks each room on its own, so it can't answer that."}
-    if wrong := misread(text, spec): return wrong
+    if {"queen_fits", "two_singles_fits"} & {c.get("metric") for c in _clauses(spec)} and (other := _OTHER_BEDS.search(text)):
+        return {"error": f"The saved data only says whether a queen bed or two single beds fit, so it can't check {plain(other[0])}."}
+    return misread(text, spec) or _other_rooms(rule, spec)
+
+
+def _other_rooms(rule: str, spec: dict[str, Any]) -> dict[str, Any] | None:
+    """Set when the check covers other rooms, or another total, than the ones the rule is about."""
+    text, scope = _about(rule, spec), spec.get("applies_to")
     if isinstance(spec.get("all_of"), list) and len(spec["all_of"]) > 1:
-        missed = [overlooked(rule, {**{k: v for k, v in spec.items() if k != "all_of"}, **c}) for c in spec["all_of"]]
+        missed = [_other_rooms(rule, {**{k: v for k, v in spec.items() if k != "all_of"}, **c}) for c in spec["all_of"]]
         first = next(filter(None, missed), None)
         if not first or "hint" not in first or all(m == first for m in missed): return first
         return {**first, "hint": "The limits in this check are about different rooms. Send one run_check for each group of rooms, each with its own `only`."}
     subject = [m for m in _subject(text, spec) if not (m[2] == "room" and scope == "playroom")]
     if scope == "building": return _overlooked_total(text, subject, spec)
-    if vague := _VAGUE_FLOORS.search(text): return {"error": f"Say which levels you mean by “{vague[0]}”, for example “levels 4 to 6”."}
+    if (vague := _VAGUE_FLOORS.search(text)) and not _SAID_WHICH.match(text, vague.end()): return {"error": f"Say which levels you mean by “{vague[0]}”, for example “levels 4 to 6”."}
     if unsaved := _NOT_SAVED.search(text): return {"error": f"The saved data doesn't say which rooms are meant by “{plain(unsaved[0])}”, so it can't check only those."}
     if odd := _ODD_HOMES.search(text): return {"error": f"The saved data doesn't say which homes are meant by “{plain(odd[1])}”, so it can't check only those."}
     try: only = tidy(spec["only"]) if "only" in spec else None

@@ -10,7 +10,8 @@ import re
 from typing import Any
 
 _COMPARE = {">=": operator.ge, ">": operator.gt, "<=": operator.le, "<": operator.lt, "==": operator.eq, "!=": operator.ne}
-numbers = {word: n for n, words in enumerate(("one first ground", "two second", "three third", "four fourth", "five fifth", "six sixth", "seven seventh", "eight eighth"), 1)
+numbers = {word: n for n, words in enumerate(("one first ground", "two second", "three third", "four fourth", "five fifth", "six sixth", "seven seventh", "eight eighth",
+                                                 "nine ninth", "ten tenth", "eleven eleventh", "twelve twelfth"), 1)
             for word in words.split()}
 _ROOMS = {"BED": "main bedrooms", "BED2": "second bedrooms", "MICRO BEDROOM": "micro bedrooms", "PLAYROOM": "playrooms"}
 _SAY_WHICH = 'A condition must say which rooms it covers, for example "only": {"metric": "level", "op": "==", "value": 3}.'

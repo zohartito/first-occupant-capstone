@@ -1,126 +1,12 @@
-"""The limits in a rule: joined when they are about the same rooms, questioned when they cannot all hold, and read
-without the AI to see which way each one points (<=250 lines)."""
+"""The limits the AI sent: joined when they are about the same rooms, and questioned when they cannot all hold (<=250 lines)."""
 from __future__ import annotations
 
 import json
-import math
-import re
-from typing import Any, Iterable, Iterator, NamedTuple
+from typing import Any, Iterable
 
 from .conditions import tidy
-from .mentions import plain, shorten
 from .tools import BUILDING_METRICS, ROOM_METRICS, _check_all_of_satisfiable, _validate_spec, run_check
-from .units import amounts
 from .wording import cannot_both
-
-_THAN = r"\s+(?:than\s+|of\s+|the\s+|a\s+|about\s+)*"
-_MORE = r"(?:more|greater|larger|bigger|wider|longer|taller|higher|deeper)"
-_LESS = r"(?:less|fewer|smaller|narrower|shorter|lower|shallower)"
-_COMPARED = re.compile(  # "under 120 sf", "at least 120", "120 sf or more", "120 sf minimum"
-    rf"(?:(?P<up>\b(?:{_MORE}\s+than|over|above|beyond|exceed(?:s|ed|ing)?|at\s+least|min(?:\.|imum)?)\b{_THAN}|[>≥]=?\s*)"
-    rf"|(?:\b(?:{_LESS}\s+than|under|below|within|up\s+to|at\s+most|max(?:\.|imum)?)\b{_THAN}|[<≤]=?\s*))(?P<number>\d[\d,]*(?:\.\d+)?)"
-    rf"|(?<![\w@.,-])(?<!@level )(?<!@home_bedrooms )(?P<earlier>\d[\d,]*(?:\.\d+)?)(?:\s*(?P<plus>\+)|\s*(?:(?!(?:and|or|but|with|an?|the|each|every|that|which|its?|at|as)\b)[^\s\d.;,]+\s+){{0,5}}?(?:(?:or|and)\s+(?:(?P<more>{_MORE}|above|over|up)|(?:{_LESS}|below|under))|(?P<min>min(?:imum)?)|max(?:imum)?)\b(?!\s+(?:than\s+)?[\d@]))", re.I)
-_STATED = re.compile(rf"{_COMPARED.pattern}|\b(?:exactly|precisely)\s+(?P<exact>\d[\d,]*(?:\.\d+)?)", re.I)
-_QUOTED = re.compile(r"“[^”]*”|\"(?=[A-Za-z])[^\"]*\"")  # words the rule only repeats, such as an instruction planted in a schedule
-_ABOUT_A_CHOICE = re.compile(r"\s+(?:(?:of\s+)?(?:(?:the|these|those|its|\d+|other)\s+)*(?:dimensions?|conditions?|tests?|limits?|requirements?|options?|criteri(?:a|on)|following|these|those|them|measurements?|things?)"
-                             r"|must|has\s+to|is|holds?)\b", re.I)  # "at least one of these two dimensions" counts tests, not the design
-_ABOUT_BEDS = re.compile(r"\s*(?:[\w-]+\s+){0,2}(?:queen|singles?|twins?|beds?|aisles?|clearances?)\b", re.I)
-_NAMES_IT = re.compile(r"(?:\s+and\s+(?:an?|1|3)\s+(?:half|quarter|eighth)s?)?(?:\s*(?!(?:and|or|but|for|of|in|on|per|with|to|at|clear)\b)[^\s.,;:]+(?=[\s.,;:]|$)){0,3}", re.I)  # "exactly 3" -> "home types"
-_NOT =r"(?:\bnot|n[’']t|\bnever|\bcannot)"
-_NOT_JUST_BEFORE = re.compile(rf"(?:{_NOT}|\bno)\s+(?:(?:be|have|has|is|are|measure|drop|fall|go|get|any)\s+){{0,2}}$", re.I)
-_NAMES_WHO = re.compile(r"\b(?:every|each|all|any|no|none|rooms?|bedrooms?|playrooms?|homes?|units?|buildings?|flag|reject)\b|@room", re.I)
-_TURNS = tuple(re.compile(pattern, re.I) for pattern in (  # each one makes the words after it describe what fails
-    r"\b(?:flag|reject|highlight|mark|call\s+out|warn)\b", r"\b(?:fails?|avoid|prohibit|forbid)\b", r"\b(?:neither|unless)\b",
-    r"(?:^|[,;:]\s*|\b(?:and|but|be|that|ensure|is|are)\s+)(?:no|none)\b", rf"{_NOT}\s+(?:have|contain|include|allow|accept|provide|use)\b"))
-_UNCLEAR = re.compile(rf"\b(?:nor|except|otherwise|until|without|instead|list|find|show|report|identify|count|which|no|none)\b|{_NOT}", re.I)
-_THEN_FAILS = re.compile(rf"^[^.;\d]*?(?:{_NOT}\s+(?:be\s+)?(?:allowed|permitted|acceptable|ok)|\bfails?|\b(?:is|are|be)\s+(?:rejected|flagged|too\s+(?:small|big|large)))\b", re.I)
-
-
-class _Said(NamedTuple):
-    """One comparison in the rule's words."""
-    amounts: list[float]
-    more_passes: bool | None  # None: too tangled to tell
-    of_failing: bool | None  # the words describe what fails: "flag ...", "no bedroom may ..."
-    joined: str | None  # "and" or "or", between this comparison and the one before it in the sentence
-
-
-def _comparisons(text: str) -> list[_Said]:
-    out: list[_Said] = []
-    for sentence in re.split(r"(?<=[.!?;])\s+", text):
-        end, failing, negated, first = 0, None, False, len(out)
-        for m in _COMPARED.finditer(sentence):
-            lead, link = sentence[end:m.start()], None
-            before = _NOT_JUST_BEFORE.search(lead) if m["number"] else None
-            who = lead[:before.start()] if before else lead
-            if end:
-                ands, ors = bool(re.search(r"\b(?:and|but|while|yet)\b", lead, re.I)), bool(re.search(r"\bor\b", lead, re.I))
-                link = None if ands == ors else "or" if ors else "and"
-            if not end or _NAMES_WHO.search(who): failing = _describes_failing(who)
-            elif link == "or" and negated and not before and failing is not None:  # "must not be under 120 or over 200": neither may happen
-                failing = not failing; out[-1] = out[-1]._replace(of_failing=failing)
-            up, negated, end = any(m[g] for g in ("up", "more", "min", "plus")), bool(before), m.end()
-            out.append(_Said(amounts(sentence, m.start("number" if m["number"] else "earlier")), None if failing is None else up ^ negated ^ failing, failing, link))
-        if end and _THEN_FAILS.match(sentence[end:]):  # "bedrooms under 120 sf are not allowed"
-            out[first:] = [s if s.of_failing is None else s._replace(more_passes=not s.more_passes, of_failing=not s.of_failing) for s in out[first:]]
-    return out
-
-
-def _describes_failing(who: str) -> bool | None:
-    turns = 0
-    if re.search(r"\bunless\b", who, re.I) and not _TURNS[0].search(who): return None
-    for turn in _TURNS:
-        if turn.search(who): turns += 1; who = turn.sub(" ", who)
-    return None if _UNCLEAR.search(who) else turns % 2 == 1
-
-
-def misread(text: str, spec: dict[str, Any]) -> dict[str, str] | None:
-    """Set when the check turns the rule's own comparison around ("no bedroom under 120 sf" is not 120 or less), or swaps its "and" and "or"."""
-    said, flag = _comparisons(text), spec.get("mode") == "flag_if"
-    def about(limit: dict[str, Any]) -> list[_Said]: return [s for s in said if any(math.isclose(a, limit["value"], rel_tol=2e-4, abs_tol=1e-6) for a in s.amounts)]
-    def more_passes(limit: dict[str, Any]) -> bool: return (limit["op"] in (">", ">=")) ^ flag
-    for limit in _numeric(spec):
-        near = about(limit)
-        if near and all(s.more_passes is not None and s.more_passes != more_passes(limit) for s in near):
-            return {"error": "The AI read this rule the wrong way round, so its check was not used.",
-                    "hint": f"By the rule's words, {limit['metric']} passes when it is {'more' if near[0].more_passes else 'less'} than the limit and fails when it is {'less' if near[0].more_passes else 'more'}. Turn the comparison or `mode` around and run it again."}
-    for group, tests in _groups(spec):
-        places = [[s for s in about(limit) if s.more_passes == more_passes(limit)] for limit in tests if "metric" in limit and type(limit.get("value")) in (int, float)]
-        found = sorted(said.index(p[0]) for p in places if len(p) == 1)
-        for a, b in zip(found, found[1:]):
-            if b != a + 1 or said[b].joined is None or said[a].of_failing is None or said[a].of_failing != said[b].of_failing: continue
-            if (group == "any_of") ^ (flag != said[b].of_failing) != (said[b].joined == "or"):
-                return {"error": "The AI joined the limits of this rule the wrong way, so its check was not used.",
-                        "hint": f"The rule joins these limits with “{said[b].joined}”. Use {'any_of' if group == 'all_of' else 'all_of'} instead of {group} and run it again."}
-    return None
-
-
-def unchecked(rule: str, specs: list[dict[str, Any]], context: str | None = None) -> str | None:
-    """A limit the rule states and none of these checks tests, in the rule's words; None when nothing is left out."""
-    text = _QUOTED.sub(lambda m: " " * len(m[0]), shorten(rule))
-    tested = [t for spec in specs for _, tests in [*_groups(spec), ("", [spec])] for t in tests if "metric" in t]
-    used, beds = [t["value"] for t in tested if type(t.get("value")) in (int, float)], any(t["metric"] in ("queen_fits", "two_singles_fits") for t in tested)
-    numbers = [float(n.replace(",", "")) for n in re.findall(r"(?<![\w.,-])\d[\d,]*(?:\.\d+)?", f"{text} {shorten(context or '')}")]
-    for m in _STATED.finditer(text):
-        said = amounts(text, m.start(next(g for g in ("number", "earlier", "exact") if m[g])))
-        if _ABOUT_A_CHOICE.match(text, m.end()) or beds and _ABOUT_BEDS.match(text, m.end()): continue
-        if any(math.isclose(a, v, rel_tol=2e-4, abs_tol=1e-6) for a in said for v in used): continue
-        if any(math.isclose(said[0] + n, v) for n in numbers for v in used): continue  # "at least 40", and 6 more elsewhere, is 46
-        start = m.start() - len(re.search(r"(?:\b(?:no|not)\s+)?$", text[:m.start()])[0])
-        return plain(text[start:m.end()] + _NAMES_IT.match(text, m.end())[0])
-    return None
-
-
-def _numeric(spec: dict[str, Any]) -> Iterator[dict[str, Any]]:
-    for _, tests in _groups(spec): yield from (t for t in tests if "metric" in t and type(t.get("value")) in (int, float) and t.get("op") in (">=", ">", "<=", "<"))
-    if type(spec.get("value")) in (int, float) and spec.get("op") in (">=", ">", "<=", "<"): yield spec
-
-
-def _groups(spec: dict[str, Any]) -> Iterator[tuple[str, list[dict[str, Any]]]]:
-    for group in ("all_of", "any_of"):
-        if isinstance(spec.get(group), list):
-            yield group, [t for t in spec[group] if isinstance(t, dict)]
-            for test in spec[group]:
-                if isinstance(test, dict): yield from _groups(test)
 
 
 def at_odds(specs: list[dict[str, Any]], version_data: dict[str, Any]) -> str | None:

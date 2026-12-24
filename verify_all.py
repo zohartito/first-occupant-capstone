@@ -28,6 +28,7 @@ CORE_FILES = ("__init__.py", "__main__.py", "agent.py", "cli.py", "render.py", "
 R2_MODULES = (
     "first_occupant/compare.py", "first_occupant/requirements.py", "first_occupant/library.py",
     "first_occupant/conditions.py",
+    "first_occupant/comparisons.py",
     "first_occupant/limits.py",
     "first_occupant/mentions.py",
     "first_occupant/rule_words.py",

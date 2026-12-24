@@ -12,7 +12,7 @@ from pathlib import Path
 SLICE_B = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SLICE_B))
 
-from first_occupant.limits import unchecked
+from first_occupant.comparisons import unchecked
 from first_occupant.rule_words import overlooked
 from first_occupant.store import load_version_data
 from first_occupant.tools import run_check
@@ -25,6 +25,10 @@ def clear_area(at_least: float, only: object = None) -> dict:
 
 def is_(metric: str, value: object, op: str = "==") -> dict:
     return {"metric": metric, "op": op, "value": value}
+
+
+def bed(metric: str, fits: bool = True) -> dict:
+    return {"applies_to": "bedroom", **is_(metric, fits)}
 
 
 V55_ANSWERS = (  # who the rule is about, the condition, square feet, bedrooms that fail, bedrooms it covers
@@ -126,12 +130,26 @@ SOME_ROOMS = (  # a rule about some rooms, as a person might write it, and the c
     ("Level 3 bedrooms must have 130 sf clear.", is_("level", 3)),
     ("Bedrooms on the third floor must have 130 sf clear.", is_("level", 3)),
     ("Bedrooms on levels 3 to 5 must have 130 sf clear.", BETWEEN),
+    ("Bedrooms on levels 3-5 must have 130 sf clear.", BETWEEN),
+    ("Levels 3–5: every bedroom needs 130 sf clear.", BETWEEN),
+    ("Bedrooms on the 3rd-5th floors must have 130 sf clear.", BETWEEN),
+    ("L3-L5 bedrooms must have 130 sf clear.", BETWEEN),
+    ("Bedrooms on floors 3 through 5 must have 130 sf clear.", BETWEEN),
+    ("Bedrooms in 2-3 bedroom homes must have 130 sf clear.", is_("home_bedrooms", 2, ">=")),
     ("Bedrooms above the third floor must have 130 sf clear.", is_("level", 3, ">")),
     ("Bedrooms on level 4 and up must have 130 sf clear.", is_("level", 4, ">=")),
     ("Bedrooms on the top floor must have 130 sf clear.", is_("level", "top")),
     ("On the top floor of Building D, every bedroom must have 130 sf clear.", {"all_of": [is_("building", "D"), is_("level", "top")]}),
     ("This rule is for level 3 only. Every bedroom must have 130 sf clear.", is_("level", 3)),
     ("The bedroom of home A1-L3-04 must have 130 sf clear.", is_("home", "A1-L3-04")),
+    ("2B bedrooms need 130 sf clear.", is_("home_bedrooms", 2)),
+    ("3BR bedrooms in A1: 130 sf clear minimum.", {"all_of": [is_("home_bedrooms", 3), is_("building", "A1")]}),
+    ("1B and 2B bedrooms must have 130 sf clear.", {"any_of": [is_("home_bedrooms", 1), is_("home_bedrooms", 2)]}),
+    ("Bedrooms in the 2Bs need 130 sf clear.", is_("home_bedrooms", 2)),
+    ("Bedrooms in a 3B must have 130 sf clear.", is_("home_bedrooms", 3)),
+    ("Bedrooms on the 4th and up need 130 sf clear.", is_("level", 4, ">=")),
+    ("Upper floors (4th and up): bedrooms need 130 sf clear.", is_("level", 4, ">=")),
+    ("Bedrooms on the upper floors, levels 3 to 5, need 130 sf clear.", BETWEEN),
 )
 v55_rooms = load_version_data("v55")
 
@@ -262,6 +280,15 @@ def test_a_limit_no_check_used_is_noticed() -> None:
         ("Bedrooms must have at least 11 m2 of clear floor area.", [clear_area(118.35)], "at least 11 m2"),  # 11 m2 is 118.4 ft2: the AI did the sum in its head
         ("Bedrooms must have at least 11 m2 of clear floor area.", [clear_area(118.4)], None),
         ("Provide at least 8 affordable 2+ bedroom units for BCC families.", [total("bcc_2plus_br_units", ">=", 8)], None),
+        ("Bedrooms must be at least 130 sf clear with a min dimension of 9 ft.", [clear_area(130)], "min dimension of 9 ft"),
+        ("Bedrooms on the 4th and up need 130 sf clear.", [clear_area(130)], None),
+        ("Bedrooms must be at least 100 sf but no more than 200 sf.", [{**clear_area(200), "op": "<="}], "at least 100 sf"),
+        ("Bedrooms must fit both a queen and two singles.", [bed("queen_fits")], "two single beds"),
+        ("Reject bedrooms under 100 sf or that can't take a queen.", [clear_area(100)], "a queen bed"),
+        ("Bedrooms must fit a queen or two singles.", [{"applies_to": "bedroom", "any_of": [is_("queen_fits", True), is_("two_singles_fits", True)]}], None),
+        ("Bedrooms need 130 sf clear and 9 ft on the short side.", [clear_area(130)], "9 ft"),
+        ("Bedrooms need 130 sf clear so that a queen bed fits comfortably.", [clear_area(130)], None),  # the reason for the rule, not a second one
+        ("A 130 sf bedroom, big enough for a queen bed, is the minimum.", [clear_area(130)], None),
     ):
         assert unchecked(rule, checks) == left, f"{rule} -> {unchecked(rule, checks)}"
 
@@ -349,6 +376,8 @@ def test_a_check_that_points_the_other_way_is_refused() -> None:
     height = lambda op, mode="pass_if": total("max_height_ft", op, 75, mode=mode)
     clear, side, longer = (lambda op, value, mode="pass_if", m=m: bedrooms(m, op, value, mode) for m in ("clear_sf", "min_clear_side_ft", "max_clear_side_ft"))
     between = lambda low, high: {"applies_to": "bedroom", "all_of": [is_("clear_sf", 120, low), is_("clear_sf", 200, high)]}
+    fits, lacks = (lambda bed, mode="pass_if", v=v: bedrooms(f"{bed}_fits" if bed == "queen" else "two_singles_fits", "==", v, mode) for v in (True, False))
+    must_fit = lambda bed: ((fits(bed), lacks(bed, "flag_if")), (lacks(bed), fits(bed, "flag_if")))
     for rule, right, wrong in (
         ("Reject any measured bedroom whose longer clear side does not exceed 12′-6″.", (longer("<=", 12.5, "flag_if"), longer(">", 12.5)), (longer(">", 12.5, "flag_if"), longer("<=", 12.5))),
         ("No bedroom may be under 120 sf clear.", (clear(">=", 120), clear("<", 120, "flag_if")), (clear("<", 120), clear(">=", 120, "flag_if"))),
@@ -369,6 +398,20 @@ def test_a_check_that_points_the_other_way_is_refused() -> None:
         ("Bedrooms under 120 sf clear are not allowed.", (clear(">=", 120),), (clear("<", 120),)),
         ("Flag a bedroom under 10.5 m² inside its finished walls. Also flag it if its longer inside span exceeds 4.08 m.",
          (clear("<", 113.0211, "flag_if"), longer(">", 13.3858, "flag_if")), (clear(">", 113.0211, "flag_if"), longer("<", 13.3858, "flag_if"))),
+        ("Bedrooms need a min. of 120 sf clear.", (clear(">=", 120),), (clear("<=", 120),)),
+        ("Bedrooms need a minimum clear width of 10 ft.", (side(">=", 10),), (side("<=", 10),)),
+        ("Bedrooms must have at least 120 sf clear, otherwise they are flagged.", (clear(">=", 120), clear("<", 120, "flag_if")), (clear(">=", 120, "flag_if"), clear("<", 120))),
+        ("Bedrooms need at least 120 sf clear or they are rejected.", (clear(">=", 120), clear("<", 120, "flag_if")), (clear(">=", 120, "flag_if"), clear("<", 120))),
+        ("A bedroom is unacceptable if it has under 120 sf clear.", (clear(">=", 120), clear("<", 120, "flag_if")), (clear("<", 120),)),
+        ("Every bedroom must fit a queen bed.", *must_fit("queen")),
+        ("Reject any bedroom that can't take a queen bed.", *must_fit("queen")),
+        ("Flag bedrooms that are too small for a queen bed.", *must_fit("queen")),
+        ("Flag any bedroom where a queen bed won't fit.", *must_fit("queen")),
+        ("No bedroom may be without room for a queen.", *must_fit("queen")),
+        ("A bedroom that can't fit a queen bed is not acceptable.", *must_fit("queen")),
+        ("Don't accept a bedroom that cannot hold two single beds.", *must_fit("singles")),
+        ("Flag any bedroom that doesn't fit two twin beds.", *must_fit("singles")),
+        ("Flag any bedroom that fits a queen bed.", (fits("queen", "flag_if"),), (lacks("queen", "flag_if"),)),
     ):
         for check in right: assert overlooked(rule, check) is None, f"{rule} {check} -> {overlooked(rule, check)}"
         for check in wrong: assert "hint" in (overlooked(rule, check) or {}), f"{rule} accepted {check}"
@@ -380,6 +423,9 @@ def test_limits_joined_the_wrong_way_are_refused() -> None:
     fine = ("clear_sf", "<=", 200)
     inside, left = ("clear_sf", ">=", 86.1113), ("free_sf", "<", 86.1113)
     span, reach = ("min_clear_side_ft", ">", 11.25), ("max_clear_side_ft", ">=", 13.5)
+    queen, twins, no_queen, no_twins = ("queen_fits", "==", True), ("two_singles_fits", "==", True), ("queen_fits", "==", False), ("two_singles_fits", "==", False)
+    needs_all = lambda a, b, not_a, not_b: ((both("all_of", a, b), both("any_of", not_a, not_b, mode="flag_if")), (both("any_of", a, b), both("all_of", not_a, not_b, mode="flag_if")))
+    needs_one = lambda *tests: needs_all(*tests)[::-1]
     for rule, right, wrong in (
         ("Every bedroom must have at least 120 sf clear and a shorter side of at least 10 ft.", (both("all_of", big, wide), both("any_of", small, thin, mode="flag_if")), (both("any_of", big, wide),)),
         ("Every bedroom must have at least 120 sf clear or a shorter side of at least 10 ft.", (both("any_of", big, wide),), (both("all_of", big, wide), both("any_of", small, thin, mode="flag_if"))),
@@ -390,6 +436,19 @@ def test_limits_joined_the_wrong_way_are_refused() -> None:
          (both("all_of", inside, left, mode="flag_if", scope="playroom"),), (both("any_of", inside, left, mode="flag_if", scope="playroom"),)),
         ("Reject a bedroom if neither of these is true when measured between the finished walls: its shorter span is more than 11 ft 3 in, or its longer span reaches at least 13'-6\".",
          (both("any_of", span, reach),), (both("any_of", span, reach, mode="flag_if"), both("all_of", span, reach))),
+        # a room that misses either limit fails, however the rule says so
+        ("Bedrooms must be at least 120 sf clear with a min dimension of 10 ft, otherwise flag them.", *needs_all(big, wide, small, thin)),
+        ("Bedrooms need 120 sf clear and 10 ft on the short side. Flag the rest.", *needs_all(big, wide, small, thin)),
+        ("Bedrooms need 120 sf clear plus a 10 ft short side.", *needs_all(big, wide, small, thin)),
+        ("Flag any bedroom that isn't at least 120 sf clear and 10 ft wide.", *needs_all(big, wide, small, thin)),
+        ("Flag any bedroom that doesn't have at least 120 sf clear and at least 10 ft of width.", *needs_all(big, wide, small, thin)),
+        ("Every bedroom must fit a queen bed and have at least 120 sf clear.", *needs_all(queen, big, no_queen, small)),
+        ("Every bedroom has to take both a queen and two singles.", *needs_all(queen, twins, no_queen, no_twins)),
+        # one of the two is enough
+        ("Every bedroom must either fit a queen bed or have at least 120 sf clear.", *needs_one(queen, big, no_queen, small)),
+        ("Every bedroom should fit a queen bed or two single beds.", *needs_one(queen, twins, no_queen, no_twins)),
+        ("Flag bedrooms under 120 sf clear that are also narrower than 10 ft.", *needs_one(big, wide, small, thin)),
+        ("Bedrooms with less than 120 sf clear and a shorter side under 10 ft should be flagged.", *needs_one(big, wide, small, thin)),
     ):
         for check in right: assert overlooked(rule, check) is None, f"{rule} {check} -> {overlooked(rule, check)}"
         for check in wrong: assert "hint" in (overlooked(rule, check) or {}), f"{rule} accepted {check}"
@@ -401,10 +460,31 @@ def test_a_sentence_too_tangled_to_read_is_left_to_the_ai() -> None:
         "Every bedroom has at least 120 sf clear, unless it is a micro bedroom.",
         "A bedroom with no closet needs at least 120 sf clear.",
         "Every bedroom needs 120 sf clear.",
+        "Is there any bedroom with less than 120 sf clear?",
+        "If a bedroom has less than 120 sf clear, tell me.",
     ):
         for check in (bedrooms("clear_sf", ">=", 120), {**bedrooms("clear_sf", ">=", 120), "only": is_("room", "MICRO BEDROOM", "!=")}):
             said = (overlooked(rule, check) or {}).get("error", "")
             assert "wrong way" not in said and "joined" not in said, f"{rule} -> {said}"
+    large, queen, twins = is_("clear_sf", 120, ">="), is_("queen_fits", True), is_("two_singles_fits", True)
+    for rule, tests in (  # the first half only says which rooms the second is about, so one of the two is enough
+        ("A bedroom that doesn't fit a queen bed must fit two single beds.", [queen, twins]),
+        ("Bedrooms under 120 sf clear must fit two single beds.", [large, twins]),
+        ("If a bedroom has less than 120 sf clear, it must fit two single beds.", [large, twins]),
+    ):
+        assert overlooked(rule, {"applies_to": "bedroom", "any_of": tests}) is None, f"{rule} -> {overlooked(rule, {'applies_to': 'bedroom', 'any_of': tests})}"
+
+
+def test_only_the_beds_that_were_tested_are_answered() -> None:
+    queen, twins = bedrooms("queen_fits", "==", True), bedrooms("two_singles_fits", "==", True)
+    for rule, check in (("Every bedroom must fit a king bed.", queen), ("Every bedroom must fit a king-size bed.", queen), ("Every bedroom must fit a double bed.", queen),
+                        ("Every bedroom must fit a full-size bed.", queen), ("Every bedroom must fit two queen beds.", queen), ("Every bedroom must fit a single bed.", twins),
+                        ("Every bedroom must fit three twin beds.", twins), ("Every bedroom must fit a bunk bed.", twins)):
+        missed = overlooked(rule, check)
+        assert missed and "hint" not in missed and "bed" in missed["error"], f"{rule} -> {missed}"
+    for rule, check in (("Every bedroom must fit a queen-size bed.", queen), ("Every single bedroom must fit a queen bed.", queen), ("Every bedroom must fit a single queen bed.", queen),
+                        ("Every bedroom must fit two twin beds.", twins), ("Every bedroom must fit a pair of single beds.", twins), ("Every bedroom must have space for twin beds.", twins)):
+        assert overlooked(rule, check) is None, f"{rule} -> {overlooked(rule, check)}"
 
 
 def test_a_rule_about_some_of_the_rooms_is_not_answered_for_every_room() -> None:
@@ -443,10 +523,19 @@ def test_rooms_the_saved_data_cannot_pick_out_are_never_guessed() -> None:
         "Bedrooms in accessible homes must have 130 sf clear.",
         "Bedrooms on the upper floors must have 130 sf clear.",
         "Bedrooms on the top two floors must have 130 sf clear.",
+        "Bedrooms in Building B must have 130 sf clear.",
+        "Bedrooms in the basement must have 130 sf clear.",
     ):
         for check in (clear_area(130), clear_area(130, is_("level", "top"))):
             missed = overlooked(rule, check)
             assert missed and "only" not in missed and "hint" not in missed, f"{rule} -> {missed}"
+
+
+def test_no_way_of_writing_a_rule_breaks_the_reader() -> None:
+    for words in ("levels 2-4", "levels 3-top", "level 12", "the tenth floor", "6-bedroom homes", "@level x", "@room attic", "@home nowhere", "home A1-L9-99", "level 3rd", "L-shaped homes"):
+        for check in (clear_area(130), clear_area(130, is_("level", 3))):
+            overlooked(f"Bedrooms on {words} must have 130 sf clear.", check)
+            unchecked(f"Bedrooms on {words} must have 130 sf clear.", [check])
 
 
 def main() -> int:

@@ -3,7 +3,8 @@ from __future__ import annotations
 
 import copy, ipaddress, json, re, time, urllib.error, urllib.parse, urllib.request
 from typing import Any
-from .limits import at_odds, same_rooms, together, unchecked
+from .comparisons import unchecked
+from .limits import at_odds, same_rooms, together
 from .rule_words import answer
 from .tools import convert_units, evidence_gate, run_check
 

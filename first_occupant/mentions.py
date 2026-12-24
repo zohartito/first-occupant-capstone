@@ -10,18 +10,31 @@ FLOOR = r"(?:floors?|levels?|storeys?|stor(?:y|ies))"
 HOMES = r"(?:homes?|units?|apartments?|flats?|dwellings?)"
 ROOM = r"(?:(?:bed|play)?rooms?|" + HOMES[3:]
 _BED = r"[\s-]*(?:bed(?:room)?s?|br|b)\b"
-LIST = r"\s*(?:,|and\b|or\b|to\b|through\b|&|/)+\s*(?:the\s+)?"
-_ORDINAL = r"(?:\d{1,2}(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ground|top|highest|bottom|lowest)"
+LIST = r"\s*(?:,|and\b|or\b|to\b|through\b|&|/|-)+\s*(?:the\s+)?"
+_ORDINAL = r"(?:\d{1,2}(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|ground|top|highest|bottom|lowest)"
 UNIT = r"\s*(?:sf|sq|square|ft|feet|foot|m2|m²|m\b|cm|mm|in\b|inch|%|percent|['’′\"″])"
+_AMOUNT = r"(\d[\d,]*(?:\.\d+)?)\s*(sf\b|sq(?:uare)?\.?\s*(?:ft|feet|foot|m(?:et(?:er|re)s?)?)\b|ft\b|feet\b|m2\b|m²|cm\b|mm\b|m\b|in(?:ch(?:es)?)?\b|%|percent\b)"
 _SHORTER = [(re.compile(pattern, re.I), short) for pattern, short in (  # "the third floor" -> "the @level third", "two-bedroom homes" -> "@home_bedrooms 2 homes"
     (r"[–—]", "-"),
-    (r"\b(one|two|three|four|five|six|seven|eight)\b", lambda m: str(numbers[m[1].lower()])),
+    (r"\bw/o\b", "without"), (r"\bw/\s*", "with "),
+    (rf"(\d),(\d{{1,2}})(?={UNIT})", r"\1.\2"),  # "2,9 m"
+    (r"\b(min|max)\.(?=\s+(?-i:[a-z0-9]))", r"\1"),
+    (rf"\b(?:(?:between|from|within|of)\s+)?(?<![\w@.,-])(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)(?={UNIT})(\s*[^\s\d.,;:)]+)",  # "110-170 sf"
+     lambda m: f"at least {m[1]}{m[3]} and at most {m[2]}{m[3]}" if float(m[1]) < float(m[2]) else m[0]),
+    (rf"(?<![\w@.,-])(\d+(?:\.\d+)?)(?={UNIT})(\s*[^\s\d.,;:)]+)\s+to\s+(\d+(?:\.\d+)?)(?={UNIT})(\s*[^\s\d.,;:)]+)",  # "2.7 m to 3.6 m"
+     lambda m: f"at least {m[1]}{m[2]} and at most {m[3]}{m[4]}" if float(m[1]) < float(m[3]) else m[0]),
+    (rf"\b(?:between|from|within)\s+{_AMOUNT[:-1]})?\s+(?:and|to)\s+{_AMOUNT}", lambda m: f"at least {m[1]} {m[2] or m[4]} and at most {m[3]} {m[4]}"),
+    (r"\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b", lambda m: str(numbers[m[1].lower()])),
     (r"\b(?:home\s+)?((?:A1|D)-L\d+-\d+)(?:-\d+B)?\b", r"@home \1"),
     (r"\bmicro(?:[\s-]*(?:bed)?rooms?|s)?\b", "@room micro"),
     (r"\b(?:main|primary|master|principal)\s+bed(?:room)?s?\b", "@room main"),
     (r"\b(?:second|secondary|2nd)\s+bed(?:room)?s?\b", "@room second"),
     (rf"\b({_ORDINAL})(?=(?:{LIST}{_ORDINAL})*[\s-]+{FLOOR}\b)(?:[\s-]+{FLOOR}\b)?", r"@level \1"),
+    (rf"(?<!@level )\b({_ORDINAL})(?=\s+(?:and|or)\s+(?:up|above|higher|over|below|lower|down|under)\b)", r"@level \1"),  # "4th and up"
     (rf"(?<![\w-])(?:{FLOOR}|L)[\s-]*(\d{{1,2}})\b(?![.,]?\d|{UNIT})", r"@level \1"),
+    (rf"\b([1-5])-?BR?(?=(?:{LIST}[1-5]-?BR?)*[\s-]+(?:bed|play)?rooms?\b)", r"@home_bedrooms \1"),  # "2B bedrooms", "in the 2Bs", "in a 3B"
+    (r"\b([1-5])-?BR?['’]?s\b", r"@home_bedrooms \1"),
+    (rf"\b((?:in|of|for|inside|within)\s+(?:(?:an?|the|any|all|every|each)\s+)?)([1-5])-?BR?\b(?!\s*\+|{LIST}|[\s-]+(?:{HOMES}|or\b|and\b))", r"\1@home_bedrooms \2"),
     (rf"\b([1-5])(?:\s*\+{_BED}|[\s-]+or[\s-]+more{_BED}|{_BED}(?:\s*\+|[\s-]+(?:or|and)[\s-]+(?:larger|bigger|more|up)\b))(?=[\s-]+{HOMES}\b)", r"@home_bedrooms \1+"),
     (rf"\b([1-5]){_BED}(?=(?:{LIST}[1-5]{_BED})*[\s-]+{HOMES}\b)", r"@home_bedrooms \1"),
     (rf"\b([1-5])-?(?=(?:{LIST}[1-5]-?)*{LIST}(?:@home_bedrooms\s|[1-5]{_BED}))", r"@home_bedrooms \1"),
@@ -32,7 +45,7 @@ _SHORTER = [(re.compile(pattern, re.I), short) for pattern, short in (  # "the t
 )]
 _BARE_D = re.compile(r"\b((?:[Ii]n|[Aa]t|[Ff]or|[Ii]nside|[Ww]ithin|of|and|or|not)\s+)D\b(?!-L\d)|(?<!@building )\bD(?=['’]s\b|\s+(?:only|building|" + ROOM[3:] + r"\b)")
 _NEXT_IN_LIST = re.compile(rf"(@(level|home_bedrooms) \w+(?:\s*(?:,|and\b|or\b|&|/)+\s*(?:the\s+)?))(\d{{1,2}})\b(?![.,]?\d|{UNIT}|{_BED})")
-NAMED = re.compile(r"@(home_bedrooms|home|level|building|room) ([\w-]+)(?:\s*(?:to|through|-)\s*(?:the\s+)?(?:@\1\s+)?(\d{1,2}|top)\b)?")
+NAMED = re.compile(r"@(home_bedrooms|home|level|building|room) ((?<=@home )[\w-]+|\w+)(?:\s*(?:to|through|-)\s*(?:the\s+)?(?:@\1\s+|L)?(\d{1,2}(?:st|nd|rd|th)?|top)\b)?")
 _BEFORE = (("more than|above|over|beyond|higher than|larger than", ">"), ("fewer than|less than|below|under|lower than|smaller than", "<"),
            ("at least|from|starting (?:at|on|from)", ">="), ("at most|up to|no higher than", "<="))
 _AFTER = re.compile(rf"(?:\s*\+|(?:[\s-]*(?:{FLOOR}|{ROOM}))?,?\s*(?:and|or)\s+(?:(up|above|higher|over|more|larger|bigger)|below|lower|down|under|fewer|smaller)\b(?!\s+(?:the\s+)?\d))", re.I)
@@ -53,7 +66,9 @@ def mentions(text: str) -> Iterator[tuple[int, int, str, dict[str, Any], str]]:
     "but" when it may have a limit of its own) or just mentioned as included ("too")."""
     fact, end, how = "", 0, ""
     for m in NAMED.finditer(text):
-        lead, tail, value, op = text[:m.start()], text[m.end():], tidy({"metric": m[1], "value": m[2]})["value"], "=="
+        try: value = tidy({"metric": m[1], "value": m[2]})["value"]
+        except ValueError: continue  # someone typed "@level x"
+        lead, tail, op = text[:m.start()], text[m.end():], "=="
         for words, sign in _BEFORE:
             if m[1] in ("level", "home_bedrooms") and (said := re.search(rf"\b(?:{words})\s+(?:the\s+)?$", lead, re.I)): lead, op = lead[:said.start()], sign
         if op == "==" and m[1] in ("level", "home_bedrooms") and (said := _AFTER.match(tail)): op = ">=" if said[1] or "+" in said[0] else "<="
