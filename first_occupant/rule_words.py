@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import math
 import re
-from typing import Any, Callable, Iterator
+from typing import Any, Callable, Collection, Iterator
 
 from .comparisons import misread
 from .conditions import holds, in_words, number_floors, tidy
@@ -29,7 +29,7 @@ _NOT_SAVED = re.compile(
 _ODD_HOMES = re.compile(  # "bedrooms in family-size homes": a kind of home the data has no word for
     rf"\b(?:bed|play)?rooms?\s+(?:in|of|inside|within)\s+(?:(?:an?|all|every|each|any|both|the|our|its|these|those|\d+)\s+(?:of\s+)?)*(?!(?:an?|all|every|each|any|both|the|our|its|these|those|new|proposed|measured|"
     rf"remaining|finished|individual|private|residential|housing|living|dwelling|buildings?['’]?s?['’]?)\s)([a-z][\w-]*\s+{HOMES})\b", re.I)
-_SOME_ROOMS = re.compile(r"(?<!every )(?<!each )(?<!all )(?<!the )(?<![\d.,])\b(?:\d+(?:\.\d+)?(?:\s*%|\s+percent)?|half|most|some|several|a\s+(?:few|third|quarter))\s+(?:of\s+)?(?:(?:the|all|those|its)\s+)*(?:bed|play)rooms?\b"
+_SOME_ROOMS = re.compile(r"(?<!every )(?<!each )(?<!all )(?<!the )(?<![\d.,])\b(?:\d+(?:\.\d+)?(?:\s*%|\s+percent)?|half|most|some|several|a\s+(?:few|third|quarter))\s+(?:of\s+)?(?:(?:the|all|those|its)\s+)*(?:bed|play)?rooms?\b"
                          r"|\b(?:averag\w+|median|combined|sum\s+of|add(?:s|ed|ing)?\s+up|in\s+total|total(?:s|l?ing)?\s+(?:at\s+least|at\s+most|\d))\b", re.I)
 _EVERY_ROOM = re.compile(r"(?:^|[.!?;]\s+|\b(?:every|each|all|any|no)\s+(?:of\s+the\s+)?)(?:bed|play)rooms?\s+(?:must|shall|should|needs?|ha(?:s|ve)|may|can|is|are|with|that|under|over|smaller|larger)\b", re.I)
 _TWO_WAYS = re.compile(r"\b[2-9]\s+(?:[\w-]+,?\s+){0,3}(?:ways?|routes?|paths?|exits?|means)\b", re.I)
@@ -46,10 +46,11 @@ _AREA = {"clear_sf": "clear floor area inside the finished walls", "free_sf": "f
 _AREA_SAID = re.compile(r"\b(?:clear|net|inside|interior|finished|usable|free|unobstructed|furniture|wardrobes?|nominal|gross|cent(?:er|re)[\s-]?lines?|wall[\s-]to[\s-]wall)\b", re.I)
 
 
-def answer(rule: str, spec: dict[str, Any], version_data: dict[str, Any], tool_call_id: str, mode: str = "pass_if") -> dict[str, Any]:
-    """Run the AI's check if it answers the rule. A refusal with a "hint" is worth sending back to the AI; without one, no other check would do."""
+def answer(rule: str, spec: dict[str, Any], version_data: dict[str, Any], tool_call_id: str, mode: str = "pass_if", asked: Collection[str] = ()) -> dict[str, Any]:
+    """Run the AI's check if it answers the rule. A refusal with a "hint" is worth sending back to the AI; without one, no other check would do.
+    `asked` holds the hints it already got: when it looked again and sent the same reading, that one counts, and the reader is told."""
     if spec.get("only") in (None, {}, []): spec = {k: v for k, v in spec.items() if k != "only"}
-    res, missed = run_check(spec, version_data, tool_call_id, mode=mode), overlooked(rule, {**spec, "mode": mode})
+    res, missed = run_check(spec, version_data, tool_call_id, mode=mode), overlooked(rule, {**spec, "mode": mode}, asked)
     error = res.get("error", "")
     broken = bool(error) and not error.startswith(_NO_SECOND_TRY)  # the check itself is wrong, whatever the rule says
     if missed and not error.startswith(_RULE_AT_ODDS[:2]) and not (broken and "hint" in missed): return {"tool_call_id": tool_call_id, **missed, "findings": [], "verdicts": {}}
@@ -61,6 +62,7 @@ def answer(rule: str, spec: dict[str, Any], version_data: dict[str, Any], tool_c
                        "never use a field that measures something else.")
     area = next((c["metric"] for c in _clauses(spec) if c.get("metric") in _AREA), None)
     if area and not error and not _AREA_SAID.search(_about(rule, spec)): res["assumption"] = f"The rule doesn't say how to measure the area, so this used the {_AREA[area]}."
+    if asked and not error and (doubt := misread(_about(rule, spec), {**spec, "mode": mode})): res["reading"] = doubt["if_kept"]
     return res
 
 
@@ -126,7 +128,7 @@ def _needed(text: str, subject: list[tuple[int, int, str, dict[str, Any], str]])
     return tidy({"all_of": parts}) if parts else None
 
 
-def overlooked(rule: str, spec: dict[str, Any]) -> dict[str, Any] | None:
+def overlooked(rule: str, spec: dict[str, Any], asked: Collection[str] = ()) -> dict[str, Any] | None:
     """Why this check doesn't answer the rule it came from, as {"error", "hint"?, "only"?}; None when nothing is missing. No hint: no other check could."""
     if stray := sorted({key for c in _clauses(spec) for key in c} - _PARTS):
         return {"error": f"The check had a part the code doesn't know: {', '.join(stray)}.", "hint": "Limit rooms with `only`."}
@@ -135,7 +137,7 @@ def overlooked(rule: str, spec: dict[str, Any]) -> dict[str, Any] | None:
         return {"error": "This rule counts, adds up or averages rooms, or asks for only some of them. The code checks each room on its own, so it can't answer that."}
     if {"queen_fits", "two_singles_fits"} & {c.get("metric") for c in _clauses(spec)} and (other := _OTHER_BEDS.search(text)):
         return {"error": f"The saved data only says whether a queen bed or two single beds fit, so it can't check {plain(other[0])}."}
-    return misread(text, spec) or _other_rooms(rule, spec)
+    return doubt if (doubt := misread(text, spec)) and doubt["hint"] not in asked else _other_rooms(rule, spec)
 
 
 def _other_rooms(rule: str, spec: dict[str, Any]) -> dict[str, Any] | None:

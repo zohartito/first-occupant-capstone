@@ -156,6 +156,41 @@ def test_limits_on_the_same_rooms_are_one_check() -> None:
     assert len(rev["specs_run"]) == 1 and "any_of" in rev["specs_run"][0] and sorted(failing(rev)) == sorted(failed), (rev["specs_run"], len(rev["findings"]))
 
 
+def test_a_check_that_says_more_takes_the_place_of_the_first_one() -> None:
+    small, both_beds = {"metric": "clear_sf", "op": ">=", "value": 80}, {"metric": "queen_fits", "op": "==", "value": False}
+    whole = {"applies_to": "playroom", "any_of": [small, both_beds]}
+    with Model([check({"applies_to": "playroom", **small})], [check(whole)]) as model: rev = model.review("Playrooms that take a queen still need 80 sf clear minimum.")
+    assert rev["specs_run"] == [whole] and "a queen bed" in model.asked[1][-1]["content"], (rev["specs_run"], model.asked[1][-1])
+    or_bigger = {"any_of": [{"metric": "queen_fits", "op": "==", "value": True}, {"metric": "clear_sf", "op": ">=", "value": 130}]}
+    with Model([check(clear(120))], [check({"applies_to": "bedroom", **or_bigger})]) as model:  # another number for the same thing: both limits hold
+        rev = model.review("Every bedroom must have at least 120 sf of clear floor area. One that can't take a queen bed needs 130 sf of clear floor area.")
+    assert rev["specs_run"] == [{"applies_to": "bedroom", "all_of": [{k: v for k, v in clear(120).items() if k != "applies_to"}, or_bigger]}], rev["specs_run"]
+
+
+def test_the_ai_is_asked_to_look_again_not_told_what_to_say() -> None:
+    """The second reading of the words can be the wrong one. So the AI hears what its check does, and may stand by it."""
+    most, least = {**clear(130), "op": "<="}, clear(130)
+    rule = "Every bedroom must have at least 130 sf of clear floor area."
+    with Model([check(most)], [check(least)]) as model: rev = model.review(rule)
+    asked = json.loads(model.asked[1][-1]["content"])["hint"]
+    assert "a bedroom passes when clear_sf is below 130 and fails when it is above 130" in asked and "send exactly the same one again" in asked, asked
+    assert (rev["status"], rev["specs_run"], rev["assumptions"]) == ("checked", [least], []), (rev["status"], rev["specs_run"], rev["assumptions"])
+    for again in (check(most), check({**clear(130), "op": ">"}, mode="flag_if")):  # the same reading, whichever way it is written
+        with Model([check(most)], [again]) as model: rev = model.review(rule)
+        assert rev["status"] == "checked" and len(model.asked) == 2, (rev["status"], rev["cannot_check_reason"], len(model.asked))
+        assert any("other way round" in said for said in rev["assumptions"]), rev["assumptions"]
+        shown = answer_in_words(rev, v55)
+        assert "other way round" in shown["doubts"][0] and not any("other way round" in said for said in shown["assumptions"]), (shown["doubts"], shown["assumptions"])
+
+
+def test_the_ai_is_asked_whether_one_limit_is_enough() -> None:
+    size, side = {"metric": "clear_sf", "op": ">=", "value": 130}, {"metric": "min_clear_side_ft", "op": ">=", "value": 9.5}
+    either, both = {"applies_to": "bedroom", "any_of": [size, side]}, {"applies_to": "bedroom", "all_of": [size, side]}
+    with Model([check(either)], [check(both)]) as model: rev = model.review("Every bedroom must have at least 130 sf of clear floor area and a shorter side of at least 9.5 ft.")
+    asked = json.loads(model.asked[1][-1]["content"])["hint"]
+    assert "a bedroom that meets one of these limits but misses another passes" in asked and rev["specs_run"] == [both], (asked, rev["specs_run"])
+
+
 def test_the_same_limit_on_each_building_is_the_every_building_number() -> None:
     each = lambda what, op, value: [{"metric": f"{b}_{what}", "op": op, "value": value} for b in ("a1", "d")]
     building = {"applies_to": "building"}

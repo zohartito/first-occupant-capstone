@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import copy, ipaddress, json, re, time, urllib.error, urllib.parse, urllib.request
 from typing import Any
-from .comparisons import unchecked
+from .left_out import unchecked
 from .limits import at_odds, same_rooms, together
 from .rule_words import answer
 from .tools import convert_units, evidence_gate, run_check
@@ -22,7 +22,7 @@ Available scopes and fields (ONLY these exact field names exist):
 - free_sf: clear area minus fixed furniture such as wardrobes (ft2)
 - min_clear_side_ft / max_clear_side_ft: shorter / longer clear bounding-box side (ft)
 - queen_fits / two_singles_fits: true/false bed + 2 ft aisle fit
-- `only` (beside `applies_to`; leave it out when the rule covers every room): picks the rooms the rule is about, by building ("A1"|"D"), level (number, "top" or "bottom"), home_bedrooms (1|2|3: the size of the home), room ("BED" main, "BED2" second, "MICRO BEDROOM") or home ("A1-L3-04"), with ==, !=, >=, >, <=, < and all_of/any_of. "Bedrooms in two-bedroom homes need 130 sf clear" -> {"applies_to": "bedroom", "only": {"metric": "home_bedrooms", "op": "==", "value": 2}, "metric": "clear_sf", "op": ">=", "value": 130}. "Every bedroom except the micro bedrooms" -> "only": {"metric": "room", "op": "!=", "value": "MICRO BEDROOM"}. Use it only for what the rule's own words name: never narrow a rule on a guess. If the rule picks rooms by anything else (corner, facing, next to, windows, who lives there), do not drop that: call `ask_clarification(kind="cannot_check")`.
+- `only` (beside `applies_to`; leave it out when the rule covers every room): picks the rooms the rule is about, by building ("A1"|"D"), level (number, "top" or "bottom"), home_bedrooms (1|2|3: the size of the home; a "2B bedroom" is any bedroom in a two-bedroom home), room ("BED" main, "BED2" second, "MICRO BEDROOM") or home ("A1-L3-04"), with ==, !=, >=, >, <=, < and all_of/any_of. "Bedrooms in two-bedroom homes need 130 sf clear" -> {"applies_to": "bedroom", "only": {"metric": "home_bedrooms", "op": "==", "value": 2}, "metric": "clear_sf", "op": ">=", "value": 130}. "Every bedroom except the micro bedrooms" -> "only": {"metric": "room", "op": "!=", "value": "MICRO BEDROOM"}. Use it only for what the rule's own words name: never narrow a rule on a guess. If the rule picks rooms by anything else (corner, facing, next to, windows, who lives there), do not drop that: call `ask_clarification(kind="cannot_check")`.
 - Each room is tested on its own: "at least one bedroom in each home", a share or number of rooms, sums and averages cannot be checked. The code always lists the homes it could not measure, so a request to name them needs no call.
 
 2. Per building (`applies_to`: "building"):
@@ -156,7 +156,7 @@ def review_rule(
                 asked = {**(args["spec"] if isinstance(args.get("spec"), dict) else {}), **{k: v for k, v in args.items() if k != "spec" and v not in (None, [], "")}}
                 mode, scope = {"mode": str(asked.pop("mode", None) or "pass_if")}, asked.get("applies_to")
                 told, note, warned = (_texts(asked.pop(k, None)) for k in ("assumptions", "conversion_note", "injection_warnings"))
-                res = answer(rule_text, asked, version_data, cid, **mode) if validate else run_check(asked, version_data, cid, validate=False, **mode)
+                res = answer(rule_text, asked, version_data, cid, asked=[s["result"].get("hint") for s in tool_trace], **mode) if validate else run_check(asked, version_data, cid, validate=False, **mode)
                 spec = {**res.get("spec", {}), **(mode if mode["mode"] == "flag_if" else {})}
                 if "error" not in res and spec in specs_run: res = {"tool_call_id": cid, "note": "This check already ran, and its result stands."}
                 elif pending: pending.pop(next((i for i, (earlier, _) in enumerate(pending) if earlier == scope), 0))  # the refused check this one corrects
@@ -169,7 +169,7 @@ def review_rule(
                             del ran[i], specs_run[i]; findings = [f for f in findings if f["tool_call_id"] != earlier["id"]]
                             next(s for s in tool_trace if s["result"].get("tool_call_id") == earlier["id"])["result"] = {"tool_call_id": earlier["id"], "error": "Withdrawn: a later check covers this and more of the rule."}
                             break
-                    ran.append((tc, [t for t in told if not ("assumption" in res and "clear_sf" in t)] + _texts(res.get("assumption"))))
+                    ran.append((tc, [t for t in told if not ("assumption" in res and "clear_sf" in t)] + _texts(res.get("assumption")) + _texts(res.get("reading"))))
                     specs_run.append(spec); findings.extend(copy.deepcopy(res["findings"]))
                 conversion_notes.extend(note); injection_warnings.extend(warned)
             else:
@@ -183,11 +183,11 @@ def review_rule(
             reply({k: v for k, v in res.items() if k not in ("verdicts", "findings")})
         pending += refused
         if tcalls and clarification_question is None and (need_next_turn or pending): continue
-        left = unchecked(rule_text, specs_run, brief_context) if validate and specs_run and not (reasons or pending or clarification_question) else None
-        if left and (asked_again or turn == max_turns): reasons.append(f"The rule also says “{left}”, and no check covered that.")
+        left = unchecked(rule_text, specs_run, brief_context, version_data) if validate and specs_run and not (reasons or pending or clarification_question) else None
+        if left and (asked_again or turn == max_turns): reasons.append(f"{left} No check covered that.")
         if not left or reasons: break
         asked_again = True
-        messages.append({"role": "user", "content": f"The rule also says “{left}”, and no check tests that yet. Send run_check for it, or ask_clarification(kind='cannot_check') if no field measures it."})
+        messages.append({"role": "user", "content": f"{left} No check tests that yet. Send run_check for it, or ask_clarification(kind='cannot_check') if no field measures it."})
 
     if validate and (conflict := at_odds(specs_run, version_data)):  # limits sent in separate checks: no answer stands
         clarification_question, specs_run, findings, ran = conflict, [], [], []

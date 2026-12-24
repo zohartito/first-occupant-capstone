@@ -1,5 +1,5 @@
-"""The limits in a rule, read from its own words without the AI: which way each one points, whether a room has to meet them all
-or only one, and which ones no check tested (<=250 lines).
+"""The limits in a rule, read from its own words without the AI: which way each one points, and whether a room has to meet them
+all or only one (<=250 lines).
 
 "I can't tell" (None) is always a fine answer here: the AI's reading then stands. A wrong answer would turn a good check around.
 """
@@ -9,25 +9,25 @@ import math
 import re
 from typing import Any, Iterator, NamedTuple
 
-from .mentions import plain, shorten
+from .mentions import plain
 from .units import amounts
 
 # ---------- the limits: "at least 120", "120 sf or more", "a queen bed", or just "120 sf" ----------
-_NUMBER = r"\d[\d,]*(?:\.\d+)?"
+NUMBER = r"\d[\d,]*(?:\.\d+)?"
 _NOT_A_LEVEL = r"(?<![\w@.,-])(?<!@level )(?<!@home_bedrooms )"
 _THAN = r"\s+(?:th[ae]n\s+|or\s+equal\s+to\s+|of\s+|the\s+|a\s+|about\s+)*"  # "less then" and "less of" are common slips
 _MORE = r"(?:more|greater|larger|bigger|wider|longer|taller|higher|deeper)"
 _LESS = r"(?:less|fewer|smaller|narrower|shorter|lower|shallower|tighter)"
 _OF_WHAT = rf"\b(?:\s+(?!(?:and|or|but|with|per|for|in|on)\b)[a-z][\w-]*){{0,5}}?(?:{_THAN}|\s*[:=]\s*)"  # "min dimension of 9 ft", "maximum height: 75 ft"
 _PAST = rf"\b(?:(?P<up1>{_MORE}(?=\s+(?:th[ae]n|of)\b)|over|above|beyond|past|exceed(?:s|ed|ing)?)|{_LESS}(?=\s+(?:th[ae]n|of)\b)|under|below|short(?=\s+of\b))\b{_THAN}"  # going past a number
-_COMPARED = (rf"(?:(?P<past>{_PAST})|(?P<up2>\b(?:at\s*least|starts?\s+at|as\s+(?:small|low|narrow|short|little)\s+as)\b{_THAN}|\bmin(?:imum)?{_OF_WHAT}|[>≥]=?\s*)"
-             rf"|\b(?:within|up\s+to|at\s*most|tops?\s+out\s+at|capped\s+at|limited\s+to|as\s+(?:large|big|high|wide|long|much)\s+as)\b{_THAN}|\b(?:max(?:imum)?|cap){_OF_WHAT}|[<≤]=?\s*)(?P<number>{_NUMBER})"
-             rf"|{_NOT_A_LEVEL}(?P<earlier>{_NUMBER})(?:\s*(?:sf|ft|m2|m²|m|['’′\"″])?\s*(?P<plus>\+)|\s*(?:(?!(?:and|or|but|with|an?|the|each|every|that|which|its?|at|as)\b)[^\s\d.;,]+\s+){{0,5}}?"
+COMPARED = (rf"(?:(?P<past>{_PAST})|(?P<up2>\b(?:at\s*least|starts?\s+at|as\s+(?:small|low|narrow|short|little)\s+as)\b{_THAN}|\bmin(?:imum)?{_OF_WHAT}|[>≥]=?\s*)"
+             rf"|\b(?:within|up\s+to|at\s*most|tops?\s+out\s+at|capped\s+at|limited\s+to|as\s+(?:large|big|high|wide|long|much)\s+as)\b{_THAN}|\b(?:max(?:imum)?|cap){_OF_WHAT}|[<≤]=?\s*)(?P<number>{NUMBER})"
+             rf"|{_NOT_A_LEVEL}(?P<earlier>{NUMBER})(?:\s*(?:sf|ft|m2|m²|m|['’′\"″])?\s*(?P<plus>\+)|\s*(?:(?!(?:and|or|but|with|an?|the|each|every|that|which|its?|at|as)\b)[^\s\d.;,]+\s+){{0,5}}?"
              rf"(?:(?:or|and)\s+(?:(?P<up3>{_MORE}|above|over|up|better)|(?:{_LESS}|below|under))|(?P<up4>min(?:imum)?)|max(?:imum)?)\b(?!\s+(?:than\s+)?[\d@]))")
-_BEDS = {"queen_fits": ("queen", "a queen bed"), "two_singles_fits": ("singles", "two single beds")}
+BEDS = {"queen_fits": ("queen", "a queen bed"), "two_singles_fits": ("singles", "two single beds")}
 _BED = r"(?P<queen>\bqueen\b)|(?P<singles>\b(?:(?:2|pair\s+of)[\s-]+)?(?:singles|twins)\b|\b(?:2|pair\s+of)[\s-]+(?:single|twin)\b|\b(?:single|twin)(?:[\s-]*sized?)?\s+beds?\b)"
-_BARE = rf"{_NOT_A_LEVEL}(?P<bare>{_NUMBER})(?=\s*-?\s*(?:sf|sq|ft|feet|foot|m2|m²|cm|mm|m\b|inch|['’′\"″]))"
-_LIMIT, _STATED = re.compile(f"{_COMPARED}|{_BED}|{_BARE}", re.I), re.compile(rf"{_COMPARED}|\b(?:exactly|precisely)\s+(?P<exact>{_NUMBER})", re.I)
+_BARE = rf"{_NOT_A_LEVEL}(?P<bare>{NUMBER})(?=\s*-?\s*(?:sf|sq|ft|feet|foot|m2|m²|cm|mm|m\b|inch|['’′\"″]))"
+_LIMIT = re.compile(f"{COMPARED}|{_BED}|{_BARE}", re.I)
 
 # ---------- the words around them ----------
 _NOT = r"(?:\bnot|n[’']t|\bnever|\bcannot)"
@@ -63,6 +63,8 @@ _FLAG_IT = re.compile(r"\b(?:flag|reject)\s+(?:it|them|that|the)\b|\b(?:it|they|
 _IF_NOT = re.compile(r"\b(?:otherwise|if\s+not|or\s+else|failing\s+that|alternatively|else)\b", re.I)
 _EITHER = re.compile(rf"\bor\b(?!\s+(?:{_MORE[3:-1]}|{_LESS[3:-1]}|above|over|up|below|under|so|{_ROOMS[3:-1]})\b)|\b(?:either|neither|nor|unless|except|(?:one|1|any)\s+of)\b|{_IF_NOT.pattern}", re.I)
 
+NAMES_IT = re.compile(r"(?:\s+and\s+(?:an?|1|3)\s+(?:half|quarter|eighth)s?)?(?:\s*(?!(?:and|or|but|for|of|in|on|per|with|to|at|clear)\b)[^\s.,;:]+(?=[\s.,;:]|$)){0,3}", re.I)  # "exactly 3" -> "home types"
+
 
 class _Said(NamedTuple):
     """One limit, as the rule's words put it."""
@@ -86,7 +88,7 @@ class _Said(NamedTuple):
         return None if self.link is None or self.role is None else (self.link == "or") ^ (self.role != "asks")
 
 
-def _limits_said(text: str) -> list[_Said]:
+def limits_said(text: str) -> list[_Said]:
     out: list[_Said] = []
     for sentence in re.split(r"(?<=[.!?;])\s+", text):
         own = not re.match(r"\W*(?:then|it|they|these|those|in\s+(?:that|this)\s+case|if\s+so)\b", sentence, re.I) and bool(out) and out[-1].role is not None
@@ -107,7 +109,7 @@ def _in_sentence(sentence: str) -> list[_Said]:
     def fail_so_far() -> None: out[part:] = [s if s.role is None else s._replace(role="fails") for s in out[part:]]  # "bedrooms under 120 sf are not allowed"
     for n, m in enumerate(found):
         lead, rest, past = sentence[end:m.start()], sentence[m.end():], bool(m["past"])
-        bed = next((metric for metric, (name, _) in _BEDS.items() if m[name]), None)
+        bed = next((metric for metric, (name, _) in BEDS.items() if m[name]), None)
         if verdict := _THEN_FAILS.match(lead) if n else None: fail_so_far(); lead = lead[verdict.end():]
         no = (_NO_ROOM_FOR if bed else _NOT_JUST_BEFORE).search(lead)
         who, negated = lead[:no.start()] if no else lead, bool(no or bed and _WONT_FIT.match(sentence, m.end()))
@@ -115,7 +117,10 @@ def _in_sentence(sentence: str) -> list[_Said]:
         ors, ands = (bool(re.search(rf"\b(?:{words})\b", lead, re.I)) for words in ("or", r"and|but|while|yet|with|plus|also|nor|that|which|having|as\s+well"))
         link = "or" if ors and not re.search(r"\band\b", lead, re.I) else "and" if (ands or re.search("[&+]", lead)) and not ors else None
         before, own = out[-1].role if out else None, bool(_DEMANDS.search(who) or any(turn.search(who) for turn in _TURNS))
-        if n and _UNLESS.search(who): role, link, part = "asks", "either", n
+        if n and re.search(r"\bnor\b", lead, re.I):  # "no bedroom under A, nor over B": the second is meant like the first
+            role, negated = before, out[-1].negated if not bed or no and no[0][:3].lower() == "nor" else negated
+            link = None if role is None else "and" if out[-1].negated else "or" if role == "fails" else "either"
+        elif n and _UNLESS.search(who): role, link, part = "asks", "either", n
         elif not n or verdict: role, link, part = _opening(who, rest, past, bed, negated, stated), "all" if n and before else None, n
         elif before == "picks" and (own or _PROHIBITS.search(lead) and not re.search(r"\b(?:and|or|that|which|where)\b", lead, re.I) or _IF.search(who) or _AS_LONG_AS.search(who) or re.search(r"[,:]|\bthen\b", lead) and not ((past or negated) and _DEMANDS.search(rest))):
             role, link, part = "fails" if (fails := _describes_failing(who, True)) else None if fails is None else "asks", "either", n  # "bedrooms under 120 sf must fit two singles"
@@ -140,7 +145,7 @@ def _in_sentence(sentence: str) -> list[_Said]:
         up = bool(bed or any(m[f"up{i}"] for i in (1, 2, 3, 4)) or m["plus"])
         if m["bare"]: up = True if role == "asks" and not negated and _NEEDS.search(who) and not _THE_MOST.search(who) and not _THE_MOST.match(rest) else None
         if _THE_REASON.search(lead) or _NOT_ASKED.match(rest): role = link = None
-        words = _BEDS[bed][1] if bed else plain(m[0] + _NAMES_IT.match(sentence, m.end())[0]) if m["bare"] else None
+        words = BEDS[bed][1] if bed else plain(m[0] + NAMES_IT.match(sentence, m.end())[0]) if m["bare"] else None
         out.append(_Said([] if bed else amounts(sentence, at), bed, up, negated, role, link, words)); end = m.end()
     if _THEN_FAILS.match(tail): fail_so_far()
     if "?" in sentence and not everyone: return [s._replace(role=None, link=None) for s in out]
@@ -185,66 +190,49 @@ def _describes_failing(who: str, going_on: bool = False) -> bool | None:
 
 # ---------- comparing them with a check ----------
 def misread(text: str, spec: dict[str, Any]) -> dict[str, str] | None:
-    """Set when the check turns a limit of the rule around ("no bedroom under 120 sf" is not 120 or less), or asks for one limit where the rule asks for all."""
-    said, flag, tests = _limits_said(text), spec.get("mode") == "flag_if", [*_readable(spec)]
+    """Set when the check seems to turn a limit of the rule around ("no bedroom under 120 sf" is not 120 or less), or to ask for one limit where the rule asks
+    for all. This reading can be the wrong one too, so the AI is asked to look again, and its answer to the same "hint" stands."""
+    said, flag, tests = limits_said(text), spec.get("mode") == "flag_if", [*_readable(spec)]
+    who = "the project" if spec.get("applies_to") == "building" else f"a {spec.get('applies_to')}"
     def about(test: dict[str, Any]) -> list[int]:
-        if test["metric"] in _BEDS: return [i for i, s in enumerate(said) if s.bed == test["metric"]]
+        if test["metric"] in BEDS: return [i for i, s in enumerate(said) if s.bed == test["metric"]]
         return [i for i, s in enumerate(said) if any(math.isclose(a, test["value"], rel_tol=2e-4, abs_tol=1e-6) for a in s.amounts)]
-    def asks_more(test: dict[str, Any]) -> bool: return bool(test["value"]) == (test["op"] == "==") if test["metric"] in _BEDS else test["op"] in (">", ">=")
+    def asks_more(test: dict[str, Any]) -> bool: return bool(test["value"]) == (test["op"] == "==") if test["metric"] in BEDS else test["op"] in (">", ">=")
     for test in tests:
-        if any(t["metric"] == test["metric"] and (t["metric"] in _BEDS or t["value"] == test["value"]) and asks_more(t) != asks_more(test) for t in tests): continue  # "one bed or the other, but not both"
+        if any(t["metric"] == test["metric"] and (t["metric"] in BEDS or t["value"] == test["value"]) and asks_more(t) != asks_more(test) for t in tests): continue  # "one bed or the other, but not both"
         near = [said[i] for i in about(test)]
         if near and all(s.more_passes is not None and s.more_passes == asks_more(test) ^ (not flag) for s in near):
-            passes, fails = (("fits", "does not fit") if test["metric"] in _BEDS else ("is more than the limit", "is less than the limit"))[:: 1 if near[0].more_passes else -1]
-            in_fails = near[0].role == "fails"; repeats = asks_more(test) == near[0].more_passes ^ in_fails  # it says what the rule says, but in the wrong mode
-            return {"error": "The AI read this rule the wrong way round, so its check was not used.",
-                    "hint": f"By the rule's words, {test['metric']} passes when it {passes} and fails when it {fails}. " +
-                            (f"Keep the limits as they are, set mode to {'flag_if' if in_fails else 'pass_if'} and run it again." if repeats else "Turn that comparison around and run it again.")}
-    for group, members in _groups(spec):
+            less, more = ("false", "true") if test["metric"] in BEDS else (f"below {test['value']:g}", f"above {test['value']:g}")
+            passes, fails = (less, more) if near[0].more_passes else (more, less)
+            return _doubt("point the wrong way", f"{who} passes when {test['metric']} is {passes} and fails when it is {fails}", "turn that comparison around",
+                          "This rule could also be read the other way round.")
+    for group, members in groups(spec):
         one_enough = (group == "any_of") ^ flag
         places = sorted(p[0] for t in members if "metric" in t and t in tests and len(p := [i for i in about(t) if said[i].more_passes in (None, asks_more(t) ^ flag)]) == 1)
         for a, b in zip(places, places[1:]):
             if {said[i].one_enough for i in range(a + 1, b + 1)} == {not one_enough}:
-                return {"error": "The AI joined the limits of this rule the wrong way, so its check was not used.",
-                        "hint": f"By the rule's words, a room {'fails if it misses any one of' if one_enough else 'passes if it meets any one of'} these limits. Use {'any_of' if group == 'all_of' else 'all_of'} instead of {group} and run it again."}
+                return _doubt("join the limits the wrong way", f"{who} that meets one of these limits but misses another {'passes' if one_enough else 'fails'}",
+                              f"use {'any_of' if group == 'all_of' else 'all_of'} instead of {group}", "This rule could also mean that " + ("every limit has to be met." if one_enough else "one limit is enough."))
     return None
 
 
-def _groups(spec: dict[str, Any]) -> Iterator[tuple[str, list[dict[str, Any]]]]:
+KEPT = "The AI looked again and kept its reading, so check that the answer says what you meant."
+
+
+def _doubt(problem: str, does: str, change: str, other: str) -> dict[str, str]:
+    return {"error": f"The AI's check may {problem}, so it was not used.", "if_kept": f"{other} {KEPT}",
+            "hint": f"With this check, {does}. A second reading of the rule's words says the opposite. Read the rule again and decide. If your check is right, send exactly the same one again. If not, {change}."}
+
+
+def groups(spec: dict[str, Any]) -> Iterator[tuple[str, list[dict[str, Any]]]]:
     for group in ("all_of", "any_of"):
         if isinstance(spec.get(group), list):
             yield group, [t for t in spec[group] if isinstance(t, dict)]
             for test in spec[group]:
-                if isinstance(test, dict): yield from _groups(test)
+                if isinstance(test, dict): yield from groups(test)
 
 
 def _readable(spec: dict[str, Any]) -> Iterator[dict[str, Any]]:
     """The tests in a check whose direction can be compared with the rule's words."""
-    for test in [spec, *(t for _, tests in _groups(spec) for t in tests)]:
-        if test.get("metric") in _BEDS and test.get("op") in ("==", "!=") or "metric" in test and type(test.get("value")) in (int, float) and test.get("op") in (">=", ">", "<=", "<"): yield test
-
-
-# ---------- limits no check tested ----------
-_QUOTED = re.compile(r"“[^”]*”|\"(?=[A-Za-z])[^\"]*\"")  # words the rule only repeats, such as an instruction planted in a schedule
-_ABOUT_A_CHOICE = re.compile(r"\s+(?:(?:of\s+)?(?:(?:the|these|those|its|\d+|other)\s+)*(?:dimensions?|sides?|directions?|conditions?|tests?|limits?|requirements?|options?|layouts?|criteri(?:a|on)|following|these|those|them|measurements?|things?)\b"
-                             r"|(?:must|has\s+to|is|holds?)\b|of\s+the\s+\d+\W|of\s*:)", re.I)  # "at least one of these two dimensions" counts tests, not the design
-_ABOUT_BEDS = re.compile(r"\s*(?:[\w-]+\s+){0,2}(?:queen|singles?|twins?|beds?|aisles?|clearances?)\b", re.I)
-_NAMES_IT = re.compile(r"(?:\s+and\s+(?:an?|1|3)\s+(?:half|quarter|eighth)s?)?(?:\s*(?!(?:and|or|but|for|of|in|on|per|with|to|at|clear)\b)[^\s.,;:]+(?=[\s.,;:]|$)){0,3}", re.I)  # "exactly 3" -> "home types"
-
-
-def unchecked(rule: str, specs: list[dict[str, Any]], context: str | None = None) -> str | None:
-    """A limit the rule states and none of these checks tests, in the rule's words; None when nothing is left out."""
-    text = _QUOTED.sub(lambda m: " " * len(m[0]), shorten(rule))
-    tested = [t for spec in specs for _, tests in [*_groups(spec), ("", [spec])] for t in tests if "metric" in t]
-    used, beds = [t["value"] for t in tested if type(t.get("value")) in (int, float)], any(t["metric"] in _BEDS for t in tested)
-    numbers = [float(n.replace(",", "")) for n in re.findall(r"(?<![\w.,-])\d[\d,]*(?:\.\d+)?", f"{text} {shorten(context or '')}")]
-    for m in _STATED.finditer(text):
-        said = amounts(text, m.start(next(g for g in ("number", "earlier", "exact") if m[g])))
-        if _ABOUT_A_CHOICE.match(text, m.end()) or beds and _ABOUT_BEDS.match(text, m.end()): continue
-        if any(math.isclose(a, v, rel_tol=2e-4, abs_tol=1e-6) for a in said for v in used): continue
-        if any(math.isclose(said[0] + n, v) for n in numbers if n != said[0] for v in used): continue  # "at least 40", and 6 more elsewhere, is 46
-        start = m.start() - len(re.search(r"(?:\b(?:no|not)\s+)?$", text[:m.start()])[0])
-        return plain(text[start:m.end()] + _NAMES_IT.match(text, m.end())[0])
-    for s in _limits_said(text):  # "... and fit a queen", "... and 9 ft on the short side"
-        if s.words and s.more_passes is not None and s.bed not in {t["metric"] for t in tested} and not any(math.isclose(a, v, rel_tol=2e-4, abs_tol=1e-6) for a in s.amounts for v in used): return s.words
-    return None
+    for test in [spec, *(t for _, tests in groups(spec) for t in tests)]:
+        if test.get("metric") in BEDS and test.get("op") in ("==", "!=") or "metric" in test and type(test.get("value")) in (int, float) and test.get("op") in (">=", ">", "<=", "<"): yield test

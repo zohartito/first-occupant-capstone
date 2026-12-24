@@ -14,7 +14,7 @@ from typing import Any, Iterator
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
-from first_occupant.comparisons import unchecked
+from first_occupant.left_out import unchecked
 from first_occupant.rule_words import overlooked
 
 RULES = json.loads((HERE / "practice_rules.json").read_text())

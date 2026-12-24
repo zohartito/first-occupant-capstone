@@ -1,13 +1,13 @@
 """What a review found, in plain words, so that every screen says the same thing (<=250 lines).
 
-The words come from the checks' own results, never from the AI. Only its questions and stated assumptions are quoted,
-with field names replaced by what they mean.
+The words come from the checks' own results, never from the AI. Only its questions and stated assumptions are quoted, with field names in plain words.
 """
 from __future__ import annotations
 
 import re
 from typing import Any
 
+from .comparisons import KEPT
 from .tools import BUILDING_METRICS, ROOM_METRICS, eval_clause, run_check
 
 NAMES = {
@@ -233,7 +233,7 @@ def answer_in_words(review: dict[str, Any], version_data: dict[str, Any]) -> dic
     """Tone (pass, fail or hold), headline, detail, the counts and numbers beside it, how the rule was read, each finding, and a verdict for each room."""
     status, specs = review.get("status"), review.get("specs_run") or []
     why = " ".join(dict.fromkeys(re.split(r"(?<=[.!?])\s+", plainly(review.get("cannot_check_reason") or review.get("clarification_question")))))
-    out = {"tone": "hold", "headline": "", "detail": "", "facts": [], "reading": [], "doubts": [], "findings": [], "verdicts": {}, "assumptions": [plainly(a) for a in review.get("assumptions") or []]}
+    out = {"tone": "hold", "headline": "", "detail": "", "facts": [], "reading": [], "doubts": [], "findings": [], "verdicts": {}, "assumptions": [plainly(a) for a in review.get("assumptions") or [] if not a.endswith(KEPT)]}
     if (review.get("evidence_gate") or {}).get("passed") is False:
         return {**out, "headline": "The evidence check failed, so there is no answer.", "detail": "A finding did not match what the code measured. Nothing from this run should be trusted."}
     if status in ("checked", "partial") and specs:
@@ -241,7 +241,7 @@ def answer_in_words(review: dict[str, Any], version_data: dict[str, Any]) -> dic
         tone, headline, detail = _verdict(found, "this rule" if status == "checked" else "that part")
         if status == "partial": tone, headline, detail = "hold", "Only part of this rule could be checked.", " ".join(s for s in (headline, detail, why) if s)
         return {**out, "tone": tone, "headline": headline, "detail": detail, "facts": _facts(found, version_data), "reading": [r for g in found for r in g["readings"]],
-                "doubts": _doubts(found, specs), "findings": [finding_in_words(f, version_data.get("building", {})) for f in review.get("findings") or []],
+                "doubts": [a for a in review.get("assumptions") or [] if a.endswith(KEPT)] + _doubts(found, specs), "findings": [finding_in_words(f, version_data.get("building", {})) for f in review.get("findings") or []],
                 "verdicts": {tid: ok for g in found if g["scope"] != "building" for tid, ok in g["verdicts"].items()}}
     if status == "ask_clarification": return {**out, "headline": "I need one thing made clear first.", "detail": why}
     if status == "cannot_check": return {**out, "headline": "I can't check this from the model.", "detail": why or "The saved data has no measurement for this."}

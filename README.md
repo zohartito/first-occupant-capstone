@@ -19,7 +19,9 @@ The screen opens at `http://127.0.0.1:8778`. Pick a version, type a rule, and re
 - **Bedrooms and playrooms:** floor area, the shorter and longer side, and whether a queen bed or two single beds fit. A rule can cover all of them, or only one building, floor, home size, or the micro bedrooms.
 - **The project:** homes and home types, height, elevators, exit stairs, trash, mail, laundry and bike rooms, education and amenity space, open space, the longest walk to an elevator, and how many homes have a clear way to the elevator and the street.
 
-It says so when it can't check something, such as windows, ceilings, noise, bathrooms or an average over many rooms. When a rule covers other rooms, points the other way or has a limit that the AI's check left out, the app asks again or refuses to answer.
+It says so when it can't check something, such as windows, ceilings, noise, bathrooms or an average over many rooms.
+
+Plain code reads every rule a second time. If the AI's check covers other rooms or leaves out a limit, the app asks the AI again, and refuses to answer if it stays that way. If the two read the rule in opposite directions, the AI looks again. When it keeps its reading, the answer tells you to check it.
 
 Open space is a share of the net floor area, not of the site. Sizes are measured inside the finished walls unless the rule says otherwise.
 

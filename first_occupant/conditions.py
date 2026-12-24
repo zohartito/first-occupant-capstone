@@ -61,7 +61,9 @@ def tidy(only: Any) -> dict[str, Any]:
     if isinstance(value, list) and op in ("==", "!="):
         return tidy({"any_of" if op == "==" else "all_of": [{"metric": fact, "op": op, "value": v} for v in value]})
     if fact not in _FACTS: raise ValueError(f"The saved data can't pick rooms by {fact!r}, only by {', '.join(_FACTS)}.")
-    known = _FACTS[fact](str(value).strip().lower())
+    said = str(value).strip().lower()
+    if fact == "home" and re.fullmatch(r"\w+[\s-]*(?:b|br|bed(?:room)?s?)", said): fact = "home_bedrooms"  # "1B" is a size, not a home's name
+    known = _FACTS[fact](said)
     if known is None: raise ValueError(f"The saved data has no {fact} {value!r} to pick rooms by.")
     if op not in _COMPARE or (fact in ("building", "room", "home") and op not in ("==", "!=")):
         raise ValueError(f"Rooms can't be picked by {fact} with {op!r}.")

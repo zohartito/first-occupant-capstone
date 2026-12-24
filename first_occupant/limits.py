@@ -84,11 +84,18 @@ def together(calls: list[dict[str, Any]], ran: Iterable[dict[str, Any]] = ()) ->
     return out
 
 
+def _parts(test: dict[str, Any]) -> list[dict[str, Any]]:
+    """The single limits in a test, whatever groups they are in."""
+    return [test] if "metric" in test else [part for group in ("all_of", "any_of") for t in test.get(group) or [] for part in _parts(t)]
+
+
 def _join(a: dict[str, Any], b: dict[str, Any], corrected: bool) -> dict[str, Any]:
     flag = "flag_if" in (a.get("mode"), a["spec"].get("mode"))
     group = "any_of" if flag else "all_of"  # a room is flagged for either reason, but has to pass both
     old, new = ([*s[group]] if group in s else [{k: v for k, v in s.items() if k in ("metric", "op", "value", "all_of", "any_of")}] for s in (a["spec"], b["spec"]))
-    if corrected: old = [t for t in old if not any("metric" in t and (t["metric"], t.get("op")) == (n.get("metric"), n.get("op")) for n in new)]
+    if corrected:  # sent again with another number, or as a part of a longer condition: it counts once
+        again = [part for n in new for part in _parts(n)]
+        old = [t for t in old if not any("metric" in t and (t["metric"], t.get("op")) == (n.get("metric"), n.get("op")) for n in new) and not all(part in again for part in _parts(t))]
     tests = [*old, *(t for t in new if t not in old)]
     both = {**a, "spec": _every_building(_bare({**{k: v for k, v in a["spec"].items() if k in ("applies_to", "only", "mode")}, group: tests}), flag)}
     for said in ("assumptions", "injection_warnings"):
