@@ -9,7 +9,7 @@ import json
 import re
 from typing import Any, Collection, Iterator
 
-from .conditions import SIZES, in_words, tidy
+from .conditions import BUILDINGS, SIZES, in_words, tidy
 from .left_out import another_number, homes_in_all, not_exact, not_saved
 from .comparisons import BED, limits_said
 from .limits import at_odds
@@ -194,7 +194,7 @@ def _another_total(text: str, rule: str, spec: dict[str, Any]) -> dict[str, Any]
     leaves = [(c["metric"], c.get("op")) for c in clauses(spec) if "metric" in c]
     one = {value for fact, value in named if fact == "building"}
     on_parcel = re.search(r"parcel\s+@building", text, re.I)  # "46 homes, counting Parcel D's 6" is still about the whole project
-    if len(one) == 1 and any(not metric.startswith(f"{(name := next(iter(one))).lower()}_") and (metric in _PER_BUILDING or not on_parcel) for metric, _ in leaves):
+    if len(one) == 1 < len(BUILDINGS) and any(not metric.startswith(f"{(name := next(iter(one))).lower()}_") and (metric in _PER_BUILDING or not on_parcel) for metric, _ in leaves):
         return {"error": f"The saved number is for the whole project, not for Building {name} alone.",
                 "hint": f"Use a field that starts with {name.lower()}_, or ask_clarification(kind='cannot_check') if none measures this."}
     metrics = {metric for metric, _ in leaves}
@@ -207,6 +207,6 @@ def _another_total(text: str, rule: str, spec: dict[str, Any]) -> dict[str, Any]
         return {"error": "Homes are only counted for the whole project, not by floor or by number of bedrooms."}
     if metrics & _BY_HOME and FOR_EACH.search(text): return {"error": "Homes are only counted for the whole project, not for each floor or building."}
     reaches = ("<", "<=", "==") if spec.get("mode") == "flag_if" else (">", ">=", "==")
-    if any(metric == "max_height_ft" and op in reaches for metric, op in leaves) and not re.search(r"\b(?:tallest|highest|peak|max(?:imum)?)\b", text, re.I):
+    if len(BUILDINGS) > 1 and any(metric == "max_height_ft" and op in reaches for metric, op in leaves) and not re.search(r"\b(?:tallest|highest|peak|max(?:imum)?)\b", text, re.I):
         return {"error": "The saved data has one height, the tallest building's, so it can't show that every building is that tall."}
     return None

@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import re
 
+from model_settings import SETTINGS
+
 from .comparisons import LIMIT, limits_said
 from .mentions import FLOOR, HOMES, NAMED, ROOM, UNIT, plain
 
@@ -22,8 +24,9 @@ _A_SOURCE = re.compile(r"[(\[]\s*(?:(?:see|per|ref|refer\s+to|cf|from|as\s+(?:sh
                        r"(?:sheets?|drawings?|dwgs?|pages?|pp?|sections?|figures?|figs?|details?|notes?|tables?|schedules?|brief|specs?|specifications?|code|program|appendix|addendum|model)\b\.?"
                        r"(?:[\s,.&§-]*(?:and\b|pages?\b|sheets?\b|pp?\b|sections?\b|no\b|number\b|[A-Z]{0,3}-?\d[\w.-]*))*\s*[)\]]", re.I)  # "(see sheet A-201)", "(from the v55 schedule)"
 _THE_SMALLEST = re.compile(rf"\b(?:the\s+)?(?:(smallest|narrowest|tightest|tiniest|shortest)|largest|biggest|widest|longest)\s+(?={ROOM}\b|@room\b)", re.I)
+_NO_SUCH_BUILDING = r"\b(?i:building|bldg|tower|parcel)\s+" + (r"(?-i:[B-CE-Z]|A[02-9])\b" if SETTINGS.is_p3 else rf"(?-i:[A-Z]\d*|\d+)\b(?![.,]?\d|{UNIT})")  # those there are have an @ by now
 _NOT_SAVED = re.compile(
-    rf"\bBCC\b|\b(?i:building|bldg|tower|parcel)\s+(?-i:[B-CE-Z]|A[02-9])\b|\b(?:basement|cellar|mezzanine|attic)\b|\b(?:corner|accessible|ADA|affordable|market[\s-]rate|end|(?:north|south|east|west|street|courtyard|garden|alley)(?:ern)?(?:[\s-]*(?:facing|side))?)\s+(?:[\w-]+\s+)?{ROOM}\b"
+    rf"\bBCC\b|(?<!@){_NO_SUCH_BUILDING}|\b(?:basement|cellar|mezzanine|attic)\b|\b(?:corner|accessible|ADA|affordable|market[\s-]rate|end|(?:north|south|east|west|street|courtyard|garden|alley)(?:ern)?(?:[\s-]*(?:facing|side))?)\s+(?:[\w-]+\s+)?{ROOM}\b"
     rf"|\b(?:{ROOM}|ones)\s+with(?:out)?\s+an?\s+(?:[\w-]+\s+)?closet\b|\b{ROOM}\s+(?:that\s+)?(?:are\s+)?(?:fac(?:e|ing)|overlook(?:ing)?|next\s+to|adjacent\s+to|beside|near|(?:directly\s+)?(?:above|over|below|under)\s+the\s+(?:trash|laundry|mail|lobby|garage|parking|class|kitchen|elevator|lift|stair|street|amenity|entr))\b[\w\s]{{0,20}}", re.I)
 _ODD_HOMES = re.compile(  # "bedrooms in family-size homes": a kind of home the data has no word for
     rf"\b(?:bed|play)?rooms?\s+(?:in|of|inside|within)\s+(?:(?:an?|all|every|each|any|both|the|our|its|these|those|\d+)\s+(?:of\s+)?)*(?!(?:an?|all|every|each|any|both|the|our|its|these|those|new|proposed|measured|"

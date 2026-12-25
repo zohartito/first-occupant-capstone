@@ -1,0 +1,53 @@
+{
+  "about": "Settings for a made-up model, to copy and change. README.md, \"Another model\", says how to use them. Every \"about\" is only a note, and what you leave out is not measured.",
+  "name": "Courtyard housing",
+  "buildings": ["North", "South"],
+
+  "floors": {
+    "about": "The number of each floor and its height in the model, in the model's own unit. Give a basement the number 0.",
+    "1": 0,
+    "2": 3200
+  },
+
+  "files": {
+    "about": "model is what every saved version is called, next to this file. {number} is the number of the version: Option_1.3dm is v1. To keep the models somewhere else, add \"folder\". If every version has a folder of its own, such as Option 1, add \"version_folder\": \"Option {number}\".",
+    "model": "Option_{number}.3dm"
+  },
+
+  "rooms": {
+    "about": "Each room is a closed curve on this layer, at the height of its floor, along the inner faces of the walls. Its name says the home and the room. other: rooms of a home that no rule asks about. no_home: areas that belong to no home.",
+    "outlines": ["Areas::Rooms"],
+    "named": "{building} {home} - {room}",
+    "bedrooms": ["Bedroom*"],
+    "playrooms": ["Playroom"],
+    "other": ["Living*", "Kitchen", "Bath*"],
+    "no_home": ["* Stair", "* Corridor"]
+  },
+
+  "shared_rooms": {
+    "about": "Outlines on the same layer, by name. in_building says how to tell which building one is in.",
+    "in_building": {"North": ["North *"], "South": ["South *"]},
+    "trash": ["*Bins*"],
+    "mail": ["*Mail*"],
+    "laundry": ["*Laundry*"],
+    "bikes": ["*Bikes*"],
+    "amenities": ["*Common room*"],
+    "education": ["*Classroom*"]
+  },
+
+  "walls": {
+    "about": "What takes floor away from a room: walls, and columns too.",
+    "layers": ["A-Wall"]
+  },
+  "doors_and_windows": {"layers": ["A-Door", "A-Glass"]},
+  "built_in": {
+    "about": "Fixed furniture such as wardrobes, on a layer without the beds: the app looks for a free place for a bed. The clear floor area stays the same.",
+    "layers": ["A-Casework"]
+  },
+
+  "height": {
+    "about": "The height of the ground in the model, and the layers that are not the building. Everything else the model shows counts.",
+    "ground": -300,
+    "leave_out": ["Site"]
+  }
+}

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import copy, ipaddress, json, re, time, urllib.error, urllib.parse, urllib.request
 from typing import Any
+from .instructions import for_this_model
 from .left_out import unchecked
 from .limits import same_rooms, settle, together
 from .rule_words import answer, known_after_all
@@ -106,7 +107,7 @@ def review_rule(
 ) -> dict[str, Any]:
     """Compile one plain-language rule via local LLM tool calls and execute deterministically with nested spans."""
     t_start = time.perf_counter()
-    prompt, active_tools = system_prompt or SYSTEM_PROMPT, (tools if tools is not None else TOOL_SCHEMAS)
+    prompt, active_tools = system_prompt or for_this_model(SYSTEM_PROMPT), (tools if tools is not None else TOOL_SCHEMAS)
     active_names = {t["function"]["name"] for t in active_tools}
     messages: list[dict[str, Any]] = [{"role": "system", "content": prompt},
                                       {"role": "user", "content": f"Rule: {rule_text}" + (f"\nCompanion Brief Context: {brief_context}" if brief_context else "")}]

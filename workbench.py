@@ -20,6 +20,7 @@ from first_occupant.requirements import missed, review_requirement
 from first_occupant.store import DEFAULT_DATA_DIR, DEFAULT_STORE_DIR, VersionStore, load_version_data
 from first_occupant.trace_view import compute_mirror_summary, explain_spec_plain
 from first_occupant.wording import answer_in_words, mark_in_words
+from model_settings import SETTINGS
 
 UI_HTML_PATH = SLICE_B / "workbench_ui.html"
 PRESETS = [
@@ -49,7 +50,7 @@ def _plan_b64(vdata: dict[str, Any], rev: dict[str, Any]) -> str:
 
 def _load_v55_findings(marks_path: Path) -> list[dict[str, Any]]:
     p = SLICE_B / "runs/r2-v55/v55_brief_run.json"
-    if not p.exists(): return []
+    if not SETTINGS.is_p3 or not p.exists(): return []
     out = []
     for r in json.loads(p.read_text()).get("rules") or []:
         if not r.get("findings"): continue
@@ -131,9 +132,10 @@ def make_handler(cfg: dict[str, Any]) -> type[BaseHTTPRequestHandler]:
             if u.path == "/api/bootstrap":
                 mp, rp = cfg["marks_path"], cfg["regressions_path"]
                 regs = json.loads(rp.read_text()).get("cases", []) if rp.exists() else []
-                self._send_json(200, {"versions": all_versions(cfg["data_dir"]), "presets": PRESETS, "endpoint": cfg["endpoint"], "model": cfg["model"],
+                self._send_json(200, {"versions": all_versions(cfg["data_dir"]), "presets": PRESETS if SETTINGS.is_p3 else [], "endpoint": cfg["endpoint"], "model": cfg["model"],
+                                      "p3": SETTINGS.is_p3, "name": SETTINGS.name, "buildings": SETTINGS["buildings"],
                                       "v55_findings": _load_v55_findings(mp), "marks": standing(load_marks(mp)), "counter_metric": compute_counter_metric(mp),
-                                      "user_regressions": regs, "dashboards": _dashboard_metrics(mp, rp)})
+                                      "user_regressions": regs, "dashboards": _dashboard_metrics(mp, rp) if SETTINGS.is_p3 else {}})
                 return
             if u.path == "/api/plan":
                 ver = (parse_qs(u.query).get("version") or ["v55"])[0]
@@ -209,6 +211,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--marks", type=Path, default=DEFAULT_MARKS_PATH); ap.add_argument("--regressions", type=Path, default=DEFAULT_REGRESSIONS_PATH)
     ap.add_argument("--no-browser", action="store_true"); ap.add_argument("--verbose", action="store_true")
     args = ap.parse_args(argv)
+    if not SETTINGS.is_p3: raise SystemExit("The classic screen shows P3 only. Run workbench_simple.py for another model.")
     if args.host not in ("127.0.0.1", "localhost", "::1"):
         raise SystemExit(f"Refusing non-loopback host {args.host!r}: Glass Box Workbench is strictly local-only.")
     cfg = {"endpoint": args.endpoint, "model": args.model, "data_dir": args.data_dir, "store_dir": args.store,

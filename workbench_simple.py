@@ -1,7 +1,7 @@
 """First Occupant's screen: pick a save, say a rule, judge the answer. New saves of the model are read while it is open.
 
   /                   the screen (workbench_simple.html)
-  /classic            the original workbench screen
+  /classic            the original workbench screen, for P3 only
   /api/rooms          room outlines of one version, for the 3D view
   /api/requirements   the project's own requirements on one version, checked by code
   /api/versions       every version there is, and what is being read right now
@@ -26,6 +26,7 @@ from first_occupant.marks import DEFAULT_MARKS_PATH, DEFAULT_REGRESSIONS_PATH
 from first_occupant.requirements import check_requirements
 from first_occupant.store import DEFAULT_DATA_DIR, DEFAULT_STORE_DIR, load_version_data
 from first_occupant.names import room_name
+from model_settings import SETTINGS
 from workbench import make_handler
 
 ROOT = Path(__file__).resolve().parent
@@ -33,9 +34,9 @@ SIMPLE_HTML_PATH = ROOT / "workbench_simple.html"
 
 
 def code_mark() -> str:
-    """Changes whenever the app's code does."""
+    """Changes whenever the app's code or the settings of the model do."""
     files = sorted(p for pattern in ("*.py", "*.html", "first_occupant/*.py", "extract/*.py") for p in ROOT.glob(pattern))
-    return hashlib.sha256(b"".join(p.read_bytes() for p in files)).hexdigest()[:12]
+    return hashlib.sha256(b"".join(p.read_bytes() for p in (*files, SETTINGS.path))).hexdigest()[:12]
 
 
 CODE = code_mark()
@@ -47,7 +48,7 @@ def _rooms_payload(version: str, data_dir: Path) -> dict:
               "clear_sf": r.get("clear_sf"), "nominal_sf": r.get("nominal_sf"), "free_sf": r.get("free_sf"), "min_clear_side_ft": r.get("min_clear_side_ft"), "max_clear_side_ft": r.get("max_clear_side_ft"), "poly": r.get("world_poly_ft")}
              for r in vd.get("rooms", []) if r.get("world_poly_ft")]
     return {"version": vd.get("version"), "date": vd.get("date"), "rooms": rooms, "building": vd.get("building") or {},
-            "homes_measured": vd.get("homes_measured"), "homes_total": vd.get("homes_total"), "unmeasured_homes": vd.get("unmeasured_homes")}
+            "homes_measured": vd.get("homes_measured"), "homes_total": vd.get("homes_total"), "unmeasured_homes": vd.get("unmeasured_homes"), "notes": vd.get("notes") or []}
 
 
 def _requirements_payload(version: str, cfg: dict) -> dict:
@@ -68,7 +69,7 @@ def make_simple_handler(cfg: dict) -> type:
                 self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.send_header("Content-Length", str(len(raw))); self.send_header("Cache-Control", "no-store")
                 self.end_headers(); self.wfile.write(raw); return
-            if u.path == "/classic":
+            if u.path == "/classic" and SETTINGS.is_p3:
                 self.path = "/"
                 super().do_GET(); return
             if u.path in ("/api/rooms", "/api/requirements"):
@@ -103,7 +104,7 @@ def main(argv: list[str] | None = None) -> int:
     srv = ThreadingHTTPServer((args.host, args.port), make_simple_handler(cfg))
     if cfg["library"]: cfg["library"].start()
     url = f"http://{args.host}:{args.port}/"
-    print(f"First Occupant simple screen listening on {url} (local-only; classic view at {url}classic; Ctrl+C to stop)", flush=True)
+    print(f"First Occupant simple screen listening on {url} (local-only; {f'classic view at {url}classic; ' if SETTINGS.is_p3 else ''}Ctrl+C to stop)", flush=True)
     if not args.no_browser: threading.Timer(0.6, lambda: webbrowser.open(url)).start()
     try: srv.serve_forever()
     except KeyboardInterrupt: pass

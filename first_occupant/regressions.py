@@ -6,8 +6,10 @@ import time
 from pathlib import Path
 from typing import Any
 
+from model_settings import SETTINGS
+
 SLICE_B = Path(__file__).resolve().parent.parent
-DEFAULT_REGRESSIONS_PATH = SLICE_B / "evals" / "user_regressions.json"
+DEFAULT_REGRESSIONS_PATH = SETTINGS.regressions
 
 
 def atomic_write_json(path: Path, payload: dict[str, Any]) -> Path:

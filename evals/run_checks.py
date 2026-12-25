@@ -1,10 +1,11 @@
 """Run every check of the project at the same time: the evals/test_*.py files and verify_all.py.
 
-python3 evals/run_checks.py        everything that needs neither the local AI nor the P3 models (about 6 seconds)
+python3 evals/run_checks.py        everything that needs neither the local AI nor the P3 models (about 15 seconds)
 python3 evals/run_checks.py --ai   also the one that asks the local AI about a real model (about a minute)
 """
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 import time
@@ -13,12 +14,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 NEEDS_AI = "test_r5_parity_and_mcp.py"
+FOR_P3 = {k: v for k, v in os.environ.items() if k != "FIRST_OCCUPANT_SETTINGS"}  # the tests are about P3, whatever model this window was set up for
 KEEPS_RECEIPTS = ("test_learning_loop.py", NEEDS_AI)  # without the flag these two write their result into runs/
 
 
 def run(script: Path) -> tuple[Path, int, float, list[str]]:
     start = time.time()
-    done = subprocess.run([sys.executable, str(script), *(["--no-write-receipt"] if script.name in KEEPS_RECEIPTS else [])], cwd=ROOT, capture_output=True, text=True)
+    done = subprocess.run([sys.executable, str(script), *(["--no-write-receipt"] if script.name in KEEPS_RECEIPTS else [])], cwd=ROOT, env=FOR_P3, capture_output=True, text=True)
     return script, done.returncode, time.time() - start, (done.stdout + done.stderr).strip().splitlines()
 
 

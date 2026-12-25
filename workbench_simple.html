@@ -190,7 +190,7 @@ summary:hover { color: var(--text); }
     <div class="chips">
       <span class="chip" id="chipModel">local model</span>
       <span class="chip" id="chipMarks">0 marks</span>
-      <a class="chip" href="/classic" target="_blank" rel="noopener">Classic view ↗</a>
+      <a class="chip" id="chipClassic" href="/classic" target="_blank" rel="noopener">Classic view ↗</a>
     </div>
   </header>
 
@@ -218,7 +218,7 @@ summary:hover { color: var(--text); }
 
     <div class="main">
       <section class="card viewer" aria-label="The building in 3D">
-        <div class="viewer-bar"><span id="viewerTitle">Loading the building…</span><div class="cam-bar" id="camBar" role="group" aria-label="View controls"><button type="button" class="cam on" data-cam="iso">3D</button><button type="button" class="cam" data-cam="top">Top plan</button><button type="button" class="cam" data-cam="A1">A1</button><button type="button" class="cam" data-cam="D">D</button><button type="button" class="cam" data-cam="reset">Reset</button></div></div>
+        <div class="viewer-bar"><span id="viewerTitle">Loading the building…</span><div class="cam-bar" id="camBar" role="group" aria-label="View controls"><button type="button" class="cam on" data-cam="iso">3D</button><button type="button" class="cam" data-cam="top">Top plan</button><button type="button" class="cam" data-cam="reset">Reset</button></div></div>
         <div class="stage" id="stage"><canvas id="cv"></canvas><div class="tip" id="tip" hidden></div></div>
         <div class="legend" id="legend"></div>
         <div class="room-inspect" id="roomInspect" hidden></div>
@@ -228,7 +228,7 @@ summary:hover { color: var(--text); }
         <span class="answer-k">Move 3 · Read the answer, then judge it</span>
         <div class="empty" id="empty">
           <div id="reqHead"><p class="verdict">Your answer will appear here.</p></div>
-          <p class="hint">Say any other rule on the left. You get one sentence with the answer, how your rule was read, and the rooms that miss it in red, each with four buttons: right, wrong, I'll change it, I accept it.</p>
+          <p class="hint" id="emptyHint">Say any other rule on the left. You get one sentence with the answer, how your rule was read, and the rooms that miss it in red, each with four buttons: right, wrong, I'll change it, I accept it.</p>
         </div>
         <div class="waiting" id="waiting" hidden><span class="pulse" aria-hidden="true"></span><p><b>The AI is reading your rule.</b> <span class="muted" id="waitText">Usually 5 to 30 seconds.</span></p></div>
         <div id="result" hidden style="display:grid;gap:16px"></div>
@@ -275,6 +275,7 @@ const EXAMPLES = [
   { label: "Something it can't measure", rule: "Every bedroom must have at least 9 ft ceiling height and exterior noise below 45 dB." },
 ];
 const num = (v) => typeof v === "number" ? v.toLocaleString("en-US", { maximumFractionDigits: 1 }) : String(v);
+const clearOf = (r) => r.clear_sf == null ? "clear floor area not measured" : `${num(r.clear_sf)} ft² clear`;
 const newest = () => ((BOOT.versions || []).slice(-1)[0] || {}).version;
 const titleOf = (v) => { const row = (BOOT.versions || []).find((x) => x.version === v) || {}; return v + (row.date ? " · " + row.date : ""); };
 
@@ -296,15 +297,15 @@ const View = (() => {
     cx = (Math.min(...xs) + Math.max(...xs)) / 2; cy = (Math.min(...ys) + Math.max(...ys)) / 2;
     state = {}; pins = []; selected = null; draw();
   }
-  function setCamera(mode) {
+  function setCamera(mode, building) {
     auto = false;
-    if (mode === "iso") { pitch = 0.5; if (yaw === 0) yaw = 0.5; }
+    if (building) focus = focus === building ? null : building;
+    else if (mode === "iso") { pitch = 0.5; if (yaw === 0) yaw = 0.5; }
     else if (mode === "top") { yaw = 0; pitch = 1.54; }
-    else if (mode === "A1" || mode === "D") { focus = focus === mode ? null : mode; }
     else if (mode === "reset") { focus = null; yaw = 0.5; pitch = 0.5; auto = !reduceMotion; }
     draw();
   }
-  function paint(map, pinMetrics) { state = map || {}; pins = (pinMetrics || []).map((m) => (PINS[version] || {})[m]).filter(Boolean); selected = null; draw(); }
+  function paint(map, pinMetrics) { state = map || {}; pins = (pinMetrics || []).map((m) => (BOOT.p3 && PINS[version] || {})[m]).filter(Boolean); selected = null; draw(); }
   function select(id) { selected = id || null; draw(); }
   function proj(x, y, z) {
     const dx = x - cx, dy = y - cy, c = Math.cos(yaw), s = Math.sin(yaw);
@@ -389,13 +390,12 @@ const View = (() => {
       ctx.beginPath(); ctx.roundRect(x, y, tw, 22, 6); ctx.fill(); ctx.stroke();
       ctx.fillStyle = "#e8edf4"; ctx.textBaseline = "middle"; ctx.fillText(text, x + 7, y + 11.5);
     };
-    (focus ? [focus] : ["A1", "D"]).forEach((bname) => {
+    (focus ? [focus] : BOOT.buildings).forEach((bname) => {
       const rs = rooms.filter((r) => r.building === bname); if (!rs.length) return;
       const px = rs.flatMap((r) => r.poly.map((p) => p[0])), py = rs.flatMap((r) => r.poly.map((p) => p[1]));
-      const anchor = w < 520
-        ? proj((Math.min(...px) + Math.max(...px)) / 2, bname === "A1" ? Math.min(...py) - 22 : Math.max(...py) + 18, 0)
-        : proj(bname === "A1" ? Math.min(...px) : Math.max(...px), (Math.min(...py) + Math.max(...py)) / 2, 0);
-      label("Building " + bname, S(anchor), "rgba(160,184,214,.3)", w < 520 ? null : (bname === "A1" ? "l" : "r"));
+      const mid = (a) => (Math.min(...a) + Math.max(...a)) / 2, left = mid(px) < cx, low = mid(py) < cy;  // its label stands on the outer side
+      const anchor = w < 520 ? proj(mid(px), low ? Math.min(...py) - 22 : Math.max(...py) + 18, 0) : proj(left ? Math.min(...px) : Math.max(...px), mid(py), 0);
+      label("Building " + bname, S(anchor), "rgba(160,184,214,.3)", w < 520 ? null : (left ? "l" : "r"));
     });
     pins.forEach((pn) => {
       const a = S(proj(pn.p[0], pn.p[1], 0)), b = S(proj(pn.p[0], pn.p[1], pn.z));
@@ -427,7 +427,7 @@ const View = (() => {
     const hit = at(pt);
     if (!hit) { tip.hidden = true; return; }
     const r = hit.room, word = WORDS[hit.st] || "";
-    tip.innerHTML = `<b class="mono" style="font-weight:500">${esc(r.home || r.id)}</b><span class="muted">${esc(r.called || r.type)} · level ${esc(r.level)} · building ${esc(r.building)}</span><span class="mono">${esc(num(r.clear_sf))} ft² clear</span>${word ? `<span>${esc(word)}</span>` : ""}`;
+    tip.innerHTML = `<b class="mono" style="font-weight:500">${esc(r.home || r.id)}</b><span class="muted">${esc(r.called || r.type)} · level ${esc(r.level)} · building ${esc(r.building)}</span><span class="mono">${esc(clearOf(r))}</span>${word ? `<span>${esc(word)}</span>` : ""}`;
     tip.style.left = Math.min(pt[0] + 14, rect.width - 250) + "px"; tip.style.top = Math.min(pt[1] + 14, rect.height - 90) + "px"; tip.hidden = false;
   });
   new ResizeObserver(draw).observe(stage);
@@ -442,7 +442,7 @@ function legend(kind, flag) {
     : kind === "result" ? (flag ? { fail: "flagged by this rule", pass: "not flagged" } : { fail: "does not meet the rule", pass: "meets the rule" }) : {};
   if (kind !== "idle") Object.assign(WORDS, { dim: "not part of this rule", unknown: "could not be measured" });
   $("legend").innerHTML = kind === "idle"
-    ? item("#748fb0", "bedroom") + item("var(--play)", "playroom") + `<span>Only measured bedrooms and playrooms are drawn. Hallways, stairs, elevators, and walls are not in the data.</span>`
+    ? item("#748fb0", "bedroom") + item("var(--play)", "playroom") + `<span>Only ${BOOT.p3 ? "measured " : ""}bedrooms and playrooms are drawn. Hallways, stairs, elevators, and walls are not in the data.</span>`
     : Object.entries({ fixed: "var(--code)", fail: "var(--fail)", fresh: "var(--ai)", pass: "var(--pass)", dim: "#525e6e" }).filter(([k]) => WORDS[k]).map(([k, c]) => item(c, WORDS[k])).join("");
 }
 
@@ -456,8 +456,8 @@ async function loadVersion(v, keepResult) {
     if (seq !== loadSeq) return false;
     ROOMS = data.rooms; View.setRooms(data.version, data.rooms); $("roomInspect").hidden = true;
     if (!keepResult) {
-      const missing = (data.homes_total || 0) - (data.homes_measured || 0);
-      $("versionHint").textContent = `${data.rooms.length} rooms measured in ${data.homes_measured} of ${data.homes_total} homes.` + (missing > 0 ? ` The code could not find the rooms of ${missing} home${missing > 1 ? "s" : ""} (${(data.unmeasured_homes || []).join(", ")}), so ${missing > 1 ? "they are" : "it is"} not checked.` : "");
+      const missing = (data.homes_total || 0) - (data.homes_measured || 0), all = data.rooms.length, sized = data.rooms.filter((r) => r.clear_sf != null).length;
+      $("versionHint").textContent = (sized < all ? `${sized} of ${all} rooms measured.` : `${all} rooms measured in ${data.homes_measured} of ${data.homes_total} ${BOOT.p3 ? "" : "outlined "}homes.`) + (missing > 0 ? ` The code could not find the rooms of ${missing} home${missing > 1 ? "s" : ""} (${(data.unmeasured_homes || []).join(", ")}), so ${missing > 1 ? "they are" : "it is"} not checked.` : "") + data.notes.map((n) => " " + n).join("");
       legend("idle");
     }
     return true;
@@ -530,7 +530,7 @@ View.onPick((id, room, st) => {
   if (i >= 0) { pickFinding(i); const b = document.querySelector(`#tiles .tile[data-tile="${i}"]`); if (b) b.scrollIntoView({ block: "nearest" }); return; }
   View.select(id);
   const sides = room.min_clear_side_ft && room.max_clear_side_ft ? `, ${num(room.min_clear_side_ft)} by ${num(room.max_clear_side_ft)} ft` : "";
-  $("roomInspect").innerHTML = `<span><b class="mono">${esc(room.home || room.id)}</b> · ${esc(room.called || room.type)} · Level ${esc(room.level)} · Building ${esc(room.building)} · <b class="mono">${esc(num(room.clear_sf))} ft² clear${esc(sides)}</b>${WORDS[st] ? ` · <span class="muted">${esc(WORDS[st])}${DIFF ? " in " + esc(DIFF.to) : ""}</span>` : ""}</span><button type="button" id="closeInspect">Close</button>`;
+  $("roomInspect").innerHTML = `<span><b class="mono">${esc(room.home || room.id)}</b> · ${esc(room.called || room.type)} · Level ${esc(room.level)} · Building ${esc(room.building)} · <b class="mono">${esc(clearOf(room) + sides)}</b>${WORDS[st] ? ` · <span class="muted">${esc(WORDS[st])}${DIFF ? " in " + esc(DIFF.to) : ""}</span>` : ""}</span><button type="button" id="closeInspect">Close</button>`;
   $("roomInspect").hidden = false;
   $("closeInspect").addEventListener("click", () => { $("roomInspect").hidden = true; View.select(null); });
 });
@@ -539,6 +539,7 @@ let reqId = 0;
 const keepFocus = (button) => { if (document.activeElement === document.body) button.focus({ preventScroll: true }); };  // a button that was switched off while it worked loses the keyboard
 async function runCheck(requirement) {  // one of the project's own requirements has its check already, so the AI isn't asked
   const version = $("version").value, rule = $("rule").value.trim();
+  if (!version) { toast("No version of the model has been read yet."); return; }
   if (!rule) { toast("Type a rule first, or tap one of the examples."); $("rule").focus(); return; }
   TOUCHED = true;
   const id = ++reqId, go = $("go"), started = performance.now();
@@ -599,6 +600,7 @@ let CARDS = null;  // the version the cards are about
 async function loadRequirements(v) {
   let q; try { q = await api("/api/requirements?version=" + encodeURIComponent(v)); } catch (e) { $("reqHead").innerHTML = `<p class="muted">Could not check the requirements on ${esc(v)}: ${esc(e.message)}</p>`; $("mine").hidden = true; return; }
   if (v !== $("version").value) return;
+  if (!q.of) { $("mine").hidden = true; return; }
   if (unsaved && CARDS === v) { stale = true; return; }  // they follow once the last mark is saved
   $("reqHead").innerHTML = `<p class="verdict ${q.tone}">${esc(q.headline)}</p>${q.detail ? `<p class="muted" style="margin-top:6px">${esc(q.detail)}</p>` : ""}`;
   $("mineKicker").textContent = `Project requirements · ${q.version}`; $("mineTitle").textContent = `${q.met} of ${q.of} met`;
@@ -720,7 +722,7 @@ async function watchVersions() {
     if (added.length) {
       fillPicker(shown);
       if (LAST && $("cmpTo")) $("cmpTo").innerHTML = compareOptions($("cmpTo").value);
-      if (newest() !== was) { if (TOUCHED) { $("newHint").textContent = `${newest()} is new. Pick it above to check it.`; $("newHint").hidden = false; toast(`${newest()} has been read. Pick it under Move 1.`); } else await showVersion(newest()); }
+      if (newest() !== was) { if (TOUCHED && was) { $("newHint").textContent = `${newest()} is new. Pick it above to check it.`; $("newHint").hidden = false; toast(`${newest()} has been read. Pick it under Move 1.`); } else await showVersion(newest()); }
     }
     if (again && $("version").value === shown) {
       if (!TOUCHED) await showVersion(shown);
@@ -735,26 +737,27 @@ async function watchVersions() {
 (async function start() {
   try {
     BOOT = await api("/api/bootstrap");
+    if (!BOOT.p3) {  // the classic screen, the examples' versions and the requirements are P3's own
+      $("chipClassic").hidden = true; EXAMPLES.forEach((x) => { delete x.version; });
+      document.querySelector(".brand small").textContent = `checks a design rule against ${BOOT.name}`;
+      $("emptyHint").textContent = $("emptyHint").textContent.replace("any other rule", "a rule");
+    }
     fillPicker(newest());
     $("chipModel").textContent = "local model · " + String(BOOT.model || "").split("/").pop();
     $("examples").innerHTML = EXAMPLES.map((x, i) => `<button type="button" class="ex" data-ex="${i}">${esc(x.label)}${x.version ? `<em>${esc(x.version)}</em>` : "<em>this version</em>"}</button>`).join("");
+    if (BOOT.buildings.length > 1) $("camBar").lastElementChild.insertAdjacentHTML("beforebegin", BOOT.buildings.map((b) => `<button type="button" class="cam" data-building="${esc(b)}">${esc(b)}</button>`).join(""));
     $("camBar").addEventListener("click", (e) => {
-      const b = e.target.closest("[data-cam]"); if (!b) return;
+      const b = e.target.closest("button"); if (!b) return;
       const mode = b.dataset.cam;
-      View.setCamera(mode);
-      if (mode === "iso" || mode === "top" || mode === "reset") {
-        $("camBar").querySelectorAll('[data-cam="iso"],[data-cam="top"]').forEach((x) => x.classList.toggle("on", x.dataset.cam === (mode === "top" ? "top" : "iso")));
-      }
-      if (mode === "A1" || mode === "D" || mode === "reset") {
-        const f = View.getFocus();
-        $("camBar").querySelectorAll('[data-cam="A1"],[data-cam="D"]').forEach((x) => x.classList.toggle("on", x.dataset.cam === f));
-      }
+      View.setCamera(mode, b.dataset.building);
+      if (mode) $("camBar").querySelectorAll('[data-cam="iso"],[data-cam="top"]').forEach((x) => x.classList.toggle("on", x.dataset.cam === (mode === "top" ? "top" : "iso")));
+      $("camBar").querySelectorAll("[data-building]").forEach((x) => x.classList.toggle("on", x.dataset.building === View.getFocus()));
     });
     $("version").addEventListener("change", () => { TOUCHED = true; showVersion($("version").value); });
     $("rule").addEventListener("input", () => { TOUCHED = true; });
     $("askForm").addEventListener("submit", (e) => { e.preventDefault(); runCheck(); });
     renderMarksChip();
-    await showVersion(newest());
+    if (newest()) await showVersion(newest()); else $("viewerTitle").textContent = "No version of the model has been read yet.";
     watchVersions();
   } catch (e) { $("viewerTitle").textContent = "Could not start: " + e.message; }
 })();

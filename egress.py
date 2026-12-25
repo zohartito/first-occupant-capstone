@@ -7,8 +7,9 @@ the plan data does not hold everything in the 3D model; things close beside its 
 from __future__ import annotations
 
 import math
-import re
 from typing import Any
+
+from model_settings import SETTINGS, fits
 
 Node = tuple[int, float, float]
 Point = tuple[float, float]
@@ -20,8 +21,7 @@ BESIDE_FT = 16 / 12  # half of the 32 in wide body P3's own walk audit used
 ASIDE_FT = 2.0  # how far the middle of that body may leave the drawn line to step round a thing
 GRID_FT = 0.25
 EDGE_FT = 1e-6
-OPENS_OR_NOT_SOLID = {"door", "fire-rated tag"}  # a door opens; a tag is a label drawn around glass that is there too
-LIFT_DOOR = re.compile(r"\blift\b.* door L\d+$")  # lift doors open too, but the plan data files them under "frame"
+NOT_IN_THE_WAY = SETTINGS.get("routes", {}).get("not_in_the_way", {})  # what opens, or is only a label
 NOT_CHECKED = (
     "Plan data only, along the drawn centre line. Not checked: things that are only in the 3D model (such as portal "
     "posts), objects the plan data stores as meshes, how wide the clear way is, the inside of the home, and the stairs. "
@@ -70,7 +70,7 @@ def _crosses(a: Point, b: Point, rings: list[list[Point]]) -> bool:
 def _solids_at_body_height(data: dict[str, Any], level: int) -> list[Solid]:
     floor, out = float(data["levels"][str(level)]), []
     for thing in data["things"]:
-        if thing["cat"] in OPENS_OR_NOT_SOLID or LIFT_DOOR.search(thing["key"]):
+        if thing["cat"] in NOT_IN_THE_WAY.get("kinds", ()) or fits(NOT_IN_THE_WAY.get("names", ()), thing["key"]):
             continue
         for prism in thing.get("prisms") or []:
             if prism["z1"] > floor + STEP_FT and prism["z0"] < floor + HEAD_FT:

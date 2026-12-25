@@ -2,7 +2,7 @@
 
 First Occupant checks a housing model against rules written in plain English. A local AI turns the rule into a check, and plain Python measures the Rhino model. Nothing goes to the cloud.
 
-It is a capstone project for TAC 376 at USC, and it reads the saved versions of P3, a housing project from the 302A studio.
+It is a capstone project for TAC 376 at USC, and it reads the saved versions of P3, a housing project from the 302A studio. With a settings file it reads [another model](#another-model).
 
 ## Use it
 
@@ -39,6 +39,28 @@ pip install -r requirements.txt
 
 It looks in `~/projects/Fall 2026/302A/P3/massing`, or in the folder named by `FIRST_OCCUPANT_MODELS`. Each version is a folder that ends in its number, with `rhino/P3_MODEL_V73_ZT.3dm` and `build/variants/v73/v7_input.json` inside. The measurements go to `~/.first-occupant/versions`, not into this repository, which holds v6 to v55.
 
+## Another model
+
+Another Rhino model needs a settings file and no change to the code. `models/example.json` is one for a made-up model, with a note at each setting. P3's own is `models/p3.json`.
+
+1. **Copy the example** next to your model and change it: what the model's file is called, the buildings, the height of each floor, and the names of your layers. Leave out what your model doesn't have.
+2. **Outline the rooms in Rhino.** Draw one closed curve per room, at the height of its floor and along the inner faces of its walls, all on the layer you named under `rooms`. The curve's name says the home and the room, such as `North 101 - Bedroom`.
+3. **Save the model** with the layers of the building switched on, and start the app:
+
+```bash
+FIRST_OCCUPANT_SETTINGS=path/to/settings.json python3 workbench_simple.py --port 8779
+```
+
+This needs the packages in `requirements.txt` as well. The app names what is wrong in a settings file when it starts. Start it again after you change the file.
+
+- **Sizes come from the walls, not from your outline.** What walls, doors and windows take of it, 4 ft above the floor, is not counted. A doorway or a window bay counts when your outline goes into it. A room is measured only when nearly all of its outline has a wall, a door or a window beside it.
+- **What the model or its settings lack is not measured, and never passes a rule.** The reason is under the version on the screen. A home without a single outline is unknown to the app, so compare the number of homes with yours.
+- **An outline that can't be told apart stops the reading**, for example one without a name, or two with the same name. The screen says which.
+- **The height** goes up to the highest thing the model shows. Name the layers of trees, neighbors and people under `leave_out`.
+- **A rule can name a building, a floor or a home size**, but not one home or the main bedroom, and there is no total for one building alone. Elevators, exits, open space and ways to the street are measured in P3 only.
+
+What the app measures in another model, and how you judge it, is kept in `~/.first-occupant/models`. Git ignores all other settings files in `models/`, because this repository is public.
+
 ## Other ways to use it
 
 | | |
@@ -54,12 +76,13 @@ It looks in `~/projects/Fall 2026/302A/P3/massing`, or in the folder named by `F
 python3 evals/run_checks.py
 ```
 
-This runs every test in a few seconds, and GitHub runs it on each pull request. `--ai` adds the one test that asks the local AI. The 88 saved questions in `evals/*pass_definitions.json` are the capstone's exam. They have since been used to improve the app, so they no longer show how it does on rules it has never seen.
+This runs every test in about 15 seconds, and GitHub runs it on each pull request. `--ai` adds the one test that asks the local AI. The 88 saved questions in `evals/*pass_definitions.json` are the capstone's exam. They have since been used to improve the app, so they no longer show how it does on rules it has never seen.
 
 ## What is where
 
 - `first_occupant/`: reading the rule, measuring, and wording the answer
 - `extract/`: measuring a Rhino model
+- `models/` and `model_settings.py`: what describes a model, in one settings file for each
 - `data/versions/`: what was measured in v6 to v55
 - `evals/`: tests and the exam
 - `runs/`, `reviews/`, `memo/` and the other `.md` files: the record of the capstone as handed in on December 9, 2026

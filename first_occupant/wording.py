@@ -7,7 +7,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from .conditions import could_cover
+from .conditions import EACH_ALONE, could_cover
 from .names import HOW_MUCH, NAMES, YES_NO, room_name
 from .tools import BUILDING_METRICS, ROOM_METRICS, eval_clause, run_check
 
@@ -19,7 +19,8 @@ _CODE_SAYS = tuple((re.compile(pattern), said) for pattern, said in (  # the mea
     (r"The measured value of (\w+) \(at most ([\d.]+)\) is missing in (\S+)\.", lambda m: f"The saved data for {m[3]} has no exact value for the {plainly(m[1])}, only that it is at most {m[2]}."),
     (r"The measured value of ([^.]+?) is missing in (\S+)\.", lambda m: f"The saved data for {m[2]} has no value for the {' or the '.join(plainly(name) for name in m[1].split(', '))}."),
     (r"No (\w+) targets found in version \S+", r"This version has no \1s."),
-    (r"Wrong-direction aggregate: .*?\(use a1_\*/d_\*\)", "The saved number is only the smallest or largest of the two buildings, so it can't show this for both."),
+    (rf"Wrong-direction aggregate: .*?\({re.escape(EACH_ALONE)}\)", "The saved number is only the smallest or largest of the two buildings, so it can't show this for both." if "a1_" in EACH_ALONE
+     else "The saved number is only the smallest or the largest one, so it can't show this for all of them."),
     (r"Vacuous always-true check on non-negative metric '\w+' \([^)]*\)", "This rule could never fail."),
     (r"(?:Contradictory (?:boolean )?bounds on '\w+'(?:: no value satisfies all_of clauses)?|Contradictory bounds: every branch of nested any_of contradicts parent all_of bounds|Impossible cross-field bounds: \w+ cannot exceed \w+)",
      "No room or building could meet every part of this rule."),

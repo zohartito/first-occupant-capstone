@@ -4,11 +4,10 @@ from __future__ import annotations
 import json, re, time
 from pathlib import Path
 from typing import Any
-from .marks import DEFAULT_MARKS_PATH, compute_counter_metric
+from .marks import DEFAULT_MARKS_PATH, DEFAULT_STORE_DIR, SETTINGS, compute_counter_metric
 
-SLICE_B = Path(__file__).resolve().parent.parent
-DEFAULT_DATA_DIR, DEFAULT_STORE_DIR = SLICE_B / "data" / "versions", SLICE_B / "store"
-READ_HERE = Path.home() / ".first-occupant" / "versions"  # models newer than the shipped versions, read on this computer (library.py)
+DEFAULT_DATA_DIR = SETTINGS.shipped
+READ_HERE = SETTINGS.read_here  # models newer than the shipped versions, read on this computer (library.py)
 
 
 def version_sort_key(ver: str) -> tuple[int, str]:
@@ -17,11 +16,9 @@ def version_sort_key(ver: str) -> tuple[int, str]:
 
 
 def load_version_data(version: str, data_dir: Path = DEFAULT_DATA_DIR) -> dict[str, Any]:
-    """Load an extracted version JSON; sanitizes path and aliases v29-final -> v29, v54 -> v53."""
-    req, resolved, alias_note = version.strip(), version.strip(), None
+    """Load an extracted version JSON; sanitizes path and follows the settings' other names for a version, such as v54 -> v53."""
+    req = version.strip(); resolved, alias_note = map({"is": req, "note": None, **SETTINGS.also_called.get(req, {})}.get, ("is", "note"))
     if not re.fullmatch(r"[A-Za-z0-9._-]+", req) or ".." in req: raise ValueError(f"Invalid version identifier: {version!r}")
-    if req == "v29-final": resolved, alias_note = "v29", "v29-final resolves to canonical v29 (P3_MODEL_V29_ZT.3dm)."
-    elif req == "v54": resolved, alias_note = "v53", "v54 has no .3dm change; per 2026-11-23-v54/README.md, v53 (P3_MODEL_V53_ZT.3dm) stands."
     base = Path(data_dir).resolve(); path = (base / f"{resolved}.json").resolve()
     if base == DEFAULT_DATA_DIR.resolve() and not path.exists(): base = READ_HERE.resolve(); path = (base / f"{resolved}.json").resolve()
     if path.parent != base or not path.exists(): raise FileNotFoundError(f"Version data not found: {path}")
