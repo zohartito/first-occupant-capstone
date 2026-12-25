@@ -534,7 +534,8 @@ def extract_building_metrics(d_in: dict[str, Any], height: float | None, total_m
 def building_of(room: str) -> str | None:
     """The building a shared room is in, going by its name. None when the settings don't say."""
     buildings, said = SETTINGS["buildings"], SETTINGS.get("shared_rooms", {}).get("in_building", {})
-    return next((b for b, names in sorted(said.items(), key=lambda its: -len(its[0])) if fits(names, room)), buildings[0] if len(buildings) == 1 else None)
+    those = [b for b, names in said.items() if fits(names, room)]  # the first one counts, but "North East Bins" is not in North
+    return max((b for b in those if b.lower().startswith(those[0].lower())), key=len, default=buildings[0] if len(buildings) == 1 else None)
 
 
 # ---------- homes that come in a list, with plans: P3's way ----------

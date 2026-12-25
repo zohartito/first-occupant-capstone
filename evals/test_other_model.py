@@ -337,6 +337,13 @@ def test_what_is_only_lines_is_not_taken_for_nothing() -> None:
     assert room(data, "North 101:Bedroom")["free_sf"] is None and 'the model has only lines for "built_in"' in remarks(data)[0], data["notes"]
 
 
+def test_p3s_shared_rooms_stay_in_their_buildings() -> None:
+    """P3 says "D *" for Building D, and then "*" for A1: the order counts."""
+    code = "from extract.extract_versions import building_of; print([building_of(r) for r in ('D TRASH', 'TRASH', 'D LAUNDRY', 'MAIL')])"
+    told = subprocess.run([sys.executable, "-c", code], cwd=Path(__file__).resolve().parent.parent, env={k: v for k, v in os.environ.items() if not k.startswith("FIRST_OCCUPANT_")}, capture_output=True, text=True)
+    assert told.stdout.strip() == "['D', 'A1', 'D', 'A1']", told
+
+
 def test_a_building_whose_name_begins_with_another_ones() -> None:
     def two(s: dict[str, Any]) -> None: s.update(buildings=["North", "North East"]); s["shared_rooms"]["in_building"] = {"North": ["North *"], "North East": ["North East *"]}
     m = two_rooms(); m.room("North East 101 - Bedroom", 10000, 0, 2000, 4000); m.room("North Bins", 20000, 0, 3000, 3000); m.room("North East Bins", 25000, 0, 2000, 2000); data = read(m, two)
