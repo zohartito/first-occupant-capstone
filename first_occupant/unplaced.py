@@ -102,7 +102,7 @@ def _split(text: str) -> tuple[list[str], list[str]]:
 
 _ASKED_OF = _words("project site development building buildings elevator elevators lift lifts trash mail laundry bike bikes bicycle bicycles rack racks amenity amenities education classroom classrooms class classes exit exits stair stairs stairway stairways "
                    "height tall taller tallest high higher low lower walk walks distance door doors street streets route routes egress path paths bcc family families percent share shares away reach reachable reaches connected continuous separate different "
-                   "single twin queen singles twins sleep sleeping people person two-bedroom three-bedroom one-bedroom enough big good nice proper decent spacious roomy generous adequate suitable reasonable ideally preferably roughly about least number numbers usual period finish finishes final always sharp flat simple simply ok okay obviously clearly certainly definitely absolutely truly generally normally usually")
+                   "single twin queen singles twins sleep sleeping people person aisle aisles closed shut two-bedroom three-bedroom one-bedroom enough big good nice proper decent spacious roomy generous adequate suitable reasonable ideally preferably roughly about least number numbers usual period finish finishes final always sharp flat simple simply ok okay obviously clearly certainly definitely absolutely truly generally normally usually")
 
 
 def strangers(part: str) -> str | None:
@@ -172,7 +172,7 @@ _NAMED_FIRST = re.compile(rf"\b{HOMES}\b(?!\s+(?:schedule|mix|count|total|number
 _HOMES = _words("home homes house houses unit units apartment apartments flat flats dwelling dwellings household households residence residences")
 THEIR_HOMES = _HOMES | _words("family families resident residents tenant tenants")
 _ABOUT_HOMES = _HARMLESS | _BEFORE | _HOMES | _words("new number sum altogether together combined both site lot parcel parcels hill program client owner developer city county zoning zone ask asks asked promise promised agree agreed allows permits "
-                                                     "provided delivered built making having please pls")
+                                                     "provided delivered built making having please pls among")
 _WITH = _JOINING | _words("have has having be private")
 
 

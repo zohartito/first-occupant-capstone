@@ -58,7 +58,7 @@ _UNCLEAR = re.compile(rf"\b(?:nor|except|otherwise|until|without|instead|list|fi
                       rf"|(?:is|are)\s+there|do(?:es)?\s+any|how\s+many|outside|no|none|nothing)\b|{_NOT}", re.I)
 _KNOWN_START = re.compile(rf"^\W*(?:$|(?:set|raise|lower|drop|increase|reduce|change|relax|move)\s+(?:the|our|its)\s+$|{_ROOMS}\b|(?:nominal|clear|net|free|floor|area|size|width|length|short\w*|long\w*|small\w*|large\w*|either|after|every|each|all|the|an?|both|only|for|in|on|at|of|with|new|micro|main|second|its?|their|there|we|i|you|they|please|make|ensure|keep|check|verify|provide|give|building|if|when|where|min|max)\b|@|\d)", re.I)
 _IF = re.compile(r"\b(?:if|when(?:ever)?(?!\s+measured)|where(?:ver)?|once)\b|^\W*(?:should|were)\s+(?:an?|any|the|its?)\b", re.I)
-_IN_THOSE = re.compile(r"\b(?:in|for)\s+(?:(?:all|any|every|each|the|those)\s+)*(?:(?:bed|play|bd)?roo?ms?|bdrms?|brs?|ones?|those)\s*$", re.I)
+_IN_THOSE = re.compile(r"\b(?:in|for)\s+(?:(?:all|any|every|each|the|those)\s+)*(?:(?:bed|play|bd)?roo?ms?|bdrms?|brs?|ones?|those)(?P<of>\s+(?:of|with|measuring|(?:that|which)\s+(?:is|are|has|have|measures?)))?\s*$", re.I)
 _THE_REASON = re.compile(r"\b(?:so(?:\s+that)?|because|since|enough|sized|meant|intended|designed)\s+(?:\w+\s+){0,3}$", re.I)  # "130 sf, so that a queen bed fits"
 _NOT_ASKED = re.compile(rf"(?:[\s-]*sized?)?(?:\s+beds?)?\s+(?:(?:is|are)\s+)?(?:optional\b|\w*{_NOT}\s+(?:an?\s+)?(?:alternative|needed|required|necessary|matter)\b)", re.I)
 _AS_LONG_AS, _UNLESS = re.compile(r"\b(?:as|so)\s+long\s+as\b|\bprovid(?:ed|ing)\b", re.I), re.compile(r"\b(?:unless|except)\b", re.I)
@@ -150,7 +150,7 @@ def _in_sentence(sentence: str, picked: bool = False) -> list[_Said]:
             if role != "asks": link = None
         elif before == "fails" and _IF.search(who): role, link = "fails", None if own else link or "and"
         elif before == "asks" and _AS_LONG_AS.search(who): role, link = "asks", "and"
-        elif before == "asks" and past and n == 1 == len(found) - 1 and _IN_THOSE.search(who) and _DEMANDS.search(sentence[:m.start()]) and not _VERB.search(rest): role, link = "picks", "either"  # "a queen must fit in every bedroom over 140 sf"
+        elif before == "asks" and n == 1 == len(found) - 1 and (those := _IN_THOSE.search(who)) and (past or those["of"] and not m["bare"]) and _DEMANDS.search(sentence[:m.start()]) and not _VERB.search(rest): role, link = "picks", "either"  # "a queen must fit in every bedroom over 140 sf"
         elif before == "asks" and _IF.search(who) and not _IF_NOT.search(who): role, link = ("picks", "either") if n == 1 == len(found) - 1 and _DEMANDS.search(sentence[:m.start()]) and not ors else (None, None)  # "must fit two singles if it is under 120 sf"
         elif own:  # a demand of its own: "... and must fit a queen", "... and flag any under 9 ft"
             fails = _describes_failing(_IF_NOT.sub(" ", who), True); role, part = None if fails is None else "fails" if fails else "asks", n

@@ -10,7 +10,7 @@ import re
 from typing import Any, Collection, Iterator
 
 from .conditions import SIZES, in_words, tidy
-from .left_out import another_number, homes_in_all, not_saved
+from .left_out import another_number, homes_in_all, not_exact, not_saved
 from .comparisons import BED, limits_said
 from .limits import at_odds
 from .mentions import FLOOR, HOMES, mentions, plain, shorten
@@ -95,6 +95,7 @@ def objections(rule: str, spec: dict[str, Any], version_data: dict[str, Any] | N
         yield {"error": "The AI's check picked rooms by their place or by their size, whichever is true, and that can't be double-checked, so it was not used.",
                "hint": "Send one run_check for each group of rooms, each with its own `only`."}; return
     if other := another_number(rule, spec, context, version_data): yield other; return  # nothing else matters then
+    if other := not_exact(rule, spec): yield other
     told, scope = about(rule, spec), spec.get("applies_to")
     text = " ".join(s for s, _ in told)
     doubt = misread(text, spec)
@@ -170,7 +171,8 @@ def known_after_all(rule: str, reason: str, version_data: dict[str, Any] | None 
     if not_saved(rule): return None  # "a queen bed and a desk"
     named = {m.fact for m in mentions(text)}
     if not (out_of_reach(text) or unplaced(text)):
-        if re.search(BED, text, re.I) and re.search(BED, reason, re.I) and not _OTHER_BEDS.search(text): return f"The saved data does have queen_fits and two_singles_fits, for every bedroom and for every playroom. {_IF_THAT_IS_ALL}"
+        denied = " ".join(part for part in re.split(r"[.;,]\s|\b(?:but|only|just)\b", reason) if _DENIES.search(part))  # not "nightstands are not saved, only whether a queen bed fits"
+        if re.search(BED, text, re.I) and re.search(BED, reason, re.I) and re.search(rf"{BED}|\bfit", denied, re.I) and not _OTHER_BEDS.search(text): return f"The saved data does have queen_fits and two_singles_fits, for every bedroom and for every playroom. {_IF_THAT_IS_ALL}"
         if as_rule(text)[1] is None and re.search(r"\b(?:count\w*|number\s+of|how\s+many|list)\b", reason, re.I): return f"run_check does answer this: with mode flag_if it lists the rooms that are so, and the code counts them. {_IF_THAT_IS_ALL}"
     if _HOME_TYPES.search(text) and re.search(r"\btypes?\b", reason, re.I) and not named & {"level", "building"} and not FOR_EACH.search(text):
         return f"The saved data does have unit_type_count, the number of different home types in the whole project. {_IF_THAT_IS_ALL}"

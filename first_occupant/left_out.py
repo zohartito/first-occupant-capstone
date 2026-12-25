@@ -8,7 +8,7 @@ from typing import Any
 from .comparisons import BEDS, COMPARED, LIMIT, NAMES_IT, NUMBER, limits_said
 from .conditions import SIZES, groups, narrow
 from .limits import bare
-from .mentions import plain, shorten
+from .mentions import NAMED, plain, shorten
 from .misreadings import as_tests
 from .stated import clauses, let_off, states_limit
 from .tools import BUILDING_METRICS
@@ -17,7 +17,7 @@ from .unplaced import strangers
 from .wording import clause
 
 _STATED = re.compile(rf"{COMPARED}|\b(?:exactly|precisely)\s+(?P<exact>{NUMBER})", re.I)
-_SHARE = re.compile(r"(?<![\w.,-])(\d+)\s+(?:in|(?:out\s+)?of)\s+(?:(?:every|the|our|all)\s+)*([1-9]\d*)\b", re.I)  # "at least 1 in 5 homes" is 20%
+_SHARE = re.compile(r"(?<![\w.,-])(\d+)\s+(?:in|among|(?:out\s+)?of)\s+(?:(?:every|the|our|all|these|those|[a-z]+['’]s)\s+)*([1-9]\d*)\b", re.I)  # "at least 1 in 5 homes" is 20%
 _SIDES = re.compile(r"\d\s*(?:ft\b|feet\b|foot\b|['’′])?\s*(?:x|×|by)\s*\d", re.I)  # "10 by 10 feet"
 _QUOTED = re.compile(r"“[^”]*”|\"(?=[A-Za-z])[^\"]*\"")  # words the rule only repeats, such as an instruction planted in a schedule
 _ABOUT_A_CHOICE = re.compile(r"\s+(?:(?:of\s+)?(?:(?:the|these|those|its|\d+|other)\s+)*(?:dimensions?|sides?|directions?|conditions?|tests?|limits?|requirements?|options?|layouts?|criteri(?:a|on)|following|these|those|them|measurements?|things?)\b"
@@ -36,10 +36,11 @@ _ONLY_SAYS_WHY = re.compile(r"\b(?:enough|room\s+for|space\s+for|fits?|so|for|to
 
 
 _ASKS = re.compile(r"\b(?:must|shall|should|needs?(?:\s+to)?|ha(?:s|ve)\s+to|ought\s+to)\b", re.I)
-_BESIDE = re.compile(r"\s*(?:\b(?:and|but|plus)\b|[,&+])\s*(?:(?:and|but|plus|also|both)\s+)*", re.I)
-_ON_ITS_OWN = re.compile(r"^(?:for|(?:in\s+order\s+)?to)\b|\b(?:so|because|since|enough|as|per|like|which|who|that|where|when|if|unless|except|than|no|not|\w+n['’]t|never|nothing|none|nobody|without|we|i|you|they|it|this|these|there|please|thanks?|measured|counted|counting|including|excluding|exclusive|excl|net|half|quarter|eighth|inside|between|from|see|ignore|skip|flag|reject|check|otherwise|then|while|whereas|yet)\b|[?:]", re.I)  # a reason, a remark or a sentence of its own
+_BESIDE = re.compile(r"\s*(?:\b(?:and|but|plus|with)\b|[,&+])\s*(?:(?:and|but|plus|also|both)\s+)*", re.I)
+_ON_ITS_OWN = re.compile(r"^(?:for|(?:in\s+order\s+)?to|else|according|based|(?:in\s+(?:line|keeping|accordance)|consistent|together|along)$)\b|\b(?:so|because|since|enough|as|per|like|which|who|that|where|when|if|unless|except|than|no|not|\w+n['’]t|never|nothing|none|nobody|without|we|i|you|they|it|this|these|there|please|thanks?|measured|counted|counting|including|excluding|exclusive|excl|net|half|quarter|eighth|inside|between|from|see|ignore|skip|flag|reject|check|otherwise|then|while|whereas|yet)\b|[?:]", re.I)  # a reason, a remark or a sentence of its own
+_WHAT_FOR = re.compile(r"(?<!\bspace)(?<!\broom)(?<!\bplace)\s+for\s+", re.I)  # "its aisle for overnight guests", but not "space for a desk"
 _ITS_REASON = re.compile(r"\b(?:so|because|since|enough|which|that|where|if|unless|except|exclu\w+|excl|includ(?:es|ing)|minus|besides|net\s+of|count(?:s|ed|ing)?|measured|apart\s+from)\b", re.I)
-_NO_FIELD = re.compile(r"[$€£]\s?\d|^(?:be\s+)?square$", re.I)
+_NO_FIELD = re.compile(r"[$€£]\s?\d|^(?:be\s+)?square$|^(?:be|meet|satisfy|follow|pass|comply|conform)\b[^.:\d]*\b(?:codes?|law|ordinance|regulations?)$", re.I)
 
 
 def not_saved(rule: str) -> str | None:
@@ -52,7 +53,7 @@ def not_saved(rule: str) -> str | None:
         for i, part in enumerate(parts := _BESIDE.split(sentence[asks.end():].rstrip(" .!;"))):
             if _ITS_REASON.search(part) and any(LIMIT.search(p) for p in parts[:i]): break  # what follows belongs to it: "so that a bed and a desk fit"
             if _NO_FIELD.search(part): return plain(part)
-            if not (_ON_ITS_OWN.search(part) or LIMIT.search(part) or len(part.split()) > 5) and (words := strangers(part)):
+            if not (_ON_ITS_OWN.search(part) or LIMIT.search(part) or len(part.split()) > 5) and (words := strangers(_WHAT_FOR.split(part)[0])):
                 goes_on = re.fullmatch(r"an?\s+\S+", words) and parts[i + 1:] and not re.match(r"(?:an?|the|its|at|\d)\b", parts[i + 1])
                 return plain(f"{words} and {parts[i + 1]}" if goes_on else words)  # "a safe and direct route"
     return None
@@ -96,9 +97,30 @@ def another_number(rule: str, spec: dict[str, Any], context: str | None = None, 
                 "hint": f"The rule doesn't state this limit: {' and '.join(map(clause, extra))}. Run the check again without it, or, if the rule does ask for it, send exactly the same check again.",
                 "if_kept": f"The AI also looked at something I can't find in the rule: whether {' and whether '.join(map(clause, extra))}. Going by the rule's own words: [other] If you want the other limit too, add it to the rule.", "other": stated, "extra": extra}
     like = "The trash room must have at least 100 square feet" if scope == "building" else f"Every {scope} must have at least {130 if scope == 'bedroom' else 80} square feet"
+    if re.search(r"\d", NAMED.sub("", _said(rule))) and not re.search(r"\b(?:the|this|that)\s+1\b", _said(rule)):  # not "bigger than the one in D"
+        return {"error": "The rule doesn't state the limit that the AI's check tested, so the check was not used.", "hint": f"The rule doesn't state this limit: {' and '.join(map(clause, extra))}. Never choose one yourself. Run the check with the limit that the rule states, or call ask_clarification(kind='clarification') and ask which one is meant.",
+                "if_kept": f"The AI looked at whether {' and whether '.join(map(clause, extra))}, and I can't find that limit in the rule. Say it in other words, for example “{like}.”"}
     return {"error": "The rule doesn't state the limit that the AI's check tested, so the check was not used.",
             "hint": "The rule doesn't state that limit. Never choose one yourself. If the rule does state a limit, run the check with it. If it doesn't, call ask_clarification(kind='clarification') and ask which limit is meant.",
             "if_kept": f"I only check limits, and this doesn't state one. Say what has to be true, for example “{like}.”"}
+
+
+_EXACT = re.compile(rf"\b(?:exactly|precisely)\s+(?P<said>{NUMBER})(?![\d,.]*\d)(?![^.;,\d]{{0,15}}\s+or\s+(?:more|larger|bigger|less|fewer|smaller)\b)", re.I)
+
+
+def not_exact(rule: str, spec: dict[str, Any]) -> dict[str, Any] | None:
+    """What to say when the rule says "exactly 46 homes" and the check also lets more, or fewer, pass."""
+    for m in _EXACT.finditer(text := _said(rule)):
+        said = amounts(text, m.start("said"))
+        tests = [c for c in clauses(spec) if type(c.get("value")) in (int, float) and any(math.isclose(a, c["value"], rel_tol=2e-4, abs_tol=1e-6) for a in said)]
+        if len({c.get("op", " ")[0] for c in tests}) != 1 or tests[0]["op"][0] not in "<>": continue  # ">= 46" and "<= 46" together say it too
+        words = plain(text[m.start():m.end()] + NAMES_IT.match(text, m.end())[0])
+        def exactly(test: dict[str, Any]) -> dict[str, Any]:
+            return {k: [exactly(c) for c in v] if k in ("all_of", "any_of") else v for k, v in test.items()} | ({"op": "=="} if test in tests else {})
+        return {"error": f"The rule says “{words}”, but the AI's check only tested one side of that, so it was not used.",
+                "hint": f"The rule says “{words}”, and your check lets {'more' if tests[0]['op'][0] == '>' else 'less'} than that pass. Run it again with == and that number. If the rule does allow it, send exactly the same check again.",
+                "if_kept": f"I can't tell whether “{words}” is meant to the number. The way the AI read it: [this]" + ("" if spec.get("mode") == "flag_if" else " If it is meant to the number: [other]"), **({} if spec.get("mode") == "flag_if" else {"other": exactly(spec)})}
+    return None
 
 
 def _without(test: dict[str, Any], extra: list[dict[str, Any]]) -> dict[str, Any] | None:

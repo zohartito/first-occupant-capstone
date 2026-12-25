@@ -172,10 +172,27 @@ def test_a_limit_added_to_a_stated_one_is_named() -> None:
 
 
 def test_ten_of_46_homes_is_not_ten_percent() -> None:
-    rule = "At least 10 of 46 homes must go to BCC families."
-    for metric, value, right in (("bcc_share_pct", 10, False), ("bcc_share_pct", 21.7, True), ("bcc_units", 10, True)):
-        with Model([check({"applies_to": "building", "metric": metric, "op": ">=", "value": value})]) as model: review = model.review(rule)
-        assert (review["status"] == "checked") == right, (metric, value, review["status"], review["cannot_check_reason"])
+    for rule in ("At least 10 of 46 homes must go to BCC families.", "At least 10 out of the 46 homes must go to BCC families.", "At least 10 among the 46 homes must go to BCC families.", "BCC families must get at least 10 of the project's 46 homes.", "10 of the 46 homes, at least, must go to BCC families."):
+        for metric, value, right in (("bcc_share_pct", 10, False), ("bcc_share_pct", 21.7, True), ("bcc_units", 10, True)):
+            with Model([check({"applies_to": "building", "metric": metric, "op": ">=", "value": value})]) as model: review = model.review(rule)
+            assert (review["status"] == "checked") == right and "doesn't state one" not in (review["clarification_question"] or ""), (rule, metric, value, review["status"], review["cannot_check_reason"], review["clarification_question"])
+
+
+def test_exactly_is_not_at_least() -> None:
+    """"Exactly 40 homes" was answered with "at least 40": the project has 46, so it "met" the rule."""
+    homes = lambda op, value=40: {"applies_to": "building", "metric": "total_units", "op": op, "value": value}
+    for rule in ("The project must have exactly 40 homes.", "The project must have 40 homes exactly.", "The project must have 40 homes, no more and no less.", "The project must have 40 homes, nothing more, nothing less.", "The project must have at least 40 homes, and no more.", "The project must have at most 40 homes and no fewer."):
+        with Model([check(homes(">="))], [check(homes("=="))]) as model: review = model.review(rule)
+        assert (review["status"], review["specs_run"], len(model.asked)) == ("checked", [homes("==")], 2) and "one side" in json.loads(model.asked[1][-1]["content"])["error"], (rule, review["status"], review["specs_run"], review["clarification_question"])
+        with Model([check(homes(">="))], [check(homes(">="))]) as model: review = model.review(rule)
+        assert review["status"] == "ask_clarification" and "to the number" in review["clarification_question"], (rule, review["status"], review["clarification_question"])
+        both = {"applies_to": "building", "all_of": [{k: v for k, v in homes(op).items() if k != "applies_to"} for op in (">=", "<=")]}
+        with Model([check(both)]) as model: review = model.review(rule)
+        assert (review["status"], len(model.asked)) == ("checked", 1), (rule, review["status"], review["clarification_question"])
+    for rule, op in (("The project must have at least 40 homes, no fewer.", ">="), ("The project must have 40 homes, and nothing less.", ">="), ("The project must have at most 50 homes, no more.", "<="), ("The project must have exactly 40 homes or more.", ">="), ("The project must have at least 40 homes and no more than 50.", None)):
+        spec = homes(op, 50 if op == "<=" else 40) if op else {"applies_to": "building", "all_of": [{"metric": "total_units", "op": ">=", "value": 40}, {"metric": "total_units", "op": "<=", "value": 50}]}
+        with Model([check(spec)]) as model: review = model.review(rule)
+        assert (review["status"], len(model.asked)) == ("checked", 1), (rule, review["status"], review["cannot_check_reason"], review["clarification_question"])
 
 
 def test_one_in_five_is_a_share_not_a_count() -> None:
@@ -485,6 +502,7 @@ def test_a_limit_for_every_room_stays_beside_the_one_for_some() -> None:
         ("Bedrooms must be at least 12 ft wide if they are over 140 sf.", bedrooms(wide(12)), bedrooms(wide(12), only=big), [bedrooms(wide(12), only=big)], 10),
         ("The width must be at least 12 ft in bedrooms over 140 sf.", bedrooms(wide(12)), bedrooms(wide(12), only=big), [bedrooms(wide(12), only=big)], 10),
         ("A queen must fit in every bedroom over 140 sf.", bedrooms(queen), bedrooms(queen, only=big), [bedrooms(queen, only=big)], 0), ("A queen must fit if a bedroom is over 140 sf.", bedrooms(queen), bedrooms(queen, only=big), [bedrooms(queen, only=big)], 0),
+        *((f"A queen must fit in {words}.", bedrooms(queen), bedrooms(queen, only={**big, "op": ">="}), [bedrooms(queen, only={**big, "op": ">="})], 0) for words in ("all bedrooms of at least 140 sf", "bedrooms with 140 sf or more", "any bedroom that has at least 140 sf")),
         ("Bedrooms over 140 sf must be at least 12 ft wide and must fit a queen bed.", bedrooms(wide(12)), bedrooms(wide(12), queen, only=big), [bedrooms(wide(12), queen, only=big)], 10),
         ("Every bedroom must be at least 10 ft wide, and bedrooms over 140 sf must be at least 12 ft wide.", bedrooms(wide(10), wide(12)), bedrooms(wide(12), only=big), [bedrooms(wide(10)), bedrooms(wide(12), only=big)], 20),
     ):
@@ -505,6 +523,9 @@ def test_something_that_is_not_saved_is_not_passed_over() -> None:
         ("There must be at least 3 different home types, all with balconies.", {"applies_to": "building", "metric": "unit_type_count", "op": ">=", "value": 3}, "balconies"),
         ("Every bedroom must fit a queen bed and a desk.", queen, "a desk"), ("Every bedroom must fit a desk and a queen bed.", queen, "a desk"), ("Every bedroom must fit a queen bed and two nightstands.", queen, "2 nightstands"),
         ("Every bedroom must be at least 120 sf and quiet.", size, "quiet"), ("Every bedroom must be quiet and at least 120 sf.", size, "quiet"), ("Every bedroom must be at least 120 sf and square.", size, "square"),
+        ("Bedrooms must take a queen bed with a nightstand on each side.", queen, "a nightstand on each side"), ("Bedrooms must take a queen bed with space for two nightstands.", queen, "space for 2 nightstands"), ("Every bedroom must be at least 120 sf, quiet.", size, "quiet"), ("Every bedroom must be at least 120 sf, meeting the window requirements.", size, "meeting the window requirements"),
+        ("Every bedroom must be at least 120 sf, in line with the noise standard.", size, "the noise standard"), ("Every bedroom must be at least 120 sf, and meet the building code.", size, "meet the building code"), ("Every bedroom must be at least 120 sf, with a margin.", size, "a margin"), ("Every bedroom must be 120 sf, smaller is fine.", size, "fine"),
+        ("Every bedroom must be at least 120 sf, a queen bed and quiet.", {"applies_to": "bedroom", "all_of": [{"metric": "clear_sf", "op": ">=", "value": 120}, {"metric": "queen_fits", "op": "==", "value": True}]}, "quiet"),
         ("Every bedroom must be at least 120 sf and face the courtyard.", size, "face the courtyard"), ("Every bedroom must be at least 120 sf and close to a bathroom.", size, "close to a bathroom"),
         ("Every bedroom must be at least 120 sf and cost less than $900 a month.", size, "cost less than $900 a month"), ("Every home must reach an elevator without stairs or ramps.", lift, "ramps"),
     ):
@@ -513,7 +534,9 @@ def test_something_that_is_not_saved_is_not_passed_over() -> None:
     for rule in ("Bedrooms must be at least 120 sf, not counting closets.", "Bedrooms must be at least 120 sf, exclusive of closets and bathrooms.", "Bedrooms must be at least 120 sf, closets not included.", "Every bedroom must have at least 120 square feet of floor area, enough for a bed, a desk and a closet.",
                  "Keep every bedroom at 120 sf or more, so that it has room for a bed and a wardrobe.", "Every bedroom must have at least 120 sf of clear floor area, measured without the closets.", "Every bedroom must have at least 120 sf with the closet doors closed.",
                  "Every bedroom must be at least 120 sf, so that a bed and a desk fit.", "Every bedroom must be at least 120 sf and comfortable.", "Every bedroom must be at least 120 sf, and we mean it.", "Every bedroom must be at least 120 sf and no exceptions.",
-                 "Every bedroom must have at least 120 sf and nothing less.", "Every bedroom must be at least 120 sf, and this goes for both buildings.", "The bedrooms must be a good size and at least 120 sf.", "Every bedroom must be at least 120 sf, and the city must approve it."):
+                 "Every bedroom must have at least 120 sf and nothing less.", "Every bedroom must be at least 120 sf, and this goes for both buildings.", "The bedrooms must be a good size and at least 120 sf.", "Every bedroom must be at least 120 sf, and the city must approve it.",
+                 "Bedrooms must be at least 120 sf, matching the city code.", "Bedrooms must be 120 sf minimum, consistent with HUD guidance.", "Bedrooms need to be at least 120 sf, full stop.", "Bedrooms must be at least 120 sf, else redesign them.", "Bedrooms must be at least 120 sf, the larger the better.",
+                 "Bedrooms must be at least 120 sf, matching the city code and the brief.", "Bedrooms must be at least 120 sf, according to the city.", "Bedrooms must have a clear floor area of at least 120 sf, in line with the brief and the code."):
         with Model([check(size)]) as model: review = model.review(rule)
         assert review["status"] == "checked", (rule, review["status"], review["cannot_check_reason"], review["clarification_question"])
 

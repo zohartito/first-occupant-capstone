@@ -308,6 +308,20 @@ def test_a_count_of_some_homes_is_not_answered_with_all_of_them() -> None:
     assert not stopped, stopped
 
 
+def test_a_remark_behind_the_rule_is_not_asked_about() -> None:
+    """"At least 40 homes, as discussed" was asked about as if "discussed" were a kind of home."""
+    homes = {"applies_to": "building", "metric": "total_units", "op": ">=", "value": 40}
+    remarks = (", as discussed", ", as we agreed", ", thank you", ", ok?", ", which is generous", ", bigger is better", ", the larger the better", ", roughly", ", following Tuesday's review", ", in line with the code", ", following the code and the brief", ", meeting the city standard", ", under any circumstances", ", no matter what",
+               ", without fail", ", and nothing smaller", ", and more is welcome", ", and I mean every one", ", and tell me which ones fail", ", and this is non-negotiable", " and preferably more", " (this is the main rule)", " — no exceptions", ", for comfort and dignity", ", as discussed, thanks")
+    for more in remarks:
+        for rule, spec in ((f"Every bedroom must be at least 120 sf{more}.", clear(120)), (f"The project must have at least 40 homes{more}.", homes)):
+            review, said, model = answer(rule, [check(spec)])
+            assert (review["status"], len(model.asked)) == ("checked", 1), (rule, review["status"], said["detail"])
+    for rule in ("At least 40 homes, following the courtyard.", "At least 40 homes, as large as the ones on level 2.", "At least 40 homes, which is by the street.", "At least 40 homes, for families."):  # these may pick out some
+        assert answer(rule, [check(homes)])[0]["status"] != "checked", rule
+    assert overlooked("Every bedroom must be at least 120 sf, and that includes the micro ones.", clear(120), version_data=v55) is None
+
+
 def test_a_limit_for_some_homes_is_not_answered_with_the_whole_project() -> None:
     """The saved walks are the longest of all homes, and nothing says which homes are for BCC families."""
     walk, turns = ({"applies_to": "building", "metric": metric, "op": "<=", "value": value} for metric, value in (("max_door_to_lift_ft", 100), ("max_door_to_lift_turns", 4)))
@@ -378,6 +392,7 @@ def test_a_wrong_no_about_beds_counts_and_totals_is_questioned_too() -> None:
         ("At least 5 homes must have a balcony.", "The saved data has no total of homes with a balcony."), ("Every home must have a route to the roof garden.", "The model has no count of homes that reach a roof garden."),
         ("Is every home close to the lift?", "What distance do you mean? The data has no limit for how many homes are close enough."),
         ("Every bedroom must fit a queen bed and a desk.", "Desks are not saved; the data only says whether a queen bed fits."), ("Every playroom must fit two single beds and a play table.", "Play tables are not saved; the data only says whether two single beds fit."),
+        ("Bedrooms must take a queen bed with a nightstand on each side.", "Nightstands are not saved, only whether a queen bed fits."), ("Bedrooms must take a queen bed and leave the window reachable.", "Window positions are not saved, but whether a queen bed fits is."),
         ("Every home must reach an elevator without stairs or ramps.", "The saved data doesn't count the homes that reach an elevator without stairs or ramps."),
     ):
         review, said, model = answer(rule, [no(why)])

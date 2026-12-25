@@ -15,10 +15,31 @@ _ORDINAL = r"(?:\d{1,2}(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|sev
 INCHES = (r"in\b(?!\s+(?:(?:the|an?|each|every|all|any|both|either|those|these|this|that|our|my|its|their|total|buildings?|bldgs?|towers?|parcels?|A\.?1|D|levels?|floors?|homes?|units?|apartments?|micro|main|second|one|two|three|four|five)\b|@|\d-?\s*B))")
 UNIT = rf"\s*(?:sf|sq|square|ft|feet|foot|m2|m²|m\b|cm|mm|{INCHES}|inch|%|percent|['’′\"″])"  # "level 2 in Building D" has no inches
 _AMOUNT = r"(\d[\d,]*(?:\.\d+)?)\s*(sf\b|sq(?:uare)?\.?\s*(?:ft|feet|foot|m(?:et(?:er|re)s?)?)\b|ft\b|feet\b|m2\b|m²|cm\b|mm\b|m\b|in(?:ch(?:es)?)?\b|%|percent\b)"
+_SOURCE = (r"(?:(?:the|our|your|my|his|her|their|[a-z]+['’]s)\s+)?(?:(?:city|county|state|local|building|zoning|housing|planning|design|project|studio|course|client|original|current|usual|official|written|last|HUD|IBC|CBC|USC)\s+){0,2}"
+           r"(?:codes?|brief|program|standards?|guidelines?|guidance|rules?|law|zoning|ordinance|requirements?|review|crit)")  # not "the window requirements"
+_REMARK = (r"(?:[,;(]|\s-|\s(?=(?:and|but)\b))\s*(?:(?:and|but)\s+)?(?:(?:as|like)\s+(?:we\s+|you\s+)?(?:always|usual|before|discussed|agreed|promised|planned|requested|mentioned|said)(?:\s+(?:before|earlier|in\s+class|last\s+(?:time|week)))?"
+           r"|thank\s+you|thanks|please|ok(?:ay)?|period|full\s+stop|end\s+of\s+story|no\s+excuses|without\s+(?:fail|exceptions?)|with\s+no\s+exceptions?|no\s+exceptions?|at\s+all\s+times|(?:under|in)\s+(?:any|all)\s+circumstances?|in\s+(?:any|every)\s+case|no\s+matter\s+what|roughly|approximately|give\s+or\s+take|more\s+or\s+less"
+           r"|which\s+is\s+(?:generous|plenty|fine|ok(?:ay)?|good|enough|reasonable|fair|a\s+lot)|(?:the\s+)?(?:bigger|larger|more|wider)\s+(?:(?:is|are)\s+(?:even\s+)?(?:better|welcome|fine|ok(?:ay)?|good|great)|the\s+better)"
+           rf"|(?:matching|meeting|following|consistent\s+with|in\s+(?:line|keeping|accordance)\s+with)\s+{_SOURCE}(?:\s+(?:and|or)\s+{_SOURCE})?"
+           r"|(?:preferably|ideally|hopefully)\s+(?:more|bigger|larger|wider)|(?:I|we)\s+mean\s+(?:it|that|every(?:\s+single)?\s+one|all\s+of\s+them)|(?:tell|show)\s+me\s+which\s+(?:ones\s+)?fail"
+           r"|(?:this|that|it)(?:\s+is|['’]s)\s+(?:non-?negotiable|final|important|that|a\s+must|the\s+(?:(?:main|basic|key|whole)\s+)?(?:rule|point|goal))|for\s+(?:comfort|dignity|safety|privacy|health)(?:\s+and\s+(?:comfort|dignity|safety|privacy|health))?)"
+           r"\s*\)?(?=\s*(?:[,.;:!?)]|$))")  # "at least 40 homes, as discussed": says nothing about which homes, or how many
+_NO_MORE, _NO_LESS = r"(?:no|nothing)\s+(?:more|larger|bigger|greater|wider|longer|taller|higher)", r"(?:no|nothing)\s+(?:less|fewer|smaller|narrower|shorter|lower)"
+_BOTH_ENDS = re.compile(rf"(?P<how>\b(?:at\s+least|at\s+most|up\s+to|no\s+(?:more|less|fewer)\s+than|min(?:imum)?|max(?:imum)?)\s+(?:of\s+)?)?(?P<what>(?<![\w@.,-])\d[\d,]*(?:\.\d+)?(?:(?!\b(?:and|n?or|but)\b)[^.;:,\d]){{0,40}}?)"
+                        rf"(?P<ends>(?:(?:\s*,\s*|\s+)(?:(?:and|n?or|but)\s+)?(?:{_NO_MORE}|{_NO_LESS}))+)(?=\s*(?:[,.;:!?)]|$))", re.I)
+
+
+def _both_ends(m: re.Match[str]) -> str:
+    """"46 homes, no more and no less" is exactly 46, and "at most 46, and no fewer" too."""
+    how = m["how"] or ""
+    most, least = re.search(_NO_MORE, m["ends"], re.I) or re.search(r"most|up|more|max", how, re.I), re.search(_NO_LESS, m["ends"], re.I) or re.search(r"least|less|fewer|min", how, re.I)
+    return f"{'exactly' if most and least else 'at most' if most else 'at least'} {m['what']}"
+
+
 _KINDS = re.compile(r"\b(?:(main|primary|master|principal)|second|secondary|2nd)(?:\s+(?:bedrooms|ones))?\b", re.I)
 _A_LEVEL = re.compile(rf"@level (?:\d{{1,2}}{LIST})*$", re.I)
 _SHORTER = [(re.compile(pattern, re.I), short) for pattern, short in (  # "the third floor" -> "the @level third", "two-bedroom homes" -> "@home_bedrooms 2 homes"
-    (r"[–—]", "-"), (r"@(?=\s)", "at"),  # "125 sf min @ all bedrooms"; "@level 3" below is a mark of this file's own
+    (r"[–—]", "-"), (_BOTH_ENDS.pattern, _both_ends), (r"(?<![\w@.,-])(\d[\d,]*(?:\.\d+)?[^.;:,\d]{0,25}?)\s+(?:exactly|precisely)(?=\s*(?:[,.;:!?)]|$))", r"exactly \1"), (_REMARK, ""), (r"@(?=\s)", "at"),  # "125 sf min @ all bedrooms"; "@level 3" below is a mark of this file's own
     (r"\bw/o\b", "without"), (r"\bw/\s*", "with "),
     (r"\b(does|do|did|is|are|was|were|has|have|had|could|would|should|must|ca|wo)nt\b", r"\1n't"),
     (rf"(\d),(\d{{1,2}})(?={UNIT})", r"\1.\2"),  # "2,9 m"
@@ -69,7 +90,7 @@ _NOT = re.compile(rf"\b(?:except(?:ing)?(?:\s+for)?|exceptions?(?:\s+(?:is|are|b
 _PAST = r"(?:under|below|beneath|over|above|beyond|(?:less|smaller|narrower|shorter|lower|more|larger|bigger|longer|wider|taller|higher)\s+than)"
 _ALLOWED_IN = re.compile(rf"\b{_PAST}\s+\d[^.;]*?\b(?:is|are)\s+(?:only\s+|just\s+)?(?:allowed|permitted|acceptable|tolerated|ok(?:ay)?|fine)\s+(?:only\s+)?{_FILL}$", re.I)  # "bedrooms under 130 sf are only allowed in Building D"
 _FORBIDS = re.compile(r"\b(?:no|not|none|never|neither|nor)\b|n['’]t\b", re.I)
-_TOO = re.compile(r"\b(?:no\s+(?:exceptions?|exemptions?)\s+(?:for|in|on)|(?:do\s+not|don['’]t|never|(?:must|may|should|can)(?:\s+not|n['’]t)|cannot|not)\s+(?:to\s+)?(?:be\s+)?(?:skip|ignor|exempt|exclud|omit|leav|forget|except)\w*(?:\s+out)?|not\s+(?:just|only|merely)|including|even|plus|as\s+well\s+as|whether|also\s+(?:appl(?:y|ies)|covers?|includes?|goes|holds?|counts?)(?:\s+(?:to|for))?)\s+(?:(?:the|those|any|all|of|ones|(?:bed|play)?rooms|in|on)\s+)*$|(?:^|[.;,])[^\d.;,]*rooms?\s*(?:,|and|or|&)+\s*(?:the\s+|all\s+)?$", re.I)
+_TOO = re.compile(r"\b(?:no\s+(?:exceptions?|exemptions?)\s+(?:for|in|on)|(?:do\s+not|don['’]t|never|(?:must|may|should|can)(?:\s+not|n['’]t)|cannot|not)\s+(?:to\s+)?(?:be\s+)?(?:skip|ignor|exempt|exclud|omit|leav|forget|except)\w*(?:\s+out)?|not\s+(?:just|only|merely)|including|(?:that|this|it|which)\s+includes|even|plus|as\s+well\s+as|whether|also\s+(?:appl(?:y|ies)|covers?|includes?|goes|holds?|counts?)(?:\s+(?:to|for))?)\s+(?:(?:the|those|any|all|of|ones|(?:bed|play)?rooms|in|on)\s+)*$|(?:^|[.;,])[^\d.;,]*rooms?\s*(?:,|and|or|&)+\s*(?:the\s+|all\s+)?$", re.I)
 _LET_OFF = (r"(?:exempt(?:ed)?|excluded|excused|waived|omitted|ignored|skipped|excepted|left\s+out|(?:an?|the|our)\s+(?:only\s+)?exceptions?|not\s+(?:covered|included|subject|affected|counted|bound|part|held|considered))\b")
 EXEMPT = re.compile(  # after the group: "... are exempt", "... need not", "... may be smaller"
     rf"(?:\s+{ROOM}\b)?\s*,?\s*(?:which\s+)?(?:(?:(?:is|are|be|being|remains?|stays?)|(?:can|may|should|will|shall)\s+be)\s+(?:(?:all|both|also|still)\s+)?{_LET_OFF}|(?:is|are)n['’]t\s+(?:covered|included|subject|affected|counted|bound|part|held|considered)\b"
