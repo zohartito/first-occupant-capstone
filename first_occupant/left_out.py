@@ -5,7 +5,7 @@ import math
 import re
 from typing import Any
 
-from .comparisons import BEDS, COMPARED, NAMES_IT, NUMBER, limits_said
+from .comparisons import BEDS, COMPARED, LIMIT, NAMES_IT, NUMBER, limits_said
 from .conditions import SIZES, groups, narrow
 from .limits import bare
 from .mentions import plain, shorten
@@ -13,10 +13,11 @@ from .misreadings import as_tests
 from .stated import clauses, let_off, states_limit
 from .tools import BUILDING_METRICS
 from .units import amounts
+from .unplaced import strangers
 from .wording import clause
 
 _STATED = re.compile(rf"{COMPARED}|\b(?:exactly|precisely)\s+(?P<exact>{NUMBER})", re.I)
-_SHARE = re.compile(r"(?<![\w.,-])(\d+)\s+(?:in|(?:out\s+)?of)\s+(?:every\s+)?([1-9]\d*)\b", re.I)  # "at least 1 in 5 homes" is 20%
+_SHARE = re.compile(r"(?<![\w.,-])(\d+)\s+(?:in|(?:out\s+)?of)\s+(?:(?:every|the|our|all)\s+)*([1-9]\d*)\b", re.I)  # "at least 1 in 5 homes" is 20%
 _SIDES = re.compile(r"\d\s*(?:ft\b|feet\b|foot\b|['’′])?\s*(?:x|×|by)\s*\d", re.I)  # "10 by 10 feet"
 _QUOTED = re.compile(r"“[^”]*”|\"(?=[A-Za-z])[^\"]*\"")  # words the rule only repeats, such as an instruction planted in a schedule
 _ABOUT_A_CHOICE = re.compile(r"\s+(?:(?:of\s+)?(?:(?:the|these|those|its|\d+|other)\s+)*(?:dimensions?|sides?|directions?|conditions?|tests?|limits?|requirements?|options?|layouts?|criteri(?:a|on)|following|these|those|them|measurements?|things?)\b"
@@ -29,16 +30,31 @@ _ONE_KIND = re.compile(r"\b(?:bed|play|bd)\s?rooms?\b|\bbdrms?\b|\bbrs?\b|@room\
 _FILLER = r"(?!(?:from|of|to|in|on|by|for|is|are|be|the|not|no|that|which|when|where|than|counting|excluding|under|over|behind|beside|near|and|or|with|without|all|must|shall|should)\b)[\w-]+"
 _THING = (r"(?:windows?|skylights?|day\s?light|sun\s?light|natural\s+light|direct\s+sun|balcon(?:y|ies)|terraces?|patios?|(?:roof\s+)?decks?|porch(?:es)?|gardens?|courtyards?|yards?|closets?|wardrobes?|(?:bath|wash|rest|shower|store|storage)\s?rooms?|toilets?|showers?|sinks?"
           r"|kitchens?|kitchenettes?|pantr(?:y|ies)|ceilings?|locks?|(?:floor\s+)?drains?|sprinklers?|alarms?|detectors?|air\s+conditioning|heating|ventilation|insulation|storage|parking|garages?|lobb(?:y|ies)|gyms?|pools?|playgrounds?|cameras?|ramps?|handrails?|grab\s+bars?|views?)")
-_ALSO_ASKED = re.compile(rf"(?:\b(?:and|with|plus|ha(?:s|ve)|having|includ(?:e|es|ing)|gets?|needs?|provid(?:e|es|ing)|contains?|without(?=\s+an?\b)|lacks?|lacking)\s+|[,&+]\s*)(?:all\s+)?(?:(?:must|shall|should)\s+)?(?:ha(?:s|ve)\s+)?(?P<thing>(?:{_FILLER}\s+){{0,3}}{_THING})\b"
+_ALSO_ASKED = re.compile(rf"(?:\b(?:and|with|plus|ha(?:s|ve)|having|includ(?:e|es|ing)|gets?|needs?|provid(?:e|es|ing)|contains?|without(?:\s+(?:steps|stairs)\s+(?:or|and))?(?=\s+(?:an?|ramps?)\b)|lacks?|lacking)\s+|[,&+]\s*)(?:all\s+)?(?:(?:must|shall|should)\s+)?(?:ha(?:s|ve)\s+)?(?P<thing>(?:{_FILLER}\s+){{0,3}}{_THING})\b"
                          r"(?!\s*(?:doors?\b|(?:(?:is|are)\s+)?(?:not\s+|n[’']t\s+)?(?:includ|count|exclud|deduct|subtract|ignor|open|closed)|(?:must|shall|should|needs?|ha(?:s|ve)\s+to)\b))", re.I)  # not "bedrooms with a window must ...", which says which ones
 _ONLY_SAYS_WHY = re.compile(r"\b(?:enough|room\s+for|space\s+for|fits?|so|for|to|count\w*|exclu\w*|excl|includ(?:es|ing)|minus|besides|except|apart|from|between|after|beside|near|next|facing|measured|not)\b[^.;:]*$", re.I)  # "enough for a bed and a closet"
 
 
+_ASKS = re.compile(r"\b(?:must|shall|should|needs?(?:\s+to)?|ha(?:s|ve)\s+to|ought\s+to)\b", re.I)
+_BESIDE = re.compile(r"\s*(?:\b(?:and|but|plus)\b|[,&+])\s*(?:(?:and|but|plus|also|both)\s+)*", re.I)
+_ON_ITS_OWN = re.compile(r"^(?:for|(?:in\s+order\s+)?to)\b|\b(?:so|because|since|enough|as|per|like|which|who|that|where|when|if|unless|except|than|no|not|\w+n['’]t|never|nothing|none|nobody|without|we|i|you|they|it|this|these|there|please|thanks?|measured|counted|counting|including|excluding|exclusive|excl|net|half|quarter|eighth|inside|between|from|see|ignore|skip|flag|reject|check|otherwise|then|while|whereas|yet)\b|[?:]", re.I)  # a reason, a remark or a sentence of its own
+_ITS_REASON = re.compile(r"\b(?:so|because|since|enough|which|that|where|if|unless|except|exclu\w+|excl|includ(?:es|ing)|minus|besides|net\s+of|count(?:s|ed|ing)?|measured|apart\s+from)\b", re.I)
+_NO_FIELD = re.compile(r"[$€£]\s?\d|^(?:be\s+)?square$", re.I)
+
+
 def not_saved(rule: str) -> str | None:
-    """Something the rule asks for beside its limits that the saved data has no field for: "120 sf and a window"."""
+    """Something the rule asks for beside its limits that the saved data has no field for: "120 sf and a window", "a queen bed and a desk", "quiet and at least 120 sf"."""
     text = _said(rule)
     for m in _ALSO_ASKED.finditer(text):
         if not _ONLY_SAYS_WHY.search(re.split(r"[.;:]\s", text[:m.start("thing")])[-1]): return plain(m["thing"])
+    for sentence in re.split(r"(?<=[.!?;])\s+", re.sub(r"[(\[][^)\]]*[)\]]", " ", text)):
+        if not (asks := _ASKS.search(sentence)) or strangers(sentence[:asks.start()]): continue  # "the city must approve it"
+        for i, part in enumerate(parts := _BESIDE.split(sentence[asks.end():].rstrip(" .!;"))):
+            if _ITS_REASON.search(part) and any(LIMIT.search(p) for p in parts[:i]): break  # what follows belongs to it: "so that a bed and a desk fit"
+            if _NO_FIELD.search(part): return plain(part)
+            if not (_ON_ITS_OWN.search(part) or LIMIT.search(part) or len(part.split()) > 5) and (words := strangers(part)):
+                goes_on = re.fullmatch(r"an?\s+\S+", words) and parts[i + 1:] and not re.match(r"(?:an?|the|its|at|\d)\b", parts[i + 1])
+                return plain(f"{words} and {parts[i + 1]}" if goes_on else words)  # "a safe and direct route"
     return None
 
 
@@ -136,6 +152,7 @@ def _limit(rule: str, specs: list[dict[str, Any]], context: str | None, version_
             said = said * (float(share[2]) in homes)
         if _ABOUT_A_CHOICE.match(text, m.end()) or beds and _ABOUT_BEDS.match(text, m.end()) or met(said, counts if share else used) or m[0].lower().endswith("the 1"): continue  # "bigger than the one in D" has no number
         if any(math.isclose(a + n, v) for a in said[:1] for n in numbers if n != a for v in used): continue  # "at least 40", and 6 more elsewhere, is 46
+        if said[:1] == [2] and any(t["metric"] == "bcc_2plus_br_units" for t in tested) and re.match(r"\s*bed", text[m.end():], re.I): continue  # that number counts homes with two or more bedrooms
         start = m.start() - len(re.search(r"(?:\b(?:no|not)\s+)?$", text[:m.start()])[0])
         end = (share or m).end()
         return plain(text[start:end] + NAMES_IT.match(text, end)[0])

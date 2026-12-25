@@ -377,6 +377,8 @@ def test_a_wrong_no_about_beds_counts_and_totals_is_questioned_too() -> None:
         ("Fewer than 10 homes on every floor.", "The saved data has no number of homes for each floor, only for the whole project."), ("Building D may have at most 20 homes.", "The saved data has no total for one building."),
         ("At least 5 homes must have a balcony.", "The saved data has no total of homes with a balcony."), ("Every home must have a route to the roof garden.", "The model has no count of homes that reach a roof garden."),
         ("Is every home close to the lift?", "What distance do you mean? The data has no limit for how many homes are close enough."),
+        ("Every bedroom must fit a queen bed and a desk.", "Desks are not saved; the data only says whether a queen bed fits."), ("Every playroom must fit two single beds and a play table.", "Play tables are not saved; the data only says whether two single beds fit."),
+        ("Every home must reach an elevator without stairs or ramps.", "The saved data doesn't count the homes that reach an elevator without stairs or ramps."),
     ):
         review, said, model = answer(rule, [no(why)])
         assert (review["status"], said["detail"], len(model.asked)) == ("cannot_check", why, 1), (rule, review["status"], said["detail"], len(model.asked))

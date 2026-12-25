@@ -118,7 +118,7 @@ _LET_OFF = re.compile(r"\b(?:do(?:es)?(?:n[’']t|\s+not)\s+(?:have|need)|need(?
 
 
 _NEW_ONES = re.compile(r"(?<!\bthose )(?<!\bthese )(?<!\bsuch )(?<!\bsame )\b(?:(?:(?:bed|play|bd)?rooms|bdrms|brs|homes|units|spaces|everything|others|the\s+rest)\b"
-                       r"|(?<!\bthe )(?<!\bthis )(?<!\bthat )(?<!\bits )(?:(?:bed|play|bd)?room|bdrm|br|home|unit|space|anything)\b)", re.I)  # "every bedroom", not "the room" or "those rooms"
+                       r"|(?<!\bthe )(?<!\bthis )(?<!\bthat )(?<!\bits )(?:(?:bed|play|bd)?room|bdrm|br|home|unit|space|anything)\b)(?!\s+for\b)", re.I)  # "every bedroom", not "the room" or "those rooms"
 
 
 def _in_sentence(sentence: str, picked: bool = False) -> list[_Said]:
@@ -150,8 +150,8 @@ def _in_sentence(sentence: str, picked: bool = False) -> list[_Said]:
             if role != "asks": link = None
         elif before == "fails" and _IF.search(who): role, link = "fails", None if own else link or "and"
         elif before == "asks" and _AS_LONG_AS.search(who): role, link = "asks", "and"
-        elif before == "asks" and past and n == 1 == len(found) - 1 and _IN_THOSE.search(who) and _DEMANDS.search(sentence[:end]) and not _VERB.search(rest): role, link = "picks", "either"  # "a queen must fit in every bedroom over 140 sf"
-        elif before == "asks" and _IF.search(who) and not _IF_NOT.search(who): role, link = ("picks", "either") if n == 1 == len(found) - 1 and _DEMANDS.search(sentence[:end]) and not ors else (None, None)  # "must fit two singles if it is under 120 sf"
+        elif before == "asks" and past and n == 1 == len(found) - 1 and _IN_THOSE.search(who) and _DEMANDS.search(sentence[:m.start()]) and not _VERB.search(rest): role, link = "picks", "either"  # "a queen must fit in every bedroom over 140 sf"
+        elif before == "asks" and _IF.search(who) and not _IF_NOT.search(who): role, link = ("picks", "either") if n == 1 == len(found) - 1 and _DEMANDS.search(sentence[:m.start()]) and not ors else (None, None)  # "must fit two singles if it is under 120 sf"
         elif own:  # a demand of its own: "... and must fit a queen", "... and flag any under 9 ft"
             fails = _describes_failing(_IF_NOT.sub(" ", who), True); role, part = None if fails is None else "fails" if fails else "asks", n
             link = None if None in (before, role) else "either" if role == before == "asks" and (_IF_NOT.search(who) or link == "or") else "all"

@@ -100,6 +100,20 @@ def _split(text: str) -> tuple[list[str], list[str]]:
     return said, [re.sub(r"['’](?:s|re)?$|-$|^\w+n['’]t$", lambda m: "not" if m[0][-1:] == "t" else "", w.lower()) for w in said]
 
 
+_ASKED_OF = _words("project site development building buildings elevator elevators lift lifts trash mail laundry bike bikes bicycle bicycles rack racks amenity amenities education classroom classrooms class classes exit exits stair stairs stairway stairways "
+                   "height tall taller tallest high higher low lower walk walks distance door doors street streets route routes egress path paths bcc family families percent share shares away reach reachable reaches connected continuous separate different "
+                   "single twin queen singles twins sleep sleeping people person two-bedroom three-bedroom one-bedroom enough big good nice proper decent spacious roomy generous adequate suitable reasonable ideally preferably roughly about least number numbers usual period finish finishes final always sharp flat simple simply ok okay obviously clearly certainly definitely absolutely truly generally normally usually")
+
+
+def strangers(part: str) -> str | None:
+    """The part of a sentence from its first word that none of these lists knows; None when they know them all."""
+    said, low = _split(NAMED.sub(" ", part))
+    odd = next((i for i, w in enumerate(low) if w[:1].isalpha() and w not in _HARMLESS | _BEFORE | _ASKED_OF), None)
+    if odd is None: return None
+    while odd and low[odd - 1] not in _VERBS: odd -= 1
+    return " ".join(said[odd:])
+
+
 def unplaced(text: str, whose: frozenset[str] = _NOUNS) -> str | None:
     """The words of one sentence that may pick out rooms the data can't place, such as "with a balcony"; None when there are none. The same for homes, with THEIR_HOMES as `whose`."""
     text = _THE_BUILDING.sub(r"\1", _A_SOURCE.sub(" ", text))

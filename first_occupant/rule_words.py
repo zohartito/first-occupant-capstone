@@ -167,11 +167,12 @@ def known_after_all(rule: str, reason: str, version_data: dict[str, Any] | None 
         return f"{side} If that was all that was unclear, run the check. If something else is, call ask_clarification again."
     if _WHICH_RULE.search(reason) and limits_said(text): return "This text is all there is: there is no other rule. If it states a limit, run the check with that limit. If it doesn't, call ask_clarification again."
     if not _DENIES.search(reason): return None
+    if not_saved(rule): return None  # "a queen bed and a desk"
     named = {m.fact for m in mentions(text)}
-    if not (out_of_reach(text) or unplaced(text) or not_saved(rule)):
+    if not (out_of_reach(text) or unplaced(text)):
         if re.search(BED, text, re.I) and re.search(BED, reason, re.I) and not _OTHER_BEDS.search(text): return f"The saved data does have queen_fits and two_singles_fits, for every bedroom and for every playroom. {_IF_THAT_IS_ALL}"
         if as_rule(text)[1] is None and re.search(r"\b(?:count\w*|number\s+of|how\s+many|list)\b", reason, re.I): return f"run_check does answer this: with mode flag_if it lists the rooms that are so, and the code counts them. {_IF_THAT_IS_ALL}"
-    if _HOME_TYPES.search(text) and re.search(r"\btypes?\b", reason, re.I) and not named & {"level", "building"} and not FOR_EACH.search(text) and not not_saved(rule):
+    if _HOME_TYPES.search(text) and re.search(r"\btypes?\b", reason, re.I) and not named & {"level", "building"} and not FOR_EACH.search(text):
         return f"The saved data does have unit_type_count, the number of different home types in the whole project. {_IF_THAT_IS_ALL}"
     if not named & {"level", "building", "home_bedrooms"} and not FOR_EACH.search(text) and not _HOME_TYPES.search(text) and re.search(r"\b(?:total\w*|whole|project|add|sum|number|count)\b", reason, re.I):
         homes = [(said, x) for said in sentences(rule) for x in limits_in(said, {"applies_to": "building"}) if x.kind == "homes"]
