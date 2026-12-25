@@ -7,6 +7,7 @@ from typing import Any
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import Polygon as MplPoly
+from .regressions import SETTINGS
 
 
 def write_markdown_report(review: dict[str, Any], out_md: Path, answers: list[dict[str, Any]] | None = None) -> Path:
@@ -64,7 +65,7 @@ def render_plan_png(version_data: dict[str, Any], review: dict[str, Any], out_pn
             ax.set_xlim(min(xs) - 12, max(xs) + 12); ax.set_ylim(min(ys) - 12, max(ys) + 12)
             ax.plot([min(xs), min(xs) + 20], [min(ys) - 7, min(ys) - 7], color="#111", linewidth=2)
             ax.text(min(xs) + 10, min(ys) - 10, "20 ft", fontsize=6, ha="center", va="top")
-            ax.annotate("N", xy=(max(xs) + 4, max(ys) + 5), xytext=(max(xs) + 4, max(ys) - 4), arrowprops={"arrowstyle": "->", "lw": 1.0}, fontsize=7, ha="center")
+            if SETTINGS.is_p3: ax.annotate("N", xy=(max(xs) + 4, max(ys) + 5), xytext=(max(xs) + 4, max(ys) - 4), arrowprops={"arrowstyle": "->", "lw": 1.0}, fontsize=7, ha="center")
         ax.set_aspect("equal"); ax.set_title(f"Level {lvl} ({sum(1 for r in lrooms if r['id'] in failing)} flagged)", fontsize=9, weight="bold"); ax.axis("off")
     for ax in axes_list[len(levels):]: ax.axis("off")
     ver = review.get("requested_version", version_data.get("version"))
@@ -81,7 +82,7 @@ def render_html_timeline(timeline: dict[str, Any], out_html: Path) -> Path:
     trows = "\n".join(f"<tr><td><strong>{html.escape(r['version'])}</strong></td><td>{r['findings_count']}</td><td class='fix'>{r['fixed_from_prev']}</td><td>{r['gone_from_prev']}</td><td class='new'>{r['new_from_prev']}</td><td>{r['unchanged_from_prev']}</td></tr>" for r in rows)
     doc = (f"<!doctype html><html lang='en'><head><meta charset='utf-8'><title>First Occupant Timeline</title>"
            f"<style>body{{font-family:-apple-system,sans-serif;max-width:1080px;margin:24px auto;padding:0 16px;background:#fafafa;color:#1a1a1a}}.card{{background:#fff;border:1px solid #ddd;border-radius:8px;padding:16px;margin:14px 0}}table{{border-collapse:collapse;width:100%;font-size:13px}}th,td{{border-bottom:1px solid #eee;padding:6px 8px;text-align:left}}th{{background:#f4f6f8}}.fix{{color:#2e7d32;font-weight:600}}.new{{color:#c62828;font-weight:600}}.note{{font-size:12px;color:#555}}input{{padding:6px 10px;border:1px solid #ccc;border-radius:4px;margin-bottom:8px;width:240px}}</style></head><body>"
-           f"<h1>First Occupant — 302A Semester Timeline ({timeline.get('versions_count')} versions)</h1>"
+           f"<h1>First Occupant — {html.escape(SETTINGS.name)}{' Semester' if SETTINGS.is_p3 else ''} Timeline ({timeline.get('versions_count')} versions)</h1>"
            f"<div class='card'><strong>North Star (Proxy):</strong> {ns.get('total_fixed_in_next_version')} findings fixed in next version / {ns.get('total_prior_finding_opportunities')} prior findings ({ns.get('next_version_fix_rate_pct')}%)."
            f"<p class='note'>{html.escape(ns.get('honesty_note', ''))}<br><strong>Counter-metric:</strong> {html.escape(ns.get('counter_metric_name', ''))} — {html.escape(ns.get('counter_metric_status', ''))}</p></div>"
            f"<div class='card'><svg viewBox='0 0 {w} {h}' width='100%'>{''.join(bars)}</svg></div>"

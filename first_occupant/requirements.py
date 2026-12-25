@@ -1,11 +1,14 @@
-"""The P3 project's own requirements as fixed checks, in plain words and without the AI, so any version can be read against them (<=250 lines)."""
+"""The P3 project's own requirements as fixed checks, in plain words and without the AI, so any version can be read against them (<=250 lines).
+
+They come from P3's brief, so another model has none.
+"""
 from __future__ import annotations
 
 import time
 from pathlib import Path
 from typing import Any
 
-from .marks import DEFAULT_MARKS_PATH, annotate_review_with_marks
+from .marks import DEFAULT_MARKS_PATH, SETTINGS, annotate_review_with_marks
 from .tools import evidence_gate, run_check
 from .names import NAMES
 from .wording import answer_in_words, measured
@@ -16,7 +19,7 @@ def _total(metric: str, op: str, value: Any) -> dict[str, Any]: return {"metric"
 
 EVERY_HOME = "every home"  # as many as this version has
 _BUILDING = {"applies_to": "building"}
-REQUIREMENTS: tuple[dict[str, Any], ...] = (
+REQUIREMENTS: tuple[dict[str, Any], ...] = () if not SETTINGS.is_p3 else (
     {"id": "homes", "title": "Homes", "rule": "The project must have at least 46 homes: 40 new ones, and 6 for the homes that used to stand on Parcel D.", "spec": {**_BUILDING, **_total("total_units", ">=", 46)}},
     {"id": "types", "title": "Home types", "rule": "The project must have at least two home types.", "spec": {**_BUILDING, **_total("unit_type_count", ">=", 2)}},
     {"id": "bcc", "title": "BCC homes", "rule": "At least 20 percent of the homes must go to BCC families, and at least 8 of those must have two or more bedrooms.",
@@ -35,7 +38,7 @@ REQUIREMENTS: tuple[dict[str, Any], ...] = (
     {"id": "bedrooms", "title": "Bedrooms", "rule": "Every bedroom must have at least 120 square feet of clear floor area and fit a queen bed or two single beds.",
      "spec": {"applies_to": "bedroom", "all_of": [_total("clear_sf", ">=", 120), {"any_of": [_total("queen_fits", "==", True), _total("two_singles_fits", "==", True)]}]}},
 )
-CANNOT = (
+CANNOT = () if not SETTINGS.is_p3 else (
     "Every part of each building is wheelchair accessible.", "Each home has an accessible bathroom.", "There is one bike rack for every bedroom.",
     "Main entries and mailboxes face the street.", "Homes are entered separately from the school rooms.", "Nothing is built below 15 feet over the fire lane on the school's lot.",
     "Eight new trees are planted and the street trees stay.", "There are two short-term parking stalls and two van-accessible ones.",

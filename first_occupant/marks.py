@@ -8,9 +8,9 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
-from .regressions import DEFAULT_REGRESSIONS_PATH, SLICE_B, atomic_write_json, number_in, revise_cases, run_user_regression_suite
+from .regressions import DEFAULT_REGRESSIONS_PATH, SETTINGS, SLICE_B, atomic_write_json, number_in, revise_cases, run_user_regression_suite
 
-DEFAULT_STORE_DIR = SLICE_B / "store"
+DEFAULT_STORE_DIR = SETTINGS.store
 DEFAULT_MARKS_PATH = DEFAULT_STORE_DIR / "marks.json"
 VALID_MARKS = ("right", "wrong", "change", "accept")
 UNDO = "undo"  # takes back his marks on one finding of one version; what happened stays on file
@@ -83,7 +83,7 @@ def compute_counter_metric_from_list(marks: list[dict[str, Any]]) -> dict[str, A
     if total:
         status = f"{counts['wrong']}/{total} ({rate}%) unique human-marked comments marked wrong across {vers} version(s) [right={counts['right']}, wrong={counts['wrong']}, change={counts['change']}, accept={counts['accept']}]{extra}"
     elif agent_latest: status = f"0 human marks recorded ({len(agent_latest)} agent mark(s) excluded from human share)"
-    else: status = "0 human marks recorded in store/marks.json (live counter-metric ready; awaiting Zohar's R3 marks)"
+    else: status = "0 human marks recorded" + (" in store/marks.json (live counter-metric ready; awaiting Zohar's R3 marks)" if SETTINGS.is_p3 else "")
     return {"total_marks": total, "total_events": len(marks), "human_marks": total, "agent_marks": len(agent_latest),
             "denominator": "latest_unique_human_findings", "counts": counts, "wrong_share_pct": rate, "status": status}
 
@@ -110,7 +110,7 @@ def _about(finding: dict[str, Any]) -> dict[str, Any]:
 def _find_context_in_store(store_dir: Path, version: str, finding_id: str, metric: str | None = None, rule_text: str | None = None) -> dict[str, Any]:
     """Locate stored review metadata (rule_text, originating spec, finding payload) matching (version, finding_id, metric): in a review of this very rule if there is one, else in the latest."""
     found: dict[str, Any] = {}
-    dirs = [store_dir] + ([SLICE_B / "runs" / "r2-v55" / "store"] if store_dir.resolve() == DEFAULT_STORE_DIR.resolve() else [])
+    dirs = [store_dir] + ([SLICE_B / "runs" / "r2-v55" / "store"] if SETTINGS.is_p3 and store_dir.resolve() == DEFAULT_STORE_DIR.resolve() else [])
     for d in dirs:
         if not d.exists(): continue
         for p in sorted(d.rglob(f"{version}__*.json"), reverse=True):

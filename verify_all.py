@@ -26,8 +26,9 @@ from first_occupant.tools import convert_units, evidence_gate, run_check
 
 CORE_FILES = ("__init__.py", "__main__.py", "agent.py", "cli.py", "render.py", "store.py", "tools.py")
 R2_MODULES = (
+    "model_settings.py",
     "first_occupant/compare.py", "first_occupant/requirements.py", "first_occupant/library.py",
-    "first_occupant/conditions.py",
+    "first_occupant/conditions.py", "first_occupant/instructions.py",
     "first_occupant/comparisons.py", "first_occupant/misreadings.py", "first_occupant/left_out.py",
     "first_occupant/limits.py", "first_occupant/questions.py",
     "first_occupant/mentions.py",

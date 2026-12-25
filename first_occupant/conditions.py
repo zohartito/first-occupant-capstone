@@ -10,6 +10,8 @@ import operator
 import re
 from typing import Any, Iterator
 
+from model_settings import SETTINGS
+
 from .names import HOW_MUCH, NAMES
 
 _COMPARE = {">=": operator.ge, ">": operator.gt, "<=": operator.le, "<": operator.lt, "==": operator.eq, "!=": operator.ne}
@@ -17,6 +19,8 @@ _OPPOSITE = {"==": "!=", "!=": "==", ">=": "<", ">": "<=", "<=": ">", "<": ">="}
 numbers = {word: n for n, words in enumerate(("one first ground", "two second", "three third", "four fourth", "five fifth", "six sixth", "seven seventh", "eight eighth",
                                                  "nine ninth", "ten tenth", "eleven eleventh", "twelve twelfth"), 1)
             for word in words.split()}
+BUILDINGS: tuple[str, ...] = SETTINGS["buildings"]
+EACH_ALONE = "use a1_*/d_*" if SETTINGS.is_p3 else "no number is saved for one alone"
 _ROOMS = {"BED": "main bedrooms", "BED2": "second bedrooms", "MICRO BEDROOM": "micro bedrooms", "PLAYROOM": "playrooms"}
 _MEASURES = {"clear_sf": "ft²", "free_sf": "ft²", "nominal_sf": "ft²", "min_clear_side_ft": "ft", "max_clear_side_ft": "ft"}
 _BEDS = {"queen_fits": "a queen bed", "two_singles_fits": "two single beds"}
@@ -35,9 +39,14 @@ def _level(text: str) -> int | str | None:
     return {"highest": "top", "lowest": "bottom"}.get(end.group(1), end.group(1)) if end else _number(text)
 
 
+def one_word(name: str) -> str: return re.sub(r"[\W_]+", "", name)  # "Tower East" as "TowerEast"
+
+
+_BY_WORD = {one_word(b).lower(): b for b in BUILDINGS}
+
+
 def _building(text: str) -> str | None:
-    name = re.fullmatch(r"(?:building|bldg|parcel)?\s*(a\.?1|d)", text)
-    return name.group(1).replace(".", "").upper() if name else None
+    return _BY_WORD.get(one_word(text)) or _BY_WORD.get(one_word(re.sub(r"^(?:building|bldg|parcel)", "", text)))
 
 
 def _room(text: str) -> str | None:

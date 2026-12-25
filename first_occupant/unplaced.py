@@ -7,8 +7,11 @@ from __future__ import annotations
 
 import re
 
+from model_settings import SETTINGS
+
 from .comparisons import LIMIT, limits_said
-from .mentions import FLOOR, HOMES, NAMED, ROOM, UNIT, plain
+from .conditions import BUILDINGS
+from .mentions import FLOOR, HOMES, NAMED, NUMBERED, ROOM, UNIT, plain
 
 # ---------- what no check can answer ----------
 _VAGUE_FLOORS = re.compile(rf"\b(?:(?:upper|lower|middle)(?:most)?\s+{FLOOR}|(?:top|highest|bottom|lowest)\s+(?:(?:\d|two|three)\s+)?(?:floors|levels|storeys|stories))\b", re.I)
@@ -22,8 +25,14 @@ _A_SOURCE = re.compile(r"[(\[]\s*(?:(?:see|per|ref|refer\s+to|cf|from|as\s+(?:sh
                        r"(?:sheets?|drawings?|dwgs?|pages?|pp?|sections?|figures?|figs?|details?|notes?|tables?|schedules?|brief|specs?|specifications?|code|program|appendix|addendum|model)\b\.?"
                        r"(?:[\s,.&§-]*(?:and\b|pages?\b|sheets?\b|pp?\b|sections?\b|no\b|number\b|[A-Z]{0,3}-?\d[\w.-]*))*\s*[)\]]", re.I)  # "(see sheet A-201)", "(from the v55 schedule)"
 _THE_SMALLEST = re.compile(rf"\b(?:the\s+)?(?:(smallest|narrowest|tightest|tiniest|shortest)|largest|biggest|widest|longest)\s+(?={ROOM}\b|@room\b)", re.I)
+_NUMBER = r"(?-i:(?:[A-Z]{1,2}-?)?\d{1,4}[A-Za-z]?)"
+_KIND_OF_PLACE = "|".join(["building", "bldg", "tower", "parcel", "house", "villa", "block", "wing", "phase", "lot", "plot", "hall", "pavilion", HOMES, *(re.escape(m[1]) for b in BUILDINGS if (m := NUMBERED.fullmatch(b)))])
+_NO_SUCH_BUILDING = r"\b(?i:building|bldg|tower|parcel)\s+(?-i:[B-CE-Z]|A[02-9])\b" if SETTINGS.is_p3 else (  # those there are have an @ by now. In another model, one home can't be told by its number either
+    rf"(?<!\beach )(?<!\bevery )(?<!\bany )(?<!\bper )(?<!\bno )(?<!\ba )(?<!\ban )\b(?:{_KIND_OF_PLACE})s?\.?\s+(?:(?:no|nr)\.?\s+|number\s+|#\s*)?(?:{_NUMBER}|(?-i:[A-HJ-Z]))\b(?![.,]?\d|{UNIT})"
+    rf"|(?<=@building )\w+\s+{_NUMBER}\b(?![.,]?\d|{UNIT})"  # "Building North 101"
+    rf"|\b(?:in|inside)\s+(?:(?:no|nr)\.?\s+|number\s+|#\s*)?{_NUMBER}(?=\s*(?:[,.;:!?)]|$)|\s+(?:and|or|must|needs?|ha(?:s|ve)|should|shall|may|can|is|are)\b)")
 _NOT_SAVED = re.compile(
-    rf"\bBCC\b|\b(?i:building|bldg|tower|parcel)\s+(?-i:[B-CE-Z]|A[02-9])\b|\b(?:basement|cellar|mezzanine|attic)\b|\b(?:corner|accessible|ADA|affordable|market[\s-]rate|end|(?:north|south|east|west|street|courtyard|garden|alley)(?:ern)?(?:[\s-]*(?:facing|side))?)\s+(?:[\w-]+\s+)?{ROOM}\b"
+    rf"\bBCC\b|(?<!@)(?:{_NO_SUCH_BUILDING})|\b(?:basement|cellar|mezzanine|attic)\b|\b(?:corner|accessible|ADA|affordable|market[\s-]rate|end|(?:north|south|east|west|street|courtyard|garden|alley)(?:ern)?(?:[\s-]*(?:facing|side))?)\s+(?:[\w-]+\s+)?{ROOM}\b"
     rf"|\b(?:{ROOM}|ones)\s+with(?:out)?\s+an?\s+(?:[\w-]+\s+)?closet\b|\b{ROOM}\s+(?:that\s+)?(?:are\s+)?(?:fac(?:e|ing)|overlook(?:ing)?|next\s+to|adjacent\s+to|beside|near|(?:directly\s+)?(?:above|over|below|under)\s+the\s+(?:trash|laundry|mail|lobby|garage|parking|class|kitchen|elevator|lift|stair|street|amenity|entr))\b[\w\s]{{0,20}}", re.I)
 _ODD_HOMES = re.compile(  # "bedrooms in family-size homes": a kind of home the data has no word for
     rf"\b(?:bed|play)?rooms?\s+(?:in|of|inside|within)\s+(?:(?:an?|all|every|each|any|both|the|our|its|these|those|\d+)\s+(?:of\s+)?)*(?!(?:an?|all|every|each|any|both|the|our|its|these|those|new|proposed|measured|"
@@ -174,6 +183,23 @@ THEIR_HOMES = _HOMES | _words("family families resident residents tenant tenants
 _ABOUT_HOMES = _HARMLESS | _BEFORE | _HOMES | _words("new number sum altogether together combined both site lot parcel parcels hill program client owner developer city county zoning zone ask asks asked promise promised agree agreed allows permits "
                                                      "provided delivered built making having please pls among roughly approximately approx circa")
 _WITH = _JOINING | _words("have has having be private")
+
+
+_ONE_PLACE = re.compile(rf"(?<!@)(?:{_NO_SUCH_BUILDING})", re.I)
+_DIRECTIONS = _words("north south east west northern southern eastern western northeast northwest southeast southwest wing phase podium")
+_IN_IT = _ABOUT_HOMES | _ASKED_OF | _OTHER_ROOMS | _words("bins stores garbage rubbish refuse recycling waste rooms lounge gym lobby entry courtyard garden roof zoning")
+
+
+def no_number_for(text: str) -> str | None:
+    """The building, home or part of the project that a rule about the whole of another model names, though the data has no number for it alone."""
+    if hit := _ONE_PLACE.search(text): return plain(hit[0])
+    said, low = _split(NAMED.sub(" § ", text))
+    for i, word in enumerate(low):
+        name = said[i][:1].isupper() and not said[i].isupper() and word not in _IN_IT
+        placed = i and low[i - 1 - (low[i - 1] == "the")] in ("in", "of", "for", "at", "inside", "within")
+        first = (not i or low[i - 1] in (".", ";", "the")) and not word.endswith("s") and i + 1 < len(low) and low[i + 1] in _DEMANDS | {"has", "can", ":"}
+        if word in _DIRECTIONS or name and (placed or first): return " ".join(said[i:i + 1 + (i + 1 < len(low) and low[i + 1] in _DIRECTIONS)])
+    return None
 
 
 def some_homes(text: str, start: int, end: int, known: str = "") -> str | None:

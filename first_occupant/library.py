@@ -1,7 +1,8 @@
-"""New saves of the P3 model, read by themselves (<=250 lines).
+"""New saves of the model, read by themselves (<=250 lines).
 
-Whatever the massing folder holds that is newer than the versions shipped with this repo is measured by extract/extract_versions.py in a process of
-its own, one model at a time and newest first, and kept in the home folder. The models are only read, never changed.
+Whatever the folder with the models holds that is newer than the versions shipped with this repo is measured by extract/extract_versions.py in a process
+of its own, one model at a time and newest first, and kept in the home folder. The models are only read, never changed. model_settings.py knows how
+their files are called.
 """
 from __future__ import annotations
 
@@ -9,7 +10,6 @@ import fcntl
 import hashlib
 import json
 import os
-import re
 import subprocess
 import sys
 import threading
@@ -18,13 +18,15 @@ from importlib.util import find_spec
 from pathlib import Path
 from typing import Any, Callable
 
+from model_settings import SETTINGS
+
 from . import store
 from .regressions import atomic_write_json
 from .store import DEFAULT_DATA_DIR, version_sort_key
 
 SLICE_B = Path(__file__).resolve().parent.parent
-MODELS = Path(os.environ.get("FIRST_OCCUPANT_MODELS") or Path.home() / "projects/Fall 2026/302A/P3/massing")
-READER = (SLICE_B / "extract" / "extract_versions.py", SLICE_B / "routes.py", SLICE_B / "egress.py")
+MODELS = SETTINGS.folder
+READER = (SLICE_B / "extract" / "extract_versions.py", SLICE_B / "model_settings.py", SLICE_B / "routes.py", SLICE_B / "egress.py")
 
 
 def _rows(folder: Path) -> list[dict[str, Any]]:
@@ -43,7 +45,8 @@ def read_model(version: str, out: Path, models: Path = MODELS) -> None:
     """Measure one saved model into `out`. Raises with the reason, in plain words."""
     if missing := [name for name in ("rhino3dm", "shapely", "numpy") if find_spec(name) is None]:
         raise RuntimeError(f"this Python is missing {' and '.join(missing)}")
-    run = subprocess.run([sys.executable, str(READER[0]), "--only", version, "--out", str(out)], capture_output=True, text=True, timeout=600, env={**os.environ, "FIRST_OCCUPANT_MODELS": str(models)})
+    run = subprocess.run([sys.executable, str(READER[0]), "--only", version, "--out", str(out)], capture_output=True, text=True, timeout=600,
+                         env={**os.environ, "FIRST_OCCUPANT_MODELS": str(models), "FIRST_OCCUPANT_SETTINGS": str(SETTINGS.path)})
     if run.returncode: raise RuntimeError((run.stderr.strip().splitlines() or ["the reader stopped without a reason"])[-1])
 
 
@@ -53,7 +56,7 @@ class Library:
     def __init__(self, folder: Path | None = None, models: Path = MODELS, *, reader: Callable[[str, Path], None] | None = None, settle_s: float = 120) -> None:
         self.folder, self.models, self.settle_s = folder or store.READ_HERE, models, settle_s
         self.reader = reader or (lambda version, out: read_model(version, out, models))
-        self.reader_mark = hashlib.sha256(b"".join(p.read_bytes() for p in READER)).hexdigest()[:12]
+        self.reader_mark = hashlib.sha256(b"".join(p.read_bytes() for p in (*READER, SETTINGS.path))).hexdigest()[:12]  # other settings measure differently too
         self.reading: str | None = None
         self.failed: dict[str, tuple[str, str]] = {}  # version: (the save that failed, why)
         self._read_here: set[tuple[str, str]] = set()  # an open copy that measures differently may write over one: the two must not take turns for ever
@@ -61,15 +64,11 @@ class Library:
 
     # ---------- what is on disk ----------
     def _found(self) -> tuple[dict[str, tuple[Path, ...]], str | None]:
-        """Each finished model newer than the shipped versions with its floor data, and a newer folder that has no model yet."""
-        shipped = max((version_sort_key(r["version"]) for r in _rows(DEFAULT_DATA_DIR)), default=(0, ""))
-        models, newest = {}, None
-        for folder in sorted(self.models.iterdir()) if self.models.is_dir() else ():
-            version = folder.name.rsplit("-", 1)[-1]
-            if not re.fullmatch(r"v\d+[a-z]?", version) or version_sort_key(version) <= shipped or not folder.is_dir(): continue
-            if newest is None or version_sort_key(version) > version_sort_key(newest): newest = version
-            model = folder / "rhino" / f"P3_MODEL_{version.upper()}_ZT.3dm"
-            if model.is_file(): models[version] = (model, *(p for p in (folder / f"build/variants/{version}/v7_input.json", folder / "build/v7_input.json") if p.is_file()))
+        """Each finished model newer than the shipped versions with the list of its homes, if it has one, and a newer folder that has no model yet."""
+        shipped = max((version_sort_key(r["version"]) for r in _rows(DEFAULT_DATA_DIR)), default=(-1, ""))
+        saves, begun = SETTINGS.saves(self.models)
+        models = {v: (s.model, *SETTINGS.places(SETTINGS.files.get("home_list", ()), s)) for v, s in saves.items() if version_sort_key(v) > shipped}
+        newest = max((v for v in (*models, *begun) if version_sort_key(v) > shipped), key=version_sort_key, default=None)
         return models, newest if newest not in models else None
 
     def _stamp(self, files: tuple[Path, ...]) -> str:
@@ -135,4 +134,5 @@ class Library:
         found = self._found()[0]
         notes += [f"{v} could not be read: {why}." for v, (stamp, why) in sorted(self.failed.items(), key=lambda kv: version_sort_key(kv[0])) if v in found and self._stamp(found[v]) == stamp]
         if unfinished: notes.append(f"{unfinished} has a folder but no finished model yet.")
+        elif not found and not all_versions(): notes.append(f"There is no model called {'/'.join(filter(None, map(SETTINGS.files.get, ('version_folder', 'model'))))} in {self.models}.")
         return {"reading": self.reading, "waiting": [v for v, *_ in ready if v != self.reading] + fresh, "notes": notes}

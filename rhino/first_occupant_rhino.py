@@ -22,25 +22,31 @@ SLICE_B = Path(__file__).resolve().parent.parent
 if str(SLICE_B) not in sys.path:
     sys.path.insert(0, str(SLICE_B))
 
-from extract.extract_versions import extract_one_version, find_canonical_sources
+from extract.extract_versions import SETTINGS, Save, extract_one_version, find_canonical_sources, sources_of
 from first_occupant.agent import DEFAULT_ENDPOINT, DEFAULT_MODEL, review_rule
 from first_occupant.marks import DEFAULT_MARKS_PATH, annotate_review_with_marks
 from first_occupant.render import render_plan_png, write_markdown_report
 from first_occupant.store import VersionStore
 from first_occupant.wording import in_short
 
+REPORTS = SLICE_B / "runs" / "r2-rhino" if SETTINGS.is_p3 else SETTINGS.store.with_name("rhino")  # this repo is public: nothing of another model goes in it
+
 
 def sources_for(model_path: Path, v7_input: Path | None = None, version: str | None = None) -> dict[str, Any]:
-    """The model's version, date and floor data. A saved version is looked up the way the app does it; a copy needs its v7_input.json beside it."""
+    """The model's version, date and floor data. A saved version is looked up the way the app does it; a copy of P3 needs its v7_input.json beside it."""
     mp = Path(model_path).resolve()
+    named = SETTINGS.version_in(mp.name) or mp.stem
+    if SETTINGS.outlines:  # the rooms are drawn in the model itself
+        src = sources_of(next((s for s in SETTINGS.saves()[0].values() if s.model.resolve() == mp), Save(named, mp, mp.parent, None)))
+        return {**src, "version": version or src["version"]}
     folder = mp.parent.parent if mp.parent.name == "rhino" else mp.parent
     src = find_canonical_sources(folder)
     if v7_input or not src["model_3dm"] or Path(src["model_3dm"]).resolve() != mp or not src["version"] or not src["v7_input"]:
         v7 = Path(v7_input).resolve() if v7_input else mp.parent / "v7_input.json"
         if not v7.exists():
             raise FileNotFoundError(f"Could not tell which floor data belongs to {mp.name}. Name its v7_input.json with --v7-input.")
-        named, dated = re.search(r"_(V\d+[A-Z]?)_", mp.name), re.match(r"\d{4}-\d\d-\d\d(?=-)", folder.name)
-        src = {"version": named[1].lower() if named else mp.stem, "date": dated[0] if dated else None, "dir": folder.name,
+        dated = re.match(r"\d{4}-\d\d-\d\d(?=-)", folder.name)
+        src = {"version": named, "date": dated[0] if dated else None, "dir": folder.name,
                "model_3dm": str(mp), "v7_input": str(v7), "geometry_json": None, "egress_json": None, "saved_bedroom_json": None}
     return {**src, "version": version or src["version"]}
 
@@ -102,7 +108,7 @@ def run_rhino_review(
     headless_3dm: Path | None = None,
     v7_input: Path | None = None,
     version: str | None = None,
-    out_dir: Path = SLICE_B / "runs" / "r2-rhino",
+    out_dir: Path = REPORTS,
     store_dir: Path | None = None,
     marks_path: Path | None = None,
     endpoint: str = DEFAULT_ENDPOINT,
@@ -147,7 +153,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--v7-input", type=Path, help="Companion v7_input.json path")
     ap.add_argument("--version", help="what to call it (default: from the model's name, such as v73 for P3_MODEL_V73_ZT.3dm)")
     ap.add_argument("--rule", default="Every building must have a trash room of at least 100 square feet.")
-    ap.add_argument("--out-dir", type=Path, default=SLICE_B / "runs" / "r2-rhino")
+    ap.add_argument("--out-dir", type=Path, default=REPORTS)
     ap.add_argument("--store", type=Path)
     ap.add_argument("--endpoint", default=DEFAULT_ENDPOINT)
     ap.add_argument("--model", default=DEFAULT_MODEL)

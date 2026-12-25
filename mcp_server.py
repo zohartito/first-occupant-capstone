@@ -73,7 +73,7 @@ def review_version(
     endpoint: str = "",
     model: str = "",
 ) -> dict[str, Any]:
-    """Review a saved 302A building version against a plain-language rule using the local-only agent."""
+    """Review a saved version of the building against a plain-language rule using the local-only agent."""
     sdir = _store_path(store_dir or None)
     mpath = _marks_path(store_dir or None, marks_file or None)
     ep = endpoint or os.environ.get("FIRST_OCCUPANT_ENDPOINT", DEFAULT_ENDPOINT)

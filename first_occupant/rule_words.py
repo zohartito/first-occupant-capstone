@@ -9,7 +9,9 @@ import json
 import re
 from typing import Any, Collection, Iterator
 
-from .conditions import SIZES, in_words, tidy
+from model_settings import SETTINGS
+
+from .conditions import BUILDINGS, SIZES, in_words, tidy
 from .left_out import another_number, homes_in_all, not_exact, not_saved
 from .comparisons import BED, limits_said
 from .limits import at_odds
@@ -18,7 +20,7 @@ from .misreadings import about_those, as_tests, misread
 from .questions import as_rule
 from .stated import about, check_of, clauses, limits_in, sentences, states_limit, untested, well_formed
 from .tools import run_check
-from .unplaced import FOR_EACH, THEIR_HOMES, out_of_reach, some_homes, unknown_group, unplaced
+from .unplaced import FOR_EACH, THEIR_HOMES, no_number_for, out_of_reach, some_homes, unknown_group, unplaced
 from .which_rooms import named_by, other_rooms, readings
 from .wording import clause, comes_to
 
@@ -103,6 +105,10 @@ def objections(rule: str, spec: dict[str, Any], version_data: dict[str, Any] | N
     if scope == "building":
         if doubt: yield doubt  # first: turned around, "at least 75 ft tall" may answer the rule after all
         if wrong := _another_total(text, rule, spec): yield wrong
+        if not SETTINGS.is_p3 and (place := no_number_for(text)):
+            yield {"error": f"The saved numbers are for the whole project, and none is for “{place}” alone, so the check was not used.",
+                   "hint": f"If “{place}” is one building, one home or a part of the project, call ask_clarification(kind='cannot_check'). If the rule is about the whole project, send exactly the same check again.",
+                   "if_kept": f"The saved data has no number for “{place}” alone. If you mean the whole project: [this]"}
         if words := _homes_meant(told, spec): yield _who_is_that(words, spec)
     else:
         if why := out_of_reach(text): yield {"error": why}
@@ -194,8 +200,8 @@ def _another_total(text: str, rule: str, spec: dict[str, Any]) -> dict[str, Any]
     leaves = [(c["metric"], c.get("op")) for c in clauses(spec) if "metric" in c]
     one = {value for fact, value in named if fact == "building"}
     on_parcel = re.search(r"parcel\s+@building", text, re.I)  # "46 homes, counting Parcel D's 6" is still about the whole project
-    if len(one) == 1 and any(not metric.startswith(f"{(name := next(iter(one))).lower()}_") and (metric in _PER_BUILDING or not on_parcel) for metric, _ in leaves):
-        return {"error": f"The saved number is for the whole project, not for Building {name} alone.",
+    if 0 < len(one) < len(BUILDINGS) and any(not metric.startswith(f"{(name := next(iter(one))).lower()}_") and (metric in _PER_BUILDING or not on_parcel) for metric, _ in leaves):
+        return {"error": f"The saved number is for the whole project, not for Building{'s' if one - {name} else ''} {' and '.join(b for b in BUILDINGS if b in one)} alone.",
                 "hint": f"Use a field that starts with {name.lower()}_, or ask_clarification(kind='cannot_check') if none measures this."}
     metrics = {metric for metric, _ in leaves}
     if any(m in _PER_BUILDING or m.startswith(("a1_", "d_")) for m in metrics) and re.search(r"\b(?:combined|together|sum\s+of|add(?:s|ed)?\s+up)\b", text, re.I):
@@ -207,6 +213,6 @@ def _another_total(text: str, rule: str, spec: dict[str, Any]) -> dict[str, Any]
         return {"error": "Homes are only counted for the whole project, not by floor or by number of bedrooms."}
     if metrics & _BY_HOME and FOR_EACH.search(text): return {"error": "Homes are only counted for the whole project, not for each floor or building."}
     reaches = ("<", "<=", "==") if spec.get("mode") == "flag_if" else (">", ">=", "==")
-    if any(metric == "max_height_ft" and op in reaches for metric, op in leaves) and not re.search(r"\b(?:tallest|highest|peak|max(?:imum)?)\b", text, re.I):
+    if len(BUILDINGS) > 1 and any(metric == "max_height_ft" and op in reaches for metric, op in leaves) and not re.search(r"\b(?:tallest|highest|peak|max(?:imum)?)\b", text, re.I):
         return {"error": "The saved data has one height, the tallest building's, so it can't show that every building is that tall."}
     return None

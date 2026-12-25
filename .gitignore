@@ -8,5 +8,9 @@ __pycache__/
 *.pyc
 *.lock
 .DS_Store
+# The settings of another model name its layers and its folder, and this repo is public
+models/*
+!models/p3.json
+!models/example.json
 # The studio brief is the course's text: evals/brief.py says where the scripts read it
 data/brief_302a_verbatim.txt

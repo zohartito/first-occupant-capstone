@@ -2,9 +2,11 @@
 from __future__ import annotations
 
 import re
-from typing import Any, NamedTuple
+from typing import Any, Iterator, NamedTuple
 
-from .conditions import numbers, tidy
+from model_settings import SETTINGS
+
+from .conditions import BUILDINGS, numbers, one_word, tidy
 
 FLOOR = r"(?:floors?|levels?|storeys?|stor(?:y|ies)|lvls?|flrs?)"
 HOMES = r"(?:homes?|units?|apartments?|flats?|dwellings?)"
@@ -36,10 +38,39 @@ def _both_ends(m: re.Match[str]) -> str:
     return f"{'exactly' if most and least else 'at most' if most else 'at least'} {m['what']}"
 
 
+NUMBERED = re.compile(r"(.*[^\W\d_]{2})\W+([^\W\d_]|\d{1,3}[^\W\d_]?)")  # a building's name such as "House 1"
+
+
+def _buildings() -> Iterator[tuple[str, Any]]:
+    """How a rule may name the buildings: "Building D", "the North building", "Towers 1, 2 and 3". The name alone does when it can't be anything else, as in "A1"."""
+    if SETTINGS.is_p3:
+        yield r"\b(?:(?:building|bldg|tower)s?\.?\s+)?A\.?1\b(?!-L\d)", "@building A1"
+        yield r"\b(?:(?:building|bldg|tower)|(parcel))s?\.?\s+D\b", lambda m: f"{m[1] or ''} @building D"
+        return
+    def one_of(names: list[str]) -> str: return "|".join(f"(?-i:{re.escape(n)})" if len(n) == 1 else re.escape(n) for n in names) or "(?!)"
+    names, kind = sorted(BUILDINGS, key=len, reverse=True), r"(?:building|bldg|tower)"
+    known, words, alone, plain_words = (one_of([n for n in names if re.search(such, n)]) for such in ("", r"[^\W\d_]{2}", r"\s|[^\W\d_]\d|\d[^\W\d_]", r"^[^\W\d_]{2}[^\W\d_]*$"))
+    def marked(text: str) -> str: return re.sub(rf"\b(?:{known})\b", lambda m: f"@building {one_word(m[0])}", text, flags=re.I)
+    yield (rf"\b((?:an?|each|every|any|per|1)\s+)?{kind}s?\.?\s+((?:{known})(?:{LIST}(?:{known}))*)\b(?:(?<!\d)|(?=['’]s\b)|(?![.,]?\d|{UNIT}))",
+           lambda m: m[0] if m[1] and m[2][0].isdigit() else f"{m[1] or ''}{marked(m[2])}")  # but "each building 2 exits"
+    yield rf"\b(?:({words})\s+{kind}|((?:{words})(?:{LIST}(?:{words}))+)\s+{kind}s)\b", lambda m: marked(m[1] or m[2])  # but "the north side", and "a building" when one is called A
+    for noun in {m[1].lower() for n in names if (m := NUMBERED.fullmatch(n))}:  # "houses 1 and 2", which are called House 1 and House 2
+        its = one_of([m[2] for n in names if (m := NUMBERED.fullmatch(n)) and m[1].lower() == noun])
+        yield rf"\b{re.escape(noun)}s?\s+((?:{its})(?:{LIST}(?:{its}))+)\b(?![.,]?\d|{UNIT})", lambda m, noun=noun, its=its: re.sub(rf"\b(?:{its})\b", lambda end: f"@building {one_word(noun + end[0])}", m[1], flags=re.I)
+    yield rf"(?<!@building )\b(?:{alone})\b", lambda m: marked(m[0])
+    # a word like North is a building where nothing else can be meant: "in North.", "North must", but not "the north side", "North bedrooms" or "facing North must"
+    row = rf"(?-i:{plain_words})(?:{LIST}(?-i:{plain_words}))*"
+    verb = r"(?:(?:both|each|together|combined|alone|only)\s+)*(?:must|needs?|ha(?:s|ve|d)|should|shall|may|can(?:not)?|will|is|are|gets?|requires?|contains?|offers?|provides?)\b"
+    yield rf"\b((?:in|of|at|for|inside|within)\s+(?:the\s+)?)({row})(?=\s*(?:[,.;:!?)]|$)|['’]s\b|\s+(?:and|or|but|only|alone|together|combined)\b|\s+{verb})", lambda m: m[1] + marked(m[2])
+    yield rf"(\b(?:fac(?:e|es|ing)|towards?|to|on|from|due|along|by|near|side)\s+(?:the\s+)?)?(?<!@building )\b({row})(?=['’]s\b|\s*:|\s+{verb})", lambda m: m[0] if m[1] else marked(m[2])
+    yield rf"(?<=\()({row})(?=\))", lambda m: marked(m[1])
+
+
 _KINDS = re.compile(r"\b(?:(main|primary|master|principal)|second|secondary|2nd)(?:\s+(?:bedrooms|ones))?\b", re.I)
 _A_LEVEL = re.compile(rf"@level (?:\d{{1,2}}{LIST})*$", re.I)
 _SHORTER = [(re.compile(pattern, re.I), short) for pattern, short in (  # "the third floor" -> "the @level third", "two-bedroom homes" -> "@home_bedrooms 2 homes"
-    (r"[–—]", "-"), (_BOTH_ENDS.pattern, _both_ends), (r"(?<![\w@.,-])(\d[\d,]*(?:\.\d+)?(?:(?!\b(?:measured|counted|calculated|taken|drawn)\b)[^.;:,\d]){0,25}?)(?<!measured)(?<!counted)(?<!calculated)(?<!taken)(?<!drawn)\s+(?:exactly|precisely)(?=\s*(?:[,.;:!?)]|$))", r"exactly \1"), (_REMARK, ""), (r"@(?=\s)", "at"),  # "125 sf min @ all bedrooms"; "@level 3" below is a mark of this file's own
+    (r"[–—]", "-"), *(() if SETTINGS.is_p3 else ((r"(\b(?:building|bldg|tower)\.?\s+\d+)\s+-\s+(?=\d)", r"\1: "),)),  # "Building 1 - 120 sf": not from 1 to 120
+    (_BOTH_ENDS.pattern, _both_ends), (r"(?<![\w@.,-])(\d[\d,]*(?:\.\d+)?(?:(?!\b(?:measured|counted|calculated|taken|drawn)\b)[^.;:,\d]){0,25}?)(?<!measured)(?<!counted)(?<!calculated)(?<!taken)(?<!drawn)\s+(?:exactly|precisely)(?=\s*(?:[,.;:!?)]|$))", r"exactly \1"), (_REMARK, ""), (r"@(?=\s)", "at"),  # "125 sf min @ all bedrooms"; "@level 3" below is a mark of this file's own
     (r"\bw/o\b", "without"), (r"\bw/\s*", "with "),
     (r"\b(does|do|did|is|are|was|were|has|have|had|could|would|should|must|ca|wo)nt\b", r"\1n't"),
     (rf"(\d),(\d{{1,2}})(?={UNIT})", r"\1.\2"),  # "2,9 m"
@@ -72,11 +103,11 @@ _SHORTER = [(re.compile(pattern, re.I), short) for pattern, short in (  # "the t
     (rf"\b([1-5])-?(?=(?:{LIST}[1-5]-?)*{LIST}(?:@home_bedrooms\s|[1-5]{_BED}))", lambda m: m[0] if _A_LEVEL.search(m.string, 0, m.start()) else f"@home_bedrooms {m[1]}"),  # but not "level 2, the 1B bedrooms"
     (rf"\b{HOMES}\s+(?:with|having|of|that\s+have)\s+((?:at least|at most|more than|fewer than|less than|up to)\s+)?(?:only\s+|exactly\s+|just\s+)?([1-5])(\s*\+|\s+or\s+(?:more|fewer))?((?:{LIST}[1-5])*)\s+bed(?:room)?s?\b",
      lambda m: f"homes {m[1] or ''}@home_bedrooms {m[2]}{m[3] or ''}{m[4]}"),
-    (r"\b(?:(?:building|bldg|tower)s?\.?\s+)?A\.?1\b(?!-L\d)", "@building A1"),
-    (r"\b(?:(?:building|bldg|tower)|(parcel))s?\.?\s+D\b", lambda m: f"{m[1] or ''} @building D"),
+    *_buildings(),
     (rf"(@level (\w+)\b[^.]*?\b)(lower|higher|upper)\s+({FLOOR})\b", lambda m: f"{m[1]}{m[4]} {'below' if m[3].lower() == 'lower' else 'above'} @level {m[2]}"),  # "level 6 needs 140 sf, all lower floors 130 sf"
 )]
-_BARE_D = re.compile(r"\b((?:[Ii]n|[Aa]t|[Ff]or|[Ii]nside|[Ww]ithin|of|and|or|not)\s+)D\b(?!-L\d)|(?<!@building )\bD(?=['’]s\b|\s+(?:only|building|is|needs?|must|may|can|ha[sd]|gets?|should|" + ROOM[3:] + r"\b)")
+_LETTERS = "".join(b for b in BUILDINGS if re.fullmatch("[A-HJ-Z]", b)) or "\0"  # buildings called A, B, C; for P3, D
+_BARE = re.compile(rf"\b((?:[Ii]n|[Aa]t|[Ff]or|[Ii]nside|[Ww]ithin|of|and|or|not)\s+)([{_LETTERS}])\b(?!-L\d)|(?<!@building )\b(?!A)([{_LETTERS}])(?=['’]s\b|\s+(?:only|building|is|needs?|must|may|can|ha[sd]|gets?|should|" + ROOM[3:] + r"\b)")
 _NEXT_IN_LIST = re.compile(rf"(@(level|home_bedrooms) \w+(?:\s*(?:,|and\b|or\b|&|/)+\s*(?:the\s+)?))(\d{{1,2}})\b(?![.,]?\d|{UNIT}|{_BED})")
 NAMED = re.compile(r"@(home_bedrooms|home|level|building|room) ((?<=@home )[\w-]+|\w+)(?:\s*(?:to|through|-)\s*(?:the\s+)?(?:@\1\s+|L)?(\d{1,2}(?:st|nd|rd|th)?|" + _ORDINAL[len(r"(?:\d{1,2}(?:st|nd|rd|th)|"):-1] + r")\b)?", re.I)
 _BEFORE = (("more than|above|over|beyond|higher than|larger than", ">"), ("fewer than|less than|below|under|lower than|smaller than", "<"),
@@ -114,7 +145,7 @@ class Mention(NamedTuple):
 
 def shorten(text: str) -> str:
     for pattern, short in _SHORTER: text = pattern.sub(short, text)
-    text = _BARE_D.sub(lambda m: f"{m[1] or ''}@building D", text)
+    text = _BARE.sub(lambda m: f"{m[1] or ''}@building {m[2] or m[3]}", text)
     while (longer := _NEXT_IN_LIST.sub(r"\1@\2 \3", text)) != text: text = longer  # "@level 3, 4 and 5"
     return text
 
@@ -130,7 +161,7 @@ def mentions(text: str) -> list[Mention]:
             if m[1] in ("level", "home_bedrooms") and (said := re.search(rf"\b(?:{words})\s+(?:the\s+)?$", lead, re.I)): lead, op = lead[:said.start()], sign
         if op == "==" and m[1] in ("level", "home_bedrooms") and (said := _AFTER.match(tail)): op = ">=" if said[1] or "+" in said[0] else "<="
         test = {"metric": m[1], "op": op, "value": value}
-        if m[3]: test = {"all_of": [{**test, "op": ">="}, {"metric": m[1], "op": "<=", "value": tidy({"metric": m[1], "value": m[3]})["value"]}]}
+        if m[3] and m[1] in ("level", "home_bedrooms"): test = {"all_of": [{**test, "op": ">="}, {"metric": m[1], "op": "<=", "value": tidy({"metric": m[1], "value": m[3]})["value"]}]}
         before = chains[-1][-1] if chains else None
         between, link = lead[before.end:] if before else "", ""
         if before and re.fullmatch(rf"(?:\s+{ROOM}\b)?{LIST}(?:(?:the|all|any|every|those|ones|also|even|{ROOM})\s+)*(?:(?:in|on)\s+(?:the\s+)?)?", between, re.I) and (m[1] == before.fact or re.search(r"\b(?:and|or)\b|&", between, re.I)): link = "list"

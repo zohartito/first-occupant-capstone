@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from egress import egress_summary
+from model_settings import SETTINGS, fits
 
 SLICE_B = Path(__file__).resolve().parent
 DEFAULT_ROUTES_PATH = SLICE_B / "data" / "v55_routes.json"
@@ -125,32 +126,30 @@ class RouteGraph:
 
         for h in self.data.get("homes", []):
             self.landmarks[h["name"]] = self._snap(int(h["level"]), (float(h["door"][0]), float(h["door"][1])))
-        stair_pts: dict[str, list[tuple[int, float, float]]] = {}
+        stair_pts, says = {}, SETTINGS["routes"]
         for p in self.data.get("paths", []):
             nm, low, lvl, pts = p["name"], p["name"].lower(), int(p["level"]), p.get("pts") or []
             if not pts:
                 continue
-            if "lift threshold" in low:
-                lp = pts[0] if p["building"] == "A1" else pts[-1]
+            if fits(says["lift"], nm):
+                lp = pts[0] if says["lift_is_at"][p["building"]] == "start" else pts[-1]
                 self.landmarks[f"{p['building']}_L{lvl}_lift"] = self._snap(lvl, (float(lp[0]), float(lp[1])))
             # Surveyed exterior street-frontage ROW discharge endpoints only (exclude interior landing links)
-            if lvl == 1 and "landing link" not in low:
+            if lvl == 1 and not fits(says.get("not_exits", ()), nm):
                 for ep in (pts[0], pts[-1]):
                     ex, ey = float(ep[0]), float(ep[1])
-                    if ey <= 703.0:
-                        self.landmarks[f"ROW:Melrose:{nm}"] = self._snap(1, (ex, ey))
-                    elif ex >= 1316.0:
-                        self.landmarks[f"ROW:Madison:{nm}"] = self._snap(1, (ex, ey))
-            if "stair threshold" in low or "stair discharge" in low:
-                st = next((k for k in ("hinge", "west", "east", "north") if k in low), "other")
+                    reached = {"x_at_least": -ex, "x_at_most": ex, "y_at_least": -ey, "y_at_most": ey}
+                    if street := next((s for s, line in says["streets"].items() if all(reached[side] <= (-v if "least" in side else v) for side, v in line.items())), None):
+                        self.landmarks[f"ROW:{street}:{nm}"] = self._snap(1, (ex, ey))
+            if fits(says["stairs"], nm):
+                st = next((k for k in says["stair_names"] if k in low), "other")
                 stair_pts.setdefault(f"{p['building']}:{st}", []).append(self._snap(lvl, (float(pts[0][0]), float(pts[0][1]))))
-            elif lvl == 1 and nm in ("D rear threshold 1171.55", "D rear threshold 1302.05"):
-                st = "west" if "1171.55" in nm else "east"
-                stair_pts.setdefault(f"D:{st}", []).append(self._snap(1, (float(pts[0][0]), float(pts[0][1]))))
+            elif lvl == 1 and (st := says["stair_doors_on_level_1"].get(nm)):
+                stair_pts.setdefault(f"{p['building']}:{st}", []).append(self._snap(1, (float(pts[0][0]), float(pts[0][1]))))
         for key, nodes in stair_pts.items():
             nodes = sorted(set(nodes), key=lambda n: n[0])
             for u, v in zip(nodes, nodes[1:]):
-                self._add_edge(u, v, 14.0, f"stair:{key}")
+                self._add_edge(u, v, float(says["storey"]), f"stair:{key}")
         for fl in self.data.get("flights", []):
             u = self._snap(int(fl["top_level"]), (float(fl["top_point"][0]), float(fl["top_point"][1])))
             v = self._snap(int(fl["bottom_level"]), (float(fl["bottom_point"][0]), float(fl["bottom_point"][1])))
@@ -207,7 +206,7 @@ def cues_along(route: dict[str, Any], data: dict[str, Any] | None = None, *, max
         return {"cue_count": 0, "cues": [], "longest_stretch_without_cue_ft": route.get("length_ft") or 0.0}
     cum, ew = [0.0], route.get("edge_weights")
     for idx, (u, v) in enumerate(zip(nodes, nodes[1:])):
-        step_d = float(ew[idx]) if (ew and idx < len(ew)) else (_dist2d((u[1], u[2]), (v[1], v[2])) if u[0] == v[0] else 14.0)
+        step_d = float(ew[idx]) if (ew and idx < len(ew)) else (_dist2d((u[1], u[2]), (v[1], v[2])) if u[0] == v[0] else float(SETTINGS["routes"]["storey"]))
         cum.append(cum[-1] + step_d)
     total_len, hits = cum[-1], []
     for w in d.get("wayfinding", []):

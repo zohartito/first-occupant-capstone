@@ -9,7 +9,9 @@ import re
 from itertools import combinations
 from typing import Any, NamedTuple
 
-from .conditions import but_not, facts_of, holds, in_words, number_floors, tidy
+from model_settings import SETTINGS
+
+from .conditions import BUILDINGS, but_not, facts_of, holds, in_words, number_floors, tidy
 from .limits import must_meet
 from .mentions import FLOOR, HOMES, ROOM, Mention, mentions, shorten
 from .stated import KIND, about, check_of, clauses, joined, limits_in, untested
@@ -166,9 +168,9 @@ def other_rooms(rule: str, spec: dict[str, Any], version_data: dict[str, Any] | 
 
 def _world(scope: str, conditions: list[Only], version_data: dict[str, Any] | None) -> list[dict[str, Any]]:
     """One room of every sort that these conditions could tell apart. A kind of room that this version never has in homes of some size is left out: "micro bedrooms in three-bedroom homes" are all of them."""
-    has = {(r["home_bedrooms"], r["room"]) for r in map(facts_of, version_data["rooms"])} if version_data else set()
+    has = {(r["home_bedrooms"], r["room"]) for r in map(facts_of, version_data["rooms"])} if version_data and SETTINGS.is_p3 else set()
     sizes, homes = ({c["value"] for only in conditions for c in clauses(only or {}) if c.get("metric") == fact} for fact in ("home_bedrooms", "home"))
-    places = [(b, level, "-") for b in ("A1", "D") for level in range(1, 10)] + [(h.split("-")[0], int(h.split("-")[1][1:]), h) for h in homes]
+    places = [(b, level, "-") for b in BUILDINGS for level in [int(f) for f in SETTINGS.get("floors", {})] or range(1, 10)] + [(h.split("-")[0], int(h.split("-")[1][1:]), h) for h in homes]
     kinds = ("PLAYROOM",) if scope == "playroom" else ("BED", "BED2", "MICRO BEDROOM")
     return [{"building": b, "level": level, "home": home, "home_bedrooms": n, "room": r} for b, level, home in places for n in {1, 2, 3} | sizes for r in kinds if (n, r) in has or n not in dict(has)]
 

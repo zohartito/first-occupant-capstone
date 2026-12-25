@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import math
 from typing import Any
-from .conditions import metrics_in, narrow
+from .conditions import EACH_ALONE, metrics_in, narrow
 from .units import convert_units
 
 OPS = {
@@ -117,9 +117,9 @@ def _validate_spec(clause: dict[str, Any], allowed: dict[str, str], mode: str = 
     if (mode == "pass_if" and ((op == ">=" and fv <= 0) or (op == ">" and fv < 0))) or (mode == "flag_if" and ((op == "<" and fv <= 0) or (op == "<=" and fv < 0))):
         return f"Vacuous always-true check on non-negative metric {metric!r} ({op} {val})"
     if metric in _MIN_AGGS and ((mode == "pass_if" and op in ("<", "<=")) or (mode == "flag_if" and op in (">", ">="))):
-        return f"Wrong-direction aggregate: {metric!r} is a cross-building minimum and cannot verify an upper bound (use a1_*/d_*)"
+        return f"Wrong-direction aggregate: {metric!r} is a cross-building minimum and cannot verify an upper bound ({EACH_ALONE})"
     if metric in _MAX_AGGS and ((mode == "pass_if" and op in (">", ">=")) or (mode == "flag_if" and op in ("<", "<="))):
-        return f"Wrong-direction aggregate: {metric!r} is a cross-building maximum and cannot verify a lower bound (use a1_*/d_*)"
+        return f"Wrong-direction aggregate: {metric!r} is a cross-building maximum and cannot verify a lower bound ({EACH_ALONE})"
     return None
 
 
