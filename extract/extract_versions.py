@@ -534,7 +534,7 @@ def extract_building_metrics(d_in: dict[str, Any], height: float | None, total_m
 def building_of(room: str) -> str | None:
     """The building a shared room is in, going by its name. None when the settings don't say."""
     buildings, said = SETTINGS["buildings"], SETTINGS.get("shared_rooms", {}).get("in_building", {})
-    return next((b for b, names in said.items() if fits(names, room)), buildings[0] if len(buildings) == 1 else None)
+    return next((b for b, names in sorted(said.items(), key=lambda its: -len(its[0])) if fits(names, room)), buildings[0] if len(buildings) == 1 else None)
 
 
 # ---------- homes that come in a list, with plans: P3's way ----------
@@ -920,6 +920,10 @@ def rooms_in_outlines(things: list[Thing], layers: list[str], feet: float) -> tu
     hidden: list[str] = []
     other_ways: dict[str, list[dict[str, str]]] = {}  # how else a name can be split into a home and a room, with a room the settings don't name
 
+    def split(said: str) -> list[dict[str, str]]:
+        """The building, home and room in a name. "North East 101" is in North East, also when there is a building North."""
+        return next((ways for b in sorted(buildings, key=len, reverse=True) if (ways := readings(names["named"], said, building=(b,)))), [])
+
     def building_in(r: dict[str, str]) -> str:
         return next(b for b in buildings if b.lower() == r.get("building", buildings[0]).lower())
 
@@ -939,7 +943,7 @@ def rooms_in_outlines(things: list[Thing], layers: list[str], feet: float) -> tu
             if isinstance(o.raw, r3.Curve):  # not a label or a hatch
                 wrong.append(f"the outline at {o.box.Min.X / feet:.6g}, {o.box.Min.Y / feet:.6g} has no name")
             continue
-        ways = [(r, next((k for k in ("bedrooms", "playrooms", "other") if fits(names.get(k, ()), r["room"])), None)) for r in readings(names["named"], said, building=buildings)]
+        ways = [(r, next((k for k in ("bedrooms", "playrooms", "other") if fits(names.get(k, ()), r["room"])), None)) for r in split(said)]
         read, other_ways[said] = [way for way in ways if way[1]], [r for r, kind in ways if not kind]
         no_home, shared = fits(names.get("no_home", ()), said), [k for k in SHARED if fits(SETTINGS.get("shared_rooms", {}).get(k, ()), said)]
         if len(read) > 1:
@@ -1010,7 +1014,8 @@ def rooms_in_outlines(things: list[Thing], layers: list[str], feet: float) -> tu
         """Why the things of a group can't be told, although the settings name them."""
         if gone := missing_layer(SETTINGS[group].get("layers", ()), layers):
             return f'the model has {gone}, which the settings give for "{group}"'
-        return None if any(o.shown and belongs(o, group) for o in things) else f'the model shows nothing that the settings give for "{group}"'
+        its = [is_solid(o) for o in things if o.shown and belongs(o, group)]
+        return None if any(its) else f'the model has only lines for "{group}"' if its else f'the model shows nothing that the settings give for "{group}"'
 
     if not SETTINGS.get("walls"):
         no_walls = 'the settings don\'t say what the "walls" are'
@@ -1037,6 +1042,17 @@ def rooms_in_outlines(things: list[Thing], layers: list[str], feet: float) -> tu
 
     on_level = {n: [o for o in standing if o.box.Min.Z <= z + LOOKS[-1] and o.box.Max.Z >= z + LOOKS[0]] for n, z in floors.items()}
     on_floor = {n: [o for o in built_in if o.box.Min.Z < z + 6.0 and o.box.Max.Z > z + 0.1] for n, z in floors.items()}
+
+    drawn_only = {group: [o for o in things if o.shown and isinstance(o.raw, r3.Curve) and belongs(o, group)] for group in ("walls", "built_in")}
+
+    def only_a_line(d: dict[str, Any], group: str, left: Any) -> str | None:
+        """Why a room can't be measured where a wall or a piece of furniture is only drawn as a line. None when what is left of the room is free of those."""
+        z, inside = floors[d["level"]], left.buffer(-2 * ALONG)
+        for o in beside(left, [o for o in drawn_only[group] if o.box.Min.Z < z + 6.0 and o.box.Max.Z > z - 1.0]):
+            points = [(p.X, p.Y) for p in along(o.shape)]
+            if len(points) > 1 and LineString(points).intersection(inside).length > ALONG:
+                return f"{called(o)} is only a line there. Make it solid, or put it on another layer"
+        return None
 
     def clear_part(d: dict[str, Any]) -> Polygon | None:
         """What the walls leave of an outline, 4 ft above its floor."""
@@ -1069,6 +1085,9 @@ def rooms_in_outlines(things: list[Thing], layers: list[str], feet: float) -> tu
             return None
         # what a door takes away without closing anything off is a leaf that stands open
         left = biggest(left.buffer(A_DOOR[0] / 2, join_style=2).buffer(-A_DOOR[0] / 2, join_style=2).intersection(firm))
+        if why := only_a_line(d, "walls", left):
+            skip(d, why)
+            return None
         return left.buffer(HAIRLINE, join_style=2).intersection(d["shape"])
 
     def plan_of(o: Thing, z: float) -> Any:
@@ -1099,6 +1118,9 @@ def rooms_in_outlines(things: list[Thing], layers: list[str], feet: float) -> tu
         open_ones = boards.intersection(free.buffer(BOARD)).difference(closed_off.buffer(1.5 * BOARD))
         if any(part.area > 0.03 for part in getattr(open_ones, "geoms", [open_ones])):
             skip(d, "a board stands there with nothing closed behind it, as in a wardrobe that is open in front. Draw a closed box round the furniture, on the same layer", unknown)
+            return None
+        if why := only_a_line(d, "built_in", free):
+            skip(d, why, unknown)
             return None
         return free
 

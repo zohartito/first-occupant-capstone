@@ -321,6 +321,29 @@ def test_a_wardrobe_may_be_drawn_as_boards() -> None:
     assert room(data, "North 102:Bedroom")["free_sf"] is None and "takes up or cuts off more than half of the room" in remarks(data)[0], data["notes"]  # a raised floor, and no furniture
 
 
+def test_what_is_only_lines_is_not_taken_for_nothing() -> None:
+    """A wardrobe or a wall that is drawn as a curve takes floor, and the app can't tell how much."""
+    def drawn(points: list[Point], layer: str, *more: Any) -> dict[str, Any]:
+        m = two_rooms(); m.room("North 102 - Bedroom", 10000, 0, 3000, 4000); m.add(ring(points, 0), layer, "drawn")
+        for solid in more: m.add(solid, layer)
+        return read(m)
+    data = drawn(rectangle(10000, 0, 1700, 4000), "A-Casework"); bedroom = room(data, "North 102:Bedroom"); near(bedroom["clear_sf"], 12.0 * SF)
+    assert (bedroom["free_sf"], bedroom["queen_fits"]) == (None, None), bedroom
+    assert remarks(data) == ['The free floor area of North 102 - Bedroom was not measured: "drawn" on the layer "A-Casework" is only a line there. Make it solid, or put it on another layer.'], data["notes"]
+    data = drawn(rectangle(10000, 0, 1200, 4000), "A-Casework", upright(rectangle(10000, 0, 1200, 4000), 0, 2400)); near(room(data, "North 102:Bedroom")["free_sf"], 1.8 * 4.0 * SF)  # the plan of what is solid as well
+    data = drawn(rectangle(10000, 2000, 3000, 150), "A-Wall"); assert room(data, "North 102:Bedroom")["clear_sf"] is None and '"drawn" on the layer "A-Wall" is only a line there' in remarks(data)[0], data["notes"]
+    near(room(drawn(rectangle(9850, -WALL, 3300, 4300), "A-Wall"), "North 102:Bedroom")["clear_sf"], 12.0 * SF)  # round the outside of its walls
+    m = two_rooms(); casework = next(l.Index for l in m.file.Layers if l.FullPath == "A-Casework"); m = m.without(lambda a: a.LayerIndex == casework); m.add(ring(rectangle(0, 0, 600, 500), 0), "A-Casework"); data = read(m)
+    assert room(data, "North 101:Bedroom")["free_sf"] is None and 'the model has only lines for "built_in"' in remarks(data)[0], data["notes"]
+
+
+def test_a_building_whose_name_begins_with_another_ones() -> None:
+    def two(s: dict[str, Any]) -> None: s.update(buildings=["North", "North East"]); s["shared_rooms"]["in_building"] = {"North": ["North *"], "North East": ["North East *"]}
+    m = two_rooms(); m.room("North East 101 - Bedroom", 10000, 0, 2000, 4000); m.room("North Bins", 20000, 0, 3000, 3000); m.room("North East Bins", 25000, 0, 2000, 2000); data = read(m, two)
+    assert [(r["id"], r["building"]) for r in data["rooms"] if r["type"] == "bedroom"] == [("North 101:Bedroom", "North"), ("North East 101:Bedroom", "North East")], data["rooms"]
+    near(data["building"]["min_trash_sf"], 2.0 * 2.0 * SF)
+
+
 def test_an_open_door_is_not_in_the_way() -> None:
     for x in (400, 60):  # a leaf that stands square to its wall, and one near the corner
         m = two_rooms(); m.add(upright(rectangle(x, -20, 40, 900), 0, 2100), "A-Door"); bedroom = room(read(m), "North 101:Bedroom")
