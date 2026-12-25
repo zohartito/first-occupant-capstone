@@ -176,7 +176,7 @@ def review_rule(
             else:
                 q, cannot = str(args.get("question") or ""), args.get("kind") == "cannot_check" and (allow_cannot_check_tool or bool(as_text))
                 res = {"kind": "cannot_check" if cannot else "clarification", "question": q, "conflict": bool(args.get("conflict"))}
-                hint = known_after_all(rule_text, q) if validate else None  # "the data has no floor numbers", when it does
+                hint = known_after_all(rule_text, q, version_data) if validate else None  # "the data has no floor numbers", when it does
                 if hint and all(s["result"].get("hint") != hint for s in tool_trace): res["hint"] = hint; refused.append((None, q))
                 elif cannot: del pending[:1]; reasons.append(q)
                 else: clarification_question = q

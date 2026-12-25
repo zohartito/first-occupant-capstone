@@ -92,14 +92,14 @@ def _without(test: dict[str, Any], extra: list[dict[str, Any]]) -> dict[str, Any
     return bare({**test, group: kept}) if (kept := [t for c in test[group] if (t := _without(c, extra))]) else None
 
 
-def _homes(version_data: dict[str, Any] | None) -> set[int]:
+def homes_in_all(version_data: dict[str, Any] | None) -> set[int]:
     return {version_data.get("homes_total"), version_data.get("building", {}).get("total_units")} - {None} if version_data else set()
 
 
 def _made_up(rule: str, spec: dict[str, Any], context: str | None, version_data: dict[str, Any] | None) -> list[dict[str, Any]]:
     """The tests in this check whose number or bed nothing in the rule accounts for: "big enough" is not 120 sf."""
     text, total = f"{shorten(rule)} {shorten(context or '')}", spec.get("applies_to") == "building"
-    homes = _homes(version_data)
+    homes = homes_in_all(version_data)
     shares = [100 * float(m[1]) / float(m[2]) for m in _SHARE.finditer(text)]
     def numbers(text: str) -> list[list[float]]: return [amounts(text, m.start()) for m in re.finditer(r"(?<![\w.-])\d|(?<=\dx)\d|(?<=['’′\"”″]x)\d", text)]
     percents, text = numbers(_SHARE.sub(lambda m: " " * len(m[0]), text)), _SHARE.sub(lambda m: m[0] if float(m[2]) in homes else " " * len(m[0]), text)  # "10 of 46 homes" is also a number of homes
@@ -123,7 +123,7 @@ def _said(rule: str) -> str: return _QUOTED.sub(lambda m: " " * len(m[0]), short
 
 def _limit(rule: str, specs: list[dict[str, Any]], context: str | None, version_data: dict[str, Any] | None) -> str | None:
     """The words of the first limit in the rule that none of these checks tests."""
-    text, homes = _said(rule), _homes(version_data)
+    text, homes = _said(rule), homes_in_all(version_data)
     tested = [t for spec in specs for _, tests in [*groups(spec), ("", [spec])] for t in tests if "metric" in t]
     used, beds = [t["value"] for t in tested if type(t.get("value")) in (int, float)], any(t["metric"] in BEDS for t in tested)
     numbers = [float(n.replace(",", "")) for n in re.findall(r"(?<![\w.,-])\d[\d,]*(?:\.\d+)?", f"{text} {shorten(context or '')}")]

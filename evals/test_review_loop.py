@@ -526,6 +526,21 @@ def test_the_ai_is_asked_to_look_again_not_told_what_to_say() -> None:
         assert all(result in rev["clarification_question"] for result in ("which way this limit goes", *results)), rev["clarification_question"]
 
 
+def test_a_verdict_behind_the_limit_says_what_fails() -> None:
+    """The unseen exam's two wrong answers: the words after the limit, or a source named before it, hid what the rule throws out."""
+    def queen(fits: bool, scope: str = "playroom") -> dict: return {"applies_to": scope, "metric": "queen_fits", "op": "==", "value": fits}
+    small, low = {**clear(130), "op": "<"}, {**clear(130), "op": ">="}
+    for rule, wrong, right, flag in (
+        ("No queen in the playroom = fail.", queen(False), queen(True), {}), ("No queen bed in a playroom is a fail.", queen(False), queen(True), {}), ("no queen in any playroom: reject", queen(False), queen(True), {}),
+        ("Under 130 sf in any bedroom is not allowed.", {**clear(130), "op": "<="}, clear(130), {}),
+        ("Per note 4: any bedroom not at least 130 SF shall be flagged.", low, small, {"mode": "flag_if"}), ("Note 12 - bedrooms not at least 130 sf are rejected.", low, small, {"mode": "flag_if"}),
+        ("Sheet A-201: any bedroom under 130 sf shall be flagged.", low, small, {"mode": "flag_if"}), ("From the brief: any bedroom under 130 sf is a fail.", {**clear(130), "op": "<"}, clear(130), {}),
+    ):
+        with Model([check(wrong, **flag)], [check(right, **flag)]) as model: rev = model.review(rule)
+        assert rev["status"] == "checked" and [{k: v for k, v in s.items() if k != "mode"} for s in rev["specs_run"]] == [right], (rule, rev["status"], rev["specs_run"], rev["clarification_question"])
+        assert overlooked(rule, {**right, **flag}) is None, (rule, overlooked(rule, {**right, **flag}))
+
+
 def test_the_ai_is_asked_whether_one_limit_is_enough() -> None:
     size, side = {"metric": "clear_sf", "op": ">=", "value": 130}, {"metric": "min_clear_side_ft", "op": ">=", "value": 9.5}
     either, both = {"applies_to": "bedroom", "any_of": [size, side]}, {"applies_to": "bedroom", "all_of": [size, side]}

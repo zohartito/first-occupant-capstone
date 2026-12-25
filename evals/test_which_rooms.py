@@ -353,6 +353,56 @@ def test_a_wrong_no_about_what_is_saved_is_questioned_once() -> None:
         assert (said["detail"], len(model.asked)) == (why, 1), (rule, said["detail"], len(model.asked))
 
 
+def test_a_wrong_no_about_beds_counts_and_totals_is_questioned_too() -> None:
+    """The unseen exam: the AI said no field had it, and one had."""
+    def no(why: str, kind: str = "cannot_check") -> dict: return call("ask_clarification", {"kind": kind, "question": why})
+    queen, all_homes = {"applies_to": "playroom", "metric": "queen_fits", "op": "==", "value": True}, {"applies_to": "building", "metric": "homes_reaching_lift", "op": ">=", "value": 46}
+    big, few = {"applies_to": "bedroom", "metric": "clear_sf", "op": ">", "value": 170}, {"applies_to": "building", "metric": "total_units", "op": "<", "value": 50}
+    for rule, why, told, spec, mode, headline in (
+        ("How many of the playrooms can actually take a queen bed?", "The saved model records whether a queen bed fits in each bedroom, but it has no equivalent fit flag for playrooms.", "queen_fits", {**queen}, "flag_if", None),
+        ("Every playroom must fit a queen bed.", "The saved model has no field measuring whether a queen bed fits in a playroom.", "queen_fits", queen, "pass_if", "7 of 10 playrooms do not meet this rule."),
+        ("Quick q - how many bedrooms are over 170 sf", "The saved model doesn't include a count of bedrooms above a given size; each bedroom can only be tested individually.", "flag_if", big, "flag_if", None),
+        ("Fewer than 50 homes in the whole project. Is that right?", "The saved model only records the unit count for each building separately, and I can't add the two buildings together to get a project-wide total.", "total_units", few, "pass_if", "The project meets this rule."),
+        ("Every single home has to have a route to the lift.", "The model records how many homes can reach an elevator on their own floor, but it can't compare that count to the total number of homes in one check.", "46", all_homes, "pass_if", "The project does not meet this rule."),
+        ("Does it still work if the minimum bedroom is 123.5 sf?", "Which rule are you asking about? I don't have a saved rule to test against a 123.5 sf minimum bedroom.", "no other rule", clear(123.5), "pass_if", "4 of 58 bedrooms do not meet this rule."),
+    ):
+        review, said, model = answer(rule, [no(why, "clarification" if "Which rule" in why else "cannot_check")], [check(spec, mode=mode)])
+        assert review["status"] == "checked" and headline in (None, said["headline"]), (rule, review["status"], said["headline"], said["detail"])
+        assert told in json.loads(model.asked[1][-1]["content"])["hint"], (rule, model.asked[1][-1])
+        review, said, model = answer(rule, [no(why)])  # it may be right after all
+        assert (review["status"], len(model.asked)) == ("cannot_check", 2), (rule, review["status"], len(model.asked))
+    for rule, why in (  # these it doesn't have
+        ("Every playroom must fit a king bed.", "The saved data has no field for whether a king bed fits in a playroom."), ("Every playroom must fit a queen bed and have a window.", "The saved data has no windows for playrooms."),
+        ("At least ten bedrooms must be over 170 sf.", "The saved data has no count of bedrooms above a size."), ("How many bedrooms with a balcony are over 130 sf?", "The saved data doesn't count bedrooms with a balcony."),
+        ("Fewer than 10 homes on every floor.", "The saved data has no number of homes for each floor, only for the whole project."), ("Building D may have at most 20 homes.", "The saved data has no total for one building."),
+        ("At least 5 homes must have a balcony.", "The saved data has no total of homes with a balcony."), ("Every home must have a route to the roof garden.", "The model has no count of homes that reach a roof garden."),
+        ("Is every home close to the lift?", "What distance do you mean? The data has no limit for how many homes are close enough."),
+    ):
+        review, said, model = answer(rule, [no(why)])
+        assert (review["status"], said["detail"], len(model.asked)) == ("cannot_check", why, 1), (rule, review["status"], said["detail"], len(model.asked))
+
+
+def test_the_total_number_of_homes_written_as_a_word_can_be_corrected() -> None:
+    lift = {"applies_to": "building", "metric": "homes_reaching_lift", "op": "==", "value": "total_units"}
+    review, said, model = answer("Every single home has to have a route to the lift.", [check(lift)], [check({**lift, "op": ">=", "value": 46})])
+    assert (review["status"], said["headline"]) == ("checked", "The project does not meet this rule."), (review["status"], said["headline"])
+    assert "46 homes" in json.loads(model.asked[1][-1]["content"])["hint"], model.asked[1][-1]
+
+
+def test_homes_and_kinds_of_rooms_said_in_other_ways() -> None:
+    """From the unseen exam. The expected counts are its author's or were counted from v55 by hand."""
+    in_2b, in_3b, d_level_2 = is_("home_bedrooms", 2), is_("home_bedrooms", 3), {"all_of": [D, is_("level", 2), is_("home_bedrooms", 1)]}
+    for rule, only, others in (
+        ("If a bedroom belongs to a 2B home, it needs at least 130 sf clear.", in_2b, in_3b), ("If the home is a 3B then every bedroom in it needs 130 sf clear.", in_3b, in_2b),
+        ("When a unit is a 2BR, its bedrooms need 130 sf clear.", in_2b, None), ("Second bedrooms in the 2B units (BED2) - check theyre 130 sf clear.", {"all_of": [in_2b, is_("room", "BED2")]}, in_3b),
+        ("BED2 needs 130 sf clear.", is_("room", "BED2"), None), ("Bldg D, level 2, the 1B bedrooms (skip A1): need 130 sf clear.", d_level_2, {"all_of": [D, is_("home_bedrooms", 2)]}),
+        ("On levels 2 and 3, 1B bedrooms need 130 sf clear.", {"all_of": [is_("home_bedrooms", 1), {"any_of": [is_("level", 2), is_("level", 3)]}]}, {"all_of": [is_("home_bedrooms", 1), is_("level", 2)]}),
+        ("Bedrooms in 2- and 3-bedroom homes on level 2 need 130 sf clear.", {"all_of": [{"any_of": [in_2b, in_3b]}, is_("level", 2)]}, {"all_of": [in_3b, is_("level", 2)]}),
+    ):
+        assert overlooked(rule, clear(130, only), version_data=v55) is None, (rule, overlooked(rule, clear(130, only), version_data=v55))
+        assert overlooked(rule, clear(130, others), version_data=v55) is not None, rule
+
+
 def test_the_ai_is_told_which_side_is_the_width() -> None:
     rule, main = "Every main bedroom must be at least 11 feet wide.", is_("room", "BED")
     which = "The saved room data records each bedroom's shorter and longer side, but not which side is the \"width\". Should the 11 ft minimum apply to the shorter side or the longer side?"
@@ -363,7 +413,7 @@ def test_the_ai_is_told_which_side_is_the_width() -> None:
     review, said, model = answer(rule, [ask(which)])  # it may have a reason to ask
     assert (review["status"], said["detail"], len(model.asked)) == ("ask_clarification", which, 2), (review["status"], said["detail"], len(model.asked))
     for rule, why in (("Every bedroom door must be at least 3 feet wide.", "The saved data has no door widths."), ("Every bedroom window must be at least 4 feet wide.", "The width of a window isn't saved. Do you mean the shorter side of the room?"),
-                      ("The hallway beside every bedroom must be at least 5 feet wide.", "Hallway widths are not saved."), ("One side of every bedroom must be at least 11 feet.", "Do you mean the shorter side or the longer side?"),
+                      ("The hallway beside every bedroom must be at least 5 feet wide.", "Hallway widths are not saved."), ("One side of every bedroom must be at least 11 feet.", "Do you mean the shorter side or the longer side?"), ("Is the micro bedroom wide enough for a kid?", "Which width should it have?"),
                       ("Every bedroom must fit a wheelchair turning circle 5 feet wide.", "Turning circles aren't saved. Do you mean the shorter side?"), ("The trash room must be at least 8 feet wide.", "The width of the trash room isn't saved.")):
         review, said, model = answer(rule, [ask(why)])
         assert (said["detail"], len(model.asked)) == (why, 1), (rule, said["detail"], len(model.asked))

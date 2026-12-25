@@ -16,6 +16,7 @@ INCHES = (r"in\b(?!\s+(?:(?:the|an?|each|every|all|any|both|either|those|these|t
 UNIT = rf"\s*(?:sf|sq|square|ft|feet|foot|m2|m²|m\b|cm|mm|{INCHES}|inch|%|percent|['’′\"″])"  # "level 2 in Building D" has no inches
 _AMOUNT = r"(\d[\d,]*(?:\.\d+)?)\s*(sf\b|sq(?:uare)?\.?\s*(?:ft|feet|foot|m(?:et(?:er|re)s?)?)\b|ft\b|feet\b|m2\b|m²|cm\b|mm\b|m\b|in(?:ch(?:es)?)?\b|%|percent\b)"
 _KINDS = re.compile(r"\b(?:(main|primary|master|principal)|second|secondary|2nd)(?:\s+(?:bedrooms|ones))?\b", re.I)
+_A_LEVEL = re.compile(rf"@level (?:\d{{1,2}}{LIST})*$", re.I)
 _SHORTER = [(re.compile(pattern, re.I), short) for pattern, short in (  # "the third floor" -> "the @level third", "two-bedroom homes" -> "@home_bedrooms 2 homes"
     (r"[–—]", "-"), (r"@(?=\s)", "at"),  # "125 sf min @ all bedrooms"; "@level 3" below is a mark of this file's own
     (r"\bw/o\b", "without"), (r"\bw/\s*", "with "),
@@ -34,7 +35,7 @@ _SHORTER = [(re.compile(pattern, re.I), short) for pattern, short in (  # "the t
     (r"\((?:\s*(?:both|all|the|main|primary|master|principal|second|secondary|2nd|micro|and|or|bedrooms|ones|[,&/]))+\s*\)", lambda m: _KINDS.sub(lambda k: f"@room {'main' if k[1] else 'second'}", m[0])),  # "every bedroom (main, second and micro)"
     (rf"\b(?:main|primary|master|principal)(?=(?:{LIST}(?:second|secondary|2nd|micro))+\s+bed(?:room)?s?\b)", "@room main"),  # "main and second bedrooms"
     (rf"\b(?:second|secondary|2nd)(?=(?:{LIST}(?:main|primary|master|principal|micro))+\s+bed(?:room)?s?\b)", "@room second"),
-    (r"\bmicro(?:[\s-]*(?:bed)?rooms?|s)?\b", "@room micro"),
+    (r"\bmicro(?:[\s-]*(?:bed)?rooms?|s)?\b", "@room micro"), (r"\bbed2s?(?:\s+(?:bed)?rooms?)?\b", "@room second"),  # the name in the saved data
     (r"\b(?:main|primary|master|principal)\s+bed(?:room)?s?\b", "@room main"),
     (r"\b(?:second|secondary|2nd)\s+bed(?:room)?s?\b", "@room second"),
     (rf"\b({_ORDINAL})(?=(?:{LIST}{_ORDINAL})*[\s-]+{FLOOR}\b)(?:[\s-]+{FLOOR}\b)?", r"@level \1"),
@@ -44,10 +45,10 @@ _SHORTER = [(re.compile(pattern, re.I), short) for pattern, short in (  # "the t
     (rf"\b([1-5])-?BR?(?=(?:{LIST}[1-5]-?BR?)*[\s-]+(?:bed|play)?rooms?\b)", r"@home_bedrooms \1"),  # "2B bedrooms", "in the 2Bs", "in a 3B", "2B: 130 sf"
     (r"\b([1-5])-?BR?\b(?=\s*[:=]|\s+\d)", r"@home_bedrooms \1 homes"),
     (r"\b([1-5])-?BR?['’]?s\b", r"@home_bedrooms \1"),
-    (rf"\b((?:in|of|for|inside|within)\s+(?:(?:an?|the|any|all|every|each)\s+)?)([1-5])-?BR?\b(?!\s*\+|{LIST}|[\s-]+(?:{HOMES}|or\b|and\b))", r"\1@home_bedrooms \2"),
+    (rf"\b((?:in|of|for|inside|within|is|are|be|it['’]s)\s+(?:(?:an?|the|any|all|every|each)\s+)?)([1-5])-?BR?\b(?!\s*\+|{LIST}(?:[1-5]|@|{HOMES})|[\s-]+(?:{HOMES}|or\b|and\b))", r"\1@home_bedrooms \2"),  # "in a 3B", "if the home is a 3B"
     (rf"\b([1-5])(?:\s*\+{_BED}|[\s-]+or[\s-]+more{_BED}|{_BED}(?:\s*\+|[\s-]+(?:or|and)[\s-]+(?:larger|bigger|more|up)\b))(?=[\s-]+{HOMES}\b)", r"@home_bedrooms \1+"),
     (rf"\b([1-5]){_BED}(?=(?:{LIST}[1-5]{_BED})*[\s-]+{HOMES}\b)", r"@home_bedrooms \1"),
-    (rf"\b([1-5])-?(?=(?:{LIST}[1-5]-?)*{LIST}(?:@home_bedrooms\s|[1-5]{_BED}))", r"@home_bedrooms \1"),
+    (rf"\b([1-5])-?(?=(?:{LIST}[1-5]-?)*{LIST}(?:@home_bedrooms\s|[1-5]{_BED}))", lambda m: m[0] if _A_LEVEL.search(m.string, 0, m.start()) else f"@home_bedrooms {m[1]}"),  # but not "level 2, the 1B bedrooms"
     (rf"\b{HOMES}\s+(?:with|having|of|that\s+have)\s+((?:at least|at most|more than|fewer than|less than|up to)\s+)?(?:only\s+|exactly\s+|just\s+)?([1-5])(\s*\+|\s+or\s+(?:more|fewer))?((?:{LIST}[1-5])*)\s+bed(?:room)?s?\b",
      lambda m: f"homes {m[1] or ''}@home_bedrooms {m[2]}{m[3] or ''}{m[4]}"),
     (r"\b(?:(?:building|bldg|tower)s?\.?\s+)?A\.?1\b(?!-L\d)", "@building A1"),

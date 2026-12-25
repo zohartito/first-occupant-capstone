@@ -10,12 +10,13 @@ import re
 from typing import Any, Collection, Iterator
 
 from .conditions import SIZES, in_words, tidy
-from .left_out import another_number, not_saved
-from .comparisons import limits_said
+from .left_out import another_number, homes_in_all, not_saved
+from .comparisons import BED, limits_said
 from .limits import at_odds
 from .mentions import FLOOR, HOMES, mentions, plain, shorten
 from .misreadings import about_those, as_tests, misread
-from .stated import about, check_of, clauses, limits_in, states_limit, untested, well_formed
+from .questions import as_rule
+from .stated import about, check_of, clauses, limits_in, sentences, states_limit, untested, well_formed
 from .tools import run_check
 from .unplaced import FOR_EACH, THEIR_HOMES, out_of_reach, some_homes, unknown_group, unplaced
 from .which_rooms import named_by, other_rooms, readings
@@ -48,6 +49,9 @@ _SIDE_NAMED = {"max_clear_side_ft": re.compile(r"\b(?:long(?:er|est)?|larger|lar
                "min_clear_side_ft": re.compile(r"\b(?:short(?:er|est)?|smaller|smallest|narrow(?:er|est)?|least|min(?:imum)?)\s+(?:side|dimension|direction|wall|edge|way)s?\b", re.I)}
 _ANY_SIDE = re.compile(r"\b(?:each|every|either|both|any|all|no|neither|1|one)\s+(?:of\s+(?:its|the)\s+)?(?:sides?|dimensions?|directions?|walls?|ways?)\b", re.I)
 _SIDE_MEANT = {"max_clear_side_ft": re.compile(r"\b(?:long|lengths?)\b", re.I), "min_clear_side_ft": re.compile(r"\b(?:wide|widths?|narrow\w*|across)\b", re.I)}  # a room's width is its shorter side
+_WHICH_RULE = re.compile(r"\b(?:which|what)\s+(?:saved\s+)?rule\b|\brule\s+text\b|\bshare\s+(?:the|your)\s+rule\b", re.I)
+_EVERY_HOME = re.compile(rf"\b(?:every|each|all)\s+(?:(?:single|of|the|\d+)\s+)*{HOMES}\b", re.I)
+_REACHES_A_LIFT = re.compile(r"\b(?:reach\w*|routes?|access\w*|(?:get|way|connect\w*)\s+to)\b[^.;]*\b(?:lifts?|elevators?)\b", re.I)
 _IF_THAT_IS_ALL = "If that was all that was missing, run the check. If something else is missing, call ask_clarification(kind='cannot_check') again."
 
 
@@ -66,7 +70,7 @@ def answer(rule: str, spec: dict[str, Any], version_data: dict[str, Any], tool_c
         return {"tool_call_id": tool_call_id, **{k: v for k, v in missed.items() if k in ("error", "hint")}, "findings": [], "verdicts": {}}
     if error.startswith("Vacuous") and states_limit(rule, spec): res["question"] = f"No {spec['applies_to']} could ever fail this: {clause(spec)}. Which number did you mean?"
     elif error.startswith(_RULE_AT_ODDS[:2]): res["question"] = at_odds([spec], version_data) or "No room or building could meet every part of this rule. Which part should change?"
-    if broken: res["hint"] = _CORRECT_IT
+    if broken: res["hint"] = _CORRECT_IT + (f" Write a limit as a number: the project has {n} homes in all." if any(isinstance(c.get("value"), str) for c in clauses(spec)) and spec.get("applies_to") == "building" and (n := max(homes_in_all(version_data), default=0)) else "")
     area = next((c["metric"] for c in clauses(spec) if c.get("metric") in _AREA), None)
     if area and not error and not _AREA_SAID.search(text): res["assumption"] = f"The rule doesn't say how to measure the area, so this used the {_AREA[area]}."
     if not asked or error or not (doubt := next((said for said in objections(rule, spec, version_data, context) if "if_kept" in said), None)): return res
@@ -154,17 +158,25 @@ def _who_is_that(words: str, spec: dict[str, Any]) -> dict[str, Any]:
             "if_kept": f"The saved data can't tell which {things} “{words}” means. If you mean {covered}, leave those words out: [this]"}
 
 
-def known_after_all(rule: str, reason: str) -> str | None:
-    """What to tell the AI when it says the data lacks a floor, building, kind of room, home size or count of home types that the data does have,
+def known_after_all(rule: str, reason: str, version_data: dict[str, Any] | None = None) -> str | None:
+    """What to tell the AI when it says the data lacks a floor, building, kind of room, home size, bed or total that the data does have,
     or asks which side of a room is its width; None when it may be right."""
     text, scope = shorten(rule), "playroom" if re.search(r"\bplayrooms?\b", rule, re.I) else "bedroom"
     side = "The longer side is max_clear_side_ft." if _SIDE_NAMED["max_clear_side_ft"].search(text) and not _SIDE_NAMED["min_clear_side_ft"].search(text) else "A room's width is its shorter side: min_clear_side_ft." if _WIDTH.search(text) else None
-    if side and _ROOM_ONLY.search(text) and re.search(r"\bwidth\b|\bshorter\b", reason, re.I) and not out_of_reach(text) and not unplaced(text):
+    if side and limits_said(text) and _ROOM_ONLY.search(text) and re.search(r"\bwidth\b|\bshorter\b", reason, re.I) and not out_of_reach(text) and not unplaced(text):
         return f"{side} If that was all that was unclear, run the check. If something else is, call ask_clarification again."
+    if _WHICH_RULE.search(reason) and limits_said(text): return "This text is all there is: there is no other rule. If it states a limit, run the check with that limit. If it doesn't, call ask_clarification again."
     if not _DENIES.search(reason): return None
     named = {m.fact for m in mentions(text)}
+    if not (out_of_reach(text) or unplaced(text) or not_saved(rule)):
+        if re.search(BED, text, re.I) and re.search(BED, reason, re.I) and not _OTHER_BEDS.search(text): return f"The saved data does have queen_fits and two_singles_fits, for every bedroom and for every playroom. {_IF_THAT_IS_ALL}"
+        if as_rule(text)[1] is None and re.search(r"\b(?:count\w*|number\s+of|how\s+many|list)\b", reason, re.I): return f"run_check does answer this: with mode flag_if it lists the rooms that are so, and the code counts them. {_IF_THAT_IS_ALL}"
     if _HOME_TYPES.search(text) and re.search(r"\btypes?\b", reason, re.I) and not named & {"level", "building"} and not FOR_EACH.search(text) and not not_saved(rule):
         return f"The saved data does have unit_type_count, the number of different home types in the whole project. {_IF_THAT_IS_ALL}"
+    if not named & {"level", "building", "home_bedrooms"} and not FOR_EACH.search(text) and not _HOME_TYPES.search(text) and re.search(r"\b(?:total\w*|whole|project|add|sum|number|count)\b", reason, re.I):
+        homes = [(said, x) for said in sentences(rule) for x in limits_in(said, {"applies_to": "building"}) if x.kind == "homes"]
+        if homes and not any(some_homes(said, x.start, x.end) for said, x in homes): return f"The saved data does have total_units, the number of homes in the whole project. {_IF_THAT_IS_ALL}"
+        if _EVERY_HOME.search(text) and _REACHES_A_LIFT.search(text) and not unplaced(text, THEIR_HOMES) and (n := max(homes_in_all(version_data), default=0)): return f"The project has {n} homes in all, so for every home, homes_reaching_lift has to be {n}. {_IF_THAT_IS_ALL}"
     if not any(fact in named and re.search(words, reason, re.I) for fact, words in _FACT_NAMED.items()) or not re.search(r"\b(?:bed|play)?rooms?\b|@room\b", text, re.I): return None
     limit = next((check_of(said, at, scope) for said, at, _ in untested(rule, {"applies_to": scope})), None)
     if not limit or out_of_reach(text) or unplaced(text) or not (only := readings(rule, limit)[0][0]): return None

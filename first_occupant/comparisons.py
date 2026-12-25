@@ -111,6 +111,9 @@ def limits_said(text: str) -> list[_Said]:
     return out
 
 
+_FROM_A_SOURCE = re.compile(r"^\W*(?:(?:as\s+)?(?:per|see|from|under|re|ref|according\s+to)\s+)?(?:(?:the|our)\s+)?(?:(?:general|plan|city|zoning|building|design|project|housing)\s+)?"
+                            r"(?:notes?|items?|rules?|sections?|sheets?|pages?|tables?|figures?|details?|comments?|points?|requirements?|clauses?|code|brief|program|specs?|standards?)\b(?:\s*(?:no\.?\s*|#\s*)?[A-Z]{0,3}-?\d[\w.-]*)?\s*(?::|\s-)\s+", re.I)  # "Per note 4: ..."
+_IN_A_ROOM = re.compile(rf"^[^.;,\d]*?\b(?:in|for|on)\s+(?:(?:the|an?|any|every|each|all|our|its)\s+)*{_ROOMS}(?=\s*(?:[=:]|->|(?:is|are|counts?|means?|gets?|shall|must|should|will|would|cannot|\w+n[’']t|fails?)\b))", re.I)  # "no queen in the playroom = fail"
 _LET_OFF = re.compile(r"\b(?:do(?:es)?(?:n[’']t|\s+not)\s+(?:have|need)|need(?:n[’']t|\s+not))\s+(?:to\s+)?(?:meet|follow|satisfy|pass|obey|comply\s+with)\s+(?:this|that|it|the\s+(?:rule|limit|minimum|requirement))\b", re.I)
 
 
@@ -120,10 +123,10 @@ _NEW_ONES = re.compile(r"(?<!\bthose )(?<!\bthese )(?<!\bsuch )(?<!\bsame )\b(?:
 
 def _in_sentence(sentence: str, picked: bool = False) -> list[_Said]:
     """The limits of one sentence in order, each read from the words between it and the one before. `picked`: the sentence before was only about some rooms."""
-    sentence, trusted = as_rule(_LET_OFF.sub(" ", sentence))  # who is let off is for which_rooms; it doesn't turn the limit around
+    sentence, trusted = as_rule(_LET_OFF.sub(" ", _FROM_A_SOURCE.sub("", sentence)))  # who is let off is for which_rooms; it doesn't turn the limit around
     found, out = [*LIMIT.finditer(sentence)], []
     if not found: return []
-    tail, end, part = sentence[found[-1].end():], 0, 0  # part: the limit this part of the sentence began with
+    tail, end, part = _IN_A_ROOM.sub("", sentence[found[-1].end():]), 0, 0  # part: the limit this part of the sentence began with
     settled = bool(_THEN_FAILS.match(tail) or _THEN_PASSES.match(tail))
     def fail_so_far() -> None: out[part:] = [s if s.role is None else s._replace(role="fails") for s in out[part:]]  # "bedrooms under 120 sf are not allowed"
     for n, m in enumerate(found):
