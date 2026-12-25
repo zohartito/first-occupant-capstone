@@ -8,7 +8,7 @@ from typing import Any
 from .comparisons import BEDS, COMPARED, LIMIT, NAMES_IT, NUMBER, limits_said
 from .conditions import SIZES, groups, narrow
 from .limits import bare
-from .mentions import NAMED, plain, shorten
+from .mentions import HOMES, NAMED, plain, shorten
 from .misreadings import as_tests
 from .stated import clauses, let_off, states_limit
 from .tools import BUILDING_METRICS
@@ -17,7 +17,7 @@ from .unplaced import strangers
 from .wording import clause
 
 _STATED = re.compile(rf"{COMPARED}|\b(?:exactly|precisely)\s+(?P<exact>{NUMBER})", re.I)
-_SHARE = re.compile(r"(?<![\w.,-])(\d+)\s+(?:in|among|(?:out\s+)?of)\s+(?:(?:every|the|our|all|these|those|[a-z]+['’]s)\s+)*([1-9]\d*)\b", re.I)  # "at least 1 in 5 homes" is 20%
+_SHARE = re.compile(rf"(?<![\w.,-])(\d+)\s+(?:{HOMES}\s+(?=out\s+of\b|among\s+the\b))?(?:in|among|(?:out\s+)?of)\s+(?:(?:every|the|our|all|these|those|[a-z]+['’]s)\s+)*([1-9]\d*)\b", re.I)  # "at least 1 in 5 homes" is 20%
 _SIDES = re.compile(r"\d\s*(?:ft\b|feet\b|foot\b|['’′])?\s*(?:x|×|by)\s*\d", re.I)  # "10 by 10 feet"
 _QUOTED = re.compile(r"“[^”]*”|\"(?=[A-Za-z])[^\"]*\"")  # words the rule only repeats, such as an instruction planted in a schedule
 _ABOUT_A_CHOICE = re.compile(r"\s+(?:(?:of\s+)?(?:(?:the|these|those|its|\d+|other)\s+)*(?:dimensions?|sides?|directions?|conditions?|tests?|limits?|requirements?|options?|layouts?|criteri(?:a|on)|following|these|those|them|measurements?|things?)\b"
@@ -38,6 +38,7 @@ _ONLY_SAYS_WHY = re.compile(r"\b(?:enough|room\s+for|space\s+for|fits?|so|for|to
 _ASKS = re.compile(r"\b(?:must|shall|should|needs?(?:\s+to)?|ha(?:s|ve)\s+to|ought\s+to)\b", re.I)
 _BESIDE = re.compile(r"\s*(?:\b(?:and|but|plus|with)\b|[,&+])\s*(?:(?:and|but|plus|also|both)\s+)*", re.I)
 _ON_ITS_OWN = re.compile(r"^(?:for|(?:in\s+order\s+)?to|else|according|based|(?:in\s+(?:line|keeping|accordance)|consistent|together|along)$)\b|\b(?:so|because|since|enough|as|per|like|which|who|that|where|when|if|unless|except|than|no|not|\w+n['’]t|never|nothing|none|nobody|without|we|i|you|they|it|this|these|there|please|thanks?|measured|counted|counting|including|excluding|exclusive|excl|net|half|quarter|eighth|inside|between|from|see|ignore|skip|flag|reject|check|otherwise|then|while|whereas|yet)\b|[?:]", re.I)  # a reason, a remark or a sentence of its own
+_LOOSELY = re.compile(r"\b(?:approximately|approx|roughly|circa|give\s+or\s+take(?!\s+\d)|(?<!\bno\s)more\s+or\s+less(?!\s+than)|(?:about|around)(?=\s+\d))\b", re.I)  # a room just under the limit may be fine then
 _WHAT_FOR = re.compile(r"(?<!\bspace)(?<!\broom)(?<!\bplace)\s+for\s+", re.I)  # "its aisle for overnight guests", but not "space for a desk"
 _ITS_REASON = re.compile(r"\b(?:so|because|since|enough|which|that|where|if|unless|except|exclu\w+|excl|includ(?:es|ing)|minus|besides|net\s+of|count(?:s|ed|ing)?|measured|apart\s+from)\b", re.I)
 _NO_FIELD = re.compile(r"[$€£]\s?\d|^(?:be\s+)?square$|^(?:be|meet|satisfy|follow|pass|comply|conform)\b[^.:\d]*\b(?:codes?|law|ordinance|regulations?)$", re.I)
@@ -46,6 +47,7 @@ _NO_FIELD = re.compile(r"[$€£]\s?\d|^(?:be\s+)?square$|^(?:be|meet|satisfy|fo
 def not_saved(rule: str) -> str | None:
     """Something the rule asks for beside its limits that the saved data has no field for: "120 sf and a window", "a queen bed and a desk", "quiet and at least 120 sf"."""
     text = _said(rule)
+    if loosely := _LOOSELY.search(text): return plain(loosely[0])
     for m in _ALSO_ASKED.finditer(text):
         if not _ONLY_SAYS_WHY.search(re.split(r"[.;:]\s", text[:m.start("thing")])[-1]): return plain(m["thing"])
     for sentence in re.split(r"(?<=[.!?;])\s+", re.sub(r"[(\[][^)\]]*[)\]]", " ", text)):

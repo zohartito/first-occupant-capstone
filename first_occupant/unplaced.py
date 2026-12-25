@@ -172,7 +172,7 @@ _NAMED_FIRST = re.compile(rf"\b{HOMES}\b(?!\s+(?:schedule|mix|count|total|number
 _HOMES = _words("home homes house houses unit units apartment apartments flat flats dwelling dwellings household households residence residences")
 THEIR_HOMES = _HOMES | _words("family families resident residents tenant tenants")
 _ABOUT_HOMES = _HARMLESS | _BEFORE | _HOMES | _words("new number sum altogether together combined both site lot parcel parcels hill program client owner developer city county zoning zone ask asks asked promise promised agree agreed allows permits "
-                                                     "provided delivered built making having please pls among")
+                                                     "provided delivered built making having please pls among roughly approximately approx circa")
 _WITH = _JOINING | _words("have has having be private")
 
 

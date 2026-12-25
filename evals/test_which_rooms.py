@@ -311,7 +311,7 @@ def test_a_count_of_some_homes_is_not_answered_with_all_of_them() -> None:
 def test_a_remark_behind_the_rule_is_not_asked_about() -> None:
     """"At least 40 homes, as discussed" was asked about as if "discussed" were a kind of home."""
     homes = {"applies_to": "building", "metric": "total_units", "op": ">=", "value": 40}
-    remarks = (", as discussed", ", as we agreed", ", thank you", ", ok?", ", which is generous", ", bigger is better", ", the larger the better", ", roughly", ", following Tuesday's review", ", in line with the code", ", following the code and the brief", ", meeting the city standard", ", under any circumstances", ", no matter what",
+    remarks = (", as discussed", ", as we agreed", ", thank you", ", ok?", ", which is generous", ", bigger is better", ", the larger the better", ", following Tuesday's review", ", in line with the code", ", following the code and the brief", ", meeting the city standard", ", under any circumstances", ", no matter what",
                ", without fail", ", and nothing smaller", ", and more is welcome", ", and I mean every one", ", and tell me which ones fail", ", and this is non-negotiable", " and preferably more", " (this is the main rule)", " — no exceptions", ", for comfort and dignity", ", as discussed, thanks")
     for more in remarks:
         for rule, spec in ((f"Every bedroom must be at least 120 sf{more}.", clear(120)), (f"The project must have at least 40 homes{more}.", homes)):
