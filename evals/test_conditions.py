@@ -62,6 +62,8 @@ def test_a_condition_means_the_same_however_it_is_spelled() -> None:
         ({"building": "d", "level": "4th"}, {"all_of": [is_("building", "D"), is_("level", 4)]}),
         (is_("room", "micro bedroom"), is_("room", "MICRO BEDROOM")),
         (is_("level", [3, 4], "in"), {"any_of": [is_("level", 3), is_("level", 4)]}),
+        (is_("level", [3, 4], "any_of"), {"any_of": [is_("level", 3), is_("level", 4)]}),
+        (is_("level", [3, 4], "not_in"), {"all_of": [is_("level", 3, "!="), is_("level", 4, "!=")]}),
         (is_("home", "home a1-l2-08-3b"), is_("home", "A1-L2-08")),
         (is_("home", "1B"), is_("home_bedrooms", 1)),
         (is_("home", "two-bedroom", "!="), is_("home_bedrooms", 2, "!=")),

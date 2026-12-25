@@ -5,7 +5,9 @@ import copy
 import json
 from typing import Any, Iterable
 
-from .conditions import but_not, tidy
+from .comparisons import limits_said
+from .conditions import but_not, tidy, without_sizes
+from .mentions import shorten
 from .tools import BUILDING_METRICS, ROOM_METRICS, _check_all_of_satisfiable, _validate_spec, run_check
 from .wording import cannot_both
 
@@ -130,6 +132,13 @@ def same_rooms(a: dict[str, Any], b: dict[str, Any]) -> bool:
     return bool(one and other) and one[0] == other[0]
 
 
+def only_some(few: dict[str, Any], every: dict[str, Any], rule: str) -> bool:
+    """Whether `few` holds all the limits of `every`, but only for the rooms of some size or with some bed: the rule is about those ("bedrooms over 140 sf must be ..."), unless it says the limit twice."""
+    if not ((one := _read(few)) and (other := _read(every))) or one[0] == other[0]: return False
+    (*about, only), rooms, said = json.loads(one[0]), json.loads(other[0]), [s for s in limits_said(shorten(rule)) if s.role != "picks"]
+    return [*about, only and without_sizes(only)] == rooms and all(t in _tests(one[1]) and all(sum(s.is_about(p) for s in said) < 2 for p in _parts(t)) for t in _tests(other[1]))
+
+
 def _put_right(call: dict[str, Any]) -> dict[str, Any]:
     try:
         args = json.loads(call["function"]["arguments"])
@@ -158,10 +167,15 @@ def _parts(test: dict[str, Any]) -> list[dict[str, Any]]:
     return [test] if "metric" in test else [part for group in ("all_of", "any_of") for t in test.get(group) or [] for part in _parts(t)]
 
 
+def _tests(args: dict[str, Any]) -> list[dict[str, Any]]:
+    """What a check asks of each room. A room is flagged for any of these reasons, but has to pass all of them."""
+    spec, group = args["spec"], "any_of" if "flag_if" in (args.get("mode"), args["spec"].get("mode")) else "all_of"
+    return [*spec[group]] if group in spec else [{k: v for k, v in spec.items() if k in ("metric", "op", "value", "all_of", "any_of")}]
+
+
 def _join(a: dict[str, Any], b: dict[str, Any], corrected: bool) -> dict[str, Any]:
     flag = "flag_if" in (a.get("mode"), a["spec"].get("mode"))
-    group = "any_of" if flag else "all_of"  # a room is flagged for either reason, but has to pass both
-    old, new = ([*s[group]] if group in s else [{k: v for k, v in s.items() if k in ("metric", "op", "value", "all_of", "any_of")}] for s in (a["spec"], b["spec"]))
+    group, old, new = "any_of" if flag else "all_of", _tests(a), _tests(b)
     if corrected:  # sent again with another number, or as a part of a longer condition: it counts once
         again = [part for n in new for part in _parts(n)]
         old = [t for t in old if not any("metric" in t and (t["metric"], t.get("op")) == (n.get("metric"), n.get("op")) for n in new) and not all(part in again for part in _parts(t))]

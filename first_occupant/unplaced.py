@@ -100,8 +100,8 @@ def _split(text: str) -> tuple[list[str], list[str]]:
     return said, [re.sub(r"['’](?:s|re)?$|-$|^\w+n['’]t$", lambda m: "not" if m[0][-1:] == "t" else "", w.lower()) for w in said]
 
 
-def unplaced(text: str) -> str | None:
-    """The words of one sentence that may pick out rooms the data can't place, such as "with a balcony"; None when there are none."""
+def unplaced(text: str, whose: frozenset[str] = _NOUNS) -> str | None:
+    """The words of one sentence that may pick out rooms the data can't place, such as "with a balcony"; None when there are none. The same for homes, with THEIR_HOMES as `whose`."""
     text = _THE_BUILDING.sub(r"\1", _A_SOURCE.sub(" ", text))
     if (which := _THE_SMALLEST.search(text)) and (limits := limits_said(text)) and all(limit.more_passes is bool(which[1]) for limit in limits): text = _THE_SMALLEST.sub("every ", text)  # it has 122 sf when they all do
     text = re.sub(r"\btoo-(?=small|big|large|narrow|tight|short)", "too ", text)
@@ -121,7 +121,7 @@ def unplaced(text: str) -> str | None:
         while odd > start and (low[odd - 1] in _JOINING or low[odd - 1].isdigit()): odd -= 1
         return " ".join(w for w in said[odd:end] if w != "§")
 
-    nouns = [i for i, w in enumerate(low) if w in _NOUNS | {"ones", "those"} and not (i and low[i - 1] in _OTHER_ROOMS)]
+    nouns = [i for i, w in enumerate(low) if w in whose | {"ones", "those"} and not (i and low[i - 1] in _OTHER_ROOMS)]
     for i in nouns:
         after, at = low[i + 1] if i + 1 < len(low) else ".", i
         modified = after in _AFTER or is_word(i + 1) and after.endswith(("ing", "ed")) and after not in _HARMLESS
@@ -133,7 +133,7 @@ def unplaced(text: str) -> str | None:
         relative = after in _RELATIVE
         end = until(i + 1, _DEMANDS if relative else _VERBS)
         if modified and not (after == "for" and _TO_FLAG.match(text)) and (found := quote(i + 1, end)): return found  # "with a balcony"
-    group = _NOUNS | _HOMES | {"§"}
+    group = _NOUNS | whose | _HOMES | {"§"}
     for i, word in enumerate(low):
         if i and word in ("(", "["):  # "Bedrooms in Building D (street side)", "130 sf clear (street side only)"
             end = next((j for j in range(i, len(low)) if low[j] in (")", "]")), len(low))
@@ -156,6 +156,7 @@ _NEXT_DEMAND = re.compile(r"(?:,|\band\b|\bplus\b)\s*(?:(?:and|also)\s+)*(?=(?:a
 _COUNTED_TOO = re.compile(r"\b(?:including|counting)\s+(?!only\b)[^,.;:#]*|(?:,|\b(?:when|once|if|with)\b)[^,.;:#]*\b(?:included|counted)\b", re.I)
 _NAMED_FIRST = re.compile(rf"\b{HOMES}\b(?!\s+(?:schedule|mix|count|total|numbers?|plans?|types?|layouts?)\b)", re.I)  # "Accessible homes: at least 10"
 _HOMES = _words("home homes house houses unit units apartment apartments flat flats dwelling dwellings household households residence residences")
+THEIR_HOMES = _HOMES | _words("family families resident residents tenant tenants")
 _ABOUT_HOMES = _HARMLESS | _BEFORE | _HOMES | _words("new number sum altogether together combined both site lot parcel parcels hill program client owner developer city county zoning zone ask asks asked promise promised agree agreed allows permits "
                                                      "provided delivered built making having please pls")
 _WITH = _JOINING | _words("have has having be private")

@@ -64,8 +64,9 @@ def tidy(only: Any) -> dict[str, Any]:
             parts = [p for part in only[group] for p in (tidy(part).get(group) or [tidy(part)])]
             return parts[0] if len(parts) == 1 else {group: parts}
     fact, value = only.get("metric", only.get("field")), only.get("value")
-    op = {"=": "==", "in": "==", "not in": "!="}.get(said_op := str(only.get("op", "==")), said_op)
-    if isinstance(value, list) and op in ("==", "!="):
+    op = {"=": "==", "in": "==", "any_of": "==", "not in": "!=", "not_in": "!="}.get(said_op := str(only.get("op", "==")), said_op)
+    if isinstance(value, list):
+        if op not in ("==", "!="): raise ValueError(f"Rooms can't be picked by {fact} with {op!r} and {value!r}.")
         return tidy({"any_of" if op == "==" else "all_of": [{"metric": fact, "op": op, "value": v} for v in value]})
     if not isinstance(fact, str) or fact not in {*_FACTS, *SIZES}: raise ValueError(f"The saved data can't pick rooms by {fact!r}, only by {', '.join(_FACTS)}.")
     if fact in _BEDS and op in ("==", "!=") and type(value) is bool: return {"metric": fact, "op": "==", "value": value == (op == "==")}
@@ -173,14 +174,14 @@ def could_cover(only: dict[str, Any] | None, scope: str, home: str, version_data
     rooms, said = [facts_of(r) for r in version_data["rooms"]], re.fullmatch(r"(A1|D)-L(\d+)-.+-(\d)B", home)
     alike = [r for r in rooms if said and r["home_bedrooms"] == int(said[3])]
     if not alike: return True
-    picked, place = number_floors(places, rooms) if only and (places := _any_size(only)) else None, {"building": said[1], "level": int(said[2]), "home": home}
+    picked, place = number_floors(places, rooms) if only and (places := without_sizes(only)) else None, {"building": said[1], "level": int(said[2]), "home": home}
     return any(r["type"] == scope and (not picked or holds(picked, {**r, **place})) for r in alike)
 
 
-def _any_size(only: dict[str, Any]) -> dict[str, Any] | None:
+def without_sizes(only: dict[str, Any]) -> dict[str, Any] | None:
     """The condition without its sizes and beds: nobody knows those in a home that was not measured."""
-    if "any_of" in only: return None if None in (parts := [_any_size(c) for c in only["any_of"]]) else {"any_of": parts}
-    if "all_of" in only: return {"all_of": parts} if (parts := [p for c in only["all_of"] if (p := _any_size(c))]) else None
+    if "any_of" in only: return None if None in (parts := [without_sizes(c) for c in only["any_of"]]) else {"any_of": parts}
+    if "all_of" in only: return {"all_of": parts} if (parts := [p for c in only["all_of"] if (p := without_sizes(c))]) else None
     return None if only["metric"] in SIZES else only
 
 

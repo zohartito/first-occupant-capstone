@@ -308,6 +308,21 @@ def test_a_count_of_some_homes_is_not_answered_with_all_of_them() -> None:
     assert not stopped, stopped
 
 
+def test_a_limit_for_some_homes_is_not_answered_with_the_whole_project() -> None:
+    """The saved walks are the longest of all homes, and nothing says which homes are for BCC families."""
+    walk, turns = ({"applies_to": "building", "metric": metric, "op": "<=", "value": value} for metric, value in (("max_door_to_lift_ft", 100), ("max_door_to_lift_turns", 4)))
+    lift, out = ({"applies_to": "building", "metric": metric, "op": ">=", "value": 10} for metric in ("homes_reaching_lift", "homes_with_continuous_egress_to_row"))
+    for rule, spec, words in (("Every home for a BCC family must be within 100 feet of the elevator.", walk, "for a BCC family"), ("Each BCC home must be within 100 feet of the elevator.", walk, "BCC home"), ("BCC units: max 100 ft to the elevator.", walk, "BCC units"),
+                              ("BCC families must not walk more than 100 ft to an elevator.", walk, "BCC families"), ("Every home reserved for BCC must have at most 4 turns to the elevator.", turns, "reserved for BCC"), ("Every accessible home must be within 100 ft of the elevator.", walk, "accessible home"),
+                              ("The homes for visually impaired children must be within 100 ft of the elevator.", walk, "for visually impaired children")):
+        review, said, model = answer(rule, [check(spec)])
+        assert review["status"] == "ask_clarification" and not review["findings"] and f"which homes “{words}” means" in said["detail"], (rule, review["status"], said["detail"])
+    for rule, spec in (("All 10 BCC homes must be able to reach an elevator on their own floor.", lift), ("At least 10 BCC homes must have a way out to the street.", out)): assert "“BCC homes”" in overlooked(rule, spec, (), v55)["error"], rule
+    for rule, spec in (("Every home must be within 100 feet of the elevator.", walk), ("Every family must be within 100 feet of the elevator.", walk), ("Every home, BCC or not, must be within 100 ft of the elevator.", walk), ("No one may need more than 4 turns to reach an elevator.", turns),
+                       ("At least 20% of homes must go to BCC families, and no home may be more than 100 ft from an elevator.", walk), ("At least 8 BCC homes need two or more bedrooms. The walk to the elevator must be at most 100 ft for every home.", walk)):
+        assert overlooked(rule, spec, (), v55) is None, (rule, overlooked(rule, spec, (), v55))
+
+
 # ---------- when the AI and the double-check read a rule differently ----------
 def test_the_ai_is_asked_who_the_rule_is_about_not_told() -> None:
     rule = "Bedrooms need 130 sf clear; micro bedrooms live by other standards."  # words the double-check doesn't know
@@ -338,6 +353,22 @@ def test_a_wrong_no_about_what_is_saved_is_questioned_once() -> None:
         assert (said["detail"], len(model.asked)) == (why, 1), (rule, said["detail"], len(model.asked))
 
 
+def test_the_ai_is_told_which_side_is_the_width() -> None:
+    rule, main = "Every main bedroom must be at least 11 feet wide.", is_("room", "BED")
+    which = "The saved room data records each bedroom's shorter and longer side, but not which side is the \"width\". Should the 11 ft minimum apply to the shorter side or the longer side?"
+    ask = lambda why: call("ask_clarification", {"kind": "clarification", "question": why})
+    review, said, model = answer(rule, [ask(which)], [check({"applies_to": "bedroom", "metric": "min_clear_side_ft", "op": ">=", "value": 11, "only": main})])
+    assert (review["status"], said["headline"]) == ("checked", "2 of 44 main bedrooms do not meet this rule."), (review["status"], said["headline"])
+    assert "min_clear_side_ft" in json.loads(model.asked[1][-1]["content"])["hint"], model.asked[1][-1]
+    review, said, model = answer(rule, [ask(which)])  # it may have a reason to ask
+    assert (review["status"], said["detail"], len(model.asked)) == ("ask_clarification", which, 2), (review["status"], said["detail"], len(model.asked))
+    for rule, why in (("Every bedroom door must be at least 3 feet wide.", "The saved data has no door widths."), ("Every bedroom window must be at least 4 feet wide.", "The width of a window isn't saved. Do you mean the shorter side of the room?"),
+                      ("The hallway beside every bedroom must be at least 5 feet wide.", "Hallway widths are not saved."), ("One side of every bedroom must be at least 11 feet.", "Do you mean the shorter side or the longer side?"),
+                      ("Every bedroom must fit a wheelchair turning circle 5 feet wide.", "Turning circles aren't saved. Do you mean the shorter side?"), ("The trash room must be at least 8 feet wide.", "The width of the trash room isn't saved.")):
+        review, said, model = answer(rule, [ask(why)])
+        assert (said["detail"], len(model.asked)) == (why, 1), (rule, said["detail"], len(model.asked))
+
+
 def test_a_wrong_no_about_the_number_of_home_types_is_questioned_too() -> None:
     share, types = {"metric": "bcc_share_pct", "op": ">=", "value": 20}, {"metric": "unit_type_count", "op": "==", "value": 3}
     part, whole = {"applies_to": "building", **share}, {"applies_to": "building", "all_of": [types, share]}
@@ -350,7 +381,8 @@ def test_a_wrong_no_about_the_number_of_home_types_is_questioned_too() -> None:
         review, said, model = answer(rule, [check(part)], [refusal])  # it may be right after all
         assert (review["status"], review["cannot_check_reason"], len(model.asked)) == ("partial", no, 3), (review["status"], review["cannot_check_reason"], len(model.asked))
     for rule, why in (("Every floor must have at least three unit types.", "The saved data doesn't give the number of unit types on each floor."), ("Building D must have at least two home types.", "Home types are not saved for one building."),
-                      ("The project must have at least three types of amenity spaces.", "The saved data doesn't name the types of amenity spaces."), ("At least two home types must have a balcony.", "The saved data has no balconies.")):
+                      ("The project must have at least three types of amenity spaces.", "The saved data doesn't name the types of amenity spaces."), ("At least two home types must have a balcony.", "The saved data has no balconies."),
+                      ("The 3 home types must each have a balcony.", "Balconies by home type are not saved."), ("Provide at least 3 home types, each with a balcony.", "Balconies by home type are not saved."), ("Each of the three unit types needs a storage closet.", "Closets are not saved for the unit types.")):
         review, said, model = answer(rule, [call("ask_clarification", {"kind": "cannot_check", "question": why})])
         assert (review["status"], said["detail"], len(model.asked)) == ("cannot_check", why, 1), (rule, review["status"], said["detail"], len(model.asked))
 

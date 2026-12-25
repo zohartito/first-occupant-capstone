@@ -171,6 +171,19 @@ def test_a_limit_added_to_a_stated_one_is_named() -> None:
     assert (review["status"], review["specs_run"]) == ("checked", [{"applies_to": "bedroom", **wide}]), (review["status"], review["specs_run"])
 
 
+def test_one_in_five_is_a_share_not_a_count() -> None:
+    whole = lambda metric, value: {"applies_to": "building", "metric": metric, "op": ">=", "value": value}
+    for rule in ("At least one in five homes must go to BCC families.", "At least 1 out of every 5 homes must go to BCC families."):
+        for metric, value in (("bcc_units", 1), ("bcc_units", 5), ("bcc_units", 20), ("bcc_share_pct", 1), ("bcc_share_pct", 5)):
+            with Model([check(whole(metric, value))]) as model: review = model.review(rule)
+            assert review["status"] == "cannot_check" and "your check tests another number" in json.loads(model.asked[1][-1]["content"])["hint"], (rule, metric, value, review["status"], review["clarification_question"])
+        with Model([check(whole("bcc_units", 1))], [check(whole("bcc_share_pct", 20))]) as model: review = model.review(rule)
+        assert (review["status"], review["specs_run"]) == ("checked", [whole("bcc_share_pct", 20)]), (rule, review["status"], review["specs_run"])
+    for metric, value in (("bcc_units", 10), ("bcc_share_pct", 21.74)):  # out of all 46 homes, 10 is also a number of homes
+        with Model([check(whole(metric, value))]) as model: review = model.review("At least 10 of 46 homes must go to BCC families.")
+        assert review["status"] == "checked", (metric, value, review["status"], review["cannot_check_reason"])
+
+
 def test_a_limit_said_in_other_words_is_not_made_up() -> None:
     total = lambda metric, op, value, **more: {"applies_to": "building", "metric": metric, "op": op, "value": value, **more}
     side = lambda value, op=">=": {"applies_to": "bedroom", "metric": "min_clear_side_ft", "op": op, "value": value}
@@ -255,6 +268,12 @@ def test_a_condition_counts_only_the_rooms_it_is_about() -> None:
     assert review["status"] in ("ask_clarification", "cannot_check") and not failing(review), review["status"]
 
 
+def test_five_thousand_square_feet_in_short() -> None:
+    for words in ("5k sf", "5k-sf", "5 k sf", "5,000-sf"):
+        with Model([check({"applies_to": "building", "metric": "education_sf", "op": ">=", "value": 5000})]) as model: review = model.review(f"Education space must be at least {words}.")
+        assert (review["status"], len(model.asked)) == ("checked", 1), (words, review["status"], review["cannot_check_reason"])
+
+
 def test_a_very_long_text_is_not_read_as_one_rule() -> None:
     with Model([check(clear(120))]) as model: review = model.review("Every bedroom must have at least 120 sf of clear floor area. " * 60)
     assert (review["status"], model.asked, review["findings"]) == ("ask_clarification", [], []) and "one rule at a time" in review["clarification_question"], (review["status"], review["clarification_question"])
@@ -274,6 +293,16 @@ def test_rooms_picked_by_a_size_or_a_bed() -> None:
     ):
         with Model([check(spec)]) as model: review = model.review(rule)
         assert (review["status"], failing(review), len(model.asked)) == ("checked", fail, 1), (rule, review["status"], failing(review), review["cannot_check_reason"], review["clarification_question"])
+
+
+def test_rooms_where_a_bed_does_not_fit_are_not_the_ones_where_it_does() -> None:
+    small = {"applies_to": "playroom", "metric": "clear_sf", "op": ">=", "value": 75}
+    fits = lambda yes: {**small, "only": {"metric": "queen_fits", "op": "==", "value": yes}}
+    for words in ("where a queen doesn't fit", "where a queen bed does not fit", "where a queen won't fit", "where a queen can't fit", "where no queen fits", "that don't fit a queen"):
+        with Model([check(fits(False))]) as model: review = model.review(f"Playrooms {words} must have at least 75 sf.")
+        assert (review["status"], len(failing(review)), len(model.asked)) == ("checked", 7, 1), (words, review["status"], len(failing(review)))
+        with Model([check(fits(True))]) as model: review = model.review(f"Playrooms {words} must have at least 75 sf.")
+        assert review["status"] in ("cannot_check", "ask_clarification") and not review["findings"], (words, review["status"])
 
 
 def test_both_mistakes_in_a_check_are_named_at_once() -> None:
@@ -323,7 +352,8 @@ def test_a_part_of_a_check_that_changes_nothing_is_looked_at_again() -> None:
 
 def test_a_check_in_a_shape_nobody_expects_is_an_error_not_a_crash() -> None:
     size = {"metric": "clear_sf", "op": ">=", "value": 120}
-    for odd in ({"all_of": 5}, {"any_of": "clear_sf"}, {"all_of": [size, 7]}, {"all_of": [size, {"any_of": 3}]}, {"any_of": [size, {"all_of": {"metric": "clear_sf"}}]}, {"all_of": {"metric": "clear_sf"}}, {"metric": ["clear_sf"], "op": ">=", "value": 120}):
+    for odd in ({"all_of": 5}, {"any_of": "clear_sf"}, {"all_of": [size, 7]}, {"all_of": [size, {"any_of": 3}]}, {"any_of": [size, {"all_of": {"metric": "clear_sf"}}]}, {"all_of": {"metric": "clear_sf"}}, {"metric": ["clear_sf"], "op": ">=", "value": 120},
+                {"any_of": [{"all_of": []}, size]}, {"any_of": [{}]}, {"mode": "flag_if", "all_of": [{}, {**size, "op": "<"}]}, {"all_of": [size, {"any_of": None}]}):
         with Model([check({"applies_to": "bedroom", **odd})]) as model: review = model.review("Every bedroom needs at least 120 sf of clear floor area.")
         assert review["status"] != "checked" and not review["findings"], (odd, review["status"])
 
@@ -332,6 +362,12 @@ def test_a_condition_in_a_shape_nobody_expects_is_an_error_not_a_crash() -> None
     for only in ({"metric": ["level"], "op": "==", "value": 3}, {"metric": {"a": 1}, "value": 3}, {"any_of": "level 3"}, {"any_of": 5}, {"any_of": [None]}, {"metric": "clear_sf", "op": ">", "value": "big"}, {"metric": "clear_sf"}, {"all_of": [{"metric": "queen_fits", "op": ">", "value": 1}]}, ["level", 3], "level 3", 3):
         with Model([check({**clear(130), "only": only})]) as model: review = model.review("Every bedroom on level 3 must have at least 130 sf of clear floor area.")
         assert review["status"] in ("cannot_check", "ask_clarification") and not review["findings"], (only, review["status"])
+
+
+def test_a_condition_with_an_unknown_word_can_be_corrected() -> None:
+    rule, right = "Every bedroom on levels 2 and 3 must have at least 130 sf of clear floor area.", {"metric": "level", "op": "==", "value": [2, 3]}
+    with Model([check(clear(130, {**right, "op": "between"}))], [check(clear(130, right))]) as model: review = model.review(rule)
+    assert (review["status"], len(failing(review)), len(model.asked)) == ("checked", 5, 2), (review["status"], review["cannot_check_reason"], len(model.asked))
 
 
 def test_the_top_floor_of_one_building_or_all_of_the_other() -> None:
@@ -402,6 +438,23 @@ def test_a_check_that_says_more_takes_the_place_of_the_first_one() -> None:
     with Model([check(clear(120))], [check({"applies_to": "bedroom", **or_bigger})]) as model:  # another number for the same thing: both limits hold
         rev = model.review("Every bedroom must have at least 120 sf of clear floor area. One that can't take a queen bed needs 130 sf of clear floor area.")
     assert rev["specs_run"] == [{"applies_to": "bedroom", "all_of": [{k: v for k, v in clear(120).items() if k != "applies_to"}, or_bigger]}], rev["specs_run"]
+
+
+def test_a_check_on_only_the_rooms_of_some_size_takes_the_place_of_the_one_on_all() -> None:
+    """Both would count the same rooms twice, and the ones the rule isn't about."""
+    queen, big = {"metric": "queen_fits", "op": "==", "value": True}, {"metric": "clear_sf", "op": ">", "value": 140}
+    side = {"applies_to": "bedroom", "metric": "min_clear_side_ft", "op": ">=", "value": 12}
+    for rule, every, few, fail in (("Playrooms that fit a queen bed must have at least 90 sf.", {"applies_to": "playroom", "metric": "clear_sf", "op": ">=", "value": 90}, queen, 2), ("Bedrooms over 140 sf must be at least 12 ft wide.", side, big, 10)):
+        only = {**every, "only": few}
+        for turns in ([[check(every)], [check(only)]], [[check(every), check(only)]], [[check(only), check(every)]]):
+            with Model(*turns) as model: review = model.review(rule)
+            assert (review["status"], review["specs_run"], len(failing(review)), review["evidence_gate"]["passed"]) == ("checked", [only], fail, True), (rule, turns, review["specs_run"], len(failing(review)))
+    with Model([check(clear(120))], [check({**side, "only": big})]) as model: review = model.review("Every bedroom must have at least 120 sf. Bedrooms over 140 sf must be at least 12 ft wide.")
+    assert (len(review["specs_run"]), len(failing(review))) == (2, 10), review["specs_run"]  # two limits: both stand
+    more = {"applies_to": "bedroom", "all_of": [{k: v for k, v in side.items() if k != "applies_to"}, {"metric": "clear_sf", "op": ">=", "value": 150}], "only": big}
+    for rule, specs in (("Every bedroom must be at least 12 ft wide. Bedrooms over 140 sf must be at least 12 ft wide and have at least 150 sf.", [side, more]), ("Bedrooms over 140 sf must be at least 12 ft wide and have at least 150 sf.", [more])):
+        with Model([check(side)], [check(more)]) as model: review = model.review(rule)  # said twice, it is a limit for every bedroom too
+        assert review["specs_run"] == specs, (rule, review["specs_run"])
 
 
 def test_the_ai_is_asked_to_look_again_not_told_what_to_say() -> None:

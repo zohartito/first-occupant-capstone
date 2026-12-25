@@ -16,7 +16,7 @@ from .mentions import FLOOR, HOMES, mentions, plain, shorten
 from .misreadings import about_those, as_tests, misread
 from .stated import about, check_of, clauses, limits_in, states_limit, untested, well_formed
 from .tools import run_check
-from .unplaced import FOR_EACH, out_of_reach, some_homes, unknown_group, unplaced
+from .unplaced import FOR_EACH, THEIR_HOMES, out_of_reach, some_homes, unknown_group, unplaced
 from .which_rooms import named_by, other_rooms, readings
 from .wording import clause, comes_to
 
@@ -38,7 +38,9 @@ _AREA_SAID = re.compile(r"\b(?:clear|net|inside|interior|finished|usable|free|un
 _DENIES = re.compile(r"\b(?:no|not|nothing|never|cannot|lacks?|missing|without)\b|n[’']t\b", re.I)
 _FACT_NAMED = {"level": rf"\b{FLOOR}\b", "building": r"\b(?:buildings?|parcels?|towers?)\b", "room": r"\b(?:micro|main|second|(?:kind|type)s?\s+of\s+(?:bed)?rooms?|(?:bed)?room\s+(?:kind|type)s?)\b",
                "home_bedrooms": r"\b(?:\w+[\s-]bedroom|(?:number|count)\s+of\s+bedrooms|bedroom\s+count|(?:home|unit|apartment)\s+(?:size|type)s?)\b"}
-_HOME_TYPES = re.compile(rf"\b\d+\s+(?:[\w-]+\s+)?(?:{HOMES}\s+types?|types?\s+of\s+{HOMES})\b", re.I)
+_HOME_TYPES = re.compile(rf"(?<!\bthe )(?<!\ball )(?<!\bthese )\b\d+\s+(?:[\w-]+\s+)?(?:{HOMES}\s+types?|types?\s+of\s+{HOMES})\b"
+                         r"(?!\s*,?\s*(?:must|shall|should|needs?|ha(?:s|ve)|are|with|each|all|that|which|where)\b(?!\s+(?:be\s+)?(?:provided|offered|included|required|needed)\b))", re.I)  # how many, not "the 3 home types must each have a balcony"
+_WIDTH = re.compile(r"^(?!.*\b(?:doors?|doorways?|windows?|closets?|wardrobes?|halls?|hallways?|corridors?|aisles?|paths?|openings?|walls?|stairs?|beds?|furniture|clearance|circles?|wheelchairs?)\b)(?=.*(?:\b(?:bed|play)rooms?\b|@room\b)).*\b(?:wide|width|narrow(?:er|est)?)\b", re.I | re.S)
 _IF_THAT_IS_ALL = "If that was all that was missing, run the check. If something else is missing, call ask_clarification(kind='cannot_check') again."
 
 
@@ -119,6 +121,7 @@ def _homes_meant(told: list[tuple[str, bool]], spec: dict[str, Any]) -> str | No
         if not (counts := [c for c in clauses(spec) if c.get("metric") == metric]): continue
         found = [(text, x.start, x.end) for text, _ in told for x in limits_in(text, {"applies_to": "building", "any_of": counts}) if x.ours]
         if words := next(filter(None, (some_homes(*at, known) for at in found or [(text, 0, 0) for text, _ in told])), None): return words
+    if (_BY_HOME - {*_COUNTS, "bcc_share_pct"}) & {c.get("metric") for c in clauses(spec)}: return next(filter(None, (unplaced(text, THEIR_HOMES) for text, _ in told)), None)  # "every home for a BCC family must be within 100 ft of ..."
     return None
 
 
@@ -132,9 +135,12 @@ def _who_is_that(words: str, spec: dict[str, Any]) -> dict[str, Any]:
 
 
 def known_after_all(rule: str, reason: str) -> str | None:
-    """What to tell the AI when it says the data lacks a floor, building, kind of room, home size or count of home types that the data does have; None when it may be right."""
-    if not _DENIES.search(reason): return None
+    """What to tell the AI when it says the data lacks a floor, building, kind of room, home size or count of home types that the data does have,
+    or asks which side of a room is its width; None when it may be right."""
     text, scope = shorten(rule), "playroom" if re.search(r"\bplayrooms?\b", rule, re.I) else "bedroom"
+    if _WIDTH.search(text) and re.search(r"\bwidth\b|\bshorter\b", reason, re.I) and not out_of_reach(text) and not unplaced(text):
+        return "A room's width is its shorter side: min_clear_side_ft. If that was all that was unclear, run the check. If something else is, call ask_clarification again."
+    if not _DENIES.search(reason): return None
     named = {m.fact for m in mentions(text)}
     if _HOME_TYPES.search(text) and re.search(r"\btypes?\b", reason, re.I) and not named & {"level", "building"} and not FOR_EACH.search(text):
         return f"The saved data does have unit_type_count, the number of different home types in the whole project. {_IF_THAT_IS_ALL}"

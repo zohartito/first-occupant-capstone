@@ -178,7 +178,7 @@ def _in_sentence(sentence: str) -> list[_Said]:
 
 def _opening(who: str, rest: str, past: bool, bed: str | None, negated: bool, settled: bool) -> str | None:
     """What the first limit of a sentence describes, or the first one in a new part of it. Settled: the sentence ends by saying what passes or fails."""
-    if bed: rest = _IT_FITS.sub("", rest)
+    if bed and (fits := _WONT_FIT.match(rest) or _IT_FITS.match(rest)): rest = rest[fits.end():]
     fails = _describes_failing(who)
     if fails or _FLAGS.search(who): return None if fails is None else "fails" if fails else "asks"
     if _IF.search(who) and not re.search(rf"\b{_ROOMS}\s+where\b", who, re.I):

@@ -16,7 +16,7 @@ from .units import amounts
 from .wording import clause
 
 _STATED = re.compile(rf"{COMPARED}|\b(?:exactly|precisely)\s+(?P<exact>{NUMBER})", re.I)
-_SHARE = re.compile(r"\s+(?:in|(?:out\s+)?of)\s+(?:every\s+)?([1-9]\d*)\b", re.I)  # "at least 1 in 5 homes" is 20%
+_SHARE = re.compile(r"(?<![\w.,-])(\d+)\s+(?:in|(?:out\s+)?of)\s+(?:every\s+)?([1-9]\d*)\b", re.I)  # "at least 1 in 5 homes" is 20%
 _SIDES = re.compile(r"\d\s*(?:ft\b|feet\b|foot\b|['’′])?\s*(?:x|×|by)\s*\d", re.I)  # "10 by 10 feet"
 _QUOTED = re.compile(r"“[^”]*”|\"(?=[A-Za-z])[^\"]*\"")  # words the rule only repeats, such as an instruction planted in a schedule
 _ABOUT_A_CHOICE = re.compile(r"\s+(?:(?:of\s+)?(?:(?:the|these|those|its|\d+|other)\s+)*(?:dimensions?|sides?|directions?|conditions?|tests?|limits?|requirements?|options?|layouts?|criteri(?:a|on)|following|these|those|them|measurements?|things?)\b"
@@ -29,7 +29,7 @@ _ONE_KIND = re.compile(r"\b(?:bed|play|bd)\s?rooms?\b|\bbdrms?\b|\bbrs?\b|@room\
 def unchecked(rule: str, specs: list[dict[str, Any]], context: str | None = None, version_data: dict[str, Any] | None = None) -> str | None:
     """What the rule says and none of these checks covers, as a sentence; None when nothing is left out."""
     specs = [*map(as_tests, specs)]
-    if words := _limit(rule, specs, context): return f"The rule also says “{words}”."
+    if words := _limit(rule, specs, context, version_data): return f"The rule also says “{words}”."
     others = {"bedroom", "playroom"} - {spec.get("applies_to") for spec in specs}
     text = _said(rule)
     if len(others) == 1 and not _ONE_KIND.search(text) and (any_room := _ANY_ROOM.search(text)) and _exist(other := others.pop(), specs, version_data):  # "every room must be ..."
@@ -48,11 +48,12 @@ _WHOLE_PROJECT = re.compile(r"\b(?:every(?:one|body)?|each|all|any(?:one|body)?|
 def another_number(rule: str, spec: dict[str, Any], context: str | None = None, version_data: dict[str, Any] | None = None) -> dict[str, Any] | None:
     """What to say when this check tests a number that isn't the rule's. When the rule states a limit, no other number will do; when it states none, only the reader can say which one is meant."""
     rounded = any(type(c.get("value")) in (int, float) and "metric" in c and not states_limit(rule, {"metric": c["metric"], "value": c["value"]}) for c in clauses(spec))
-    if rounded and (words := _limit(rule, [spec], context)):  # 130, for "at least 120 sf"
+    extra = _made_up(rule, spec, context, version_data)
+    if (rounded or any(type(e["value"]) in (int, float) for e in extra)) and (words := _limit(rule, [spec], context, version_data)):  # 130, for "at least 120 sf"
         if _SIDES.search(words) and any(BUILDING_METRICS.get(c.get("metric")) == "ft2" for c in clauses(spec)):  # 8 by 13 ft is more than 100 sf, and not 10 by 10
             return {"error": f"The rule says “{words}”. The saved data has only the area of this room, so it can't check its sides."}
         return {"error": f"The rule says “{words}”, but the AI's check tested another number, so it was not used.", "hint": f"The rule says “{words}”, and your check tests another number. Run it again with the number from the rule."}
-    if not (extra := _made_up(rule, spec, context, version_data)): return None
+    if not extra: return None
     scope = spec.get("applies_to")
     if stated := _without(spec, extra):
         return {"error": "The AI's check also tested a limit that the rule doesn't state, so the check was not used.",
@@ -71,38 +72,48 @@ def _without(test: dict[str, Any], extra: list[dict[str, Any]]) -> dict[str, Any
     return bare({**test, group: kept}) if (kept := [t for c in test[group] if (t := _without(c, extra))]) else None
 
 
+def _homes(version_data: dict[str, Any] | None) -> set[int]:
+    return {version_data.get("homes_total"), version_data.get("building", {}).get("total_units")} - {None} if version_data else set()
+
+
 def _made_up(rule: str, spec: dict[str, Any], context: str | None, version_data: dict[str, Any] | None) -> list[dict[str, Any]]:
     """The tests in this check whose number or bed nothing in the rule accounts for: "big enough" is not 120 sf."""
     text, total = f"{shorten(rule)} {shorten(context or '')}", spec.get("applies_to") == "building"
+    homes = _homes(version_data)
+    shares = [100 * float(m[1]) / float(m[2]) for m in _SHARE.finditer(text)]
+    text = _SHARE.sub(lambda m: m[0] if float(m[2]) in homes else " " * len(m[0]), text)  # "10 of 46 homes" is also a number of homes
     said = [amounts(text, m.start()) for m in re.finditer(r"(?<![\w.-])\d|(?<=\dx)\d|(?<=['’′\"”″]x)\d", text)]
-    alone, homes = [s[0] for s in said], {version_data.get("homes_total"), version_data.get("building", {}).get("total_units")} if version_data else None
+    alone = [s[0] for s in said]
     def accounted(metric: str, value: Any) -> bool:
         if metric in BEDS: return bool(_BED_SAID.search(text.replace("_", " ")))
         if type(value) is bool: return bool(_WAY_OUT_SAID.search(text))
         if type(value) not in (int, float) or any(math.isclose(a, value, rel_tol=5e-3) for s in said for a in s): return True
+        if BUILDING_METRICS.get(metric) == "%" and any(math.isclose(share, value, rel_tol=5e-3) for share in shares): return True
         count = total and BUILDING_METRICS.get(metric) not in ("ft", "ft2", "%")
-        if value == 0 or value == 1 and count: return bool(_ONE_SAID.search(text)) and not _WANTS_TO_KNOW.match(rule)
-        if count and (any(abs(a - value) == 1 for a in alone) or _WHOLE_PROJECT.search(text) and (homes is None or value in homes)): return True  # "more than 40" is 41, and "every home" all 46
+        if value == 0 or value == 1 and count and not (shares and re.search("units|homes", metric)): return bool(_ONE_SAID.search(text)) and not _WANTS_TO_KNOW.match(rule)
+        if count and (any(abs(a - value) == 1 for a in alone) or _WHOLE_PROJECT.search(text) and (not homes or value in homes)): return True  # "more than 40" is 41, and "every home" all 46
         return any(math.isclose(worked_out, value, rel_tol=5e-3) for i, a in enumerate(alone) for b in alone[i + 1:] for worked_out in
-                   (a + b, abs(a - b), a * b, a * (1 + b / 100), a * (1 - b / 100), b * (1 + a / 100), b * (1 - a / 100), 100 * a / (b or 1)))  # 40 and 6 more, 120 ± 10, 10% over 5,000, 1 in 5
+                   (a + b, abs(a - b), a * b, a * (1 + b / 100), a * (1 - b / 100), b * (1 + a / 100), b * (1 - a / 100)))  # 40 and 6 more, 120 ± 10, 10% over 5,000
     return [] if _OTHER_NUMBERS.search(text) else [{k: c.get(k) for k in ("metric", "op", "value")} for c in clauses(spec) if "metric" in c and not accounted(c["metric"], c.get("value"))]
 
 
 def _said(rule: str) -> str: return _QUOTED.sub(lambda m: " " * len(m[0]), shorten(rule))
 
 
-def _limit(rule: str, specs: list[dict[str, Any]], context: str | None) -> str | None:
+def _limit(rule: str, specs: list[dict[str, Any]], context: str | None, version_data: dict[str, Any] | None) -> str | None:
     """The words of the first limit in the rule that none of these checks tests."""
-    text = _said(rule)
+    text, homes = _said(rule), _homes(version_data)
     tested = [t for spec in specs for _, tests in [*groups(spec), ("", [spec])] for t in tests if "metric" in t]
     used, beds = [t["value"] for t in tested if type(t.get("value")) in (int, float)], any(t["metric"] in BEDS for t in tested)
     numbers = [float(n.replace(",", "")) for n in re.findall(r"(?<![\w.,-])\d[\d,]*(?:\.\d+)?", f"{text} {shorten(context or '')}")]
     def met(said: list[float]) -> bool: return any(math.isclose(a, v, rel_tol=2e-4, abs_tol=1e-6) for a in said for v in used)
     for m in _STATED.finditer(text):
-        said = amounts(text, m.start(next(g for g in ("number", "earlier", "exact") if m[g])))
-        if share := _SHARE.match(text, m.end()): said.append(100 * said[0] / float(share[1]))
+        said = amounts(text, at := m.start(next(g for g in ("number", "earlier", "exact") if m[g])))
+        if share := _SHARE.match(text, at):
+            if any(BUILDING_METRICS.get(t["metric"]) == "%" and math.isclose(100 * said[0] / float(share[2]), t["value"], rel_tol=5e-3) for t in tested): continue
+            said = said * (float(share[2]) in homes)
         if _ABOUT_A_CHOICE.match(text, m.end()) or beds and _ABOUT_BEDS.match(text, m.end()) or met(said) or m[0].lower().endswith("the 1"): continue  # "bigger than the one in D" has no number
-        if any(math.isclose(said[0] + n, v) for n in numbers if n != said[0] for v in used): continue  # "at least 40", and 6 more elsewhere, is 46
+        if any(math.isclose(a + n, v) for a in said[:1] for n in numbers if n != a for v in used): continue  # "at least 40", and 6 more elsewhere, is 46
         start = m.start() - len(re.search(r"(?:\b(?:no|not)\s+)?$", text[:m.start()])[0])
         end = (share or m).end()
         return plain(text[start:end] + NAMES_IT.match(text, end)[0])
