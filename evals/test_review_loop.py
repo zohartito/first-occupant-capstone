@@ -88,6 +88,19 @@ def test_when_the_ai_server_chokes_on_a_tool_call_the_ai_answers_in_plain_text()
         assert answer_in_words(rev, v55)["headline"] == "The local AI did not answer."
 
 
+def test_when_the_ai_drops_out_halfway_the_reader_is_told_so() -> None:
+    """The connection was lost after a check had gone back to the AI: "I can't check this from the model. Model/transport error: [Errno 54] Connection reset by peer"."""
+    with Model([check(clear(130))], 500) as model: rev = model.review(TOP_RULE)
+    said = answer_in_words(rev, v55)
+    assert (rev["status"], rev["specs_run"], said["headline"]) == ("unparseable", [], "The local AI did not answer."), (rev["status"], said["headline"], said["detail"])
+    half = "The local AI stopped answering before the rest was checked."
+    no_desk = call("ask_clarification", {"kind": "cannot_check", "question": "The saved model has no desks."})
+    for rule, first, headline in (("Every bedroom must have at least 130 square feet of clear floor area and a desk.", [check(clear(130))], "Only part of this rule could be checked."),
+                                  ("Bedrooms on the top floor must have a desk and at least 130 square feet of clear floor area.", [no_desk, check(clear(130))], "I can't check this from the model.")):
+        with Model(first, 500) as model: said = answer_in_words(model.review(rule), v55)
+        assert said["headline"] == headline and half in said["detail"] and "rror" not in said["detail"], (rule, said["headline"], said["detail"])
+
+
 def test_a_check_on_too_many_rooms_goes_back_and_the_corrected_one_counts() -> None:
     for first, second in (([check(clear(130))], [check(clear(130, TOP))]), (json.dumps(clear(130)), json.dumps(clear(130, TOP)))):
         with Model(first, second) as model: rev = model.review(TOP_RULE)

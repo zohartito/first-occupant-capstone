@@ -236,6 +236,6 @@ def answer_in_words(review: dict[str, Any], version_data: dict[str, Any]) -> dic
                 "verdicts": {tid: ok for g in found if g["scope"] != "building" for tid, ok in g["verdicts"].items()}}
     if status == "ask_clarification": return {**out, "headline": "I need one thing made clear first.", "detail": why}
     if status == "cannot_check": return {**out, "headline": "I can't check this from the model.", "detail": why or "The saved data has no measurement for this."}
-    if why.startswith("Model/transport error"): return {**out, "headline": "The local AI did not answer.", "detail": "No check ran, so nothing was passed. Check that the local model is running and try again, or say the rule in other words."}
+    if why.startswith("The local AI stopped answering"): return {**out, "headline": "The local AI did not answer.", "detail": "No check ran, so nothing was passed. Check that the local model is running and try again, or say the rule in other words."}
     if review.get("injection_warnings"): return {**out, "headline": "This rule included an instruction aimed at the AI, so it was not checked.", "detail": "Take out the part that tells the AI what to do, then check again."}
     return {**out, "headline": "I couldn't turn that sentence into a check.", "detail": "Try saying it more plainly, with what to measure and a number, such as “Every bedroom must have at least 130 square feet of clear floor area” or “The project must have at least 40 homes”."}

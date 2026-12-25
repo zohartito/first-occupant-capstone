@@ -125,7 +125,7 @@ def review_rule(
             msg, finish_reason = copy.deepcopy(choice["message"]), choice.get("finish_reason")
         except Exception as exc:
             spans.append({"name": "llm_turn", "turn": turn, "duration_ms": round((time.perf_counter() - t_llm) * 1000, 2), "status": "error", "error": str(exc)})
-            errors += 1; reasons.append(f"Model/transport error: {exc}"); break
+            errors += 1; pending.clear(); reasons.append("The local AI stopped answering before the rest was checked."); break
         spans.append({"name": "llm_turn", "turn": turn, "duration_ms": round(lat_s * 1000, 2), "status": finish_reason or "ok", "usage": payload.get("usage")})
         tcalls = msg.get("tool_calls") or []
         llm_trace.append({"turn": turn, "latency_s": lat_s, "finish_reason": finish_reason, "usage": payload.get("usage"),
