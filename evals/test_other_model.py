@@ -414,6 +414,26 @@ def test_the_height_is_that_of_something_solid_and_the_app_says_of_what() -> Non
     near(read(m, lambda s: s["height"].update(leave_out=["Landscape"]))["building"]["max_height_ft"], high, 0.0006)
 
 
+def test_a_roof_is_as_high_as_its_ridge() -> None:
+    """The box rhino3dm puts round a slanted or bent thing can be higher than the thing itself. A ridge at 4800 above walls of 2800."""
+    def profile(start: int, top: float) -> r3.PolylineCurve:
+        corners, line = [(-150, HIGH), (4000, HIGH), (1900, top)], r3.Polyline(4)
+        for x, z in (corners[start:] + corners[:start] + [corners[start]]): line.Add(x, -150, z)
+        return line.ToPolylineCurve()
+    boxes = []
+    for start in range(3):
+        for made in (lambda e: e, lambda e: e.ToBrep(True)):
+            gable = made(r3.Extrusion.Create(profile(start, 4800), 4000, True)); boxes.append(gable.GetBoundingBox().Max.Z)
+            m = two_rooms(); m.add(gable, "A-Roof"); data = read(m)
+            near(data["building"]["max_height_ft"], (4800 + 300) * FT, 0.0006); assert data["notes"] == [UP_TO_THE_ROOF], data["notes"]
+            m.add(r3.Extrusion.Create(profile(start, 4790), 4000, True), "A-Roof", "old roof", shown=False); near(read(m)["building"]["max_height_ft"], (4800 + 300) * FT, 0.0006)  # its box may be higher, and it is not
+    assert max(boxes) > 4850, boxes  # or this test shows nothing
+    arc = lambda y: r3.Arc(r3.Point3d(-150, y, HIGH), r3.Point3d(1925, y, 3600), r3.Point3d(4000, y, HIGH)).ToNurbsCurve()
+    vault = r3.NurbsSurface.CreateRuledSurface(arc(-150), arc(4150)); m = two_rooms(); m.add(r3.Brep.CreateFromSurface(vault), "A-Roof", "vault"); data = read(m)
+    assert vault.GetBoundingBox().Max.Z > 3650; not_measured(data, "building", "max_height_ft")  # bent, and saved without its mesh
+    assert data["notes"][-1].startswith('The height was not measured, because "vault" on the layer "A-Roof" may be the highest, and its top can\'t be told. If it is a SubD'), data["notes"]
+
+
 def test_a_section_plane_is_no_wall_and_no_roof() -> None:
     """Rhino puts it on the layer that is in use, and it stands higher than the building. rhino3dm can read one, but not make one."""
     class SectionPlane(r3.PlaneSurface): ObjectType = r3.ObjectType.ClipPlane

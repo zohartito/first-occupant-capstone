@@ -4,7 +4,7 @@
   "buildings": ["North", "South"],
 
   "floors": {
-    "about": "The number of each floor and its height in the model, in the model's own unit. Give a basement the number 0.",
+    "about": "The number of each floor and its height in the model, in the model's own unit. The ground floor is 1, also where people call it 0: a rule about the \"ground floor\" means 1. Give a basement the number 0.",
     "1": 0,
     "2": 3200
   },
@@ -36,7 +36,7 @@
   },
 
   "walls": {
-    "about": "What takes floor away from a room: walls, and columns too.",
+    "about": "What takes floor away from a room: walls, and columns too. The app doesn't see a wall on a layer that isn't named here.",
     "layers": ["A-Wall"]
   },
   "doors_and_windows": {"layers": ["A-Door", "A-Glass"]},

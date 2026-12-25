@@ -735,6 +735,7 @@ A_ROOM = (30.0, 1000.0)         # sf: a bedroom outside of this was drawn in ano
 ALONG = 0.1                     # ft: how close to a wall an outline runs along it
 A_DOOR = (0.35, 4.5)            # ft: how thick and how long a door can be. One that stands open is not in the way
 BOARD = 0.2                     # ft: what is thinner than this is a board, not a piece of furniture
+TO_MEASURE_IT = 'If it is a SubD, make a polysurface of it with ToNURBS. If it is curved, show it shaded once and save the model without "Save small"'
 SEAM = 0.05                     # ft: half the width of a gap between two boards that still belong together
 
 
@@ -756,18 +757,80 @@ def missing_layer(wanted: tuple[str, ...], layers: list[str]) -> str | None:
     return gone and f'no layer "{gone}"' + (f' (there is one called "{meant}")' if meant else "")
 
 
+def along(curve: Any) -> list[Any]:
+    """Points along a curve: its corners, and what is bent in between in 32 steps."""
+    n = curve.ToNurbsCurve()
+    if n is None:
+        return []
+    ends, steps = sorted({n.Domain.T0, *(t for t in n.Knots if n.Domain.T0 < t < n.Domain.T1), n.Domain.T1}), 1 if n.Degree == 1 else 32
+    return [n.PointAt(a + (b - a) * i / steps) for a, b in zip(ends, ends[1:]) for i in range(steps + 1)]
+
+
+def top_of(o: Thing) -> float | None:
+    """How high a solid thing really reaches: its box can be higher, when it is slanted or bent. None when the file doesn't say."""
+    if isinstance(o.raw, r3.Mesh):
+        return o.box.Max.Z
+    if isinstance(o.raw, r3.SubD):
+        return None
+    pushed = isinstance(o.raw, r3.Extrusion)  # a profile pushed along a straight line: its highest point is on an edge
+    brep = o.raw if isinstance(o.raw, r3.Brep) else o.raw.ToBrep(True) if pushed else r3.Brep.CreateFromSurface(o.raw)
+    if brep is None:
+        return None
+
+    def height(points: Any) -> float:
+        tops = [-math.inf]
+        for p in points:
+            for move in o.moves:
+                p = p.Transform(move)
+            tops.append(p.Z)
+        return max(tops)
+
+    top = height(p for e in brep.Edges for p in along(e))
+    for face in () if pushed else brep.Faces:
+        if face.IsPlanar(1e-4):
+            continue
+        b = face.UnderlyingSurface().GetBoundingBox()
+        if height(r3.Point3d(x, y, z) for x in (b.Min.X, b.Max.X) for y in (b.Min.Y, b.Max.Y) for z in (b.Min.Z, b.Max.Z)) <= top + 0.001:
+            continue  # it can't be higher than the edges
+        mesh = face.GetMesh(r3.MeshType.Any)
+        if mesh is None:
+            return None
+        top = max(top, height(mesh.Vertices[i] for i in range(len(mesh.Vertices))))
+    return top if top > -math.inf else None
+
+
+def reaches_highest(things: list[Thing], feet: float, shown: bool = True) -> tuple[Thing | None, float, Thing | None]:
+    """The solid thing that really reaches highest, how high, and one that may be higher though the file doesn't say."""
+    limit = SETTINGS["height"].get("ignore_above", math.inf) * feet
+    best, top, unsure = None, -math.inf, None
+    for o in sorted((o for o in things if o.shown == shown and not left_out(o.layers) and o.box.IsValid), key=lambda o: -o.box.Max.Z):
+        if o.box.Max.Z <= top:
+            break
+        z = top_of(o)
+        if z is None:
+            unsure = unsure or o
+        elif top < z < limit:
+            best, top = o, z
+    return best, top, unsure if unsure and unsure.box.Max.Z > top + 0.01 else None
+
+
 def height_shown(things: list[Thing], layers: list[str], feet: float) -> tuple[float | None, str]:
     """The height of a model without a list, and what to say about it: what it goes up to, or why it can't be told."""
     solids = [o for o in things if is_solid(o)]
-    height, top, hidden = height_of(solids, feet), highest(solids, feet), highest(solids, feet, shown=False)
+    top, z, unsure = reaches_highest(solids, feet)
+    hidden, hidden_z, hidden_unsure = reaches_highest(solids, feet, shown=False)
+    hidden = hidden_unsure or (hidden if hidden_z > z + 0.01 else None)
+    height = round(z - SETTINGS["height"]["ground"] * feet, 3) if top else 0
     line = highest([o for o in things if isinstance(o.raw, r3.Curve)], feet)
     if gone := missing_layer(SETTINGS["height"].get("leave_out", ()), layers):
         why = f'the model has {gone}, which the settings give for "leave_out"'
-    elif hidden and hidden.box.Max.Z > (top.box.Max.Z if top else -math.inf) + 0.01:
+    elif unsure:
+        why = f'{called(unsure)} may be the highest, and its top can\'t be told. {TO_MEASURE_IT}'
+    elif hidden and hidden.box.Max.Z > z + 0.01:
         why = f'something the model doesn\'t show is higher than what it shows: {called(hidden)}. Show it, delete it, or name its layer in "leave_out"'
-    elif height is None:
+    elif height <= 0:
         why = "the model shows nothing solid above the ground"
-    elif line and line.box.Max.Z > top.box.Max.Z + 0.01:  # a roof that is only lines so far, or a line to measure by
+    elif line and line.box.Max.Z > z + 0.01 and max((p.Z for p in along(line.shape)), default=math.inf) > z + 0.01:  # a roof that is only lines so far, or a line to measure by
         why = f'a line is higher than everything solid: {called(line)}. Hide it, delete it, or name its layer in "leave_out"'
     else:
         return height, f"The height was measured up to {called(top)}."
@@ -984,7 +1047,7 @@ def rooms_in_outlines(things: list[Thing], layers: list[str], feet: float) -> tu
         for up in LOOKS:
             found = [(o, cut(o, z + up)) for o in near if o.box.Min.Z <= z + up <= o.box.Max.Z]
             if up == CUT and (unread := next((o for o, line in found if line is None), None)):
-                skip(d, f'{called(unread)} stands there and can\'t be measured. If it is a SubD, make a polysurface of it with ToNURBS. If it is curved, show it shaded once and save the model without "Save small"')
+                skip(d, f"{called(unread)} stands there and can't be measured. {TO_MEASURE_IT}")
                 return None
             lines[up] = [(o, line.intersection(around)) for o, line in found if line]
 
