@@ -1,0 +1,48 @@
+{
+ "why": "Rooms whose size changed when damaged wall faces were redrawn (pull request 2), and which cross a limit in a frozen answer key because of it. Each size is [when the keys were written, today].",
+ "used_by": "evals/remeasured.py",
+ "rooms": {
+  "v29": {
+   "A1-L2-07-3B:PLAYROOM": {"clear_sf": [90.8, 91.9], "free_sf": [90.8, 91.9], "min_clear_side_ft": [9.58, 9.64], "max_clear_side_ft": [9.59, 9.65]},
+   "A1-L2-08-3B:PLAYROOM": {"clear_sf": [90.8, 91.9], "free_sf": [90.8, 91.9], "min_clear_side_ft": [9.58, 9.64], "max_clear_side_ft": [9.59, 9.65]},
+   "A1-L3-06-2B:BED2": {"clear_sf": [129.9, 130.5], "free_sf": [119.3, 119.9], "max_clear_side_ft": [12.58, 12.64]},
+   "D-L3-01-2B:BED": {"clear_sf": [135.4, 135.7], "free_sf": [124.8, 125.1], "max_clear_side_ft": [12.6, 12.63]},
+   "D-L3-01-2B:BED2": {"clear_sf": [128.6, 129.0], "free_sf": [118.0, 118.4], "max_clear_side_ft": [12.57, 12.63]}
+  },
+  "v30": {
+   "A1-L2-07-3B:PLAYROOM": {"clear_sf": [76.7, 77.7], "free_sf": [76.7, 77.7], "min_clear_side_ft": [8.09, 8.15], "max_clear_side_ft": [9.58, 9.64]},
+   "A1-L2-08-3B:PLAYROOM": {"clear_sf": [76.6, 77.7], "free_sf": [76.6, 77.7], "min_clear_side_ft": [8.09, 8.15], "max_clear_side_ft": [9.58, 9.64]},
+   "D-L3-01-2B:BED": {"clear_sf": [135.4, 135.7], "free_sf": [124.8, 125.1], "max_clear_side_ft": [12.6, 12.63]},
+   "D-L3-01-2B:BED2": {"clear_sf": [128.6, 129.0], "free_sf": [118.0, 118.4], "max_clear_side_ft": [12.57, 12.63]}
+  },
+  "v31": {
+   "A1-L2-07-3B:PLAYROOM": {"clear_sf": [76.7, 77.7], "free_sf": [76.7, 77.7], "min_clear_side_ft": [8.09, 8.15], "max_clear_side_ft": [9.58, 9.64]},
+   "A1-L2-08-3B:PLAYROOM": {"clear_sf": [76.6, 77.7], "free_sf": [76.6, 77.7], "min_clear_side_ft": [8.09, 8.15], "max_clear_side_ft": [9.58, 9.64]},
+   "A1-L3-06-2B:BED2": {"clear_sf": [129.9, 130.5], "free_sf": [119.3, 119.9], "max_clear_side_ft": [12.58, 12.64]},
+   "D-L3-01-2B:BED2": {"clear_sf": [128.6, 129.0], "free_sf": [118.0, 118.4], "max_clear_side_ft": [12.57, 12.63]}
+  },
+  "v53": {
+   "A1-L2-05-1B:BED": {"nominal_sf": [153.8, 163.3], "clear_sf": [142.4, 147.7], "free_sf": [136.7, 142.0], "min_clear_side_ft": [11.83, 12.17], "max_clear_side_ft": [12.17, 12.5]},
+   "A1-L2-06-1B:BED": {"nominal_sf": [153.5, 162.7], "clear_sf": [142.4, 147.7], "free_sf": [136.7, 142.0], "min_clear_side_ft": [11.83, 12.17], "max_clear_side_ft": [12.17, 12.5]},
+   "A1-L2-07-3B:PLAYROOM": {"clear_sf": [76.7, 77.7], "free_sf": [76.7, 77.7], "min_clear_side_ft": [8.09, 8.15], "max_clear_side_ft": [9.58, 9.64]},
+   "A1-L2-08-3B:PLAYROOM": {"clear_sf": [76.6, 77.7], "free_sf": [76.6, 77.7], "min_clear_side_ft": [8.09, 8.15], "max_clear_side_ft": [9.58, 9.64]},
+   "A1-L3-04-1B:BED": {"nominal_sf": [153.8, 163.3], "clear_sf": [142.4, 147.7], "free_sf": [136.7, 142.0], "min_clear_side_ft": [11.83, 12.17], "max_clear_side_ft": [12.17, 12.5]},
+   "A1-L3-05-1B:BED": {"nominal_sf": [154.2, 163.3], "clear_sf": [142.4, 147.7], "free_sf": [136.7, 142.0], "min_clear_side_ft": [11.83, 12.17], "max_clear_side_ft": [12.17, 12.5]},
+   "A1-L4-02-1B:BED": {"nominal_sf": [156.4, 163.3], "clear_sf": [142.4, 147.7], "free_sf": [136.7, 142.0], "min_clear_side_ft": [11.83, 12.17], "max_clear_side_ft": [12.17, 12.5]},
+   "A1-L4-03-1B:BED": {"nominal_sf": [153.8, 163.3], "clear_sf": [142.4, 147.7], "free_sf": [136.7, 142.0], "min_clear_side_ft": [11.83, 12.17], "max_clear_side_ft": [12.17, 12.5]},
+   "D-L3-01-2B:BED": {"clear_sf": [135.4, 135.7], "free_sf": [124.8, 125.1], "max_clear_side_ft": [12.6, 12.63]},
+   "D-L3-01-2B:BED2": {"clear_sf": [128.6, 129.0], "free_sf": [118.0, 118.4], "max_clear_side_ft": [12.57, 12.63]}
+  },
+  "v55": {
+   "A1-L2-05-1B:BED": {"nominal_sf": [153.8, 163.3], "clear_sf": [142.4, 147.7], "free_sf": [136.7, 142.0], "min_clear_side_ft": [11.83, 12.17], "max_clear_side_ft": [12.17, 12.5]},
+   "A1-L2-06-1B:BED": {"nominal_sf": [153.5, 162.7], "clear_sf": [142.4, 147.7], "free_sf": [136.7, 142.0], "min_clear_side_ft": [11.83, 12.17], "max_clear_side_ft": [12.17, 12.5]},
+   "A1-L2-07-3B:PLAYROOM": {"clear_sf": [76.7, 77.7], "free_sf": [76.7, 77.7], "min_clear_side_ft": [8.09, 8.15], "max_clear_side_ft": [9.58, 9.64]},
+   "A1-L2-08-3B:PLAYROOM": {"clear_sf": [76.6, 77.7], "free_sf": [76.6, 77.7], "min_clear_side_ft": [8.09, 8.15], "max_clear_side_ft": [9.58, 9.64]},
+   "A1-L3-04-1B:BED": {"nominal_sf": [153.8, 163.3], "clear_sf": [142.4, 147.7], "free_sf": [136.7, 142.0], "min_clear_side_ft": [11.83, 12.17], "max_clear_side_ft": [12.17, 12.5]},
+   "A1-L3-05-1B:BED": {"nominal_sf": [154.2, 163.3], "clear_sf": [142.4, 147.7], "free_sf": [136.7, 142.0], "min_clear_side_ft": [11.83, 12.17], "max_clear_side_ft": [12.17, 12.5]},
+   "A1-L4-02-1B:BED": {"nominal_sf": [156.4, 163.3], "clear_sf": [142.4, 147.7], "free_sf": [136.7, 142.0], "min_clear_side_ft": [11.83, 12.17], "max_clear_side_ft": [12.17, 12.5]},
+   "A1-L4-03-1B:BED": {"nominal_sf": [153.8, 163.3], "clear_sf": [142.4, 147.7], "free_sf": [136.7, 142.0], "min_clear_side_ft": [11.83, 12.17], "max_clear_side_ft": [12.17, 12.5]},
+   "D-L3-01-2B:BED2": {"clear_sf": [128.6, 129.0], "free_sf": [118.0, 118.4], "max_clear_side_ft": [12.57, 12.63]}
+  }
+ }
+}

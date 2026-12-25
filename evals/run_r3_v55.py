@@ -22,9 +22,9 @@ from first_occupant.store import VersionStore, load_version_data
 
 OUT_DIR = SLICE_B / "runs" / "r2-v55"
 _COPY_DIR = SLICE_B / "tmp" / "v55_copy"
-V7_INPUT = _COPY_DIR / "v7_input.json" if (_COPY_DIR / "v7_input.json").exists() else Path("<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-30-v55/build/variants/v55/v7_input.json")
-V55_3DM = _COPY_DIR / "P3_MODEL_V55_ZT.3dm" if (_COPY_DIR / "P3_MODEL_V55_ZT.3dm").exists() else Path("<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-30-v55/rhino/P3_MODEL_V55_ZT.3dm")
-BRIEF_PDF = Path("<HOME>/projects/Fall 2026/302A/brightspace/P3 - MID-RISE/Arch 302al_FA26_P3.pdf")
+V7_INPUT = _COPY_DIR / "v7_input.json" if (_COPY_DIR / "v7_input.json").exists() else Path.home() / "projects/Fall 2026/302A/P3/massing/2026-11-30-v55/build/variants/v55/v7_input.json"
+V55_3DM = _COPY_DIR / "P3_MODEL_V55_ZT.3dm" if (_COPY_DIR / "P3_MODEL_V55_ZT.3dm").exists() else Path.home() / "projects/Fall 2026/302A/P3/massing/2026-11-30-v55/rhino/P3_MODEL_V55_ZT.3dm"
+BRIEF_PDF = Path.home() / "projects/Fall 2026/302A/brightspace/P3 - MID-RISE/Arch 302al_FA26_P3.pdf"
 
 
 def pdf_pages_for_sentences(sentences: list[dict[str, Any]]) -> dict[str, int]:

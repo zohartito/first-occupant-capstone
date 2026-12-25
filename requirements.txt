@@ -1,0 +1,9 @@
+# The pages, the command line and the checks of saved versions need no package at all.
+# To measure new models:
+numpy==2.0.2
+rhino3dm==8.17.0
+shapely==2.1.2
+# To draw plan pictures:
+matplotlib==3.10.0
+# For mcp_server.py:
+mcp==1.29.0

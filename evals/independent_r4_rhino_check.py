@@ -26,7 +26,7 @@ SLICE_B = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SLICE_B))
 import routes
 
-V55_3DM = Path("<HOME>/projects/Fall 2026/302A/P3/massing/2026-11-30-v55/rhino/P3_MODEL_V55_ZT.3dm")
+V55_3DM = Path.home() / "projects/Fall 2026/302A/P3/massing/2026-11-30-v55/rhino/P3_MODEL_V55_ZT.3dm"
 OUT_DIR = SLICE_B / "runs" / "r2-routes"
 
 

@@ -81,7 +81,7 @@ def main() -> None:
             break
 
     # Load historical Nov 9 X2 record for side-by-side comparison
-    nov9_path = Path("<HOME>/projects/Fall 2026/TAC 376/capstone/feasibility-2026-11-09/test-B/results_1794289292.json")
+    nov9_path = Path.home() / "projects/Fall 2026/TAC 376/capstone/feasibility-2026-11-09/test-B/results_1794289292.json"
     nov9_x2 = next(r for r in json.loads(nov9_path.read_text()) if r["id"] == "X2")
 
     doc = {

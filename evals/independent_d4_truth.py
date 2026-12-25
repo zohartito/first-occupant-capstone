@@ -7,7 +7,7 @@ Part B: Independently recomputes clear_sf & min/max clear sides directly from ra
         using a clean-room raster grid (0.01 ft pixel grid over floor minus wall/barrier boxes/polygons)
         on sampled rooms across v23, v24, v40, v44, v50, v53, v55 (7 versions x 6 rooms = 42 rooms).
         Only solids the model shows count. From v50 on the shown walls and floors are "one skin" meshes. Some faces of the
-        v52-v69 skins slope across a room; a wall is upright, so what a skin fills counts as wall only where it does so at
+        some skins from v52 on slope across a room; a wall is upright, so what a skin fills counts as wall only where it does so at
         every height in WALL_HEIGHTS.
 Total: 90 independent room ground-truth verdicts across 15 versions (far exceeding the >=40 requirement).
 """
@@ -26,7 +26,7 @@ from shapely.geometry import LineString, Polygon, box
 from shapely.ops import polygonize, unary_union
 
 SLICE_B = Path(__file__).resolve().parent.parent
-MASSING = Path("<HOME>/projects/Fall 2026/302A/P3/massing")
+MASSING = Path.home() / "projects/Fall 2026/302A/P3/massing"
 OUT_PATH = SLICE_B / "data" / "d4_independent_truth.json"
 
 SAVED_SOURCES = [

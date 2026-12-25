@@ -34,6 +34,7 @@ from first_occupant.store import (
     diff_reviews,
     load_version_data,
 )
+from first_occupant.wording import in_short
 
 mcp = FastMCP("first-occupant")
 _ALLOWED_ROOTS = (SLICE_B.resolve(), Path(tempfile.gettempdir()).resolve())
@@ -85,6 +86,7 @@ def review_version(
         "version": rev["requested_version"],
         "resolved_version": rev["version"],
         "status": rev["status"],
+        **in_short(rev, vdata),
         "specs_run": rev["specs_run"],
         "findings_count": len(rev.get("findings") or []),
         "findings": rev.get("findings") or [],
@@ -112,7 +114,7 @@ def diff_versions(
     store_dir: str = "",
     keyed_by_rule: bool = False,
 ) -> dict[str, Any]:
-    """Diff two previously saved version reviews (enforces matching specs_run and checked status)."""
+    """Diff two previously saved version reviews (enforces matching specs_run and checked status). `gone_ids` are rooms no longer in the version: not fixed."""
     store = VersionStore(_store_path(store_dir or None))
     return diff_reviews(store.load(from_version, label), store.load(to_version, label), keyed_by_rule=keyed_by_rule)
 
@@ -145,7 +147,7 @@ def mark_finding(
     marks_file: str = "",
     regressions_file: str = "",
 ) -> dict[str, Any]:
-    """Record an agent-authored mark (right|wrong|change|accept); server hardcodes author='agent' and confines file paths."""
+    """Record an agent-authored mark (right|wrong|change|accept), or take back the agent's own with undo; server hardcodes author='agent' and confines file paths."""
     sdir = _store_path(store_dir or None)
     mpath = _marks_path(store_dir or None, marks_file or None)
     rpath = _safe_path(regressions_file, sdir / "user_regressions.json" if store_dir else DEFAULT_REGRESSIONS_PATH)

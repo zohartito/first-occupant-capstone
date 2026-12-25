@@ -21,10 +21,10 @@ from typing import Any
 SLICE_B = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SLICE_B))
 
+from evals.brief import as_saved, brief_text
 from first_occupant.agent import DEFAULT_ENDPOINT, DEFAULT_MODEL, review_rule
 from first_occupant.store import load_version_data
 
-BRIEF_TXT = SLICE_B / "data" / "brief_302a_verbatim.txt"
 OUT_DIR = SLICE_B / "runs" / "d2-brief"
 
 LOGISTICS_SECTIONS = {"HEADER", "FACULTY", "STUDIO READINGS", "DELIVERABLES", "SCHEDULE"}
@@ -32,17 +32,19 @@ LOGISTICS_SECTIONS = {"HEADER", "FACULTY", "STUDIO READINGS", "DELIVERABLES", "S
 
 def segment_brief(raw: str) -> list[dict[str, Any]]:
     lines = raw.splitlines()
-    blocks: list[tuple[str, str]] = []
+    blocks: list[tuple[str, int, str]] = []
     cur: list[str] = []
-    section = "HEADER"
+    section, page, began = "HEADER", 1, 1
     for ln in lines:
         s = ln.strip()
+        if s.startswith("--- PAGE "): page = int(s.split()[2])
         if not s or s.startswith("--- PAGE "):
             continue
+        if not cur: began = page
         if re.match(r"^W\d\d$", s):
             if cur:
-                blocks.append((section, " ".join(cur)))
-                cur = []
+                blocks.append((section, began, " ".join(cur)))
+                cur, began = [], page
             section = "SCHEDULE"
             cur.append(s)
             continue
@@ -50,8 +52,8 @@ def segment_brief(raw: str) -> list[dict[str, Any]]:
         is_heading = s.endswith(":") and s.upper() == s and len(s) > 3 and not s.startswith("*")
         if is_heading or is_bullet:
             if cur:
-                blocks.append((section, " ".join(cur)))
-                cur = []
+                blocks.append((section, began, " ".join(cur)))
+                cur, began = [], page
             if is_heading:
                 section = s.rstrip(":")
                 continue
@@ -59,12 +61,12 @@ def segment_brief(raw: str) -> list[dict[str, Any]]:
         else:
             cur.append(s)
     if cur:
-        blocks.append((section, " ".join(cur)))
+        blocks.append((section, began, " ".join(cur)))
 
     items: list[dict[str, Any]] = []
-    for sec, blk in blocks:
+    for sec, page, blk in blocks:
         if sec in LOGISTICS_SECTIONS:
-            items.append({"section": sec, "text": blk})
+            items.append({"section": sec, "page": page, "text": blk})
             continue
         # Protect abbreviations without blocking sentence boundaries after "St. An" or "St. If"
         tmp = re.sub(r"\b(Max|Min|req|Ave|W|N|ed|vs|Dr|Prof)\.", r"\1<DOT>", blk)
@@ -73,15 +75,16 @@ def segment_brief(raw: str) -> list[dict[str, Any]]:
         tmp = re.sub(r"\b([A-Z])\.(?=\s*[A-Z]\.)", r"\1<DOT>", tmp)
         parts = [p.replace("<DOT>", ".").strip() for p in re.split(r"(?<=[.!?])\s+", tmp) if p.strip()]
         for p in parts:
-            items.append({"section": sec, "text": p})
+            items.append({"section": sec, "page": page, "text": p})
 
     return [{"id": f"S{i:03d}", **it} for i, it in enumerate(items, 1)]
 
 
 def main() -> None:
+    brief = brief_text()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
-    sents = segment_brief(BRIEF_TXT.read_text())
+    sents = segment_brief(brief)
     v55 = load_version_data("v55")
     print(f"Segmented verbatim 302A brief into {len(sents)} sentences/items.")
 
@@ -146,7 +149,7 @@ def main() -> None:
     total = len(classified)
     doc = {
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
-        "source_brief": "data/brief_302a_verbatim.txt (Arch 302al_FA26_P3.pdf, 6 pages)",
+        "source_brief": "Arch 302al_FA26_P3.pdf, 6 pages (the course's text, so only the lines that became checks are quoted here)",
         "model": DEFAULT_MODEL,
         "endpoint": DEFAULT_ENDPOINT,
         "elapsed_s": round(time.time() - t0, 2),
@@ -164,13 +167,15 @@ def main() -> None:
         "checkable_specs": checkable_specs,
         "sentences": classified,
     }
+    doc, _ = as_saved(doc, [], sents, brief)
+    classified = doc["sentences"]
     (OUT_DIR / "brief_classification.json").write_text(json.dumps(doc, indent=2))
 
     # Write Markdown report
     lines = [
         "# D2 Full 302A Brief Coverage — 100% Sentence Classification",
         "",
-        f"- **Source:** `Arch 302al_FA26_P3.pdf` (verbatim copy in [`../../data/brief_302a_verbatim.txt`](../../data/brief_302a_verbatim.txt))",
+        f"- **Source:** `Arch 302al_FA26_P3.pdf` (the course's text, so only the lines that became checks are quoted here)",
         f"- **Model:** `{DEFAULT_MODEL}` (`capstone-exp2` local agent, zero paid APIs)",
         f"- **Coverage:** **{doc['classified_count']}/{doc['total_sentences']} sentences ({doc['classified_pct']}%)**, **0 silent choices**, D3 Evidence Gate: **{'PASS' if doc['evidence_gate_all_passed'] else 'FAIL'}**",
         f"- **Breakdown:** `{counts['checkable']}` **checkable** (compiled into executable code checks) · `{counts['needs_clarification']}` **needs_clarification** · `{counts['cannot_check']}` **cannot_check** (with explicit reason)",

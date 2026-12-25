@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 SLICE_B = Path(__file__).resolve().parent.parent
-REPO_ROOT = Path("<HOME>/projects/Fall 2026")
+REPO_ROOT = Path.home() / "projects/Fall 2026"
 OUT_DIR = SLICE_B / "runs" / "d8-models"
 sys.path.insert(0, str(SLICE_B))
 

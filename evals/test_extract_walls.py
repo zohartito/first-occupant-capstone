@@ -245,7 +245,7 @@ def skin_with_damage(upright: list[Point], instead: list[tuple[Corner, Corner, C
 
 
 def check_one_skin_with_a_corner_cut_off() -> None:
-    """v52-v69, D-L4-01-3B: beside the window a 10 in stub meets the side wall, and two faces cut that corner off."""
+    """From v52 on, D-L4-01-3B: beside the window a 10 in stub meets the side wall, and two faces cut that corner off."""
     end, side, floor = (11.92, 25.83), (12.75, 25.83), (12.75, 16.5)
     damaged = [((*floor, 0), (*floor, 9), (*side, 9)), ((*floor, 0), (*side, 9), (*end, 9)), ((*floor, 0), (*end, 9), (*end, 3))]
     got = skin_with_damage([floor, (12.75, 12.25), (.5, 12.25), (.5, 26.5), (11.92, 26.5), end], damaged).get("BED")
@@ -253,7 +253,7 @@ def check_one_skin_with_a_corner_cut_off() -> None:
 
 
 def check_one_skin_with_a_ceiling_corner_on_the_floor() -> None:
-    """v52-v69, A1-L2-08-3B: one corner of the ceiling is drawn at the floor, so the ceiling slopes down through the room."""
+    """From v52 on, A1-L2-08-3B: one corner of the ceiling is drawn at the floor, so the ceiling slopes down through the room."""
     a, low, c, d = (.5, 12.25), (.5, 26.5, 0), (12.75, 26.5), (12.75, 12.25)
     damaged = [((*a, 0), low, (*a, 9)), (low, (*c, 0), (*c, 9)), (low, (*d, 9), (*a, 9)), (low, (*c, 9), (*d, 9))]
     expect(skin_with_damage([c, d, a], damaged).get("BED"), BEDROOM_SF, "a room its ceiling slopes through")

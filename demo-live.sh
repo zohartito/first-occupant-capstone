@@ -13,8 +13,8 @@ export PYTHONDONTWRITEBYTECODE=1
 # Pin verified pyenv Python when present (falls back cleanly to PATH python3 on fresh machines)
 if [[ -n "${FIRST_OCCUPANT_PYTHON:-}" ]]; then
   PY="$FIRST_OCCUPANT_PYTHON"
-elif [[ -x "<HOME>/.pyenv/shims/python3" ]]; then
-  PY="<HOME>/.pyenv/shims/python3"
+elif [[ -x "$HOME/.pyenv/shims/python3" ]]; then
+  PY="$HOME/.pyenv/shims/python3"
 else
   PY="$(command -v python3)"
 fi

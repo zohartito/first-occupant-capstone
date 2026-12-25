@@ -9,19 +9,20 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Polygon as MplPoly
 
 
-def write_markdown_report(review: dict[str, Any], out_md: Path) -> Path:
-    """Write an evidence-linked Markdown review report (including per-rule status for brief runs)."""
+def write_markdown_report(review: dict[str, Any], out_md: Path, answers: list[dict[str, Any]] | None = None) -> Path:
+    """Write an evidence-linked Markdown review report (including per-rule status for brief runs), with each rule's answer in words when given."""
     lines = [f"# First Occupant Review — {review.get('requested_version', review.get('version'))}", "",
              f"- **Resolved model:** `{review.get('version')}`" + (f" ({review['alias_note']})" if review.get("alias_note") else ""),
              f"- **Coverage:** {review.get('homes_measured')}/{review.get('homes_total')} homes measured; unmeasured: `{', '.join(review.get('unmeasured_homes') or ['none'])}`"]
     if "reviews" in review:
         lines += [f"- **Rules:** {review['rules_count']} · **Findings:** {review['findings_count']} · **Evidence gate:** {'PASS' if review.get('evidence_gate_all_passed') else 'FAIL'}",
-                  "", "## Per-Rule Status", "| Rule | Status | Findings | Gate |", "|---|---|---:|---|"]
+                  "", "## Per-Rule Status", "| Rule | Status | Findings | Gate | Answer |", "|---|---|---:|---|---|"]
         for i, r in enumerate(review["reviews"], 1):
-            lines.append(f"| `{r.get('rule_id', f'R{i:02d}')}` | `{r.get('status')}` | {len(r.get('findings') or [])} | {'PASS' if (r.get('evidence_gate') or {}).get('passed') else 'FAIL'} |")
+            lines.append(f"| `{r.get('rule_id', f'R{i:02d}')}` | `{r.get('status')}` | {len(r.get('findings') or [])} | {'PASS' if (r.get('evidence_gate') or {}).get('passed') else 'FAIL'} | {answers[i - 1]['answer'] if answers else ''} |")
     else:
         g = review.get("evidence_gate", {})
         lines += [f"- **Rule:** {review.get('rule_text')}", f"- **Status:** `{review.get('status')}` · **Findings:** {len(review.get('findings', []))} · **Evidence gate:** {'PASS' if g.get('passed') else 'FAIL'} ({g.get('dropped_unmeasured', 0)} dropped)"]
+        for a in answers or []: lines += [f"- **Answer:** {a['answer']}", *(f"- **Read as:** {said}" for said in a["read_as"])]
         for lbl, key in (("Assumptions", "assumptions"), ("Unit conversions", "conversion_notes"), ("Injection warnings", "injection_warnings")):
             if review.get(key): lines.append(f"- **{lbl}:** {'; '.join(review[key])}")
         if review.get("clarification_question"): lines.append(f"- **Clarification needed:** {review['clarification_question']}")
@@ -77,13 +78,13 @@ def render_html_timeline(timeline: dict[str, Any], out_html: Path) -> Path:
     rows, ns = timeline.get("versions", []), timeline.get("north_star", {})
     max_f, w, h, pad = (max((r["findings_count"] for r in rows), default=1) or 1), max(720, 22 * len(rows) + 80), 200, 32
     bars = [f'<rect x="{pad + i * ((w - 2 * pad) / max(len(rows), 1)):.1f}" y="{h - pad - (r["findings_count"] / max_f) * (h - 2 * pad):.1f}" width="12" height="{max((r["findings_count"] / max_f) * (h - 2 * pad), 2):.1f}" fill="{"#d94141" if r["findings_count"] else "#2e7d32"}"><title>{html.escape(r["version"])}: {r["findings_count"]} findings</title></rect><text x="{pad + i * ((w - 2 * pad) / max(len(rows), 1)) + 6:.1f}" y="{h - 10}" font-size="8" text-anchor="middle" fill="#444">{html.escape(r["version"])}</text>' for i, r in enumerate(rows)]
-    trows = "\n".join(f"<tr><td><strong>{html.escape(r['version'])}</strong></td><td>{r['findings_count']}</td><td class='fix'>{r['fixed_from_prev']}</td><td class='new'>{r['new_from_prev']}</td><td>{r['unchanged_from_prev']}</td></tr>" for r in rows)
+    trows = "\n".join(f"<tr><td><strong>{html.escape(r['version'])}</strong></td><td>{r['findings_count']}</td><td class='fix'>{r['fixed_from_prev']}</td><td>{r['gone_from_prev']}</td><td class='new'>{r['new_from_prev']}</td><td>{r['unchanged_from_prev']}</td></tr>" for r in rows)
     doc = (f"<!doctype html><html lang='en'><head><meta charset='utf-8'><title>First Occupant Timeline</title>"
            f"<style>body{{font-family:-apple-system,sans-serif;max-width:1080px;margin:24px auto;padding:0 16px;background:#fafafa;color:#1a1a1a}}.card{{background:#fff;border:1px solid #ddd;border-radius:8px;padding:16px;margin:14px 0}}table{{border-collapse:collapse;width:100%;font-size:13px}}th,td{{border-bottom:1px solid #eee;padding:6px 8px;text-align:left}}th{{background:#f4f6f8}}.fix{{color:#2e7d32;font-weight:600}}.new{{color:#c62828;font-weight:600}}.note{{font-size:12px;color:#555}}input{{padding:6px 10px;border:1px solid #ccc;border-radius:4px;margin-bottom:8px;width:240px}}</style></head><body>"
            f"<h1>First Occupant — 302A Semester Timeline ({timeline.get('versions_count')} versions)</h1>"
            f"<div class='card'><strong>North Star (Proxy):</strong> {ns.get('total_fixed_in_next_version')} findings fixed in next version / {ns.get('total_prior_finding_opportunities')} prior findings ({ns.get('next_version_fix_rate_pct')}%)."
            f"<p class='note'>{html.escape(ns.get('honesty_note', ''))}<br><strong>Counter-metric:</strong> {html.escape(ns.get('counter_metric_name', ''))} — {html.escape(ns.get('counter_metric_status', ''))}</p></div>"
            f"<div class='card'><svg viewBox='0 0 {w} {h}' width='100%'>{''.join(bars)}</svg></div>"
-           f"<div class='card'><input id='q' placeholder='Filter version...' oninput='flt()'><table id='t'><thead><tr><th>Version</th><th>Findings</th><th>Fixed</th><th>New</th><th>Unchanged</th></tr></thead><tbody>{trows}</tbody></table></div>"
+           f"<div class='card'><input id='q' placeholder='Filter version...' oninput='flt()'><table id='t'><thead><tr><th>Version</th><th>Findings</th><th>Fixed</th><th>Gone</th><th>New</th><th>Unchanged</th></tr></thead><tbody>{trows}</tbody></table></div>"
            f"<script>function flt(){{const v=document.getElementById('q').value.toLowerCase();for(const r of document.querySelectorAll('#t tbody tr'))r.style.display=r.cells[0].innerText.toLowerCase().includes(v)?'':'none';}}</script></body></html>")
     out_html.parent.mkdir(parents=True, exist_ok=True); out_html.write_text(doc); return out_html

@@ -74,6 +74,7 @@
   .mbtn.wrong { color:var(--fail); border-color:#eabbb7; }
   .mbtn.change { color:var(--code); border-color:#b8d1e0; }
   .mbtn.accept { color:var(--warn); border-color:#e8ce9c; }
+  .mbtn[aria-pressed="true"] { background:var(--ink); border-color:var(--ink); color:#fff; }
   .plan-img { width:100%; border-radius:8px; border:1px solid var(--line); display:block; background:#fff; }
   .two-col { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
   @media (max-width:900px) { .two-col { grid-template-columns:1fr; } }
@@ -120,8 +121,8 @@
       <div>
         <div class="card">
           <h2>Ask a Rule in Plain English</h2>
-          <p class="muted" style="margin:0 0 8px">Pick any of the 51 saved ARCH 302A building versions, write a rule (metric, feet-inches, or failure-framed), and watch every step live.</p>
-          <label for="verSel">Building Save (51 usable versions)</label>
+          <p class="muted" style="margin:0 0 8px">Pick any saved ARCH 302A building version, write a rule (metric, feet-inches, or failure-framed), and watch every step live.</p>
+          <label for="verSel" id="verLabel">Building Save</label>
           <select id="verSel"></select>
           <label for="ruleInput">Design Rule</label>
           <textarea id="ruleInput" placeholder="e.g., Flag any bedroom whose clear floor area is under 10 m2 OR shorter side is under 9 ft."></textarea>
@@ -165,12 +166,12 @@
   <section id="tab-v55" class="panel">
     <div class="kpi-row" id="marksKpis"></div>
     <div class="card">
-      <h2>Final v55 Studio Audit — 4 Real Findings Ready for Your Marks</h2>
+      <h2>v55 Studio Audit — the findings recorded for the capstone, ready for your marks</h2>
       <p class="muted" style="margin:0 0 12px">Clicking <strong>Accept</strong> mutes future nagging unless the breach worsens or the rule tightens. Clicking <strong>Wrong</strong> atomically generates a permanent regression test in <span class="mono">evals/user_regressions.json</span>.</p>
       <div id="v55List"></div>
     </div>
     <div class="two-col">
-      <div class="card"><h2>Recorded Marks (<span class="mono">store/marks.json</span>)</h2><div id="marksTable"></div></div>
+      <div class="card"><h2>Recorded Marks</h2><div id="marksTable"></div></div>
       <div class="card"><h2>Auto-Generated Regressions (<span class="mono">evals/user_regressions.json</span>)</h2><div id="regsTable"></div></div>
     </div>
   </section>
@@ -234,6 +235,7 @@ function renderTopAndMarks() {
   ].map((x) => `<div class="kpi"><div class="k">${esc(x.k)}</div><div class="v">${esc(x.v)}</div><div class="s">${esc(x.s)}</div></div>`).join("");
 
   const v55 = BOOT.v55_findings || [];
+  const typed = [...$("v55List").querySelectorAll("input")].map((x) => [x.id, x.value]);
   $("v55List").innerHTML = v55.length ? v55.map((row, idx) => {
     const f = row.finding;
     const pm = f.prior_mark ? `<span class="pill ${f.accepted ? "pill-warn" : "pill-code"}">${esc(f.prior_mark.mark.toUpperCase())}${f.accepted ? " (muted)" : ""}</span>` : `<span class="pill pill-fail">UNMARKED</span>`;
@@ -246,17 +248,20 @@ function renderTopAndMarks() {
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px">
         <input type="text" id="v55note-${idx}" placeholder="Optional architectural note..." style="max-width:340px;padding:6px 9px;font-size:12.5px">
         <div class="mark-btns" style="margin:0">
-          ${["right","wrong","change","accept"].map((mk) => `<button class="mbtn ${mk}" data-v55mark="${mk}" data-idx="${idx}">${mk[0].toUpperCase()+mk.slice(1)}</button>`).join("")}
+          ${markButtons("v55mark", idx, row.marked)}
         </div>
       </div>
     </div>`;
   }).join("") : `<p class="muted">No v55 brief run loaded.</p>`;
 
+  typed.forEach(([id, value]) => { if ($(id)) $(id).value = value; });
   $("v55List").querySelectorAll("button[data-v55mark]").forEach((b) => {
     b.addEventListener("click", async () => {
-      const idx = Number(b.dataset.idx), row = BOOT.v55_findings[idx], f = row.finding;
+      const idx = Number(b.dataset.i), row = BOOT.v55_findings[idx], f = row.finding, mark = b.dataset.v55mark;
       const note = $("v55note-" + idx).value.trim();
-      await submitMark({version:"v55", finding_id:f.id, metric:f.metric, mark:b.dataset.v55mark, note, rule_text:row.rule_text});
+      $("v55note-" + idx).value = "";  // it goes with the mark
+      if (!await submitMark({version:"v55", finding_id:f.id, metric:f.metric, mark:row.marked === mark && !note ? "undo" : mark, note, rule_text:row.rule_text})) $("v55note-" + idx).value = note;
+      $("v55List").querySelector(`[data-v55mark="${mark}"][data-i="${idx}"]`).focus({preventScroll:true});
     });
   });
 
@@ -267,7 +272,7 @@ function renderTopAndMarks() {
 
   const regs = BOOT.user_regressions || [];
   $("regsTable").innerHTML = regs.length ? `<table><thead><tr><th>Case</th><th>Ver</th><th>Finding</th><th>Rule</th></tr></thead><tbody>${regs.slice().reverse().map((r) =>
-    `<tr><td class="mono">${esc(r.id)}</td><td>${esc(r.version)}</td><td class="mono">${esc(r.finding_id)}</td><td>${esc(r.rule_text)}</td></tr>`).join("")}</tbody></table>`
+    `<tr><td class="mono">${esc(r.id)}</td><td>${esc(r.version)}</td><td class="mono">${esc(r.forbidden_finding_id)}</td><td>${esc(r.rule_text)}</td></tr>`).join("")}</tbody></table>`
     : `<p class="muted">0 user regressions yet — mark any false alarm <strong>Wrong</strong> to create one automatically.</p>`;
 }
 
@@ -290,14 +295,19 @@ function renderDashboards() {
   </tbody></table>`;
 }
 
+// the button of a mark that is on this very finding shows as pressed, and pressing it again takes the mark back
+const markButtons = (data, i, marked) => ["right","wrong","change","accept"].map((mk) => `<button class="mbtn ${mk}" data-${data}="${mk}" data-i="${i}" aria-pressed="${marked === mk}"${marked === mk ? ' title="Press again to take it back"' : ""}>${mk[0].toUpperCase()+mk.slice(1)}</button>`).join("");
+const markCell = (f, x) => `<strong>${esc(f.id)}</strong>${x.marked ? `<br><span class="pill pill-warn">${esc(x.marked.toUpperCase())}</span>` : ""}${x.earlier ? `<br><span class="muted">${esc(x.earlier)}</span>` : ""}`;
+
 async function submitMark(payload) {
   try {
     const res = await api("/api/mark", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload)});
     BOOT.marks = res.marks; BOOT.counter_metric = res.counter_metric; BOOT.user_regressions = res.user_regressions; BOOT.v55_findings = res.v55_findings;
     renderTopAndMarks();
     const extra = res.regression_case ? (" -> Created auto-regression " + res.regression_case.id + "!") : "";
-    toast("Saved mark " + res.mark.mark_id + " (" + payload.mark.toUpperCase() + ")" + extra);
-  } catch (e) { toast("Mark error: " + e.message); }
+    toast(payload.mark === "undo" ? "Took the mark back" + (res.dropped_regressions.length ? ", and the test it made" : "") + `. There is no mark on this in ${payload.version} now.` : "Saved mark " + res.mark.mark_id + " (" + payload.mark.toUpperCase() + ")" + extra);
+    return res;
+  } catch (e) { toast("Mark error: " + e.message); return null; }
 }
 
 function renderLiveReview(data) {
@@ -306,16 +316,22 @@ function renderLiveReview(data) {
   const maxMs = Math.max(1, ...spans.map((s) => Number(s.duration_ms || 0)));
   const stPill = rev.status === "checked" ? "pill-pass" : (rev.status === "unparseable" ? "pill-fail" : "pill-warn");
 
+  const a = data.answer, tones = {good:"pill-pass", bad:"pill-fail"};
+  const answerHtml = `<div class="mirror-box">
+      <div class="mirror-title">Answer</div>
+      <p class="mirror-sentence">${esc(a.headline)}</p>${a.detail ? `<p class="muted" style="margin:0 0 8px">${esc(a.detail)}</p>` : ""}
+      <div class="mirror-meta">${a.facts.map((f) => `<span class="pill ${tones[f.tone] || "pill-code"}">${esc(f.text)}</span>`).join("")}</div>
+    </div>`;
   let mirrorHtml = "";
   if (mirror.available) {
     const warns = (mirror.warnings || []).map((w) => `<div class="warn-banner">⚠ ${esc(w)}</div>`).join("");
     mirrorHtml = `<div class="mirror-box">
       <div class="mirror-title">How Deterministic Code Read Your Rule (${esc(mirror.mode)})</div>
-      <p class="mirror-sentence">${esc(mirror.plain_english)}</p>
+      ${data.plain_specs.map((s) => `<p class="mirror-sentence">${esc(s)}</p>`).join("")}
       <div class="mirror-meta">
-        <span class="pill ${mirror.flagged_count ? "pill-fail" : "pill-pass"}">Flagged: ${mirror.flagged_count}/${mirror.measured_count}</span>
+        <span class="pill ${mirror.flagged_count ? "pill-fail" : "pill-pass"}">${data.plain_specs.length > 1 ? "First check flagged" : "Flagged"}: ${mirror.flagged_count}/${mirror.measured_count}</span>
         <span class="pill pill-code">Opposite reading would flag: ${mirror.opposite_flagged_count}/${mirror.measured_count}</span>
-        <span class="pill ${gate.passed ? "pill-pass" : "pill-fail"}">D3 Gate: ${gate.passed ? "PASS (0 unmeasured)" : "FAIL"}</span>
+        <span class="pill ${gate.passed ? "pill-pass" : "pill-fail"}">D3 Gate: ${gate.passed ? "PASS (every finding was measured)" : "FAIL"}</span>
       </div>${warns}
     </div>`;
   } else {
@@ -323,7 +339,7 @@ function renderLiveReview(data) {
     mirrorHtml = `<div class="mirror-box">
       <div class="mirror-title">Safe Pause (${esc(rev.status)})</div>
       <p class="mirror-sentence">${esc(msg)}</p>
-      <div class="mirror-meta"><span class="pill ${gate.passed ? "pill-pass" : "pill-fail"}">D3 Gate: ${gate.passed ? "PASS (0 unmeasured)" : "FAIL"}</span></div>
+      <div class="mirror-meta"><span class="pill ${gate.passed ? "pill-pass" : "pill-fail"}">D3 Gate: ${gate.passed ? "PASS (every finding was measured)" : "FAIL"}</span></div>
     </div>`;
   }
 
@@ -347,15 +363,16 @@ function renderLiveReview(data) {
   ].join(" ");
 
   const findings = rev.findings || [];
-  const fHtml = findings.length ? `<table><thead><tr><th>Target</th><th>Measured</th><th>Rule</th><th>Mark (Saves to store/marks.json)</th></tr></thead><tbody>${findings.map((f, i) => `<tr>
-    <td class="mono"><strong>${esc(f.id)}</strong>${f.prior_mark ? `<br><span class="pill pill-warn">${esc(f.prior_mark.mark.toUpperCase())}${f.accepted ? " muted" : ""}</span>` : ""}</td>
+  const fHtml = findings.length ? `<table><thead><tr><th>Target</th><th>Measured</th><th>Rule</th><th>Mark</th></tr></thead><tbody>${findings.map((f, i) => `<tr>
+    <td class="mono">${markCell(f, a.findings[i])}</td>
     <td class="mono"><strong>${((f.evidence || [])[0] || {}).at_most ? "at most " : ""}${esc(f.value)} ${esc(f.unit)}</strong></td>
     <td class="mono">${esc(f.mode || "pass_if")}: ${esc(f.op)} ${esc(f.threshold)}</td>
-    <td><div class="mark-btns">${["right","wrong","change","accept"].map((mk) => `<button class="mbtn ${mk}" data-lmark="${mk}" data-fi="${i}">${mk[0].toUpperCase()+mk.slice(1)}</button>`).join("")}</div></td>
+    <td><div class="mark-btns">${markButtons("lmark", i, a.findings[i].marked)}</div></td>
   </tr>`).join("")}</tbody></table>` : `<p class="muted">0 failing findings on ${esc(rev.requested_version)}.</p>`;
 
   $("liveResult").innerHTML = `<div class="card">
     <h2>Live Review — ${esc(rev.requested_version)} <span class="pill ${stPill}">${esc(rev.status)} · ${esc(rev.latency_s)}s</span></h2>
+    ${answerHtml}
     ${mirrorHtml}
     ${notes ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">${notes}</div>` : ""}
     <h3>Execution Span Waterfall (Orange = Local AI · Blue = Deterministic Python)</h3>
@@ -367,12 +384,15 @@ function renderLiveReview(data) {
     <details><summary>Inspect Raw Compiled Spec &amp; Tool Trace JSON</summary><pre>${esc(JSON.stringify({specs_run:rev.specs_run, tool_trace:rev.tool_trace}, null, 2))}</pre></details>
   </div>`;
 
-  $("liveResult").querySelectorAll("button[data-lmark]").forEach((b) => {
-    b.addEventListener("click", async () => {
-      const f = findings[Number(b.dataset.fi)];
-      await submitMark({version:rev.requested_version || rev.version, finding_id:f.id, metric:f.metric, mark:b.dataset.lmark, note:"Marked live in Glass Box Workbench", rule_text:rev.rule_text});
-    });
-  });
+  $("liveResult").onclick = async (e) => {
+    const b = e.target.closest("button[data-lmark]"); if (!b) return;
+    const i = Number(b.dataset.i), f = findings[i], x = a.findings[i], mark = b.dataset.lmark, row = b.closest("tr");
+    const res = await submitMark({version:rev.requested_version || rev.version, finding_id:f.id, metric:f.metric, mark:x.marked === mark ? "undo" : mark, note:"", rule_text:rev.rule_text});
+    if (!res) return;
+    Object.assign(x, {marked:res.marked, earlier:res.earlier});
+    row.cells[0].innerHTML = markCell(f, x); row.querySelector(".mark-btns").innerHTML = markButtons("lmark", i, x.marked);
+    row.querySelector(`[data-lmark="${mark}"]`).focus({preventScroll:true});
+  };
 }
 
 async function runLive() {
@@ -398,10 +418,12 @@ async function runDiff() {
       $("diffOut").innerHTML = `<div class="card"><div class="warn-banner">${esc(data.warning)}</div></div>`;
       return;
     }
-    const d = data.diff;
+    const d = data.diff, states = data.answer.states;
     $("diffOut").innerHTML = `
+      <div class="card"><h2>${esc(data.answer.headline)}</h2>${data.answer.detail ? `<p class="muted" style="margin:0">${esc(data.answer.detail)}</p>` : ""}</div>
       <div class="kpi-row">
         <div class="kpi"><div class="k">Fixed (${esc(d.from_version)} → ${esc(d.to_version)})</div><div class="v" style="color:var(--pass)">${d.fixed_count}</div></div>
+        <div class="kpi"><div class="k">Gone, Not Fixed</div><div class="v">${d.gone_count}</div></div>
         <div class="kpi"><div class="k">New Findings</div><div class="v" style="color:var(--fail)">${d.new_count}</div></div>
         <div class="kpi"><div class="k">Unchanged</div><div class="v">${d.unchanged_count}</div></div>
         <div class="kpi"><div class="k">Spec Comparability</div><div class="v" style="color:var(--code)">EXACT</div><div class="s">${esc(data.plain_spec)}</div></div>
@@ -413,6 +435,7 @@ async function runDiff() {
       <div class="card"><h2>Finding Transitions</h2>
         <table><thead><tr><th>Change</th><th>Target ID</th><th>Measured Value(s)</th></tr></thead><tbody>
           ${d.fixed_details.map((x) => `<tr><td><span class="pill pill-pass">FIXED</span></td><td class="mono">${esc(x.id)}</td><td class="mono">was ${esc(x.old_value)} ${esc(x.unit)}</td></tr>`).join("")}
+          ${d.gone_ids.map((id) => `<tr><td><span class="pill pill-code">GONE</span></td><td class="mono">${esc(id)}</td><td>${esc((states[id] || {}).words)}</td></tr>`).join("")}
           ${d.new_details.map((x) => `<tr><td><span class="pill pill-fail">NEW</span></td><td class="mono">${esc(x.id)}</td><td class="mono">now ${esc(x.new_value)} ${esc(x.unit)}</td></tr>`).join("")}
           ${d.unchanged_details.map((x) => `<tr><td><span class="pill pill-warn">UNCHANGED</span></td><td class="mono">${esc(x.id)}</td><td class="mono">${esc(x.old_value)} → ${esc(x.new_value)} ${esc(x.unit)}</td></tr>`).join("")}
         </tbody></table>
@@ -425,7 +448,8 @@ async function init() {
   BOOT = await api("/api/bootstrap");
   const vOpts = BOOT.versions.map((v) => `<option value="${esc(v.version)}">${esc(v.version)}${v.date ? " (" + esc(v.date) + " · " + (v.bedrooms_count ?? "?") + " beds · " + (v.playrooms_count ?? "?") + " plays)" : ""}</option>`).join("");
   $("verSel").innerHTML = vOpts; $("diffFrom").innerHTML = vOpts; $("diffTo").innerHTML = vOpts;
-  $("verSel").value = "v55"; $("diffFrom").value = "v29"; $("diffTo").value = "v30";
+  $("verLabel").textContent = `Building Save (${BOOT.versions.length} versions)`;
+  $("verSel").value = BOOT.versions[BOOT.versions.length - 1].version; $("diffFrom").value = "v29"; $("diffTo").value = "v30";
   $("ruleInput").value = BOOT.presets[0].rule;
 
   $("presetList").innerHTML = BOOT.presets.map((p) => `<button class="preset" data-pid="${esc(p.id)}"><strong>${esc(p.label)}</strong><small>${esc(p.rule)}</small></button>`).join("");
