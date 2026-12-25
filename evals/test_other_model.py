@@ -7,14 +7,18 @@ Run: python3 evals/test_other_model.py [part of a test's name]
 """
 from __future__ import annotations
 
+import base64
 import contextlib
 import json
 import math
 import os
 import re
+import struct
 import subprocess
 import sys
 import tempfile
+import uuid
+import zlib
 from pathlib import Path
 from typing import Any, Callable, Iterator
 
@@ -80,6 +84,17 @@ def wall_with_openings(x: float, y: float, w: float, z: float) -> r3.Extrusion:
     return solid
 
 
+def _block_definition(name: str, obj_ids: list[uuid.UUID]) -> r3.InstanceDefinition:
+    """Build an ON_InstanceDefinition without File3dmInstanceDefinitionTable.Add (which segfaults on Linux rhino3dm 8.17)."""
+    chunk = lambda code, body: struct.pack("<IQ", code, len(body)) + body
+    crc = lambda code, body: chunk(code, body + struct.pack("<I", zlib.crc32(body) & 0xFFFFFFFF))
+    mc = struct.pack("<II", 1, 0) + b"\x00\x01" + uuid.uuid4().bytes_le + b"\x00\x01\x01\x00\x00\x80\x01" + struct.pack("<I", len(name) + 1) + (name + "\0").encode("utf-16-le")
+    unit = bytes.fromhex("01000000008000401c00000000000000010000000000000000000000000000000000f03f0000000049990714000000000000000000000000") + struct.pack("<6d", 0.0, 0.0, 0.0, 1.0, 1.0, 1.0)
+    inner = struct.pack("<II", 1, 0) + crc(0x40008002, mc) + unit + struct.pack("<BI", 1, len(obj_ids)) + b"".join(u.bytes_le for u in obj_ids) + b"\x00"
+    blob = chunk(0x00027ffa, chunk(0x0002fffb, bytes.fromhex("f6bff82618267f41a158153d64a949897b4914a2")) + chunk(0x0002fffc, crc(0x40008000, inner) + b"\x00\x00\x00\x00") + chunk(0x80027fff, b""))
+    return r3.InstanceDefinition.Decode({"version": 10000, "archive3dm": 60, "opennurbs": -1874554780, "data": base64.b64encode(blob).decode()})
+
+
 class Model:
     """A .3dm under construction. Everything is given in millimeters, and saved in the unit the model has."""
 
@@ -121,8 +136,11 @@ class Model:
         self.add(upright(rectangle(x + 400, y - 100, 900, 50), 0, 2100), "A-Door"); self.add(upright(rectangle(x + 1600, y - 85, 1000, 20), 900, 2200), "A-Glass")
 
     def block(self, name: str, parts: list[tuple[Any, str, str]], where: r3.Transform, layer: str, called: str) -> None:
-        at = self.file.InstanceDefinitions.Add(name, "", "", "", r3.Point3d(0, 0, 0), tuple(g for g, _, _ in parts), tuple(self.attributes(on, says) for _, on, says in parts))
-        self.file.Objects.AddInstanceObject(r3.InstanceReference(self.file.InstanceDefinitions[at].Id, where), self.attributes(layer, called))
+        ids = []
+        for g, on, says in parts:
+            a = self.attributes(on, says); a.Mode = r3.ObjectMode.InstanceDefinitionObject; ids.append(self.file.Objects.Add(g, a))
+        idef = _block_definition(name, ids); self.file.InstanceDefinitions.AddInstanceDefinition(idef)
+        self.file.Objects.AddInstanceObject(r3.InstanceReference(idef.Id, where), self.attributes(layer, called))
 
     def without(self, such: Callable[[Any], bool]) -> "Model":
         self.file.Objects.Delete(next(o.Attributes.Id for o in self.file.Objects if such(o.Attributes)))
