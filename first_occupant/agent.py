@@ -4,7 +4,7 @@ from __future__ import annotations
 import copy, ipaddress, json, re, time, urllib.error, urllib.parse, urllib.request
 from typing import Any
 from .left_out import unchecked
-from .limits import only_some, same_rooms, settle, together
+from .limits import same_rooms, settle, together
 from .rule_words import answer, known_after_all
 from .tools import convert_units, evidence_gate, run_check
 
@@ -159,14 +159,14 @@ def review_rule(
                 told, note, warned = (_texts(asked.pop(k, None)) for k in ("assumptions", "conversion_note", "injection_warnings"))
                 res = answer(rule_text, asked, version_data, cid, asked=[s["result"].get("hint") for s in tool_trace], context=brief_context, **mode) if validate else run_check(asked, version_data, cid, validate=False, **mode)
                 spec = {**res.get("spec", {}), **(mode if mode["mode"] == "flag_if" else {})}
-                if "error" not in res and (spec in specs_run or validate and any(only_some(earlier, tc, rule_text) for earlier, _ in ran)): res = {"tool_call_id": cid, "note": "This check already ran, and its result stands."}
+                if "error" not in res and spec in specs_run: res = {"tool_call_id": cid, "note": "This check already ran, and its result stands."}
                 elif pending: pending.pop(next((i for i, (earlier, _) in enumerate(pending) if earlier == scope), 0))  # the refused check this one corrects
                 if "question" in res: clarification_question = " ".join(dict.fromkeys(_texts([clarification_question, res["question"]])))
                 elif "hint" in res: refused.append((scope, res["error"]))
                 elif "error" in res: reasons.append(res["error"])
                 elif "note" not in res:
                     for i, (earlier, _) in enumerate(ran) if validate else ():
-                        if same_rooms(earlier, tc) or only_some(tc, earlier, rule_text):  # the same rooms again, now with more of the rule: this check takes the old one's place
+                        if same_rooms(earlier, tc):  # the same rooms again, now with more of the rule: this check takes the old one's place
                             del ran[i], specs_run[i]; findings = [f for f in findings if f["tool_call_id"] != earlier["id"]]
                             next(s for s in tool_trace if s["result"].get("tool_call_id") == earlier["id"])["result"] = {"tool_call_id": earlier["id"], "error": "Withdrawn: a later check covers this and more of the rule."}
                             break
@@ -193,8 +193,8 @@ def review_rule(
         messages.append({"role": "user", "content": f"{left} No check tests that yet. Send run_check for it, or ask_clarification(kind='cannot_check') if no field measures it."})
 
     if validate and specs_run:  # limits for different rooms, sent in separate checks
-        specs_run, findings, conflict = settle([call["id"] for call, _ in ran], specs_run, tool_trace, version_data)
-        if conflict: clarification_question, ran = conflict, []
+        final, findings, conflict = settle([call["id"] for call, _ in ran], specs_run, tool_trace, version_data, rule_text)
+        ran, specs_run, clarification_question = [r for r, spec in zip(ran, final) if spec], [spec for spec in final if spec], conflict or clarification_question
     reasons += [error for _, error in pending]
     status = ("partial" if specs_run and (reasons or clarification_question is not None) else "checked" if specs_run else
               "ask_clarification" if clarification_question is not None else "cannot_check" if len(reasons) > errors else "unparseable")

@@ -10,7 +10,8 @@ import re
 from typing import Any, Collection, Iterator
 
 from .conditions import SIZES, in_words, tidy
-from .left_out import another_number
+from .left_out import another_number, not_saved
+from .comparisons import limits_said
 from .limits import at_odds
 from .mentions import FLOOR, HOMES, mentions, plain, shorten
 from .misreadings import about_those, as_tests, misread
@@ -40,7 +41,13 @@ _FACT_NAMED = {"level": rf"\b{FLOOR}\b", "building": r"\b(?:buildings?|parcels?|
                "home_bedrooms": r"\b(?:\w+[\s-]bedroom|(?:number|count)\s+of\s+bedrooms|bedroom\s+count|(?:home|unit|apartment)\s+(?:size|type)s?)\b"}
 _HOME_TYPES = re.compile(rf"(?<!\bthe )(?<!\ball )(?<!\bthese )\b\d+\s+(?:[\w-]+\s+)?(?:{HOMES}\s+types?|types?\s+of\s+{HOMES})\b"
                          r"(?!\s*,?\s*(?:must|shall|should|needs?|ha(?:s|ve)|are|with|each|all|that|which|where)\b(?!\s+(?:be\s+)?(?:provided|offered|included|required|needed)\b))", re.I)  # how many, not "the 3 home types must each have a balcony"
-_WIDTH = re.compile(r"^(?!.*\b(?:doors?|doorways?|windows?|closets?|wardrobes?|halls?|hallways?|corridors?|aisles?|paths?|openings?|walls?|stairs?|beds?|furniture|clearance|circles?|wheelchairs?)\b)(?=.*(?:\b(?:bed|play)rooms?\b|@room\b)).*\b(?:wide|width|narrow(?:er|est)?)\b", re.I | re.S)
+_WIDTH = re.compile(r"^(?!.*\b(?:long\w*|sides?|dimensions?|directions?|lengths?|deep|depths?)\b).*\b(?:wide|width|narrow(?:er|est)?)\b", re.I | re.S)
+_ROOM_ONLY = re.compile(r"^(?!.*\b(?:doors?|doorways?|windows?|closets?|wardrobes?|halls?|hallways?|corridors?|aisles?|paths?|openings?|walls?|stairs?|beds?|furniture|clearance|circles?|wheelchairs?)\b)(?=.*(?:\b(?:bed|play)rooms?\b|@room\b))", re.I | re.S)
+_SIDES = {"min_clear_side_ft": "shorter", "max_clear_side_ft": "longer"}
+_SIDE_NAMED = {"max_clear_side_ft": re.compile(r"\b(?:long(?:er|est)?|larger|largest|bigger|biggest|greater|greatest)\s+(?:side|dimension|direction|wall|edge|way)s?\b|\blengthwise\b", re.I),
+               "min_clear_side_ft": re.compile(r"\b(?:short(?:er|est)?|smaller|smallest|narrow(?:er|est)?|least|min(?:imum)?)\s+(?:side|dimension|direction|wall|edge|way)s?\b", re.I)}
+_ANY_SIDE = re.compile(r"\b(?:each|every|either|both|any|all|no|neither|1|one)\s+(?:of\s+(?:its|the)\s+)?(?:sides?|dimensions?|directions?|walls?|ways?)\b", re.I)
+_SIDE_MEANT = {"max_clear_side_ft": re.compile(r"\b(?:long|lengths?)\b", re.I), "min_clear_side_ft": re.compile(r"\b(?:wide|widths?|narrow\w*|across)\b", re.I)}  # a room's width is its shorter side
 _IF_THAT_IS_ALL = "If that was all that was missing, run the check. If something else is missing, call ask_clarification(kind='cannot_check') again."
 
 
@@ -98,7 +105,20 @@ def objections(rule: str, spec: dict[str, Any], version_data: dict[str, Any] | N
         if words := unknown_group(told): yield _who_is_that(words, spec)
         if other := other_rooms(rule, spec, version_data): yield other
         if doubt: yield doubt
+        if side := _other_side(text, spec): yield side
     if idle := _changes_nothing(spec): yield idle
+
+
+def _other_side(text: str, spec: dict[str, Any]) -> dict[str, Any] | None:
+    """Set when the rule's one length is about a room's longer side and the check tests the shorter one, or the other way round."""
+    lengths = [c for c in clauses(spec) if c.get("metric") in _SIDES]
+    if len(lengths) != 1 or _ANY_SIDE.search(text) or not all(any("metric" in c and s.is_about(c) for c in clauses(spec)) for s in limits_said(text)): return None
+    named = {side for side, words in _SIDE_NAMED.items() if words.search(text)} or {side for side, words in _SIDE_MEANT.items() if words.search(text)}
+    if len(named) != 1 or (side := named.pop()) == (tested := lengths[0]["metric"]): return None
+    def with_that(test: dict[str, Any]) -> dict[str, Any]: return {k: side if k == "metric" and v == tested else [*map(with_that, v)] if k in ("all_of", "any_of") else v for k, v in test.items()}
+    return {"error": f"The AI's check tested a room's {_SIDES[tested]} side, and the rule seems to be about its {_SIDES[side]} side, so it was not used.",
+            "hint": f"The rule seems to be about a room's {_SIDES[side]} side. That is {side}. If so, run the check with it. If {tested} is right, send exactly the same check again.",
+            "if_kept": "I can't tell which side of a room this is about. If it is the shorter side: " + ("[this] If it is the longer side: [other]" if tested == "min_clear_side_ft" else "[other] If it is the longer side: [this]") + " Which did you mean?", "other": with_that(spec)}
 
 
 def _changes_nothing(spec: dict[str, Any]) -> dict[str, Any] | None:
@@ -138,11 +158,12 @@ def known_after_all(rule: str, reason: str) -> str | None:
     """What to tell the AI when it says the data lacks a floor, building, kind of room, home size or count of home types that the data does have,
     or asks which side of a room is its width; None when it may be right."""
     text, scope = shorten(rule), "playroom" if re.search(r"\bplayrooms?\b", rule, re.I) else "bedroom"
-    if _WIDTH.search(text) and re.search(r"\bwidth\b|\bshorter\b", reason, re.I) and not out_of_reach(text) and not unplaced(text):
-        return "A room's width is its shorter side: min_clear_side_ft. If that was all that was unclear, run the check. If something else is, call ask_clarification again."
+    side = "The longer side is max_clear_side_ft." if _SIDE_NAMED["max_clear_side_ft"].search(text) and not _SIDE_NAMED["min_clear_side_ft"].search(text) else "A room's width is its shorter side: min_clear_side_ft." if _WIDTH.search(text) else None
+    if side and _ROOM_ONLY.search(text) and re.search(r"\bwidth\b|\bshorter\b", reason, re.I) and not out_of_reach(text) and not unplaced(text):
+        return f"{side} If that was all that was unclear, run the check. If something else is, call ask_clarification again."
     if not _DENIES.search(reason): return None
     named = {m.fact for m in mentions(text)}
-    if _HOME_TYPES.search(text) and re.search(r"\btypes?\b", reason, re.I) and not named & {"level", "building"} and not FOR_EACH.search(text):
+    if _HOME_TYPES.search(text) and re.search(r"\btypes?\b", reason, re.I) and not named & {"level", "building"} and not FOR_EACH.search(text) and not not_saved(rule):
         return f"The saved data does have unit_type_count, the number of different home types in the whole project. {_IF_THAT_IS_ALL}"
     if not any(fact in named and re.search(words, reason, re.I) for fact, words in _FACT_NAMED.items()) or not re.search(r"\b(?:bed|play)?rooms?\b|@room\b", text, re.I): return None
     limit = next((check_of(said, at, scope) for said, at, _ in untested(rule, {"applies_to": scope})), None)

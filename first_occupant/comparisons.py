@@ -58,6 +58,7 @@ _UNCLEAR = re.compile(rf"\b(?:nor|except|otherwise|until|without|instead|list|fi
                       rf"|(?:is|are)\s+there|do(?:es)?\s+any|how\s+many|outside|no|none|nothing)\b|{_NOT}", re.I)
 _KNOWN_START = re.compile(rf"^\W*(?:$|(?:set|raise|lower|drop|increase|reduce|change|relax|move)\s+(?:the|our|its)\s+$|{_ROOMS}\b|(?:nominal|clear|net|free|floor|area|size|width|length|short\w*|long\w*|small\w*|large\w*|either|after|every|each|all|the|an?|both|only|for|in|on|at|of|with|new|micro|main|second|its?|their|there|we|i|you|they|please|make|ensure|keep|check|verify|provide|give|building|if|when|where|min|max)\b|@|\d)", re.I)
 _IF = re.compile(r"\b(?:if|when(?:ever)?(?!\s+measured)|where(?:ver)?|once)\b|^\W*(?:should|were)\s+(?:an?|any|the|its?)\b", re.I)
+_IN_THOSE = re.compile(r"\b(?:in|for)\s+(?:(?:all|any|every|each|the|those)\s+)*(?:(?:bed|play|bd)?roo?ms?|bdrms?|brs?|ones?|those)\s*$", re.I)
 _THE_REASON = re.compile(r"\b(?:so(?:\s+that)?|because|since|enough|sized|meant|intended|designed)\s+(?:\w+\s+){0,3}$", re.I)  # "130 sf, so that a queen bed fits"
 _NOT_ASKED = re.compile(rf"(?:[\s-]*sized?)?(?:\s+beds?)?\s+(?:(?:is|are)\s+)?(?:optional\b|\w*{_NOT}\s+(?:an?\s+)?(?:alternative|needed|required|necessary|matter)\b)", re.I)
 _AS_LONG_AS, _UNLESS = re.compile(r"\b(?:as|so)\s+long\s+as\b|\bprovid(?:ed|ing)\b", re.I), re.compile(r"\b(?:unless|except)\b", re.I)
@@ -82,6 +83,7 @@ class _Said(NamedTuple):
     role: str | None  # it "asks" for something, describes a room that "fails", or only "picks" which rooms the rest is about
     link: str | None  # to the limit before it: "and", "or", "all" (each stands on its own) or "either"
     words: str | None  # a bed, or a bare "120 sf", as the rule says it
+    some: bool | None = False  # only for the rooms that another limit picks: "bedrooms over 140 sf must be 12 ft wide"; None when the words don't say
 
     def is_about(self, test: dict[str, Any]) -> bool:
         """Whether this test of a check tests this limit."""
@@ -103,7 +105,7 @@ def limits_said(text: str) -> list[_Said]:
     out: list[_Said] = []
     for sentence in re.split(r"(?<=[.!?;])\s+", text):
         own = not re.match(r"\W*(?:then|it|they|these|those|in\s+(?:that|this)\s+case|if\s+so)\b", sentence, re.I) and bool(out) and out[-1].role is not None
-        for i, said in enumerate(_in_sentence(sentence)):
+        for i, said in enumerate(_in_sentence(sentence, bool(out) and (out[-1].some is True or (out[-1].role, out[-1].link != "either") == ("picks", True)))):
             if not i and out: said = said._replace(link=("either" if _DEMANDS.search(sentence) else None) if _IF_NOT.search(sentence) else "all" if own else None)
             out.append(said)
     return out
@@ -112,8 +114,12 @@ def limits_said(text: str) -> list[_Said]:
 _LET_OFF = re.compile(r"\b(?:do(?:es)?(?:n[’']t|\s+not)\s+(?:have|need)|need(?:n[’']t|\s+not))\s+(?:to\s+)?(?:meet|follow|satisfy|pass|obey|comply\s+with)\s+(?:this|that|it|the\s+(?:rule|limit|minimum|requirement))\b", re.I)
 
 
-def _in_sentence(sentence: str) -> list[_Said]:
-    """The limits of one sentence in order, each read from the words between it and the one before."""
+_NEW_ONES = re.compile(r"(?<!\bthose )(?<!\bthese )(?<!\bsuch )(?<!\bsame )\b(?:(?:(?:bed|play|bd)?rooms|bdrms|brs|homes|units|spaces|everything|others|the\s+rest)\b"
+                       r"|(?<!\bthe )(?<!\bthis )(?<!\bthat )(?<!\bits )(?:(?:bed|play|bd)?room|bdrm|br|home|unit|space|anything)\b)", re.I)  # "every bedroom", not "the room" or "those rooms"
+
+
+def _in_sentence(sentence: str, picked: bool = False) -> list[_Said]:
+    """The limits of one sentence in order, each read from the words between it and the one before. `picked`: the sentence before was only about some rooms."""
     sentence, trusted = as_rule(_LET_OFF.sub(" ", sentence))  # who is let off is for which_rooms; it doesn't turn the limit around
     found, out = [*LIMIT.finditer(sentence)], []
     if not found: return []
@@ -126,6 +132,7 @@ def _in_sentence(sentence: str) -> list[_Said]:
         if verdict := _THEN_FAILS.match(lead) if n else None: fail_so_far(); lead = lead[verdict.end():]
         no = (_NO_ROOM_FOR if bed else _NOT_JUST_BEFORE).search(lead)
         who, negated = lead[:no.start()] if no else lead, bool(no or bed and _WONT_FIT.match(sentence, m.end()))
+        picked = picked and not _NEW_ONES.search(lead)
         stated = settled or bool(no and _PROHIBITS.search(lead) and not re.search(r"\b(?:that|which|whose|where)\b", who, re.I))  # "can't be under 9 ft wide" says it all
         ors, ands = (bool(re.search(rf"\b(?:{words})\b", lead, re.I)) for words in ("or", r"and|but|while|yet|with|plus|also|nor|that|which|having|as\s+well"))
         link = "or" if ors and not re.search(r"\band\b", lead, re.I) else "and" if (ands or re.search("[&+]", lead)) and not ors else None
@@ -140,6 +147,7 @@ def _in_sentence(sentence: str) -> list[_Said]:
             if role != "asks": link = None
         elif before == "fails" and _IF.search(who): role, link = "fails", None if own else link or "and"
         elif before == "asks" and _AS_LONG_AS.search(who): role, link = "asks", "and"
+        elif before == "asks" and past and n == 1 == len(found) - 1 and _IN_THOSE.search(who) and _DEMANDS.search(sentence[:end]) and not _VERB.search(rest): role, link = "picks", "either"  # "a queen must fit in every bedroom over 140 sf"
         elif before == "asks" and _IF.search(who) and not _IF_NOT.search(who): role, link = ("picks", "either") if n == 1 == len(found) - 1 and _DEMANDS.search(sentence[:end]) and not ors else (None, None)  # "must fit two singles if it is under 120 sf"
         elif own:  # a demand of its own: "... and must fit a queen", "... and flag any under 9 ft"
             fails = _describes_failing(_IF_NOT.sub(" ", who), True); role, part = None if fails is None else "fails" if fails else "asks", n
@@ -160,7 +168,9 @@ def _in_sentence(sentence: str) -> list[_Said]:
         if m["bare"]: up = True if (short and (not short["nor"] or n and out[-1].up) if negated else role == "asks" and _NEEDS.search(who)) and not _THE_MOST.search(who) and not _THE_MOST.match(rest) else None
         if _THE_REASON.search(lead) or _NOT_ASKED.match(rest): role = link = None
         words = BEDS[bed][1] if bed else plain(m[0] + NAMES_IT.match(sentence, m.end())[0]) if m["bare"] else None
-        out.append(_Said([] if bed else amounts(sentence, at), bed, up, negated, role, link, words)); end = m.end()
+        out.append(_Said([] if bed else amounts(sentence, at), bed, up, negated, role, link, words, picked and role != "picks")); end = m.end()
+        if (role, link) == ("picks", "either"): out = [s._replace(some=True) for s in out]  # "... must be 12 ft wide if they are over 140 sf"
+        picked = picked or role == "picks"
     if _THEN_FAILS.match(tail): fail_so_far()
     if not trusted: out = [s if trusted is None and (s.role == "asks" or bool(found[i]["past"] or s.up is False) != s.negated) else s._replace(role=None, link=None) for i, s in enumerate(out)]
     for i in range(len(out) - 1, 0, -1):  # "A, B or C": the last word joins them all
@@ -170,6 +180,8 @@ def _in_sentence(sentence: str) -> list[_Said]:
             every = re.search(r"\b(?:all|both)\b", sentence[:found[0].start()], re.I)  # "flag it when all three are true: ..."
             alone = None if _EITHER.search(sentence) else "all" if out[i].role == "asks" else "and" if every else None
             out[i] = out[i]._replace(link=later if later in ("and", "or") else alone)
+        if (out[i].role, out[i].link) == ("fails", "and"): out[i - 1:i + 1] = [s._replace(some=True) for s in out[i - 1:i + 1]]  # "flag bedrooms over 140 sf and under 12 ft wide"
+    if any(s.role is None for s in out): out = [s if s.some else s._replace(some=None) for s in out]
     for i in range(1, len(out)):  # "at least 130 sf and 10 ft on the short side" asks for at least 10 ft too
         if found[i]["bare"] and out[i].up is None and out[i].role == "asks" == out[i - 1].role and out[i - 1].more_passes and out[i].link in ("and", "or", "all") and not _THE_MOST.search(sentence[found[i - 1].end():found[i].start()]) and not _THE_MOST.match(sentence[found[i].end():]):
             out[i] = out[i]._replace(up=True)

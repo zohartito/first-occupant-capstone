@@ -171,6 +171,13 @@ def test_a_limit_added_to_a_stated_one_is_named() -> None:
     assert (review["status"], review["specs_run"]) == ("checked", [{"applies_to": "bedroom", **wide}]), (review["status"], review["specs_run"])
 
 
+def test_ten_of_46_homes_is_not_ten_percent() -> None:
+    rule = "At least 10 of 46 homes must go to BCC families."
+    for metric, value, right in (("bcc_share_pct", 10, False), ("bcc_share_pct", 21.7, True), ("bcc_units", 10, True)):
+        with Model([check({"applies_to": "building", "metric": metric, "op": ">=", "value": value})]) as model: review = model.review(rule)
+        assert (review["status"] == "checked") == right, (metric, value, review["status"], review["cannot_check_reason"])
+
+
 def test_one_in_five_is_a_share_not_a_count() -> None:
     whole = lambda metric, value: {"applies_to": "building", "metric": metric, "op": ">=", "value": value}
     for rule in ("At least one in five homes must go to BCC families.", "At least 1 out of every 5 homes must go to BCC families."):
@@ -455,6 +462,51 @@ def test_a_check_on_only_the_rooms_of_some_size_takes_the_place_of_the_one_on_al
     for rule, specs in (("Every bedroom must be at least 12 ft wide. Bedrooms over 140 sf must be at least 12 ft wide and have at least 150 sf.", [side, more]), ("Bedrooms over 140 sf must be at least 12 ft wide and have at least 150 sf.", [more])):
         with Model([check(side)], [check(more)]) as model: review = model.review(rule)  # said twice, it is a limit for every bedroom too
         assert review["specs_run"] == specs, (rule, review["specs_run"])
+
+
+def test_a_limit_for_every_room_stays_beside_the_one_for_some() -> None:
+    """The AI repeats the general limit in its check on the large rooms. That must not hide the small ones that miss it."""
+    def bedrooms(*tests: dict, only: dict | None = None) -> dict: return {"applies_to": "bedroom", **(tests[0] if len(tests) == 1 else {"all_of": [*tests]}), **({"only": only} if only else {})}
+    def wide(feet: float, side: str = "min") -> dict: return {"metric": f"{side}_clear_side_ft", "op": ">=", "value": feet}
+    queen, big, in_d = {"metric": "queen_fits", "op": "==", "value": True}, {"metric": "clear_sf", "op": ">", "value": 140}, {"metric": "building", "op": "==", "value": "D"}
+    for rule, every, few in (
+        ("Every bedroom must be at least 10 ft wide, and bedrooms over 140 sf must also fit a queen bed.", bedrooms(wide(10)), bedrooms(wide(10), queen, only=big)),
+        ("Every bedroom must be at least 10 ft wide. Bedrooms over 140 sf must also be at least 12 ft long.", bedrooms(wide(10)), bedrooms(wide(10), wide(12, "max"), only=big)),
+        ("Bedrooms over 140 sf must fit a queen bed. Every bedroom must be at least 10 ft wide.", bedrooms(wide(10)), bedrooms(queen, wide(10), only=big)),
+    ):
+        for turns in ([[check(every)], [check(few)]], [[check(every), check(few)]], [[check(few), check(every)]]):
+            with Model(*turns) as model: review = model.review(rule)
+            assert (review["status"], len(review["specs_run"]), len(failing(review))) == ("checked", 2, 10), (rule, review["status"], review["specs_run"], len(failing(review)))
+        with Model([check(few)]) as model: review = model.review(rule)  # it never checks the small ones
+        assert review["status"] == "partial" and "in every bedroom, and that was only checked in some" in review["cannot_check_reason"], (rule, review["status"], review["cannot_check_reason"])
+    for rule, every, few, kept, fail in (  # the limit is only for some: the narrower check takes the place of the other, or of that part of it
+        ("Bedrooms in Building D over 140 sf must be 12 ft wide.", bedrooms(wide(12), only=in_d), bedrooms(wide(12), only={"all_of": [in_d, big]}), [bedrooms(wide(12), only={"all_of": [in_d, big]})], 1),
+        ("Bedrooms must be at least 12 ft wide if they are over 140 sf.", bedrooms(wide(12)), bedrooms(wide(12), only=big), [bedrooms(wide(12), only=big)], 10),
+        ("The width must be at least 12 ft in bedrooms over 140 sf.", bedrooms(wide(12)), bedrooms(wide(12), only=big), [bedrooms(wide(12), only=big)], 10),
+        ("Bedrooms over 140 sf must be at least 12 ft wide and must fit a queen bed.", bedrooms(wide(12)), bedrooms(wide(12), queen, only=big), [bedrooms(wide(12), queen, only=big)], 10),
+        ("Every bedroom must be at least 10 ft wide, and bedrooms over 140 sf must be at least 12 ft wide.", bedrooms(wide(10), wide(12)), bedrooms(wide(12), only=big), [bedrooms(wide(10)), bedrooms(wide(12), only=big)], 20),
+    ):
+        with Model([check(every)], [check(few)]) as model: review = model.review(rule)
+        assert (review["specs_run"], len(failing(review)), review["evidence_gate"]["passed"]) == (kept, fail, True), (rule, review["specs_run"], len(failing(review)))
+
+
+def test_something_that_is_not_saved_is_not_passed_over() -> None:
+    """The AI checks the size and forgets the window. "All 58 bedrooms meet this rule" would hide a bedroom without one."""
+    size, homes = clear(120), {"applies_to": "building", "metric": "total_units", "op": ">=", "value": 40}
+    for rule, spec, words in (
+        ("Every bedroom must have at least 120 sf and a window.", size, "a window"), ("Every bedroom must have at least 120 sf and an operable window.", size, "an operable window"),
+        ("Every bedroom must be at least 120 sf with a closet.", size, "a closet"), ("Every bedroom must have 120 sf and its own bathroom.", size, "its own bathroom"),
+        ("Every bedroom must have at least 120 sf, a queen bed and natural light.", {"applies_to": "bedroom", "all_of": [{"metric": "clear_sf", "op": ">=", "value": 120}, {"metric": "queen_fits", "op": "==", "value": True}]}, "natural light"),
+        ("Flag any bedroom under 120 sf or without a window.", {**size, "op": "<", "mode": "flag_if"}, "a window"),
+        ("Provide at least 40 homes and 30 parking spaces.", homes, "30 parking"), ("The project must have at least 40 homes and a roof garden.", homes, "a roof garden"),
+        ("There must be at least 3 different home types, all with balconies.", {"applies_to": "building", "metric": "unit_type_count", "op": ">=", "value": 3}, "balconies"),
+    ):
+        with Model([check(spec)]) as model: review = model.review(rule)
+        assert review["status"] == "partial" and f"The rule also says “{words}" in review["cannot_check_reason"], (rule, review["status"], review["cannot_check_reason"])
+    for rule in ("Bedrooms must be at least 120 sf, not counting closets.", "Bedrooms must be at least 120 sf, exclusive of closets and bathrooms.", "Bedrooms must be at least 120 sf, closets not included.", "Every bedroom must have at least 120 square feet of floor area, enough for a bed, a desk and a closet.",
+                 "Keep every bedroom at 120 sf or more, so that it has room for a bed and a wardrobe.", "Every bedroom must have at least 120 sf of clear floor area, measured without the closets.", "Every bedroom must have at least 120 sf with the closet doors closed."):
+        with Model([check(size)]) as model: review = model.review(rule)
+        assert review["status"] == "checked", (rule, review["status"], review["cannot_check_reason"], review["clarification_question"])
 
 
 def test_the_ai_is_asked_to_look_again_not_told_what_to_say() -> None:

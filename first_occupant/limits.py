@@ -6,10 +6,10 @@ import json
 from typing import Any, Iterable
 
 from .comparisons import limits_said
-from .conditions import but_not, tidy, without_sizes
+from .conditions import but_not, in_words, tidy, without_sizes
 from .mentions import shorten
 from .tools import BUILDING_METRICS, ROOM_METRICS, _check_all_of_satisfiable, _validate_spec, run_check
-from .wording import cannot_both
+from .wording import cannot_both, clause, comes_to
 
 
 def at_odds(specs: list[dict[str, Any]], version_data: dict[str, Any]) -> str | None:
@@ -56,6 +56,38 @@ def _same_way(a: dict[str, Any], b: dict[str, Any]) -> bool: return "metric" in 
 def _looser(a: dict[str, Any], b: dict[str, Any]) -> bool: return _same_way(a, b) and (a["value"] < b["value"] if a["op"][:1] == ">" else a["op"][:1] == "<" and a["value"] > b["value"])
 
 
+def _asking(spec: dict[str, Any], tests: list[dict[str, Any]]) -> dict[str, Any]:
+    """The same check, asking for these tests instead."""
+    flag = spec.get("mode") == "flag_if"
+    return bare({**{k: v for k, v in spec.items() if k in ("applies_to", "only", "mode")}, "any_of" if flag else "all_of": [turned(t) for t in tests] if flag else tests})
+
+
+def _where(spec: dict[str, Any], sizes: bool = True) -> dict[str, Any] | None:
+    """Which rooms a check is about, with or without the sizes and beds that pick them."""
+    only = tidy(spec["only"]) if spec.get("only") else None
+    return only if sizes or not only else (places := without_sizes(only)) and tidy(places)
+
+
+def for_some(specs: list[dict[str, Any]], rule: str, version_data: dict[str, Any]) -> tuple[list[dict[str, Any] | None], str | None]:
+    """The checks, once a limit that the rule asks only of some rooms ("bedrooms over 140 sf must be 12 ft wide") is not also checked on all of them. None for a check with nothing left.
+    Second, the question to ask when the rule's words don't say whether it is for all of them."""
+    said, out = [s for s in limits_said(shorten(rule)) if s.role != "picks"], [*specs]
+    for i, every in enumerate(specs):
+        if every["applies_to"] == "building" or not (tests := must_meet(every)): continue
+        for few in specs:
+            if few["applies_to"] != every["applies_to"] or _where(few) == _where(every) or _where(few, sizes=False) != _where(every): continue
+            for test in [t for t in tests if t in (must_meet(few) or [])]:
+                near = [s.some for part in _parts(test) for s in said if s.is_about(part)]
+                if False in near: continue
+                if None in near or not near:
+                    if False not in run_check(_asking(every, [test]), version_data, validate=False, mode=every.get("mode", "pass_if"))["verdicts"].values(): continue
+                    return specs, f"I can't tell whether “{clause(test)}” is for every {every['applies_to']} or only for some. If for every one: {comes_to(_asking(every, [test]), version_data)} " \
+                                  f"If only for {in_words(_where(few), few['applies_to'])}: {comes_to(_asking(few, [test]), version_data)} Which did you mean?"
+                tests = [t for t in tests if t != test]
+        if len(tests) < len(must_meet(every) or []): out[i] = _asking(every, tests) if tests else None
+    return out, None
+
+
 def apart(specs: list[dict[str, Any]], version_data: dict[str, Any]) -> list[dict[str, Any]]:
     """The checks with one limit for each room. Rooms with a looser limit of their own ("130 sf; micro bedrooms may be 80 sf") come out of the general check,
     and still have to meet the other things it asks for."""
@@ -66,22 +98,24 @@ def apart(specs: list[dict[str, Any]], version_data: dict[str, Any]) -> list[dic
         for few in wide_first:
             general, own = must_meet(out[wide]) or [], must_meet(out[few]) or []
             if not rooms[few] or not rooms[few] < rooms[wide] or rooms[few] <= gone or not any(_looser(a, b) for a in own for b in general): continue
-            only, flag = out[few]["only"], out[few].get("mode") == "flag_if"
-            tests = own + [b for b in general if b not in own and not any(_same_way(a, b) for a in own)]
-            out[few] = bare({**{k: v for k, v in out[few].items() if k in ("applies_to", "only", "mode")}, "any_of" if flag else "all_of": [turned(t) for t in tests] if flag else tests})
+            only = out[few]["only"]
+            out[few] = _asking(out[few], own + [b for b in general if b not in own and not any(_same_way(a, b) for a in own)])
             out[wide] = {**out[wide], "only": tidy({"all_of": [*filter(None, [out[wide].get("only")]), but_not(tidy(only))]})}
             gone |= rooms[few]
     return out
 
 
-def settle(ids: list[str], specs: list[dict[str, Any]], trace: list[dict[str, Any]], version_data: dict[str, Any]) -> tuple[list[dict[str, Any]], list[dict[str, Any]], str | None]:
-    """A rule's checks once all are in: `apart`, with what they found, or the question to ask when they can't all hold. `ids` are their tool calls; their results in the trace follow."""
-    steps, final = {s["result"].get("tool_call_id"): s for s in trace if s["tool"] == "run_check"}, apart(specs, version_data)
-    if conflict := at_odds(final, version_data):
+def settle(ids: list[str], specs: list[dict[str, Any]], trace: list[dict[str, Any]], version_data: dict[str, Any], rule: str) -> tuple[list[dict[str, Any] | None], list[dict[str, Any]], str | None]:
+    """A rule's checks once all are in: `for_some` and `apart`, with what they found, or the question to ask when they can't all hold. None for a check that another one covers.
+    `ids` are their tool calls; their results in the trace follow."""
+    steps, (mine, conflict) = {s["result"].get("tool_call_id"): s for s in trace if s["tool"] == "run_check"}, for_some(specs, rule, version_data)
+    left = iter(apart([s for s in mine if s], version_data)); final = [s and next(left) for s in mine]
+    if conflict := conflict or at_odds([s for s in final if s], version_data):
         for call_id, step in steps.items(): step["result"] = {"tool_call_id": call_id, "error": conflict}
         return [], [], conflict
     for call_id, before, spec in zip(ids, specs, final):
-        if spec != before: steps[call_id]["result"].update(run_check({k: v for k, v in spec.items() if k != "mode"}, version_data, call_id, validate=False, mode=spec.get("mode", "pass_if")))
+        if spec is None: steps[call_id]["result"] = {"tool_call_id": call_id, "error": "Withdrawn: another check covers this, for the rooms that the rule is about.", "findings": []}
+        elif spec != before: steps[call_id]["result"].update(run_check({k: v for k, v in spec.items() if k != "mode"}, version_data, call_id, validate=False, mode=spec.get("mode", "pass_if")))
     return final, [copy.deepcopy(f) for call_id in ids for f in steps[call_id]["result"]["findings"]], None
 
 
@@ -130,13 +164,6 @@ def _read(call: dict[str, Any]) -> tuple[str, dict[str, Any]] | None:
 def same_rooms(a: dict[str, Any], b: dict[str, Any]) -> bool:
     one, other = _read(a), _read(b)
     return bool(one and other) and one[0] == other[0]
-
-
-def only_some(few: dict[str, Any], every: dict[str, Any], rule: str) -> bool:
-    """Whether `few` holds all the limits of `every`, but only for the rooms of some size or with some bed: the rule is about those ("bedrooms over 140 sf must be ..."), unless it says the limit twice."""
-    if not ((one := _read(few)) and (other := _read(every))) or one[0] == other[0]: return False
-    (*about, only), rooms, said = json.loads(one[0]), json.loads(other[0]), [s for s in limits_said(shorten(rule)) if s.role != "picks"]
-    return [*about, only and without_sizes(only)] == rooms and all(t in _tests(one[1]) and all(sum(s.is_about(p) for s in said) < 2 for p in _parts(t)) for t in _tests(other[1]))
 
 
 def _put_right(call: dict[str, Any]) -> dict[str, Any]:
