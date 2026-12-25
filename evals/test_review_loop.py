@@ -178,6 +178,15 @@ def test_ten_of_46_homes_is_not_ten_percent() -> None:
             assert (review["status"] == "checked") == right and "doesn't state one" not in (review["clarification_question"] or ""), (rule, metric, value, review["status"], review["cannot_check_reason"], review["clarification_question"])
 
 
+def test_a_total_worked_out_in_the_brief_is_the_rules_own() -> None:
+    """The rule says 40, the brief's next line says that 40 and 6 more make 46, and the AI checks 46: "which homes does “Add 40 units” mean?" was no question to ask."""
+    homes = {"applies_to": "building", "metric": "total_units", "op": ">=", "value": 46}
+    brief = "If using Parcel D, replace the 6 demolished existing units on site (requiring 6 additional units somewhere, so 40 + 6 = 46 total)."
+    for rule, status in (("Add 40 units of housing to this site.", "checked"), ("The project needs 40 new homes.", "checked"), ("Add 40 units with a balcony to this site.", "ask_clarification")):
+        with Model([check(homes)], [check(homes)]) as model: review = model.review(rule, brief_context=brief)
+        assert (review["status"], len(model.asked)) == (status, 1 if status == "checked" else 2), (rule, review["status"], len(model.asked), review["clarification_question"])
+
+
 def test_exactly_is_not_at_least() -> None:
     """"Exactly 40 homes" was answered with "at least 40": the project has 46, so it "met" the rule."""
     homes = lambda op, value=40: {"applies_to": "building", "metric": "total_units", "op": op, "value": value}

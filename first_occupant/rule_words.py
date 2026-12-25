@@ -50,6 +50,7 @@ _SIDE_NAMED = {"max_clear_side_ft": re.compile(r"\b(?:long(?:er|est)?|larger|lar
 _ANY_SIDE = re.compile(r"\b(?:each|every|either|both|any|all|no|neither|1|one)\s+(?:of\s+(?:its|the)\s+)?(?:sides?|dimensions?|directions?|walls?|ways?)\b", re.I)
 _SIDE_MEANT = {"max_clear_side_ft": re.compile(r"\b(?:long|lengths?)\b", re.I), "min_clear_side_ft": re.compile(r"\b(?:wide|widths?|narrow\w*|across)\b", re.I)}  # a room's width is its shorter side
 _WHICH_RULE = re.compile(r"\b(?:which|what)\s+(?:saved\s+)?rule\b|\brule\s+text\b|\bshare\s+(?:the|your)\s+rule\b", re.I)
+_SO_MANY_HOMES = re.compile(rf"(?<![\w@.,-])\d+(?=\s+(?:\w+\s+)?{HOMES}\b)", re.I)
 _EVERY_HOME = re.compile(rf"\b(?:every|each|all)\s+(?:(?:single|of|the|\d+)\s+)*{HOMES}\b", re.I)
 _REACHES_A_LIFT = re.compile(r"\b(?:reach\w*|routes?|access\w*|(?:get|way|connect\w*)\s+to)\b[^.;]*\b(?:lifts?|elevators?)\b", re.I)
 _IF_THAT_IS_ALL = "If that was all that was missing, run the check. If something else is missing, call ask_clarification(kind='cannot_check') again."
@@ -145,6 +146,7 @@ def _homes_meant(told: list[tuple[str, bool]], spec: dict[str, Any]) -> str | No
     for metric, known in _COUNTS.items():
         if not (counts := [c for c in clauses(spec) if c.get("metric") == metric]): continue
         found = [(text, x.start, x.end) for text, _ in told for x in limits_in(text, {"applies_to": "building", "any_of": counts}) if x.ours]
+        found = found or [(text, *m.span()) for text, _ in told for m in _SO_MANY_HOMES.finditer(text)]  # the rule says 40, and the brief that 40 and 6 more make 46
         if words := next(filter(None, (some_homes(*at, known) for at in found or [(text, 0, 0) for text, _ in told])), None): return words
     if (_BY_HOME - {*_COUNTS, "bcc_share_pct"}) & {c.get("metric") for c in clauses(spec)}: return next(filter(None, (unplaced(text, THEIR_HOMES) for text, _ in told)), None)  # "every home for a BCC family must be within 100 ft of ..."
     return None
