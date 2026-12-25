@@ -36,6 +36,7 @@ FT = 1 / 304.8           # feet in a millimeter
 WALL, HIGH = 150, 2800   # mm: how thick and how high the walls are
 Point = tuple[float, float]
 Change = Callable[[dict[str, Any]], Any]
+UP_TO_THE_ROOF = 'The height was measured up to something without a name on the layer "A-Roof".'
 
 
 # ---------- building a model ----------
@@ -198,6 +199,11 @@ def refused(model: Model, change: Change = as_it_is) -> str:
 def room(data: dict[str, Any], name: str) -> dict[str, Any]: return next(r for r in data["rooms"] if r["id"] == name)
 
 
+def remarks(data: dict[str, Any]) -> list[str]:
+    """What the app says about the reading, but for what the height goes up to: it says that every time."""
+    return [note for note in data.get("notes", []) if not note.startswith("The height was measured up to ")]
+
+
 def near(got: float | None, wanted: float, by: float = 0.051) -> None: assert got is not None and abs(got - wanted) <= by, (got, wanted)
 
 
@@ -227,7 +233,7 @@ def check_numbers(data: dict[str, Any]) -> None:
     near(b["max_height_ft"], (6500 + 300) * FT, 0.0006); near(b["min_trash_sf"], 2.0 * 3.0 * SF)  # up to the roof, not the tree; and the smaller one, in South
     said = {"total_units", "unit_type_count", "total_measured_bedrooms", "max_height_ft", "min_trash_sf"}
     assert {k: v for k, v in b.items() if k not in said and v is not None} == {}, b  # what neither the model nor its settings say is missing, and not a zero
-    assert "notes" not in data, data["notes"]
+    assert data["notes"] == [UP_TO_THE_ROOF], data["notes"]
 
 
 def test_every_size_is_the_one_worked_out_by_hand() -> None: check_numbers(read(courtyard()))
@@ -252,13 +258,13 @@ def test_the_unit_of_the_model_makes_no_difference() -> None:
         def in_that_unit(s: dict[str, Any]) -> None: s["floors"]["2"] /= in_mm; s["height"]["ground"] /= in_mm
         data = read(two_rooms(unit, in_mm), in_that_unit); bedroom, playroom = room(data, "North 101:Bedroom"), room(data, "North 101:Playroom")
         near(bedroom["clear_sf"], 12.0 * SF); near(bedroom["min_clear_side_ft"], 3000 * FT, 0.002); near(playroom["free_sf"], (2.5 * 3.0 - 0.6 * 0.5) * SF); near(data["building"]["max_height_ft"], (HIGH + 300) * FT, 0.0006)
-        assert "notes" not in data, (unit, data["notes"])
+        assert not remarks(data), (unit, data["notes"])
 
 
 def test_walls_count_whatever_they_are_made_of() -> None:
     for of in (upright, polysurface, mesh):
         data = read(two_rooms(of=of)); near(room(data, "North 101:Bedroom")["clear_sf"], 12.0 * SF)
-        assert "notes" not in data, (of.__name__, data["notes"])
+        assert not remarks(data), (of.__name__, data["notes"])
 
 
 def test_a_bent_wall_is_measured_by_the_mesh_that_was_saved_with_it() -> None:
@@ -295,12 +301,49 @@ def test_a_wardrobe_can_be_in_the_way_of_a_bed() -> None:
     near(bedroom["clear_sf"], 2.6 * 3.0 * SF); near(bedroom["free_sf"], 2.0 * 3.0 * SF); assert bedroom["queen_fits"] is False, bedroom
 
 
+def test_a_wardrobe_may_be_drawn_as_boards() -> None:
+    """The same wardrobe from boards of 20. With its doors shut it takes what a solid one takes, and with its front left open nobody can tell."""
+    def boards(*front: list[Point]) -> dict[str, Any]:
+        m = two_rooms(); m.room("North 102 - Bedroom", 10000, 0, 2600, 3000)
+        for board in (rectangle(10000, 0, 20, 3000), rectangle(10020, 0, 560, 20), rectangle(10020, 2980, 560, 20), *front): m.add(upright(board, 0, 2400), "A-Casework")
+        return read(m)
+    shut = room(boards(rectangle(10583, 3, 17, 1495), rectangle(10583, 1502, 17, 1495)), "North 102:Bedroom")  # with gaps of 3 and 4 round the doors
+    near(shut["free_sf"], 2.0 * 3.0 * SF); assert shut["queen_fits"] is False, shut
+    data = boards(); left_open = room(data, "North 102:Bedroom"); near(left_open["clear_sf"], 2.6 * 3.0 * SF)
+    assert (left_open["free_sf"], left_open["queen_fits"], left_open["two_singles_fits"]) == (None, None, None), left_open
+    assert remarks(data) == ["The free floor area of North 102 - Bedroom was not measured: a board stands there with nothing closed behind it, as in a wardrobe that is open in front. Draw a closed box round the furniture, on the same layer."], data["notes"]
+    m = two_rooms(); m.room("North 102 - Bedroom", 10000, 0, 2600, 3000); m.add(upright(rectangle(10580, 0, 20, 3000), 0, 2400), "A-Casework")
+    near(room(read(m), "North 102:Bedroom")["free_sf"], 2.0 * 3.0 * SF)  # only the doors, from wall to wall
+    m = two_rooms(); m.room("North 102 - Bedroom", 10000, 0, 2600, 3000)  # a skirting board all round takes no floor inside it
+    for board in (rectangle(10000, 0, 2600, 15), rectangle(10000, 2985, 2600, 15), rectangle(10000, 15, 15, 2970), rectangle(12585, 15, 15, 2970)): m.add(upright(board, 0, 100), "A-Casework")
+    near(room(read(m), "North 102:Bedroom")["free_sf"], 2.57 * 2.97 * SF)
+    m = two_rooms(); m.room("North 102 - Bedroom", 10000, 0, 2600, 3000); m.add(upright(rectangle(10000, 0, 2600, 2000), 0, 100), "A-Casework"); data = read(m)
+    assert room(data, "North 102:Bedroom")["free_sf"] is None and "takes up or cuts off more than half of the room" in remarks(data)[0], data["notes"]  # a raised floor, and no furniture
+
+
+def test_an_open_door_is_not_in_the_way() -> None:
+    for x in (400, 60):  # a leaf that stands square to its wall, and one near the corner
+        m = two_rooms(); m.add(upright(rectangle(x, -20, 40, 900), 0, 2100), "A-Door"); bedroom = room(read(m), "North 101:Bedroom")
+        near(bedroom["clear_sf"], 12.0 * SF); near(bedroom["min_clear_side_ft"], 3000 * FT, 0.002); near(bedroom["max_clear_side_ft"], 4000 * FT, 0.002)
+    m = two_rooms(); m.add(upright(rectangle(0, 3360, 3000, 40), 0, 2100), "A-Door"); near(room(read(m), "North 101:Bedroom")["clear_sf"], 3.0 * 3.36 * SF)  # the closed doors of a closet as wide as the room
+
+
+def test_an_outline_may_be_larger_than_its_room_and_never_smaller() -> None:
+    def drawn(inside: float) -> dict[str, Any]:
+        m = two_rooms(); m.walls(10000, 0, 3000, 4000); m.outline("North 102 - Bedroom", rectangle(10000 + inside, inside, 3000 - 2 * inside, 4000 - 2 * inside))
+        return read(m)
+    near(room(drawn(-WALL), "North 102:Bedroom")["clear_sf"], 12.0 * SF); near(room(drawn(20), "North 102:Bedroom")["clear_sf"], 2.96 * 3.96 * SF)  # round the outside of its walls, and along the plaster on them
+    data = drawn(150); assert room(data, "North 102:Bedroom")["clear_sf"] is None and "It may be larger than the room, never smaller" in remarks(data)[0], data["notes"]
+    m = two_rooms(sides="SNW"); m.add(upright(rectangle(3100, -WALL, 20, 4000 + 2 * WALL), 0, HIGH), "A-Glass")  # glass from the floor up, 100 behind the line of the wall
+    near(room(read(m), "North 101:Bedroom")["clear_sf"], 12.0 * SF)
+
+
 def test_a_room_with_a_corner_missing_has_no_two_sides() -> None:
     m, corners = Model(), [(0, 0), (4000, 0), (4000, 2500), (2500, 2500), (2500, 4000), (0, 4000)]
     for a, b in zip(corners, corners[1:] + corners[:1]): m.add(upright(rectangle(min(a[0], b[0]) - 50, min(a[1], b[1]) - 50, abs(a[0] - b[0]) + 100, abs(a[1] - b[1]) + 100), 0, HIGH), "A-Wall")
-    m.outline("North 101 - Bedroom", corners); data = read(m, lambda s: s.pop("doors_and_windows") and s.pop("built_in"))
+    m.outline("North 101 - Bedroom", corners); m.layer("Site"); data = read(m, lambda s: s.pop("doors_and_windows") and s.pop("built_in"))
     near(room(data, "North 101:Bedroom")["clear_sf"], (3.9 * 3.9 - 1.5 * 1.5) * SF)  # half of every wall stands inside the outline
-    not_measured(data, "bedroom", "min_clear_side_ft", "max_clear_side_ft")
+    not_measured(data, "bedroom", "min_clear_side_ft", "max_clear_side_ft"); assert remarks(data) == ["The width of North 101 - Bedroom was not measured: it is no rectangle, give or take a foot."], data["notes"]
 
 
 # ---------- what is missing is not measured, and never a pass ----------
@@ -340,7 +383,7 @@ def test_beds_need_the_fixed_furniture() -> None:
     named = ['No free floor area was measured, and not whether a bed fits, because the model has no layer "Casework", which the settings give for "built_in".']
     for change, notes in ((lambda s: s.pop("built_in"), []), (lambda s: s["built_in"].update(layers=["Casework"]), named)):
         data = read(two_rooms(), change); near(room(data, "North 101:Bedroom")["clear_sf"], 12.0 * SF)
-        not_measured(data, "bedroom", "free_sf", "queen_fits", "two_singles_fits"); assert data.get("notes", []) == notes, data.get("notes")
+        not_measured(data, "bedroom", "free_sf", "queen_fits", "two_singles_fits"); assert remarks(data) == notes, data["notes"]
 
 
 def test_every_building_needs_its_own_bin_store() -> None:
@@ -349,7 +392,7 @@ def test_every_building_needs_its_own_bin_store() -> None:
     near(read(m)["building"]["min_trash_sf"], 2.0 * 2.0 * SF)
     m = courtyard(); m.room("North Bikes", 43000, 0, 3000, 2000); near(read(m)["building"]["bike_room_sf"], 3.0 * 2.0 * SF)
     m.room("South Bikes", 47000, 0, 3000, 2000); data = read(m); not_measured(data, "building", "bike_room_sf")  # there is one number for the bike room, and this has two
-    assert data["notes"] == ["North Bikes, South Bikes were not measured: the app has one number for the bike room, and there is more than one."], data["notes"]
+    assert remarks(data) == ["North Bikes, South Bikes were not measured: the app has one number for the bike room, and there is more than one."], data["notes"]
 
 
 def test_the_height_needs_everything_that_is_higher_to_be_shown() -> None:
@@ -357,6 +400,29 @@ def test_the_height_needs_everything_that_is_higher_to_be_shown() -> None:
     data = read(m); not_measured(data, "building", "max_height_ft"); assert '"penthouse" on the layer "A-Roof"' in data["notes"][0], data["notes"]
     near(read(m, lambda s: s["height"]["leave_out"].append("A-Roof"))["building"]["max_height_ft"], (HIGH + 300) * FT, 0.0006)
     not_measured(read(two_rooms(), lambda s: s.pop("height")), "building", "max_height_ft")
+
+
+def test_the_height_is_that_of_something_solid_and_the_app_says_of_what() -> None:
+    high, m = (HIGH + 300) * FT, two_rooms(); m.add(r3.TextDot("Section A", r3.Point3d(0, 0, 20000)), "A-Roof"); m.add(r3.Point(r3.Point3d(0, 0, 20000)), "A-Roof")
+    data = read(m); near(data["building"]["max_height_ft"], high, 0.0006); assert data["notes"] == ['The height was measured up to something without a name on the layer "A-Wall".'], data["notes"]
+    m.add(r3.LineCurve(r3.Point3d(0, 0, 0), r3.Point3d(0, 0, 20000)), "A-Roof", "ridge"); data = read(m); not_measured(data, "building", "max_height_ft")  # a roof that is only lines so far, or a line to measure by
+    assert data["notes"] == ['The height was not measured, because a line is higher than everything solid: "ridge" on the layer "A-Roof". Hide it, delete it, or name its layer in "leave_out".'], data["notes"]
+    m = two_rooms(); m.block("Tree", [(upright(rectangle(50000, 0, 400, 400), 0, 12000), "Leaves", "")], r3.Transform.Identity(), "Landscape::Trees", "")
+    data = read(m); near(data["building"]["max_height_ft"], (12000 + 300) * FT, 0.0006); assert data["notes"] == ['The height was measured up to something without a name on the layer "Leaves", in a block on the layer "Landscape::Trees".'], data["notes"]
+    data = read(m, lambda s: s["height"].update(leave_out=["Trees"])); not_measured(data, "building", "max_height_ft")
+    assert data["notes"] == ['The height was not measured, because the model has no layer "Trees" (there is one called "Landscape::Trees"), which the settings give for "leave_out".'], data["notes"]
+    near(read(m, lambda s: s["height"].update(leave_out=["Landscape"]))["building"]["max_height_ft"], high, 0.0006)
+
+
+def test_a_section_plane_is_no_wall_and_no_roof() -> None:
+    """Rhino puts it on the layer that is in use, and it stands higher than the building. rhino3dm can read one, but not make one."""
+    class SectionPlane(r3.PlaneSurface): ObjectType = r3.ObjectType.ClipPlane
+    upwards = r3.Plane(r3.Point3d(5, -10, -10), r3.Vector3d(0, 1, 0), r3.Vector3d(0, 0, 1)); plane = reader.Thing(SectionPlane(upwards, r3.Interval(0, 90), r3.Interval(0, 90)), (), ("",), ("A-Wall",), True, True)
+    assert (round(plane.box.Min.X), round(plane.box.Max.X), round(plane.box.Max.Z)) == (5, 5, 80), plane.box.Max  # through the bedroom, in feet
+    kept, reader.things_in = reader.things_in, lambda *a: [*kept(*a), plane]
+    try: data = read(two_rooms())
+    finally: reader.things_in = kept
+    near(room(data, "North 101:Bedroom")["clear_sf"], 12.0 * SF); near(data["building"]["max_height_ft"], (HIGH + 300) * FT, 0.0006); assert not remarks(data), data["notes"]
 
 
 # ---------- a drawing that can't be told apart stops the reading: a room left out in silence would pass every rule ----------
@@ -375,21 +441,50 @@ def test_what_is_unclear_is_named() -> None:
         (odd("North 102 - Bedroom", curve=gap), '"North 102 - Bedroom" is not a closed, flat curve'),
         (odd("North 102 - Bedroom", [(20000, 0), (23000, 4000), (23000, 0), (20000, 4000)]), '"North 102 - Bedroom" crosses itself'),
         (odd("Bins"), '"Bins" doesn\'t say which building it is in'),
+        (odd("North 201 - Bedroom", rectangle(0, 0, 3000, 4000)), '"North 201 - Bedroom" and "North 101 - Bedroom" are drawn on the same place, on level 1'),  # copied for the floor above, and not moved up
+        (odd("North 102 - Bedroom", rectangle(20000, 0, 1000, 2000)), '"North 102 - Bedroom" would measure 22 sf. Either the unit of the model is another one, or this is no bedroom and its name fits "bedrooms" by mistake'),
     ): assert refused(model) == why, refused(model)
     m = Model(); m.room("North 102 Main Bedroom", 0, 0, 3000, 4000)
     twice = refused(m, lambda s: s["rooms"].update(named="{building} {home} {room}", bedrooms=["Bedroom", "Main Bedroom"]))
     assert twice == '"North 102 Main Bedroom" can be read in two ways, as home "102" or as home "102 Main"', twice
+    for named, guest, other in (("{building} {home} {room}", "North 102 Guest Bedroom", "102 Guest"), ("{building} {home} - {room}", "North 102 - Guest - Bedroom", "102 - Guest")):  # the name of home 102 begins the other one
+        m = Model(); m.room(named.format(building="North", home="102", room="Bedroom"), 0, 0, 3000, 4000); m.room(guest, 5000, 0, 3000, 4000)
+        assert refused(m, lambda s: s["rooms"].update(named=named)) == f'"{guest}" can be read in two ways, as home "102" or as home "{other}"', refused(m, lambda s: s["rooms"].update(named=named))
     assert refused(two_rooms(), lambda s: s["rooms"].update(outlines=["Rooms"])) == 'it has no layer "Rooms" (there is one called "Areas::Rooms"), where the settings look for the outlines of the rooms'
     m = two_rooms(); m.block("Kitchen", [(upright(rectangle(0, 0, 600, 600), 0, 900), "A-Casework", "")], r3.Transform.Identity(), "A-Casework", "")
     assert refused(m.without(lambda a: a.IsInstanceDefinitionObject)).startswith('the block "Kitchen" is empty in this file, as one that is linked to another file is.')
 
 
+def test_a_space_too_many_makes_no_second_home() -> None:
+    m = two_rooms(); m.room(" North  101 -  Bedroom\u00a02 ", 10000, 0, 3000, 4000); data = read(m)
+    assert (data["homes_total"], [(r["id"], r["kind"]) for r in data["rooms"]]) == (1, [("North 101:Bedroom", "2B"), ("North 101:Bedroom 2", "2B"), ("North 101:Playroom", "2B")]), data["rooms"]
+
+
+def test_a_laundry_in_a_home_is_not_the_shared_one() -> None:
+    """2.0 x 2.0 m in a home, and 3.0 x 4.0 and 2.0 x 3.0 m for the two buildings."""
+    def with_laundries(in_home: str) -> Model:
+        m = courtyard(); m.room("North Laundry", 50000, 0, 3000, 4000); m.room("South Laundry", 55000, 0, 2000, 3000); m.room(in_home, 60000, 0, 2000, 2000)
+        return m
+    data = read(with_laundries("North 101 - Laundry")); near(data["building"]["min_laundry_sf"], 2.0 * 3.0 * SF); assert data["homes_total"] == 3, data
+    for name, change in (("North 101 - Laundry", lambda s: s["rooms"]["other"].remove("Laundry")), ("North 101 Laundry", as_it_is), ("north 101 \u2013 laundry", as_it_is)):
+        why = refused(with_laundries(name), change); assert why.startswith(f'"{name}" can be a shared room or a room of home "North 101". '), why
+    def turned(s: dict[str, Any]) -> None: s["rooms"].update(named="{room} in {building} {home}"); s["shared_rooms"]["in_building"] = {"North": ["*North*"]}
+    m = Model(); m.room("Bedroom in North 101", 0, 0, 3000, 4000); m.room("Laundry, North 101", 5000, 0, 2000, 2000)
+    assert refused(m, turned).startswith('"Laundry, North 101" can be a shared room or a room of home "North 101". '), refused(m, turned)
+    m = courtyard(); m.room("North Laundry 101", 50000, 0, 3000, 4000); m.room("South Laundry", 55000, 0, 2000, 3000); near(read(m)["building"]["min_laundry_sf"], 2.0 * 3.0 * SF)  # it only has the same number
+
+
+def test_a_hidden_outline_is_named() -> None:
+    m = two_rooms(); m.add(ring(rectangle(20000, 0, 3000, 4000), 0), "Areas::Rooms", "North 102 - Bedroom", shown=False); data = read(m)
+    assert data["homes_total"] == 1 and remarks(data) == ['Not read, because it is hidden in the model: "North 102 - Bedroom".'], data["notes"]
+
+
 def test_a_wrong_unit_is_noticed() -> None:
     """Drawn in millimeters, in a file that says meters. The settings can put that right, and the app says that they do."""
     m = two_rooms(); m.file.Settings.ModelUnitSystem = r3.UnitSystem.Meters
-    assert '"North 101 - Bedroom" would measure 129,166,925 sf, so the unit of the model must be another one' in refused(m), refused(m)
+    assert '"North 101 - Bedroom" would measure 129,166,925 sf. Either the unit of the model is another one, or' in refused(m), refused(m)
     data = read(m, lambda s: s.update(unit="millimeters")); near(room(data, "North 101:Bedroom")["clear_sf"], 12.0 * SF)
-    assert data["notes"] == ["Every size was read in millimeters, as the settings say, although the model's own unit is meters."], data["notes"]
+    assert remarks(data) == ["Every size was read in millimeters, as the settings say, although the model's own unit is meters."], data["notes"]
     m.file.Settings.ModelUnitSystem = getattr(r3.UnitSystem, "None"); assert refused(m).startswith('its unit is "none", which can\'t be measured in.'), refused(m)
 
 
@@ -429,6 +524,7 @@ def test_mistakes_in_the_settings_are_said_in_plain_words() -> None:
         (lambda s: s["files"].update(version_folder="Option {number}", model="{date}.3dm"), '"model" in "files" can\'t have {date} in it'),  # the folder doesn't say which
         (lambda s: s["files"].update(folder="~/models/{version}"), '"folder" in "files" can\'t have {version} in it'),
         (lambda s: s["files"].update(folder="~models"), '"folder" in "files" must start with ~/'),
+        (lambda s: s["height"].pop("ground"), '"ground" is missing in "height"'),  # or every height would be from 0
         (lambda s: s["rooms"].pop("outlines"), 'give either "outlines" in "rooms"'),
         (lambda s: s.update(buildings=["Building 1", "Building 2"]), 'write "1" instead of "Building 1" in "buildings"'),
         (lambda s: s.update(buildings=["North", "north"]), 'two of the "buildings" have the same name'),
@@ -470,7 +566,12 @@ def test_a_rule_can_name_the_buildings_of_this_model() -> None:
     code = "import json, sys; from first_occupant.mentions import mentions, shorten; print(json.dumps([[m.test['value'] for m in mentions(shorten(rule)) if m.fact == 'building'] for rule in json.loads(sys.argv[1])]))"
     for buildings, rules in (
         (("North", "South"), {"Bedrooms in Building North need 120 sf.": ["North"], "Bedrooms in the south building need 120 sf.": ["South"], "Building North's bedrooms need 120 sf.": ["North"],
-                              "Bedrooms in the North and South buildings need 120 sf.": ["North", "South"], "Bedrooms on the north side of each building need 120 sf.": []}),
+                              "Bedrooms in the North and South buildings need 120 sf.": ["North", "South"], "Bedrooms on the north side of each building need 120 sf.": [],
+                              "Every bedroom in North must have 120 sf.": ["North"], "130 sf for bedrooms in North and 120 sf in South.": ["North", "South"], "Bedrooms in North and South need 120 sf.": ["North", "South"],
+                              "South must have at least 3 homes.": ["South"], "At least 120 sf in South.": ["South"], "In North, bedrooms need 120 sf.": ["North"], "South's bedrooms need 120 sf.": ["South"],
+                              "Bedrooms in North-facing homes need 120 sf.": [], "North-facing bedrooms need 120 sf.": [], "Bedrooms in the north need 120 sf.": [], "Bedrooms in North homes need 120 sf.": [], "South bedrooms need 120 sf.": []}),
+        (("Main", "Annex"), {"Every bedroom in the Annex must have 120 sf.": ["Annex"], "The Annex needs a bin store of 60 sf.": ["Annex"], "Every bedroom in Main needs 120 sf.": ["Main"],
+                             "The main bedroom needs 120 sf.": [], "Main bedrooms need 120 sf.": [], "Main and second bedrooms need 120 sf.": [], "Bedrooms in Main and the Annex need 120 sf.": ["Main", "Annex"]}),
         (("A", "B", "C"), {"Bedrooms in Buildings A, B and C need 120 sf.": ["A", "B", "C"], "130 sf for bedrooms in A and 120 sf in C.": ["A", "C"], "B's bedrooms need 120 sf.": ["B"],
                            "A bedroom needs 120 sf.": [], "A building needs a bin store of 60 sf.": [], "In the building a bedroom needs 120 sf.": []}),
         (("1", "2"), {"Bedrooms in Building 2 need 120 sf.": ["2"], "Bedrooms in building two need 120 sf.": ["2"], "Each building 2 exits.": [], "Keep the building 2 ft from the street.": [],
@@ -515,6 +616,8 @@ def test_a_check_on_the_wrong_rooms_is_not_taken() -> None:
     told = asked(read(courtyard()), (
         (in_north, clear(120, only("building", "North")), "1 of 3 bedrooms in Building North does not meet this rule."),  # 129.2, 105.5 and 162.8
         (in_north, clear(120, only("building", "South")), None), (in_north, clear(120), None), (in_west, clear(120), None),
+        ("Every bedroom in North must have at least 120 square feet of clear floor area.", clear(120, only("building", "North")), "1 of 3 bedrooms in Building North does not meet this rule."),
+        ("South must have at least 3 homes.", {"applies_to": "building", "metric": "total_units", "op": ">=", "value": 3}, None),  # the project has 3, and South 1
         (of_two, clear(120, only("home_bedrooms", 2)), "1 of 2 bedrooms in 2-bedroom homes does not meet this rule."),  # 129.2 and 105.5
         (of_two, clear(120, only("home_bedrooms", 1)), None), (of_two, clear(120), None),
         ("Building North must have a bin store of at least 60 square feet.", bins, None),  # 64.6 is the smallest of both buildings
@@ -536,6 +639,13 @@ def test_a_project_of_one_building_can_be_called_by_its_name() -> None:
         ("Every bedroom in Building West must have at least 120 square feet of clear floor area.", clear(120), None),
     ), mill)
     assert 'The project is one building, "Mill House"' in told
+
+
+def test_a_building_that_is_not_there_is_not_answered_for_all_of_them() -> None:
+    def houses(s: dict[str, Any]) -> None: s.update(buildings=["House 1", "House 2"]); s["shared_rooms"] = {}
+    m = two_rooms().without(lambda a: a.Name == "North 101 - Bedroom").without(lambda a: a.Name == "North 101 - Playroom"); m.room("House 1 A - Bedroom", 10000, 0, 3000, 4000); m.room("House 2 A - Bedroom", 15000, 0, 3000, 3500)
+    rule = "Every bedroom in House {} must have at least 120 square feet of clear floor area."
+    asked(read(m, houses), ((rule.format(2), clear(120, only("building", "House 2")), "The one measured bedroom in Building House 2 does not meet this rule."), (rule.format(1), clear(120), None), (rule.format(3), clear(100), None)), houses)
 
 
 APP = """
@@ -580,7 +690,7 @@ def test_the_app_opens_another_model_with_only_its_settings() -> None:
         start = out["/api/bootstrap"]
         assert (start["p3"], start["name"], start["buildings"], start["presets"], start["v55_findings"], start["dashboards"]) == (False, "Courtyard housing", ["North", "South"], [], [], {}), start
         rooms, needs = out["/api/rooms?version=v1"], out["/api/requirements?version=v1"]
-        assert (len(rooms["rooms"]), rooms["notes"], needs["of"], needs["rows"], needs["cannot"], out["/classic"]) == (5, [], 0, [], [], {"code": 404}), (rooms, needs, out["/classic"])
+        assert (len(rooms["rooms"]), rooms["notes"], needs["of"], needs["rows"], needs["cannot"], out["/classic"]) == (5, [UP_TO_THE_ROOF], 0, [], [], {"code": 404}), (rooms, needs, out["/classic"])
         assert out["review"]["answer"]["headline"] == "2 of 4 bedrooms do not meet this rule.", out["review"]["answer"]  # 105.5 and 116.3
         assert out["mark"]["marked"] and all(Path(p).resolve().is_relative_to(own) for p in out["kept"]), (out["mark"], out["kept"])
         assert len(json.loads(Path(out["kept"][0]).read_text())["marks"]) == len(json.loads(Path(out["kept"][1]).read_text())["cases"]) == 1

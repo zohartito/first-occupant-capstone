@@ -15,12 +15,12 @@
   },
 
   "rooms": {
-    "about": "Each room is a closed curve on this layer, at the height of its floor, along the inner faces of the walls. Its name says the home and the room. other: rooms of a home that no rule asks about. no_home: areas that belong to no home.",
+    "about": "Each room is a closed curve on this layer, at the height of its floor, along the inner faces of the walls. It may be larger than the room, up to the middle of the walls, but never smaller. Its name says the home and the room. other: rooms of a home that no rule asks about. no_home: areas that belong to no home.",
     "outlines": ["Areas::Rooms"],
     "named": "{building} {home} - {room}",
-    "bedrooms": ["Bedroom*"],
+    "bedrooms": ["Bedroom", "Bedroom {number}"],
     "playrooms": ["Playroom"],
-    "other": ["Living*", "Kitchen", "Bath*"],
+    "other": ["Living*", "Kitchen", "Bath*", "Laundry"],
     "no_home": ["* Stair", "* Corridor"]
   },
 
@@ -41,12 +41,12 @@
   },
   "doors_and_windows": {"layers": ["A-Door", "A-Glass"]},
   "built_in": {
-    "about": "Fixed furniture such as wardrobes, on a layer without the beds: the app looks for a free place for a bed. The clear floor area stays the same.",
+    "about": "Fixed furniture such as wardrobes, on a layer without the beds: the app looks for a free place for a bed. Draw each piece closed, a wardrobe with its doors or as a box, or the free floor area is not measured. The clear floor area stays the same.",
     "layers": ["A-Casework"]
   },
 
   "height": {
-    "about": "The height of the ground in the model, and the layers that are not the building. Everything else the model shows counts.",
+    "about": "The height of the ground in the model, and the layers that are not the building. Everything else solid that the model shows counts, and a line that is higher stops the measuring.",
     "ground": -300,
     "leave_out": ["Site"]
   }

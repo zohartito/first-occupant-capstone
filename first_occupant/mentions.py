@@ -38,6 +38,9 @@ def _both_ends(m: re.Match[str]) -> str:
     return f"{'exactly' if most and least else 'at most' if most else 'at least'} {m['what']}"
 
 
+NUMBERED = re.compile(r"(.*[^\W\d_]{2})\W+([^\W\d_]|\d{1,3}[^\W\d_]?)")  # a building's name such as "House 1"
+
+
 def _buildings() -> Iterator[tuple[str, Any]]:
     """How a rule may name the buildings: "Building D", "the North building", "Towers 1, 2 and 3". The name alone does when it can't be anything else, as in "A1"."""
     if SETTINGS.is_p3:
@@ -46,12 +49,21 @@ def _buildings() -> Iterator[tuple[str, Any]]:
         return
     def one_of(names: list[str]) -> str: return "|".join(f"(?-i:{re.escape(n)})" if len(n) == 1 else re.escape(n) for n in names) or "(?!)"
     names, kind = sorted(BUILDINGS, key=len, reverse=True), r"(?:building|bldg|tower)"
-    known, words, alone = (one_of([n for n in names if re.search(such, n)]) for such in ("", r"[^\W\d_]{2}", r"\s|[^\W\d_]\d|\d[^\W\d_]"))
+    known, words, alone, plain_words = (one_of([n for n in names if re.search(such, n)]) for such in ("", r"[^\W\d_]{2}", r"\s|[^\W\d_]\d|\d[^\W\d_]", r"^[^\W\d_]{2}[^\W\d_]*$"))
     def marked(text: str) -> str: return re.sub(rf"\b(?:{known})\b", lambda m: f"@building {one_word(m[0])}", text, flags=re.I)
     yield (rf"\b((?:an?|each|every|any|per|1)\s+)?{kind}s?\.?\s+((?:{known})(?:{LIST}(?:{known}))*)\b(?:(?<!\d)|(?=['’]s\b)|(?![.,]?\d|{UNIT}))",
            lambda m: m[0] if m[1] and m[2][0].isdigit() else f"{m[1] or ''}{marked(m[2])}")  # but "each building 2 exits"
     yield rf"\b(?:({words})\s+{kind}|((?:{words})(?:{LIST}(?:{words}))+)\s+{kind}s)\b", lambda m: marked(m[1] or m[2])  # but "the north side", and "a building" when one is called A
+    for noun in {m[1].lower() for n in names if (m := NUMBERED.fullmatch(n))}:  # "houses 1 and 2", which are called House 1 and House 2
+        its = one_of([m[2] for n in names if (m := NUMBERED.fullmatch(n)) and m[1].lower() == noun])
+        yield rf"\b{re.escape(noun)}s?\s+((?:{its})(?:{LIST}(?:{its}))+)\b(?![.,]?\d|{UNIT})", lambda m, noun=noun, its=its: re.sub(rf"\b(?:{its})\b", lambda end: f"@building {one_word(noun + end[0])}", m[1], flags=re.I)
     yield rf"(?<!@building )\b(?:{alone})\b", lambda m: marked(m[0])
+    # a word like North is a building where nothing else can be meant: "in North.", "North must", but not "the north side", "North bedrooms" or "facing North must"
+    row = rf"(?-i:{plain_words})(?:{LIST}(?-i:{plain_words}))*"
+    verb = r"(?:(?:both|each|together|combined|alone|only)\s+)*(?:must|needs?|ha(?:s|ve|d)|should|shall|may|can(?:not)?|will|is|are|gets?|requires?|contains?|offers?|provides?)\b"
+    yield rf"\b((?:in|of|at|for|inside|within)\s+(?:the\s+)?)({row})(?=\s*(?:[,.;:!?)]|$)|['’]s\b|\s+(?:and|or|but|only|alone|together|combined)\b|\s+{verb})", lambda m: m[1] + marked(m[2])
+    yield rf"(\b(?:fac(?:e|es|ing)|towards?|to|on|from|due|along|by|near|side)\s+(?:the\s+)?)?(?<!@building )\b({row})(?=['’]s\b|\s*:|\s+{verb})", lambda m: m[0] if m[1] else marked(m[2])
+    yield rf"(?<=\()({row})(?=\))", lambda m: marked(m[1])
 
 
 _KINDS = re.compile(r"\b(?:(main|primary|master|principal)|second|secondary|2nd)(?:\s+(?:bedrooms|ones))?\b", re.I)

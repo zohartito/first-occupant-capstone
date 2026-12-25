@@ -38,7 +38,7 @@ SLICE_B = Path(__file__).resolve().parent.parent
 if str(SLICE_B) not in sys.path:
     sys.path.insert(0, str(SLICE_B))
 
-from model_settings import FEET, SETTINGS, Save, fits, on_layer, readings
+from model_settings import FEET, SETTINGS, Save, fits, has_home, on_layer, readings
 from routes import summarize_v55_routes
 
 DATA_DIR = SLICE_B / "data"
@@ -451,7 +451,7 @@ def highest(things: list[Thing], feet: float, shown: bool = True) -> Thing | Non
 
 def height_of(things: list[Thing], feet: float) -> float | None:
     top = highest(things, feet) if SETTINGS.get("height") else None
-    above = top.box.Max.Z - SETTINGS["height"].get("ground", 0) * feet if top else 0
+    above = top.box.Max.Z - SETTINGS["height"]["ground"] * feet if top else 0
     return round(above, 3) if above > 0 else None
 
 
@@ -732,11 +732,46 @@ BESIDE = 0.75                   # ft: how far from a room's outline its walls ma
 LOOKS = (0.5, CUT, 7.5)         # ft above the floor: under a window and over a door there is a wall, also where the opening is left empty
 ENCLOSED = 0.85                 # how much of a room's outline must have a wall, a door or a window beside it at one of these heights
 A_ROOM = (30.0, 1000.0)         # sf: a bedroom outside of this was drawn in another unit
+ALONG = 0.1                     # ft: how close to a wall an outline runs along it
+A_DOOR = (0.35, 4.5)            # ft: how thick and how long a door can be. One that stands open is not in the way
+BOARD = 0.2                     # ft: what is thinner than this is a board, not a piece of furniture
+SEAM = 0.05                     # ft: half the width of a gap between two boards that still belong together
 
 
 def called(o: Thing) -> str:
     """How to find a thing in Rhino."""
-    return f'"{o.name}" on the layer "{o.layers[0]}"' if o.name else f'something without a name on the layer "{o.layers[0]}"'
+    own, block = o.layers[0], o.layers[-1]
+    return (f'"{o.name}"' if o.name else "something without a name") + f' on the layer "{own}"' + (f', in a block on the layer "{block}"' if block != own else "")
+
+
+def is_solid(o: Thing) -> bool:
+    """Whether a thing is made of faces. A section plane is not, although the file has it as a surface."""
+    return isinstance(o.raw, (r3.Surface, r3.Brep, r3.Mesh, r3.SubD)) and o.raw.ObjectType != r3.ObjectType.ClipPlane
+
+
+def missing_layer(wanted: tuple[str, ...], layers: list[str]) -> str | None:
+    """The first of these layers that isn't in the model, with the whole name of one that is called the same."""
+    gone = next((n for n in wanted if not any(on_layer((n,), path) for path in layers)), None)
+    meant = gone and next((path for path in layers if fits((gone.rpartition("::")[2],), path.rpartition("::")[2])), None)
+    return gone and f'no layer "{gone}"' + (f' (there is one called "{meant}")' if meant else "")
+
+
+def height_shown(things: list[Thing], layers: list[str], feet: float) -> tuple[float | None, str]:
+    """The height of a model without a list, and what to say about it: what it goes up to, or why it can't be told."""
+    solids = [o for o in things if is_solid(o)]
+    height, top, hidden = height_of(solids, feet), highest(solids, feet), highest(solids, feet, shown=False)
+    line = highest([o for o in things if isinstance(o.raw, r3.Curve)], feet)
+    if gone := missing_layer(SETTINGS["height"].get("leave_out", ()), layers):
+        why = f'the model has {gone}, which the settings give for "leave_out"'
+    elif hidden and hidden.box.Max.Z > (top.box.Max.Z if top else -math.inf) + 0.01:
+        why = f'something the model doesn\'t show is higher than what it shows: {called(hidden)}. Show it, delete it, or name its layer in "leave_out"'
+    elif height is None:
+        why = "the model shows nothing solid above the ground"
+    elif line and line.box.Max.Z > top.box.Max.Z + 0.01:  # a roof that is only lines so far, or a line to measure by
+        why = f'a line is higher than everything solid: {called(line)}. Hide it, delete it, or name its layer in "leave_out"'
+    else:
+        return height, f"The height was measured up to {called(top)}."
+    return None, f"The height was not measured, because {why}."
 
 
 def face_lines(face: Any, z: float) -> list[Any] | None:
@@ -819,44 +854,48 @@ def rooms_in_outlines(things: list[Thing], layers: list[str], feet: float) -> tu
     homes: dict[str, dict[str, Any]] = {}
     drawn: dict[tuple[str, Any], dict[str, Any]] = {}  # every outline to measure, by what tells it from the others
     wrong: list[str] = []
+    hidden: list[str] = []
+    other_ways: dict[str, list[dict[str, str]]] = {}  # how else a name can be split into a home and a room, with a room the settings don't name
 
-    def no_layer(wanted: tuple[str, ...]) -> str | None:
-        """The first of these layers that isn't in the model, with the whole name of one that is called the same."""
-        gone = next((n for n in wanted if not any(on_layer((n,), path) for path in layers)), None)
-        meant = gone and next((path for path in layers if fits((gone.rpartition("::")[2],), path.rpartition("::")[2])), None)
-        return gone and f'no layer "{gone}"' + (f' (there is one called "{meant}")' if meant else "")
+    def building_in(r: dict[str, str]) -> str:
+        return next(b for b in buildings if b.lower() == r.get("building", buildings[0]).lower())
 
-    if gone := no_layer(SETTINGS.outlines):
+    def home_in(r: dict[str, str]) -> str:
+        return f"{building_in(r)} {r['home']}" if "building" in r else r["home"]
+
+    if gone := missing_layer(SETTINGS.outlines, layers):
         raise Unreadable(f"it has {gone}, where the settings look for the outlines of the rooms")
     for o in things:
-        if not o.on or not any(on_layer(SETTINGS.outlines, path) for path in o.layers):
+        if not any(on_layer(SETTINGS.outlines, path) for path in o.layers):
             continue
-        said = " - ".join(n.strip() for n in reversed(o.names) if n.strip())  # in a block, the name of the block goes first
+        said = " - ".join(" ".join(n.split()) for n in reversed(o.names) if n.strip())  # in a block, the name of the block goes first
+        if not o.on:
+            hidden += [f'"{said}"' if said else "one without a name"] if isinstance(o.raw, r3.Curve) else []
+            continue
         if not said:
             if isinstance(o.raw, r3.Curve):  # not a label or a hatch
                 wrong.append(f"the outline at {o.box.Min.X / feet:.6g}, {o.box.Min.Y / feet:.6g} has no name")
             continue
-        read = [(r, kind) for r in readings(names["named"], said, building=buildings)
-                if (kind := next((k for k in ("bedrooms", "playrooms", "other") if fits(names.get(k, ()), r["room"])), None))]
-        shared = [k for k in SHARED if fits(SETTINGS.get("shared_rooms", {}).get(k, ()), said)]
+        ways = [(r, next((k for k in ("bedrooms", "playrooms", "other") if fits(names.get(k, ()), r["room"])), None)) for r in readings(names["named"], said, building=buildings)]
+        read, other_ways[said] = [way for way in ways if way[1]], [r for r, kind in ways if not kind]
+        no_home, shared = fits(names.get("no_home", ()), said), [k for k in SHARED if fits(SETTINGS.get("shared_rooms", {}).get(k, ()), said)]
         if len(read) > 1:
             wrong.append(f'"{said}" can be read in two ways, as home "{read[0][0]["home"]}" or as home "{read[1][0]["home"]}"')
             continue
         if read:
-            (r, kind), in_building = read[0], next(b for b in buildings if b.lower() == read[0][0].get("building", buildings[0]).lower())
-            home, room = f"{in_building} {r['home']}" if "building" in r else r["home"], r["room"]
-            its_home = homes.setdefault(home.lower(), {"name": home, "building": in_building, "beds": 0})
+            (r, kind), in_building, home, room = read[0], building_in(read[0][0]), home_in(read[0][0]), read[0][0]["room"]
+            its_home = homes.setdefault(home.lower(), {"name": home, "building": in_building, "beds": 0, "number": r["home"], "first": said})
             its_home["beds"] += kind == "bedrooms"
             home = its_home["name"]
             if kind == "other":
                 continue
-        elif shared:
+        elif shared and not no_home:
             home, room, kind, in_building = None, said, "shared", building_of(said)
             if in_building is None and {"trash", "mail", "laundry"} & {*shared}:
                 wrong.append(f'"{said}" doesn\'t say which building it is in')
                 continue
         else:
-            if not fits(names.get("no_home", ()), said):
+            if not no_home:
                 wrong.append(f'"{said}" is not named like any room in the settings')
             continue
         level = min(floors, key=lambda n: abs(floors[n] - o.box.Min.Z))
@@ -870,15 +909,35 @@ def rooms_in_outlines(things: list[Thing], layers: list[str], feet: float) -> tu
         if not shape.is_valid:
             wrong.append(f'"{said}" crosses itself')
         elif home and not A_ROOM[0] < shape.area < A_ROOM[1]:
-            wrong.append(f'"{said}" would measure {shape.area:,.0f} sf, so the unit of the model must be another one')
+            wrong.append(f'"{said}" would measure {shape.area:,.0f} sf. Either the unit of the model is another one, or this is no {kind[:-1]} and its name fits "{kind}" by mistake')
         elif key in drawn:
             wrong.append(f'there are two outlines called "{said}"' + ("" if home else f" on level {level}"))
+        elif home and (under := next((d for d in drawn.values() if d["home"] and d["level"] == level and d["shape"].intersection(shape).area > 0.5 * min(d["shape"].area, shape.area)), None)):
+            wrong.append(f'"{said}" and "{under["said"]}" are drawn on the same place, on level {level}')  # copied for the floor above, and not moved up
         else:
             drawn[key] = {"said": said, "home": home, "room": room, "type": kind, "building": in_building, "level": level, "shape": shape}
-    if wrong:
+
+    def like(home: str) -> str:
+        """What a home's name looks like, whichever number or letter it has."""
+        return re.sub(r"(?<![a-z])[a-z](?![a-z])", "a", re.sub(r"\d", "0", home.lower()))
+
+    for its_home in homes.values():  # a home that is only there because a name was split at the wrong place
+        for r in other_ways[its_home["first"]]:
+            if home_in(r).lower() in homes:
+                short, long = sorted((r["home"], its_home["number"]), key=len)
+                wrong.append(f'"{its_home["first"]}" can be read in two ways, as home "{short}" or as home "{long}"')
+    for d in drawn.values():
+        if d["home"]:
+            continue
+        numbered = next((home_in(r) for r in other_ways[d["said"]] if like(home_in(r)) in map(like, homes)), None)
+        if home := numbered or next((h["name"] for h in homes.values() if has_home(names["named"], d["said"], h["building"], h["number"])), None):
+            wrong.append(f'"{d["said"]}" can be a shared room or a room of home "{home}". If it is in the home, write its name as {names["named"]} and name the room in "other". If it is shared, leave the home out of its name')
+    if wrong := [*dict.fromkeys(wrong)]:
         raise Unreadable("; ".join(wrong[:4]) + (f"; and {len(wrong) - 4} more like that" if len(wrong) > 4 else ""))
 
-    notes: list[str] = []
+    hidden = [name for name in hidden if name.strip('"') not in other_ways]  # an old one may have the name of one that is shown
+    more = f" and {len(hidden) - 3} more" if len(hidden) > 3 else ""
+    notes = [f"Not read, because {'it is' if len(hidden) == 1 else 'they are'} hidden in the model: {', '.join(hidden[:3])}{more}."] if hidden else []
     skipped: dict[tuple[str, str], list[str]] = {}  # what was not measured and why, and in which rooms
 
     def skip(d: dict[str, Any], why: str, what: str = "") -> None:
@@ -886,7 +945,7 @@ def rooms_in_outlines(things: list[Thing], layers: list[str], feet: float) -> tu
 
     def lacks(group: str) -> str | None:
         """Why the things of a group can't be told, although the settings name them."""
-        if gone := no_layer(SETTINGS[group].get("layers", ())):
+        if gone := missing_layer(SETTINGS[group].get("layers", ()), layers):
             return f'the model has {gone}, which the settings give for "{group}"'
         return None if any(o.shown and belongs(o, group) for o in things) else f'the model shows nothing that the settings give for "{group}"'
 
@@ -900,9 +959,8 @@ def rooms_in_outlines(things: list[Thing], layers: list[str], feet: float) -> tu
     elif no_beds and SETTINGS.get("built_in"):
         notes.append(f"No free floor area was measured, and not whether a bed fits, because {no_beds}.")
 
-    solid = (r3.Surface, r3.Brep, r3.Mesh, r3.SubD)
-    standing = [o for o in things if o.shown and isinstance(o.raw, solid) and (belongs(o, "walls") or belongs(o, "doors_and_windows"))]
-    built_in = [o for o in things if o.shown and isinstance(o.raw, solid) and belongs(o, "built_in")]
+    standing = [o for o in things if o.shown and is_solid(o) and (belongs(o, "walls") or belongs(o, "doors_and_windows"))]
+    built_in = [o for o in things if o.shown and is_solid(o) and belongs(o, "built_in")]
     cuts: dict[tuple[Thing, float], Any] = {}
 
     def cut(o: Thing, z: float) -> Any:
@@ -922,33 +980,64 @@ def rooms_in_outlines(things: list[Thing], layers: list[str], feet: float) -> tu
         if no_walls:
             return None
         near, z, around = beside(d["shape"], on_level[d["level"]]), floors[d["level"]], d["shape"].buffer(2 * BESIDE)
-        lines: dict[float, list[Any]] = {}
+        lines: dict[float, list[tuple[Thing, Any]]] = {}
         for up in LOOKS:
             found = [(o, cut(o, z + up)) for o in near if o.box.Min.Z <= z + up <= o.box.Max.Z]
             if up == CUT and (unread := next((o for o, line in found if line is None), None)):
                 skip(d, f'{called(unread)} stands there and can\'t be measured. If it is a SubD, make a polysurface of it with ToNURBS. If it is curved, show it shaded once and save the model without "Save small"')
                 return None
-            lines[up] = [line.intersection(around) for _, line in found if line]
-        walled = unary_union([line.buffer(BESIDE) for some in lines.values() for line in some])
-        if d["shape"].exterior.intersection(walled).length < ENCLOSED * d["shape"].exterior.length:
+            lines[up] = [(o, line.intersection(around)) for o, line in found if line]
+
+        def beside_walls(edge: Any, by: float) -> float:
+            """How much of a line has a wall beside it, at one of the heights."""
+            return edge.intersection(unary_union([line.buffer(by) for some in lines.values() for _, line in some])).length / edge.length
+
+        if beside_walls(d["shape"].exterior, BESIDE) < ENCLOSED:
             skip(d, "too little of the outline has a wall beside it. Draw it along the walls, and name the layers of all walls, doors and windows in the settings")
             return None
-        left = biggest(d["shape"].difference(unary_union([line.buffer(HAIRLINE) for line in lines[CUT]])))
+        doors = [line for o, line in lines[CUT] if not belongs(o, "walls") and math.dist(line.bounds[:2], line.bounds[2:]) < A_DOOR[1]]
+        firm = d["shape"].difference(unary_union([line.buffer(HAIRLINE) for _, line in lines[CUT] if line not in doors]))
+        left = biggest(firm.difference(unary_union([line.buffer(HAIRLINE) for line in doors])))
         if left.area < 0.5 * d["shape"].area:
             skip(d, "walls take up or cut off more than half of the outline")
             return None
+        if beside_walls(left.exterior, ALONG) < 0.5:
+            skip(d, "its outline runs inside the room, away from the walls. It may be larger than the room, never smaller")
+            return None
+        # what a door takes away without closing anything off is a leaf that stands open
+        left = biggest(left.buffer(A_DOOR[0] / 2, join_style=2).buffer(-A_DOOR[0] / 2, join_style=2).intersection(firm))
         return left.buffer(HAIRLINE, join_style=2).intersection(d["shape"])
 
+    def plan_of(o: Thing, z: float) -> Any:
+        """What a piece of furniture covers of its floor, up to 6 ft above it: a desk is more than its legs."""
+        low, high = max(o.box.Min.Z, z), min(o.box.Max.Z, z + 6.0)
+        return unary_union([filled_between(lines_at(o, at)) for at in {min(low + 0.02, high), (low + high) / 2.0, max(high - 0.02, low)}])
+
     def free_part(d: dict[str, Any], clear: Polygon) -> Any:
-        """What fixed furniture leaves of a room. None when that can't be told."""
+        """What fixed furniture leaves of a room, but for what it closes off. None when that can't be told."""
         if no_beds:
             return None
-        plans = [(o, filled_between(lines_at(o, sum(zrange(o)) / 2.0))) for o in beside(clear, on_floor[d["level"]])]
+        plans, unknown = [(o, plan_of(o, floors[d["level"]])) for o in beside(clear, on_floor[d["level"]])], "The free floor area of "
         if unread := next((o for o, plan in plans if plan.is_empty), None):
-            skip(d, f"{called(unread)} has no closed outline in plan", "The free floor area of ")
+            skip(d, f"{called(unread)} has no closed outline in plan", unknown)
             return None
         taken = unary_union([plan for _, plan in plans])
-        return clear.difference(unary_union([Polygon(part.exterior) for part in getattr(taken, "geoms", [taken])]))  # a wardrobe drawn as boards isn't free inside
+        free = biggest(clear.difference(taken.buffer(SEAM))).buffer(SEAM, join_style=2).intersection(clear).difference(taken)
+        if free.area < 0.5 * clear.area:
+            skip(d, "fixed furniture takes up or cuts off more than half of the room", unknown)
+            return None
+
+        def thick(shape: Any) -> Any:
+            return shape.buffer(-BOARD / 2, join_style=2).buffer(BOARD / 2 + 0.005, join_style=2)
+
+        # boards must have something closed behind them, as a wardrobe with its doors has. A skirting board is low
+        boards = unary_union([plan for o, plan in plans if o.box.Max.Z - o.box.Min.Z > 1.0]).difference(thick(taken.buffer(SEAM, join_style=2).buffer(-SEAM, join_style=2)))
+        closed_off = thick(clear.difference(free).difference(taken))
+        open_ones = boards.intersection(free.buffer(BOARD)).difference(closed_off.buffer(1.5 * BOARD))
+        if any(part.area > 0.03 for part in getattr(open_ones, "geoms", [open_ones])):
+            skip(d, "a board stands there with nothing closed behind it, as in a wardrobe that is open in front. Draw a closed box round the furniture, on the same layer", unknown)
+            return None
+        return free
 
     rooms_out, shared_out = [], []
     bikes = [d for d in drawn.values() if d["type"] == "shared" and fits(SETTINGS["shared_rooms"].get("bikes", ()), d["said"])]
@@ -963,6 +1052,8 @@ def rooms_in_outlines(things: list[Thing], layers: list[str], feet: float) -> tu
         if clear is not None:
             square, angle = turned_square(clear)
             short, long = sides_of(square)
+            if short is None:
+                skip(d, "it is no rectangle, give or take a foot", "The width of ")
             if (free := free_part(d, clear)) is not None:
                 free = affinity.rotate(free, angle, origin=(0, 0))
         rooms_out.append({
@@ -1001,20 +1092,20 @@ def extract_one_version(src: dict[str, Any]) -> dict[str, Any]:
         raise Unreadable("its model file is damaged, or was not saved completely")
     feet = feet_in_unit(m)
     things = things_in(m, feet)
-    height, notes, v7_path = height_of(things, feet), [], None
+    height, notes, v7_path = None, [], None
 
     if SETTINGS.outlines:
-        d_in, rooms_out, notes = rooms_in_outlines(things, [l.FullPath for l in m.Layers], feet)
+        layers = [l.FullPath for l in m.Layers]
+        d_in, rooms_out, notes = rooms_in_outlines(things, layers, feet)
         with_beds = {r["home"] for r in rooms_out if r["type"] == "bedroom"}
         homes_measured, unmeasured_homes = len(with_beds), [h["name"] for h in d_in["homes"] if h["name"] not in with_beds]
-        hidden = highest(things, feet, shown=False) if height else None
-        if hidden and hidden.box.Max.Z > highest(things, feet).box.Max.Z + 0.01:
-            height = None
-            notes.append(f'The height was not measured, because something the model doesn\'t show is higher than what it shows: {called(hidden)}. Show it, delete it, or name its layer in "leave_out".')
+        if SETTINGS.get("height"):
+            height, up_to = height_shown(things, layers, feet)
+            notes.append(up_to)
         if FEET.get(own_unit := m.Settings.ModelUnitSystem.name.lower(), feet) != feet:
             notes.append(f"Every size was read in {SETTINGS['unit']}, as the settings say, although the model's own unit is {own_unit}.")
     else:
-        v7_path = Path(src["v7_input"])
+        height, v7_path = height_of(things, feet), Path(src["v7_input"])
         d_in = json.loads(v7_path.read_text())
         rooms_out, homes_measured, unmeasured_homes = rooms_in_list(things, d_in, src.get("geometry_json"))
 

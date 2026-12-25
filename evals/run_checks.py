@@ -1,6 +1,6 @@
 """Run every check of the project at the same time: the evals/test_*.py files and verify_all.py.
 
-python3 evals/run_checks.py        everything that needs neither the local AI nor the P3 models (about 15 seconds)
+python3 evals/run_checks.py        everything that needs neither the local AI nor the P3 models (about half a minute)
 python3 evals/run_checks.py --ai   also the one that asks the local AI about a real model (about a minute)
 """
 from __future__ import annotations

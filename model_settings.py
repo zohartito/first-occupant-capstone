@@ -64,6 +64,15 @@ def readings(name: str, text: str, **choices: tuple[str, ...]) -> list[dict[str,
     return [] if not short else [short.groupdict()] if short.groupdict() == long.groupdict() else [short.groupdict(), long.groupdict()]
 
 
+def has_home(named: str, text: str, building: str, home: str) -> bool:
+    """Whether a text has this home in it where `named` puts it, before the room or behind it, whatever stands in between."""
+    before, _, after = named.partition("{room}")
+    first, parts = "{home}" in before, {"{building}": re.escape(building), "{home}": re.escape(home)}
+    said = r"\W*".join(parts.get(piece) or (".*?" if piece[:1] in ("*", "{") else "".join(rf"(?:{word}\W*)?" for word in re.findall(r"\w+", piece)))
+                       for piece in re.split(r"(\*|\{\w+\})", before if first else after))
+    return re.fullmatch(rf"\W*{said}(?!\w).*" if first else rf".*(?<!\w){said}\W*", text, re.I | re.S) is not None
+
+
 def _of_version(name: str, version: str, date: str | None, **parts: str) -> str:
     """The name of a file, for one version."""
     parts = {"version": version, "VERSION": version.upper(), "number": version.strip("v"), "date": date or "", **parts}
@@ -79,7 +88,7 @@ _SHAPE: dict[str, Any] = {  # ! has to be there; "" is any name. The last lines 
     "rooms!": {"outlines": _NAMES, "named": str, "bedrooms!": _NAMES, "playrooms": _NAMES, "other": _NAMES, "no_home": _NAMES},
     "shared_rooms": {"in_building": {"": _NAMES}, **{kind: _NAMES for kind in ("education", "trash", "mail", "laundry", "bikes", "amenities")}},
     "walls": {**_GROUP, "square": bool}, "doors_and_windows": _GROUP, "built_in": _GROUP,
-    "height": {"ground": _NUMBER, "leave_out": _NAMES, "ignore_above": _NUMBER},
+    "height": {"ground!": _NUMBER, "leave_out": _NAMES, "ignore_above": _NUMBER},
     "window_boxes": _GROUP, "floor": _GROUP, "roof": _GROUP, "structure": _GROUP, "furniture": _GROUP, "slab_edge": {**_GROUP, "set_back!": _NUMBER},
     "homes": {"own_plan": _NAMES, "depth!": _NUMBER, "plans!": {"": _ANY}, "split_room": _ANY},
     "routes": {"lift!": _NAMES, "lift_is_at!": {"": str}, "streets!": {"": {f"{k}_at_{end}": _NUMBER for k in "xy" for end in ("least", "most")}}, "not_exits": _NAMES, "stairs!": _NAMES,
