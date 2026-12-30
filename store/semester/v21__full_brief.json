@@ -1,0 +1,1931 @@
+{
+  "saved_at": "2026-12-06T18:44:18-0800",
+  "label": "full_brief",
+  "version": "v21",
+  "requested_version": "v21",
+  "alias_note": null,
+  "homes_measured": 44,
+  "homes_total": 46,
+  "unmeasured_homes": [
+    "A1-L3-LINK1-2B",
+    "D-L3-LINK2-2B"
+  ],
+  "rules_count": 12,
+  "findings_count": 10,
+  "findings": [
+    {
+      "id": "A1-L6-01-3B:MICRO BEDROOM",
+      "target_type": "bedroom",
+      "version": "v21",
+      "home": "A1-L6-01-3B",
+      "room": "MICRO BEDROOM",
+      "metric": "clear_sf",
+      "op": ">=",
+      "threshold": 120,
+      "value": 75.6,
+      "unit": "ft2",
+      "evidence": [
+        {
+          "metric": "clear_sf",
+          "op": ">=",
+          "threshold": 120,
+          "value": 75.6,
+          "unit": "ft2",
+          "passed": false
+        }
+      ],
+      "numeric_context": {
+        "clear_sf": 75.6,
+        "free_sf": 75.6,
+        "min_clear_side_ft": 8.0,
+        "max_clear_side_ft": 10.0
+      },
+      "tool_call_id": "v21-BR-01-0",
+      "comment": "A1-L6-01-3B:MICRO BEDROOM failed: clear_sf=75.6 ft2 (req >= 120)",
+      "rule_id": "BR-01"
+    },
+    {
+      "id": "A1-L5-01-3B:MICRO BEDROOM",
+      "target_type": "bedroom",
+      "version": "v21",
+      "home": "A1-L5-01-3B",
+      "room": "MICRO BEDROOM",
+      "metric": "clear_sf",
+      "op": ">=",
+      "threshold": 120,
+      "value": 75.6,
+      "unit": "ft2",
+      "evidence": [
+        {
+          "metric": "clear_sf",
+          "op": ">=",
+          "threshold": 120,
+          "value": 75.6,
+          "unit": "ft2",
+          "passed": false
+        }
+      ],
+      "numeric_context": {
+        "clear_sf": 75.6,
+        "free_sf": 75.6,
+        "min_clear_side_ft": 8.0,
+        "max_clear_side_ft": 10.0
+      },
+      "tool_call_id": "v21-BR-01-0",
+      "comment": "A1-L5-01-3B:MICRO BEDROOM failed: clear_sf=75.6 ft2 (req >= 120)",
+      "rule_id": "BR-01"
+    },
+    {
+      "id": "A1-L4-01-3B:MICRO BEDROOM",
+      "target_type": "bedroom",
+      "version": "v21",
+      "home": "A1-L4-01-3B",
+      "room": "MICRO BEDROOM",
+      "metric": "clear_sf",
+      "op": ">=",
+      "threshold": 120,
+      "value": 75.6,
+      "unit": "ft2",
+      "evidence": [
+        {
+          "metric": "clear_sf",
+          "op": ">=",
+          "threshold": 120,
+          "value": 75.6,
+          "unit": "ft2",
+          "passed": false
+        }
+      ],
+      "numeric_context": {
+        "clear_sf": 75.6,
+        "free_sf": 75.6,
+        "min_clear_side_ft": 8.0,
+        "max_clear_side_ft": 10.0
+      },
+      "tool_call_id": "v21-BR-01-0",
+      "comment": "A1-L4-01-3B:MICRO BEDROOM failed: clear_sf=75.6 ft2 (req >= 120)",
+      "rule_id": "BR-01"
+    },
+    {
+      "id": "A1-L3-01-3B:MICRO BEDROOM",
+      "target_type": "bedroom",
+      "version": "v21",
+      "home": "A1-L3-01-3B",
+      "room": "MICRO BEDROOM",
+      "metric": "clear_sf",
+      "op": ">=",
+      "threshold": 120,
+      "value": 75.6,
+      "unit": "ft2",
+      "evidence": [
+        {
+          "metric": "clear_sf",
+          "op": ">=",
+          "threshold": 120,
+          "value": 75.6,
+          "unit": "ft2",
+          "passed": false
+        }
+      ],
+      "numeric_context": {
+        "clear_sf": 75.6,
+        "free_sf": 75.6,
+        "min_clear_side_ft": 8.0,
+        "max_clear_side_ft": 10.0
+      },
+      "tool_call_id": "v21-BR-01-0",
+      "comment": "A1-L3-01-3B:MICRO BEDROOM failed: clear_sf=75.6 ft2 (req >= 120)",
+      "rule_id": "BR-01"
+    },
+    {
+      "id": "A1-L2-07-3B:MICRO BEDROOM",
+      "target_type": "bedroom",
+      "version": "v21",
+      "home": "A1-L2-07-3B",
+      "room": "MICRO BEDROOM",
+      "metric": "clear_sf",
+      "op": ">=",
+      "threshold": 120,
+      "value": 112.8,
+      "unit": "ft2",
+      "evidence": [
+        {
+          "metric": "clear_sf",
+          "op": ">=",
+          "threshold": 120,
+          "value": 112.8,
+          "unit": "ft2",
+          "passed": false
+        }
+      ],
+      "numeric_context": {
+        "clear_sf": 112.8,
+        "free_sf": 112.8,
+        "min_clear_side_ft": 9.64,
+        "max_clear_side_ft": 12.0
+      },
+      "tool_call_id": "v21-BR-01-0",
+      "comment": "A1-L2-07-3B:MICRO BEDROOM failed: clear_sf=112.8 ft2 (req >= 120)",
+      "rule_id": "BR-01"
+    },
+    {
+      "id": "A1-L2-08-3B:MICRO BEDROOM",
+      "target_type": "bedroom",
+      "version": "v21",
+      "home": "A1-L2-08-3B",
+      "room": "MICRO BEDROOM",
+      "metric": "clear_sf",
+      "op": ">=",
+      "threshold": 120,
+      "value": 112.7,
+      "unit": "ft2",
+      "evidence": [
+        {
+          "metric": "clear_sf",
+          "op": ">=",
+          "threshold": 120,
+          "value": 112.7,
+          "unit": "ft2",
+          "passed": false
+        }
+      ],
+      "numeric_context": {
+        "clear_sf": 112.7,
+        "free_sf": 112.7,
+        "min_clear_side_ft": 9.64,
+        "max_clear_side_ft": 12.0
+      },
+      "tool_call_id": "v21-BR-01-0",
+      "comment": "A1-L2-08-3B:MICRO BEDROOM failed: clear_sf=112.7 ft2 (req >= 120)",
+      "rule_id": "BR-01"
+    },
+    {
+      "id": "A1-L5-03-3B:MICRO BEDROOM",
+      "target_type": "bedroom",
+      "version": "v21",
+      "home": "A1-L5-03-3B",
+      "room": "MICRO BEDROOM",
+      "metric": "clear_sf",
+      "op": ">=",
+      "threshold": 120,
+      "value": 72.5,
+      "unit": "ft2",
+      "evidence": [
+        {
+          "metric": "clear_sf",
+          "op": ">=",
+          "threshold": 120,
+          "value": 72.5,
+          "unit": "ft2",
+          "passed": false
+        }
+      ],
+      "numeric_context": {
+        "clear_sf": 72.5,
+        "free_sf": 72.5,
+        "min_clear_side_ft": 8.0,
+        "max_clear_side_ft": 9.37
+      },
+      "tool_call_id": "v21-BR-01-0",
+      "comment": "A1-L5-03-3B:MICRO BEDROOM failed: clear_sf=72.5 ft2 (req >= 120)",
+      "rule_id": "BR-01"
+    },
+    {
+      "id": "A1-L4-04-3B:MICRO BEDROOM",
+      "target_type": "bedroom",
+      "version": "v21",
+      "home": "A1-L4-04-3B",
+      "room": "MICRO BEDROOM",
+      "metric": "clear_sf",
+      "op": ">=",
+      "threshold": 120,
+      "value": 72.5,
+      "unit": "ft2",
+      "evidence": [
+        {
+          "metric": "clear_sf",
+          "op": ">=",
+          "threshold": 120,
+          "value": 72.5,
+          "unit": "ft2",
+          "passed": false
+        }
+      ],
+      "numeric_context": {
+        "clear_sf": 72.5,
+        "free_sf": 72.5,
+        "min_clear_side_ft": 8.0,
+        "max_clear_side_ft": 9.37
+      },
+      "tool_call_id": "v21-BR-01-0",
+      "comment": "A1-L4-04-3B:MICRO BEDROOM failed: clear_sf=72.5 ft2 (req >= 120)",
+      "rule_id": "BR-01"
+    },
+    {
+      "id": "D-L6-01-3B:MICRO BEDROOM",
+      "target_type": "bedroom",
+      "version": "v21",
+      "home": "D-L6-01-3B",
+      "room": "MICRO BEDROOM",
+      "metric": "clear_sf",
+      "op": ">=",
+      "threshold": 120,
+      "value": 72.8,
+      "unit": "ft2",
+      "evidence": [
+        {
+          "metric": "clear_sf",
+          "op": ">=",
+          "threshold": 120,
+          "value": 72.8,
+          "unit": "ft2",
+          "passed": false
+        }
+      ],
+      "numeric_context": {
+        "clear_sf": 72.8,
+        "free_sf": 72.8,
+        "min_clear_side_ft": 8.0,
+        "max_clear_side_ft": 9.6
+      },
+      "tool_call_id": "v21-BR-01-0",
+      "comment": "D-L6-01-3B:MICRO BEDROOM failed: clear_sf=72.8 ft2 (req >= 120)",
+      "rule_id": "BR-01"
+    },
+    {
+      "id": "D-L4-01-3B:MICRO BEDROOM",
+      "target_type": "bedroom",
+      "version": "v21",
+      "home": "D-L4-01-3B",
+      "room": "MICRO BEDROOM",
+      "metric": "clear_sf",
+      "op": ">=",
+      "threshold": 120,
+      "value": 72.8,
+      "unit": "ft2",
+      "evidence": [
+        {
+          "metric": "clear_sf",
+          "op": ">=",
+          "threshold": 120,
+          "value": 72.8,
+          "unit": "ft2",
+          "passed": false
+        }
+      ],
+      "numeric_context": {
+        "clear_sf": 72.8,
+        "free_sf": 72.8,
+        "min_clear_side_ft": 8.0,
+        "max_clear_side_ft": 9.6
+      },
+      "tool_call_id": "v21-BR-01-0",
+      "comment": "D-L4-01-3B:MICRO BEDROOM failed: clear_sf=72.8 ft2 (req >= 120)",
+      "rule_id": "BR-01"
+    }
+  ],
+  "reviews": [
+    {
+      "rule_id": "BR-01",
+      "rule_text": "Every bedroom must have at least 120 square feet of clear floor area and fit either 1 queen bed or 2 single beds.",
+      "version": "v21",
+      "requested_version": "v21",
+      "alias_note": null,
+      "status": "checked",
+      "specs_run": [
+        {
+          "applies_to": "bedroom",
+          "all_of": [
+            {
+              "metric": "clear_sf",
+              "op": ">=",
+              "value": 120
+            },
+            {
+              "any_of": [
+                {
+                  "metric": "queen_fits",
+                  "op": "==",
+                  "value": true
+                },
+                {
+                  "metric": "two_singles_fits",
+                  "op": "==",
+                  "value": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "assumptions": [],
+      "conversion_notes": [],
+      "injection_warnings": [],
+      "homes_measured": 44,
+      "homes_total": 46,
+      "unmeasured_homes": [
+        "A1-L3-LINK1-2B",
+        "D-L3-LINK2-2B"
+      ],
+      "findings": [
+        {
+          "id": "A1-L6-01-3B:MICRO BEDROOM",
+          "target_type": "bedroom",
+          "version": "v21",
+          "home": "A1-L6-01-3B",
+          "room": "MICRO BEDROOM",
+          "metric": "clear_sf",
+          "op": ">=",
+          "threshold": 120,
+          "value": 75.6,
+          "unit": "ft2",
+          "evidence": [
+            {
+              "metric": "clear_sf",
+              "op": ">=",
+              "threshold": 120,
+              "value": 75.6,
+              "unit": "ft2",
+              "passed": false
+            }
+          ],
+          "numeric_context": {
+            "clear_sf": 75.6,
+            "free_sf": 75.6,
+            "min_clear_side_ft": 8.0,
+            "max_clear_side_ft": 10.0
+          },
+          "tool_call_id": "v21-BR-01-0",
+          "comment": "A1-L6-01-3B:MICRO BEDROOM failed: clear_sf=75.6 ft2 (req >= 120)",
+          "rule_id": "BR-01"
+        },
+        {
+          "id": "A1-L5-01-3B:MICRO BEDROOM",
+          "target_type": "bedroom",
+          "version": "v21",
+          "home": "A1-L5-01-3B",
+          "room": "MICRO BEDROOM",
+          "metric": "clear_sf",
+          "op": ">=",
+          "threshold": 120,
+          "value": 75.6,
+          "unit": "ft2",
+          "evidence": [
+            {
+              "metric": "clear_sf",
+              "op": ">=",
+              "threshold": 120,
+              "value": 75.6,
+              "unit": "ft2",
+              "passed": false
+            }
+          ],
+          "numeric_context": {
+            "clear_sf": 75.6,
+            "free_sf": 75.6,
+            "min_clear_side_ft": 8.0,
+            "max_clear_side_ft": 10.0
+          },
+          "tool_call_id": "v21-BR-01-0",
+          "comment": "A1-L5-01-3B:MICRO BEDROOM failed: clear_sf=75.6 ft2 (req >= 120)",
+          "rule_id": "BR-01"
+        },
+        {
+          "id": "A1-L4-01-3B:MICRO BEDROOM",
+          "target_type": "bedroom",
+          "version": "v21",
+          "home": "A1-L4-01-3B",
+          "room": "MICRO BEDROOM",
+          "metric": "clear_sf",
+          "op": ">=",
+          "threshold": 120,
+          "value": 75.6,
+          "unit": "ft2",
+          "evidence": [
+            {
+              "metric": "clear_sf",
+              "op": ">=",
+              "threshold": 120,
+              "value": 75.6,
+              "unit": "ft2",
+              "passed": false
+            }
+          ],
+          "numeric_context": {
+            "clear_sf": 75.6,
+            "free_sf": 75.6,
+            "min_clear_side_ft": 8.0,
+            "max_clear_side_ft": 10.0
+          },
+          "tool_call_id": "v21-BR-01-0",
+          "comment": "A1-L4-01-3B:MICRO BEDROOM failed: clear_sf=75.6 ft2 (req >= 120)",
+          "rule_id": "BR-01"
+        },
+        {
+          "id": "A1-L3-01-3B:MICRO BEDROOM",
+          "target_type": "bedroom",
+          "version": "v21",
+          "home": "A1-L3-01-3B",
+          "room": "MICRO BEDROOM",
+          "metric": "clear_sf",
+          "op": ">=",
+          "threshold": 120,
+          "value": 75.6,
+          "unit": "ft2",
+          "evidence": [
+            {
+              "metric": "clear_sf",
+              "op": ">=",
+              "threshold": 120,
+              "value": 75.6,
+              "unit": "ft2",
+              "passed": false
+            }
+          ],
+          "numeric_context": {
+            "clear_sf": 75.6,
+            "free_sf": 75.6,
+            "min_clear_side_ft": 8.0,
+            "max_clear_side_ft": 10.0
+          },
+          "tool_call_id": "v21-BR-01-0",
+          "comment": "A1-L3-01-3B:MICRO BEDROOM failed: clear_sf=75.6 ft2 (req >= 120)",
+          "rule_id": "BR-01"
+        },
+        {
+          "id": "A1-L2-07-3B:MICRO BEDROOM",
+          "target_type": "bedroom",
+          "version": "v21",
+          "home": "A1-L2-07-3B",
+          "room": "MICRO BEDROOM",
+          "metric": "clear_sf",
+          "op": ">=",
+          "threshold": 120,
+          "value": 112.8,
+          "unit": "ft2",
+          "evidence": [
+            {
+              "metric": "clear_sf",
+              "op": ">=",
+              "threshold": 120,
+              "value": 112.8,
+              "unit": "ft2",
+              "passed": false
+            }
+          ],
+          "numeric_context": {
+            "clear_sf": 112.8,
+            "free_sf": 112.8,
+            "min_clear_side_ft": 9.64,
+            "max_clear_side_ft": 12.0
+          },
+          "tool_call_id": "v21-BR-01-0",
+          "comment": "A1-L2-07-3B:MICRO BEDROOM failed: clear_sf=112.8 ft2 (req >= 120)",
+          "rule_id": "BR-01"
+        },
+        {
+          "id": "A1-L2-08-3B:MICRO BEDROOM",
+          "target_type": "bedroom",
+          "version": "v21",
+          "home": "A1-L2-08-3B",
+          "room": "MICRO BEDROOM",
+          "metric": "clear_sf",
+          "op": ">=",
+          "threshold": 120,
+          "value": 112.7,
+          "unit": "ft2",
+          "evidence": [
+            {
+              "metric": "clear_sf",
+              "op": ">=",
+              "threshold": 120,
+              "value": 112.7,
+              "unit": "ft2",
+              "passed": false
+            }
+          ],
+          "numeric_context": {
+            "clear_sf": 112.7,
+            "free_sf": 112.7,
+            "min_clear_side_ft": 9.64,
+            "max_clear_side_ft": 12.0
+          },
+          "tool_call_id": "v21-BR-01-0",
+          "comment": "A1-L2-08-3B:MICRO BEDROOM failed: clear_sf=112.7 ft2 (req >= 120)",
+          "rule_id": "BR-01"
+        },
+        {
+          "id": "A1-L5-03-3B:MICRO BEDROOM",
+          "target_type": "bedroom",
+          "version": "v21",
+          "home": "A1-L5-03-3B",
+          "room": "MICRO BEDROOM",
+          "metric": "clear_sf",
+          "op": ">=",
+          "threshold": 120,
+          "value": 72.5,
+          "unit": "ft2",
+          "evidence": [
+            {
+              "metric": "clear_sf",
+              "op": ">=",
+              "threshold": 120,
+              "value": 72.5,
+              "unit": "ft2",
+              "passed": false
+            }
+          ],
+          "numeric_context": {
+            "clear_sf": 72.5,
+            "free_sf": 72.5,
+            "min_clear_side_ft": 8.0,
+            "max_clear_side_ft": 9.37
+          },
+          "tool_call_id": "v21-BR-01-0",
+          "comment": "A1-L5-03-3B:MICRO BEDROOM failed: clear_sf=72.5 ft2 (req >= 120)",
+          "rule_id": "BR-01"
+        },
+        {
+          "id": "A1-L4-04-3B:MICRO BEDROOM",
+          "target_type": "bedroom",
+          "version": "v21",
+          "home": "A1-L4-04-3B",
+          "room": "MICRO BEDROOM",
+          "metric": "clear_sf",
+          "op": ">=",
+          "threshold": 120,
+          "value": 72.5,
+          "unit": "ft2",
+          "evidence": [
+            {
+              "metric": "clear_sf",
+              "op": ">=",
+              "threshold": 120,
+              "value": 72.5,
+              "unit": "ft2",
+              "passed": false
+            }
+          ],
+          "numeric_context": {
+            "clear_sf": 72.5,
+            "free_sf": 72.5,
+            "min_clear_side_ft": 8.0,
+            "max_clear_side_ft": 9.37
+          },
+          "tool_call_id": "v21-BR-01-0",
+          "comment": "A1-L4-04-3B:MICRO BEDROOM failed: clear_sf=72.5 ft2 (req >= 120)",
+          "rule_id": "BR-01"
+        },
+        {
+          "id": "D-L6-01-3B:MICRO BEDROOM",
+          "target_type": "bedroom",
+          "version": "v21",
+          "home": "D-L6-01-3B",
+          "room": "MICRO BEDROOM",
+          "metric": "clear_sf",
+          "op": ">=",
+          "threshold": 120,
+          "value": 72.8,
+          "unit": "ft2",
+          "evidence": [
+            {
+              "metric": "clear_sf",
+              "op": ">=",
+              "threshold": 120,
+              "value": 72.8,
+              "unit": "ft2",
+              "passed": false
+            }
+          ],
+          "numeric_context": {
+            "clear_sf": 72.8,
+            "free_sf": 72.8,
+            "min_clear_side_ft": 8.0,
+            "max_clear_side_ft": 9.6
+          },
+          "tool_call_id": "v21-BR-01-0",
+          "comment": "D-L6-01-3B:MICRO BEDROOM failed: clear_sf=72.8 ft2 (req >= 120)",
+          "rule_id": "BR-01"
+        },
+        {
+          "id": "D-L4-01-3B:MICRO BEDROOM",
+          "target_type": "bedroom",
+          "version": "v21",
+          "home": "D-L4-01-3B",
+          "room": "MICRO BEDROOM",
+          "metric": "clear_sf",
+          "op": ">=",
+          "threshold": 120,
+          "value": 72.8,
+          "unit": "ft2",
+          "evidence": [
+            {
+              "metric": "clear_sf",
+              "op": ">=",
+              "threshold": 120,
+              "value": 72.8,
+              "unit": "ft2",
+              "passed": false
+            }
+          ],
+          "numeric_context": {
+            "clear_sf": 72.8,
+            "free_sf": 72.8,
+            "min_clear_side_ft": 8.0,
+            "max_clear_side_ft": 9.6
+          },
+          "tool_call_id": "v21-BR-01-0",
+          "comment": "D-L4-01-3B:MICRO BEDROOM failed: clear_sf=72.8 ft2 (req >= 120)",
+          "rule_id": "BR-01"
+        }
+      ],
+      "tool_trace": [
+        {
+          "turn": 1,
+          "tool": "run_check",
+          "args": {
+            "spec": {
+              "applies_to": "bedroom",
+              "all_of": [
+                {
+                  "metric": "clear_sf",
+                  "op": ">=",
+                  "value": 120
+                },
+                {
+                  "any_of": [
+                    {
+                      "metric": "queen_fits",
+                      "op": "==",
+                      "value": true
+                    },
+                    {
+                      "metric": "two_singles_fits",
+                      "op": "==",
+                      "value": true
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "result": {
+            "tool_call_id": "v21-BR-01-0",
+            "version": "v21",
+            "applies_to": "bedroom",
+            "spec": {
+              "applies_to": "bedroom",
+              "all_of": [
+                {
+                  "metric": "clear_sf",
+                  "op": ">=",
+                  "value": 120
+                },
+                {
+                  "any_of": [
+                    {
+                      "metric": "queen_fits",
+                      "op": "==",
+                      "value": true
+                    },
+                    {
+                      "metric": "two_singles_fits",
+                      "op": "==",
+                      "value": true
+                    }
+                  ]
+                }
+              ]
+            },
+            "measured_count": 58,
+            "pass_count": 48,
+            "fail_count": 10,
+            "cannot_eval_count": 0,
+            "homes_measured": 44,
+            "homes_total": 46,
+            "unmeasured_homes": [
+              "A1-L3-LINK1-2B",
+              "D-L3-LINK2-2B"
+            ],
+            "verdicts": {
+              "A1-L6-01-3B:BED": true,
+              "A1-L6-01-3B:MICRO BEDROOM": false,
+              "A1-L5-01-3B:BED": true,
+              "A1-L5-01-3B:MICRO BEDROOM": false,
+              "A1-L4-01-3B:BED": true,
+              "A1-L4-01-3B:MICRO BEDROOM": false,
+              "A1-L3-01-3B:BED": true,
+              "A1-L3-01-3B:MICRO BEDROOM": false,
+              "A1-L2-01-2B:BED": true,
+              "A1-L2-01-2B:BED2": true,
+              "A1-L5-02-1B:BED": true,
+              "A1-L4-02-1B:BED": true,
+              "A1-L4-03-1B:BED": true,
+              "A1-L3-02-1B:BED": true,
+              "A1-L3-03-1B:BED": true,
+              "A1-L3-04-1B:BED": true,
+              "A1-L3-05-1B:BED": true,
+              "A1-L2-02-1B:BED": true,
+              "A1-L2-03-1B:BED": true,
+              "A1-L2-04-1B:BED": true,
+              "A1-L2-05-1B:BED": true,
+              "A1-L2-06-1B:BED": true,
+              "A1-L2-07-3B:BED": true,
+              "A1-L2-07-3B:MICRO BEDROOM": false,
+              "A1-L2-08-3B:BED": true,
+              "A1-L2-08-3B:MICRO BEDROOM": false,
+              "A1-L3-06-2B:BED": true,
+              "A1-L3-06-2B:BED2": true,
+              "A1-L5-03-3B:BED": true,
+              "A1-L5-03-3B:MICRO BEDROOM": false,
+              "A1-L4-04-3B:BED": true,
+              "A1-L4-04-3B:MICRO BEDROOM": false,
+              "A1-L4-05-1B:BED": true,
+              "A1-L3-07-1B:BED": true,
+              "A1-L3-08-1B:BED": true,
+              "A1-L3-09-1B:BED": true,
+              "A1-L2-09-1B:BED": true,
+              "A1-L2-10-1B:BED": true,
+              "A1-L2-11-1B:BED": true,
+              "D-L6-01-3B:BED": true,
+              "D-L6-01-3B:MICRO BEDROOM": false,
+              "D-L5-01-2B:BED": true,
+              "D-L5-01-2B:BED2": true,
+              "D-L4-01-3B:BED": true,
+              "D-L4-01-3B:MICRO BEDROOM": false,
+              "D-L3-01-2B:BED": true,
+              "D-L3-01-2B:BED2": true,
+              "D-L5-02-1B:BED": true,
+              "D-L4-02-1B:BED": true,
+              "D-L4-03-1B:BED": true,
+              "D-L3-02-1B:BED": true,
+              "D-L3-03-1B:BED": true,
+              "D-L3-04-1B:BED": true,
+              "D-L2-01-1B:BED": true,
+              "D-L2-02-1B:BED": true,
+              "D-L2-03-1B:BED": true,
+              "D-L2-04-1B:BED": true,
+              "D-L2-05-1B:BED": true
+            },
+            "findings": [
+              {
+                "id": "A1-L6-01-3B:MICRO BEDROOM",
+                "target_type": "bedroom",
+                "version": "v21",
+                "home": "A1-L6-01-3B",
+                "room": "MICRO BEDROOM",
+                "metric": "clear_sf",
+                "op": ">=",
+                "threshold": 120,
+                "value": 75.6,
+                "unit": "ft2",
+                "evidence": [
+                  {
+                    "metric": "clear_sf",
+                    "op": ">=",
+                    "threshold": 120,
+                    "value": 75.6,
+                    "unit": "ft2",
+                    "passed": false
+                  }
+                ],
+                "numeric_context": {
+                  "clear_sf": 75.6,
+                  "free_sf": 75.6,
+                  "min_clear_side_ft": 8.0,
+                  "max_clear_side_ft": 10.0
+                },
+                "tool_call_id": "v21-BR-01-0",
+                "comment": "A1-L6-01-3B:MICRO BEDROOM failed: clear_sf=75.6 ft2 (req >= 120)",
+                "rule_id": "BR-01"
+              },
+              {
+                "id": "A1-L5-01-3B:MICRO BEDROOM",
+                "target_type": "bedroom",
+                "version": "v21",
+                "home": "A1-L5-01-3B",
+                "room": "MICRO BEDROOM",
+                "metric": "clear_sf",
+                "op": ">=",
+                "threshold": 120,
+                "value": 75.6,
+                "unit": "ft2",
+                "evidence": [
+                  {
+                    "metric": "clear_sf",
+                    "op": ">=",
+                    "threshold": 120,
+                    "value": 75.6,
+                    "unit": "ft2",
+                    "passed": false
+                  }
+                ],
+                "numeric_context": {
+                  "clear_sf": 75.6,
+                  "free_sf": 75.6,
+                  "min_clear_side_ft": 8.0,
+                  "max_clear_side_ft": 10.0
+                },
+                "tool_call_id": "v21-BR-01-0",
+                "comment": "A1-L5-01-3B:MICRO BEDROOM failed: clear_sf=75.6 ft2 (req >= 120)",
+                "rule_id": "BR-01"
+              },
+              {
+                "id": "A1-L4-01-3B:MICRO BEDROOM",
+                "target_type": "bedroom",
+                "version": "v21",
+                "home": "A1-L4-01-3B",
+                "room": "MICRO BEDROOM",
+                "metric": "clear_sf",
+                "op": ">=",
+                "threshold": 120,
+                "value": 75.6,
+                "unit": "ft2",
+                "evidence": [
+                  {
+                    "metric": "clear_sf",
+                    "op": ">=",
+                    "threshold": 120,
+                    "value": 75.6,
+                    "unit": "ft2",
+                    "passed": false
+                  }
+                ],
+                "numeric_context": {
+                  "clear_sf": 75.6,
+                  "free_sf": 75.6,
+                  "min_clear_side_ft": 8.0,
+                  "max_clear_side_ft": 10.0
+                },
+                "tool_call_id": "v21-BR-01-0",
+                "comment": "A1-L4-01-3B:MICRO BEDROOM failed: clear_sf=75.6 ft2 (req >= 120)",
+                "rule_id": "BR-01"
+              },
+              {
+                "id": "A1-L3-01-3B:MICRO BEDROOM",
+                "target_type": "bedroom",
+                "version": "v21",
+                "home": "A1-L3-01-3B",
+                "room": "MICRO BEDROOM",
+                "metric": "clear_sf",
+                "op": ">=",
+                "threshold": 120,
+                "value": 75.6,
+                "unit": "ft2",
+                "evidence": [
+                  {
+                    "metric": "clear_sf",
+                    "op": ">=",
+                    "threshold": 120,
+                    "value": 75.6,
+                    "unit": "ft2",
+                    "passed": false
+                  }
+                ],
+                "numeric_context": {
+                  "clear_sf": 75.6,
+                  "free_sf": 75.6,
+                  "min_clear_side_ft": 8.0,
+                  "max_clear_side_ft": 10.0
+                },
+                "tool_call_id": "v21-BR-01-0",
+                "comment": "A1-L3-01-3B:MICRO BEDROOM failed: clear_sf=75.6 ft2 (req >= 120)",
+                "rule_id": "BR-01"
+              },
+              {
+                "id": "A1-L2-07-3B:MICRO BEDROOM",
+                "target_type": "bedroom",
+                "version": "v21",
+                "home": "A1-L2-07-3B",
+                "room": "MICRO BEDROOM",
+                "metric": "clear_sf",
+                "op": ">=",
+                "threshold": 120,
+                "value": 112.8,
+                "unit": "ft2",
+                "evidence": [
+                  {
+                    "metric": "clear_sf",
+                    "op": ">=",
+                    "threshold": 120,
+                    "value": 112.8,
+                    "unit": "ft2",
+                    "passed": false
+                  }
+                ],
+                "numeric_context": {
+                  "clear_sf": 112.8,
+                  "free_sf": 112.8,
+                  "min_clear_side_ft": 9.64,
+                  "max_clear_side_ft": 12.0
+                },
+                "tool_call_id": "v21-BR-01-0",
+                "comment": "A1-L2-07-3B:MICRO BEDROOM failed: clear_sf=112.8 ft2 (req >= 120)",
+                "rule_id": "BR-01"
+              },
+              {
+                "id": "A1-L2-08-3B:MICRO BEDROOM",
+                "target_type": "bedroom",
+                "version": "v21",
+                "home": "A1-L2-08-3B",
+                "room": "MICRO BEDROOM",
+                "metric": "clear_sf",
+                "op": ">=",
+                "threshold": 120,
+                "value": 112.7,
+                "unit": "ft2",
+                "evidence": [
+                  {
+                    "metric": "clear_sf",
+                    "op": ">=",
+                    "threshold": 120,
+                    "value": 112.7,
+                    "unit": "ft2",
+                    "passed": false
+                  }
+                ],
+                "numeric_context": {
+                  "clear_sf": 112.7,
+                  "free_sf": 112.7,
+                  "min_clear_side_ft": 9.64,
+                  "max_clear_side_ft": 12.0
+                },
+                "tool_call_id": "v21-BR-01-0",
+                "comment": "A1-L2-08-3B:MICRO BEDROOM failed: clear_sf=112.7 ft2 (req >= 120)",
+                "rule_id": "BR-01"
+              },
+              {
+                "id": "A1-L5-03-3B:MICRO BEDROOM",
+                "target_type": "bedroom",
+                "version": "v21",
+                "home": "A1-L5-03-3B",
+                "room": "MICRO BEDROOM",
+                "metric": "clear_sf",
+                "op": ">=",
+                "threshold": 120,
+                "value": 72.5,
+                "unit": "ft2",
+                "evidence": [
+                  {
+                    "metric": "clear_sf",
+                    "op": ">=",
+                    "threshold": 120,
+                    "value": 72.5,
+                    "unit": "ft2",
+                    "passed": false
+                  }
+                ],
+                "numeric_context": {
+                  "clear_sf": 72.5,
+                  "free_sf": 72.5,
+                  "min_clear_side_ft": 8.0,
+                  "max_clear_side_ft": 9.37
+                },
+                "tool_call_id": "v21-BR-01-0",
+                "comment": "A1-L5-03-3B:MICRO BEDROOM failed: clear_sf=72.5 ft2 (req >= 120)",
+                "rule_id": "BR-01"
+              },
+              {
+                "id": "A1-L4-04-3B:MICRO BEDROOM",
+                "target_type": "bedroom",
+                "version": "v21",
+                "home": "A1-L4-04-3B",
+                "room": "MICRO BEDROOM",
+                "metric": "clear_sf",
+                "op": ">=",
+                "threshold": 120,
+                "value": 72.5,
+                "unit": "ft2",
+                "evidence": [
+                  {
+                    "metric": "clear_sf",
+                    "op": ">=",
+                    "threshold": 120,
+                    "value": 72.5,
+                    "unit": "ft2",
+                    "passed": false
+                  }
+                ],
+                "numeric_context": {
+                  "clear_sf": 72.5,
+                  "free_sf": 72.5,
+                  "min_clear_side_ft": 8.0,
+                  "max_clear_side_ft": 9.37
+                },
+                "tool_call_id": "v21-BR-01-0",
+                "comment": "A1-L4-04-3B:MICRO BEDROOM failed: clear_sf=72.5 ft2 (req >= 120)",
+                "rule_id": "BR-01"
+              },
+              {
+                "id": "D-L6-01-3B:MICRO BEDROOM",
+                "target_type": "bedroom",
+                "version": "v21",
+                "home": "D-L6-01-3B",
+                "room": "MICRO BEDROOM",
+                "metric": "clear_sf",
+                "op": ">=",
+                "threshold": 120,
+                "value": 72.8,
+                "unit": "ft2",
+                "evidence": [
+                  {
+                    "metric": "clear_sf",
+                    "op": ">=",
+                    "threshold": 120,
+                    "value": 72.8,
+                    "unit": "ft2",
+                    "passed": false
+                  }
+                ],
+                "numeric_context": {
+                  "clear_sf": 72.8,
+                  "free_sf": 72.8,
+                  "min_clear_side_ft": 8.0,
+                  "max_clear_side_ft": 9.6
+                },
+                "tool_call_id": "v21-BR-01-0",
+                "comment": "D-L6-01-3B:MICRO BEDROOM failed: clear_sf=72.8 ft2 (req >= 120)",
+                "rule_id": "BR-01"
+              },
+              {
+                "id": "D-L4-01-3B:MICRO BEDROOM",
+                "target_type": "bedroom",
+                "version": "v21",
+                "home": "D-L4-01-3B",
+                "room": "MICRO BEDROOM",
+                "metric": "clear_sf",
+                "op": ">=",
+                "threshold": 120,
+                "value": 72.8,
+                "unit": "ft2",
+                "evidence": [
+                  {
+                    "metric": "clear_sf",
+                    "op": ">=",
+                    "threshold": 120,
+                    "value": 72.8,
+                    "unit": "ft2",
+                    "passed": false
+                  }
+                ],
+                "numeric_context": {
+                  "clear_sf": 72.8,
+                  "free_sf": 72.8,
+                  "min_clear_side_ft": 8.0,
+                  "max_clear_side_ft": 9.6
+                },
+                "tool_call_id": "v21-BR-01-0",
+                "comment": "D-L4-01-3B:MICRO BEDROOM failed: clear_sf=72.8 ft2 (req >= 120)",
+                "rule_id": "BR-01"
+              }
+            ]
+          }
+        }
+      ],
+      "evidence_gate": {
+        "passed": true,
+        "checked_comments": 10,
+        "verified_comments": 10,
+        "dropped_unmeasured": 0,
+        "missing_suppressed": []
+      }
+    },
+    {
+      "rule_id": "BR-02",
+      "rule_text": "Maximum building height must be at most 75 feet.",
+      "version": "v21",
+      "requested_version": "v21",
+      "alias_note": null,
+      "status": "checked",
+      "specs_run": [
+        {
+          "applies_to": "building",
+          "metric": "max_height_ft",
+          "op": "<=",
+          "value": 75
+        }
+      ],
+      "assumptions": [],
+      "conversion_notes": [],
+      "injection_warnings": [],
+      "homes_measured": 44,
+      "homes_total": 46,
+      "unmeasured_homes": [
+        "A1-L3-LINK1-2B",
+        "D-L3-LINK2-2B"
+      ],
+      "findings": [],
+      "tool_trace": [
+        {
+          "turn": 1,
+          "tool": "run_check",
+          "args": {
+            "spec": {
+              "applies_to": "building",
+              "metric": "max_height_ft",
+              "op": "<=",
+              "value": 75
+            }
+          },
+          "result": {
+            "tool_call_id": "v21-BR-02-0",
+            "version": "v21",
+            "applies_to": "building",
+            "spec": {
+              "applies_to": "building",
+              "metric": "max_height_ft",
+              "op": "<=",
+              "value": 75
+            },
+            "measured_count": 1,
+            "pass_count": 1,
+            "fail_count": 0,
+            "cannot_eval_count": 0,
+            "homes_measured": 44,
+            "homes_total": 46,
+            "unmeasured_homes": [
+              "A1-L3-LINK1-2B",
+              "D-L3-LINK2-2B"
+            ],
+            "verdicts": {
+              "building:max_height_ft": true
+            },
+            "findings": []
+          }
+        }
+      ],
+      "evidence_gate": {
+        "passed": true,
+        "checked_comments": 0,
+        "verified_comments": 0,
+        "dropped_unmeasured": 0,
+        "missing_suppressed": []
+      }
+    },
+    {
+      "rule_id": "BR-03",
+      "rule_text": "Every building must have a trash room of at least 100 square feet.",
+      "version": "v21",
+      "requested_version": "v21",
+      "alias_note": null,
+      "status": "checked",
+      "specs_run": [
+        {
+          "applies_to": "building",
+          "metric": "min_trash_sf",
+          "op": ">=",
+          "value": 100
+        }
+      ],
+      "assumptions": [],
+      "conversion_notes": [],
+      "injection_warnings": [],
+      "homes_measured": 44,
+      "homes_total": 46,
+      "unmeasured_homes": [
+        "A1-L3-LINK1-2B",
+        "D-L3-LINK2-2B"
+      ],
+      "findings": [],
+      "tool_trace": [
+        {
+          "turn": 1,
+          "tool": "run_check",
+          "args": {
+            "spec": {
+              "applies_to": "building",
+              "metric": "min_trash_sf",
+              "op": ">=",
+              "value": 100
+            }
+          },
+          "result": {
+            "tool_call_id": "v21-BR-03-0",
+            "version": "v21",
+            "applies_to": "building",
+            "spec": {
+              "applies_to": "building",
+              "metric": "min_trash_sf",
+              "op": ">=",
+              "value": 100
+            },
+            "measured_count": 1,
+            "pass_count": 1,
+            "fail_count": 0,
+            "cannot_eval_count": 0,
+            "homes_measured": 44,
+            "homes_total": 46,
+            "unmeasured_homes": [
+              "A1-L3-LINK1-2B",
+              "D-L3-LINK2-2B"
+            ],
+            "verdicts": {
+              "building:min_trash_sf": true
+            },
+            "findings": []
+          }
+        }
+      ],
+      "evidence_gate": {
+        "passed": true,
+        "checked_comments": 0,
+        "verified_comments": 0,
+        "dropped_unmeasured": 0,
+        "missing_suppressed": []
+      }
+    },
+    {
+      "rule_id": "BR-04",
+      "rule_text": "Every building must have a mail and package area of at least 100 square feet.",
+      "version": "v21",
+      "requested_version": "v21",
+      "alias_note": null,
+      "status": "checked",
+      "specs_run": [
+        {
+          "applies_to": "building",
+          "metric": "min_mail_sf",
+          "op": ">=",
+          "value": 100
+        }
+      ],
+      "assumptions": [],
+      "conversion_notes": [],
+      "injection_warnings": [],
+      "homes_measured": 44,
+      "homes_total": 46,
+      "unmeasured_homes": [
+        "A1-L3-LINK1-2B",
+        "D-L3-LINK2-2B"
+      ],
+      "findings": [],
+      "tool_trace": [
+        {
+          "turn": 1,
+          "tool": "run_check",
+          "args": {
+            "spec": {
+              "applies_to": "building",
+              "metric": "min_mail_sf",
+              "op": ">=",
+              "value": 100
+            }
+          },
+          "result": {
+            "tool_call_id": "v21-BR-04-0",
+            "version": "v21",
+            "applies_to": "building",
+            "spec": {
+              "applies_to": "building",
+              "metric": "min_mail_sf",
+              "op": ">=",
+              "value": 100
+            },
+            "measured_count": 1,
+            "pass_count": 1,
+            "fail_count": 0,
+            "cannot_eval_count": 0,
+            "homes_measured": 44,
+            "homes_total": 46,
+            "unmeasured_homes": [
+              "A1-L3-LINK1-2B",
+              "D-L3-LINK2-2B"
+            ],
+            "verdicts": {
+              "building:min_mail_sf": true
+            },
+            "findings": []
+          }
+        }
+      ],
+      "evidence_gate": {
+        "passed": true,
+        "checked_comments": 0,
+        "verified_comments": 0,
+        "dropped_unmeasured": 0,
+        "missing_suppressed": []
+      }
+    },
+    {
+      "rule_id": "BR-05",
+      "rule_text": "Every building must have a laundry room of at least 100 square feet.",
+      "version": "v21",
+      "requested_version": "v21",
+      "alias_note": null,
+      "status": "checked",
+      "specs_run": [
+        {
+          "applies_to": "building",
+          "metric": "min_laundry_sf",
+          "op": ">=",
+          "value": 100
+        }
+      ],
+      "assumptions": [],
+      "conversion_notes": [],
+      "injection_warnings": [],
+      "homes_measured": 44,
+      "homes_total": 46,
+      "unmeasured_homes": [
+        "A1-L3-LINK1-2B",
+        "D-L3-LINK2-2B"
+      ],
+      "findings": [],
+      "tool_trace": [
+        {
+          "turn": 1,
+          "tool": "run_check",
+          "args": {
+            "spec": {
+              "applies_to": "building",
+              "metric": "min_laundry_sf",
+              "op": ">=",
+              "value": 100
+            }
+          },
+          "result": {
+            "tool_call_id": "v21-BR-05-0",
+            "version": "v21",
+            "applies_to": "building",
+            "spec": {
+              "applies_to": "building",
+              "metric": "min_laundry_sf",
+              "op": ">=",
+              "value": 100
+            },
+            "measured_count": 1,
+            "pass_count": 1,
+            "fail_count": 0,
+            "cannot_eval_count": 0,
+            "homes_measured": 44,
+            "homes_total": 46,
+            "unmeasured_homes": [
+              "A1-L3-LINK1-2B",
+              "D-L3-LINK2-2B"
+            ],
+            "verdicts": {
+              "building:min_laundry_sf": true
+            },
+            "findings": []
+          }
+        }
+      ],
+      "evidence_gate": {
+        "passed": true,
+        "checked_comments": 0,
+        "verified_comments": 0,
+        "dropped_unmeasured": 0,
+        "missing_suppressed": []
+      }
+    },
+    {
+      "rule_id": "BR-06",
+      "rule_text": "Educational space must be at least 5000 square feet.",
+      "version": "v21",
+      "requested_version": "v21",
+      "alias_note": null,
+      "status": "checked",
+      "specs_run": [
+        {
+          "applies_to": "building",
+          "metric": "education_sf",
+          "op": ">=",
+          "value": 5000
+        }
+      ],
+      "assumptions": [],
+      "conversion_notes": [],
+      "injection_warnings": [],
+      "homes_measured": 44,
+      "homes_total": 46,
+      "unmeasured_homes": [
+        "A1-L3-LINK1-2B",
+        "D-L3-LINK2-2B"
+      ],
+      "findings": [],
+      "tool_trace": [
+        {
+          "turn": 1,
+          "tool": "run_check",
+          "args": {
+            "spec": {
+              "applies_to": "building",
+              "metric": "education_sf",
+              "op": ">=",
+              "value": 5000
+            }
+          },
+          "result": {
+            "tool_call_id": "v21-BR-06-0",
+            "version": "v21",
+            "applies_to": "building",
+            "spec": {
+              "applies_to": "building",
+              "metric": "education_sf",
+              "op": ">=",
+              "value": 5000
+            },
+            "measured_count": 1,
+            "pass_count": 1,
+            "fail_count": 0,
+            "cannot_eval_count": 0,
+            "homes_measured": 44,
+            "homes_total": 46,
+            "unmeasured_homes": [
+              "A1-L3-LINK1-2B",
+              "D-L3-LINK2-2B"
+            ],
+            "verdicts": {
+              "building:education_sf": true
+            },
+            "findings": []
+          }
+        }
+      ],
+      "evidence_gate": {
+        "passed": true,
+        "checked_comments": 0,
+        "verified_comments": 0,
+        "dropped_unmeasured": 0,
+        "missing_suppressed": []
+      }
+    },
+    {
+      "rule_id": "BR-07",
+      "rule_text": "Open and outdoor space must be at least 15 percent of net floor area.",
+      "version": "v21",
+      "requested_version": "v21",
+      "alias_note": null,
+      "status": "checked",
+      "specs_run": [
+        {
+          "applies_to": "building",
+          "metric": "open_space_pct",
+          "op": ">=",
+          "value": 15
+        }
+      ],
+      "assumptions": [],
+      "conversion_notes": [],
+      "injection_warnings": [],
+      "homes_measured": 44,
+      "homes_total": 46,
+      "unmeasured_homes": [
+        "A1-L3-LINK1-2B",
+        "D-L3-LINK2-2B"
+      ],
+      "findings": [],
+      "tool_trace": [
+        {
+          "turn": 1,
+          "tool": "run_check",
+          "args": {
+            "spec": {
+              "applies_to": "building",
+              "metric": "open_space_pct",
+              "op": ">=",
+              "value": 15
+            }
+          },
+          "result": {
+            "tool_call_id": "v21-BR-07-0",
+            "version": "v21",
+            "applies_to": "building",
+            "spec": {
+              "applies_to": "building",
+              "metric": "open_space_pct",
+              "op": ">=",
+              "value": 15
+            },
+            "measured_count": 1,
+            "pass_count": 1,
+            "fail_count": 0,
+            "cannot_eval_count": 0,
+            "homes_measured": 44,
+            "homes_total": 46,
+            "unmeasured_homes": [
+              "A1-L3-LINK1-2B",
+              "D-L3-LINK2-2B"
+            ],
+            "verdicts": {
+              "building:open_space_pct": true
+            },
+            "findings": []
+          }
+        }
+      ],
+      "evidence_gate": {
+        "passed": true,
+        "checked_comments": 0,
+        "verified_comments": 0,
+        "dropped_unmeasured": 0,
+        "missing_suppressed": []
+      }
+    },
+    {
+      "rule_id": "BR-08",
+      "rule_text": "Provide at least 46 total housing units when Parcel D's 6 replacement units are included.",
+      "version": "v21",
+      "requested_version": "v21",
+      "alias_note": null,
+      "status": "checked",
+      "specs_run": [
+        {
+          "applies_to": "building",
+          "metric": "total_units",
+          "op": ">=",
+          "value": 46
+        }
+      ],
+      "assumptions": [
+        "Assuming the 6 replacement units on Parcel D are already counted in the building's total_units field, so the check is simply total_units >= 46."
+      ],
+      "conversion_notes": [],
+      "injection_warnings": [],
+      "homes_measured": 44,
+      "homes_total": 46,
+      "unmeasured_homes": [
+        "A1-L3-LINK1-2B",
+        "D-L3-LINK2-2B"
+      ],
+      "findings": [],
+      "tool_trace": [
+        {
+          "turn": 1,
+          "tool": "run_check",
+          "args": {
+            "spec": {
+              "applies_to": "building",
+              "metric": "total_units",
+              "op": ">=",
+              "value": 46
+            }
+          },
+          "result": {
+            "tool_call_id": "v21-BR-08-0",
+            "version": "v21",
+            "applies_to": "building",
+            "spec": {
+              "applies_to": "building",
+              "metric": "total_units",
+              "op": ">=",
+              "value": 46
+            },
+            "measured_count": 1,
+            "pass_count": 1,
+            "fail_count": 0,
+            "cannot_eval_count": 0,
+            "homes_measured": 44,
+            "homes_total": 46,
+            "unmeasured_homes": [
+              "A1-L3-LINK1-2B",
+              "D-L3-LINK2-2B"
+            ],
+            "verdicts": {
+              "building:total_units": true
+            },
+            "findings": []
+          }
+        }
+      ],
+      "evidence_gate": {
+        "passed": true,
+        "checked_comments": 0,
+        "verified_comments": 0,
+        "dropped_unmeasured": 0,
+        "missing_suppressed": []
+      }
+    },
+    {
+      "rule_id": "BR-09",
+      "rule_text": "Provide at least 8 affordable 2+ bedroom units for Blind Children's Center families.",
+      "version": "v21",
+      "requested_version": "v21",
+      "alias_note": null,
+      "status": "checked",
+      "specs_run": [
+        {
+          "applies_to": "building",
+          "metric": "bcc_2plus_br_units",
+          "op": ">=",
+          "value": 8
+        }
+      ],
+      "assumptions": [
+        "Interpreting 'affordable 2+ bedroom units for Blind Children's Center families' as the building-level count of 2+ bedroom units designated for BCC (bcc_2plus_br_units)."
+      ],
+      "conversion_notes": [],
+      "injection_warnings": [],
+      "homes_measured": 44,
+      "homes_total": 46,
+      "unmeasured_homes": [
+        "A1-L3-LINK1-2B",
+        "D-L3-LINK2-2B"
+      ],
+      "findings": [],
+      "tool_trace": [
+        {
+          "turn": 1,
+          "tool": "run_check",
+          "args": {
+            "spec": {
+              "applies_to": "building",
+              "metric": "bcc_2plus_br_units",
+              "op": ">=",
+              "value": 8
+            }
+          },
+          "result": {
+            "tool_call_id": "v21-BR-09-0",
+            "version": "v21",
+            "applies_to": "building",
+            "spec": {
+              "applies_to": "building",
+              "metric": "bcc_2plus_br_units",
+              "op": ">=",
+              "value": 8
+            },
+            "measured_count": 1,
+            "pass_count": 1,
+            "fail_count": 0,
+            "cannot_eval_count": 0,
+            "homes_measured": 44,
+            "homes_total": 46,
+            "unmeasured_homes": [
+              "A1-L3-LINK1-2B",
+              "D-L3-LINK2-2B"
+            ],
+            "verdicts": {
+              "building:bcc_2plus_br_units": true
+            },
+            "findings": []
+          }
+        }
+      ],
+      "evidence_gate": {
+        "passed": true,
+        "checked_comments": 0,
+        "verified_comments": 0,
+        "dropped_unmeasured": 0,
+        "missing_suppressed": []
+      }
+    },
+    {
+      "rule_id": "BR-10",
+      "rule_text": "Provide at least 2 amenity spaces.",
+      "version": "v21",
+      "requested_version": "v21",
+      "alias_note": null,
+      "status": "checked",
+      "specs_run": [
+        {
+          "applies_to": "building",
+          "metric": "amenity_count",
+          "op": ">=",
+          "value": 2
+        }
+      ],
+      "assumptions": [],
+      "conversion_notes": [],
+      "injection_warnings": [],
+      "homes_measured": 44,
+      "homes_total": 46,
+      "unmeasured_homes": [
+        "A1-L3-LINK1-2B",
+        "D-L3-LINK2-2B"
+      ],
+      "findings": [],
+      "tool_trace": [
+        {
+          "turn": 1,
+          "tool": "run_check",
+          "args": {
+            "spec": {
+              "applies_to": "building",
+              "metric": "amenity_count",
+              "op": ">=",
+              "value": 2
+            }
+          },
+          "result": {
+            "tool_call_id": "v21-BR-10-0",
+            "version": "v21",
+            "applies_to": "building",
+            "spec": {
+              "applies_to": "building",
+              "metric": "amenity_count",
+              "op": ">=",
+              "value": 2
+            },
+            "measured_count": 1,
+            "pass_count": 1,
+            "fail_count": 0,
+            "cannot_eval_count": 0,
+            "homes_measured": 44,
+            "homes_total": 46,
+            "unmeasured_homes": [
+              "A1-L3-LINK1-2B",
+              "D-L3-LINK2-2B"
+            ],
+            "verdicts": {
+              "building:amenity_count": true
+            },
+            "findings": []
+          }
+        }
+      ],
+      "evidence_gate": {
+        "passed": true,
+        "checked_comments": 0,
+        "verified_comments": 0,
+        "dropped_unmeasured": 0,
+        "missing_suppressed": []
+      }
+    },
+    {
+      "rule_id": "BR-11",
+      "rule_text": "Each building must have at most 2 elevators.",
+      "version": "v21",
+      "requested_version": "v21",
+      "alias_note": null,
+      "status": "checked",
+      "specs_run": [
+        {
+          "applies_to": "building",
+          "metric": "max_elevators_per_building",
+          "op": "<=",
+          "value": 2
+        }
+      ],
+      "assumptions": [],
+      "conversion_notes": [],
+      "injection_warnings": [],
+      "homes_measured": 44,
+      "homes_total": 46,
+      "unmeasured_homes": [
+        "A1-L3-LINK1-2B",
+        "D-L3-LINK2-2B"
+      ],
+      "findings": [],
+      "tool_trace": [
+        {
+          "turn": 1,
+          "tool": "run_check",
+          "args": {
+            "spec": {
+              "applies_to": "building",
+              "metric": "max_elevators_per_building",
+              "op": "<=",
+              "value": 2
+            }
+          },
+          "result": {
+            "tool_call_id": "v21-BR-11-0",
+            "version": "v21",
+            "applies_to": "building",
+            "spec": {
+              "applies_to": "building",
+              "metric": "max_elevators_per_building",
+              "op": "<=",
+              "value": 2
+            },
+            "measured_count": 1,
+            "pass_count": 1,
+            "fail_count": 0,
+            "cannot_eval_count": 0,
+            "homes_measured": 44,
+            "homes_total": 46,
+            "unmeasured_homes": [
+              "A1-L3-LINK1-2B",
+              "D-L3-LINK2-2B"
+            ],
+            "verdicts": {
+              "building:max_elevators_per_building": true
+            },
+            "findings": []
+          }
+        }
+      ],
+      "evidence_gate": {
+        "passed": true,
+        "checked_comments": 0,
+        "verified_comments": 0,
+        "dropped_unmeasured": 0,
+        "missing_suppressed": []
+      }
+    },
+    {
+      "rule_id": "BR-12",
+      "rule_text": "Each building must have at least 2 egress stair routes.",
+      "version": "v21",
+      "requested_version": "v21",
+      "alias_note": null,
+      "status": "checked",
+      "specs_run": [
+        {
+          "applies_to": "building",
+          "metric": "min_egress_routes_per_building",
+          "op": ">=",
+          "value": 2
+        }
+      ],
+      "assumptions": [],
+      "conversion_notes": [],
+      "injection_warnings": [],
+      "homes_measured": 44,
+      "homes_total": 46,
+      "unmeasured_homes": [
+        "A1-L3-LINK1-2B",
+        "D-L3-LINK2-2B"
+      ],
+      "findings": [],
+      "tool_trace": [
+        {
+          "turn": 1,
+          "tool": "run_check",
+          "args": {
+            "spec": {
+              "applies_to": "building",
+              "metric": "min_egress_routes_per_building",
+              "op": ">=",
+              "value": 2
+            }
+          },
+          "result": {
+            "tool_call_id": "v21-BR-12-0",
+            "version": "v21",
+            "applies_to": "building",
+            "spec": {
+              "applies_to": "building",
+              "metric": "min_egress_routes_per_building",
+              "op": ">=",
+              "value": 2
+            },
+            "measured_count": 1,
+            "pass_count": 1,
+            "fail_count": 0,
+            "cannot_eval_count": 0,
+            "homes_measured": 44,
+            "homes_total": 46,
+            "unmeasured_homes": [
+              "A1-L3-LINK1-2B",
+              "D-L3-LINK2-2B"
+            ],
+            "verdicts": {
+              "building:min_egress_routes_per_building": true
+            },
+            "findings": []
+          }
+        }
+      ],
+      "evidence_gate": {
+        "passed": true,
+        "checked_comments": 0,
+        "verified_comments": 0,
+        "dropped_unmeasured": 0,
+        "missing_suppressed": []
+      }
+    }
+  ],
+  "evidence_gate_all_passed": true
+}

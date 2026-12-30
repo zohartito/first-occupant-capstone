@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-07T23:10:44-0800",
+  "model": "mlx-community/Qwen3.8-27B-4bit",
+  "endpoint": "http://127.0.0.1:8080/v1/chat/completions",
+  "cold_unloaded_via": "GET http://127.0.0.1:8080/unload",
+  "cold_elapsed_s": 50.47,
+  "warm_elapsed_s": 38.75,
+  "includes_rhino_headless_copy": true,
+  "steps": [
+    "1_cli_v29_v30_diff",
+    "2_cli_v54_v55_mark_timeline",
+    "3_routes_and_rhino_headless",
+    "4_mcp_stdio_4tools",
+    "5_trace_stories"
+  ]
+}

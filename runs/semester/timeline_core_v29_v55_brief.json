@@ -1,0 +1,828 @@
+{
+  "label": "full_brief",
+  "versions_count": 27,
+  "versions": [
+    {
+      "version": "v29",
+      "resolved_version": "v29",
+      "findings_count": 10,
+      "fixed_from_prev": 0,
+      "new_from_prev": 0,
+      "unchanged_from_prev": 0
+    },
+    {
+      "version": "v30",
+      "resolved_version": "v30",
+      "findings_count": 1,
+      "fixed_from_prev": 9,
+      "new_from_prev": 0,
+      "unchanged_from_prev": 1
+    },
+    {
+      "version": "v31",
+      "resolved_version": "v31",
+      "findings_count": 0,
+      "fixed_from_prev": 1,
+      "new_from_prev": 0,
+      "unchanged_from_prev": 0
+    },
+    {
+      "version": "v32",
+      "resolved_version": "v32",
+      "findings_count": 0,
+      "fixed_from_prev": 0,
+      "new_from_prev": 0,
+      "unchanged_from_prev": 0
+    },
+    {
+      "version": "v33",
+      "resolved_version": "v33",
+      "findings_count": 0,
+      "fixed_from_prev": 0,
+      "new_from_prev": 0,
+      "unchanged_from_prev": 0
+    },
+    {
+      "version": "v34",
+      "resolved_version": "v34",
+      "findings_count": 0,
+      "fixed_from_prev": 0,
+      "new_from_prev": 0,
+      "unchanged_from_prev": 0
+    },
+    {
+      "version": "v35",
+      "resolved_version": "v35",
+      "findings_count": 0,
+      "fixed_from_prev": 0,
+      "new_from_prev": 0,
+      "unchanged_from_prev": 0
+    },
+    {
+      "version": "v36",
+      "resolved_version": "v36",
+      "findings_count": 0,
+      "fixed_from_prev": 0,
+      "new_from_prev": 0,
+      "unchanged_from_prev": 0
+    },
+    {
+      "version": "v37",
+      "resolved_version": "v37",
+      "findings_count": 0,
+      "fixed_from_prev": 0,
+      "new_from_prev": 0,
+      "unchanged_from_prev": 0
+    },
+    {
+      "version": "v38",
+      "resolved_version": "v38",
+      "findings_count": 0,
+      "fixed_from_prev": 0,
+      "new_from_prev": 0,
+      "unchanged_from_prev": 0
+    },
+    {
+      "version": "v39",
+      "resolved_version": "v39",
+      "findings_count": 1,
+      "fixed_from_prev": 0,
+      "new_from_prev": 1,
+      "unchanged_from_prev": 0
+    },
+    {
+      "version": "v40",
+      "resolved_version": "v40",
+      "findings_count": 1,
+      "fixed_from_prev": 0,
+      "new_from_prev": 0,
+      "unchanged_from_prev": 1
+    },
+    {
+      "version": "v41",
+      "resolved_version": "v41",
+      "findings_count": 1,
+      "fixed_from_prev": 0,
+      "new_from_prev": 0,
+      "unchanged_from_prev": 1
+    },
+    {
+      "version": "v41a",
+      "resolved_version": "v41a",
+      "findings_count": 1,
+      "fixed_from_prev": 0,
+      "new_from_prev": 0,
+      "unchanged_from_prev": 1
+    },
+    {
+      "version": "v42",
+      "resolved_version": "v42",
+      "findings_count": 1,
+      "fixed_from_prev": 0,
+      "new_from_prev": 0,
+      "unchanged_from_prev": 1
+    },
+    {
+      "version": "v43",
+      "resolved_version": "v43",
+      "findings_count": 0,
+      "fixed_from_prev": 1,
+      "new_from_prev": 0,
+      "unchanged_from_prev": 0
+    },
+    {
+      "version": "v44",
+      "resolved_version": "v44",
+      "findings_count": 0,
+      "fixed_from_prev": 0,
+      "new_from_prev": 0,
+      "unchanged_from_prev": 0
+    },
+    {
+      "version": "v45",
+      "resolved_version": "v45",
+      "findings_count": 0,
+      "fixed_from_prev": 0,
+      "new_from_prev": 0,
+      "unchanged_from_prev": 0
+    },
+    {
+      "version": "v46",
+      "resolved_version": "v46",
+      "findings_count": 0,
+      "fixed_from_prev": 0,
+      "new_from_prev": 0,
+      "unchanged_from_prev": 0
+    },
+    {
+      "version": "v47",
+      "resolved_version": "v47",
+      "findings_count": 0,
+      "fixed_from_prev": 0,
+      "new_from_prev": 0,
+      "unchanged_from_prev": 0
+    },
+    {
+      "version": "v48",
+      "resolved_version": "v48",
+      "findings_count": 0,
+      "fixed_from_prev": 0,
+      "new_from_prev": 0,
+      "unchanged_from_prev": 0
+    },
+    {
+      "version": "v49",
+      "resolved_version": "v49",
+      "findings_count": 0,
+      "fixed_from_prev": 0,
+      "new_from_prev": 0,
+      "unchanged_from_prev": 0
+    },
+    {
+      "version": "v50",
+      "resolved_version": "v50",
+      "findings_count": 1,
+      "fixed_from_prev": 0,
+      "new_from_prev": 1,
+      "unchanged_from_prev": 0
+    },
+    {
+      "version": "v51",
+      "resolved_version": "v51",
+      "findings_count": 1,
+      "fixed_from_prev": 0,
+      "new_from_prev": 0,
+      "unchanged_from_prev": 1
+    },
+    {
+      "version": "v52",
+      "resolved_version": "v52",
+      "findings_count": 1,
+      "fixed_from_prev": 0,
+      "new_from_prev": 0,
+      "unchanged_from_prev": 1
+    },
+    {
+      "version": "v53",
+      "resolved_version": "v53",
+      "findings_count": 1,
+      "fixed_from_prev": 0,
+      "new_from_prev": 0,
+      "unchanged_from_prev": 1
+    },
+    {
+      "version": "v55",
+      "resolved_version": "v55",
+      "findings_count": 2,
+      "fixed_from_prev": 0,
+      "new_from_prev": 1,
+      "unchanged_from_prev": 1
+    }
+  ],
+  "transitions": [
+    {
+      "from_version": "v29",
+      "from_resolved_version": "v29",
+      "to_version": "v30",
+      "to_resolved_version": "v30",
+      "comparable": true,
+      "fixed_count": 9,
+      "new_count": 0,
+      "unchanged_count": 1,
+      "fixed_ids": [
+        "BR-01::A1-L2-07-3B:MICRO BEDROOM",
+        "BR-01::A1-L2-08-3B:MICRO BEDROOM",
+        "BR-01::A1-L3-01-3B:MICRO BEDROOM",
+        "BR-01::A1-L4-01-3B:MICRO BEDROOM",
+        "BR-01::A1-L4-04-3B:MICRO BEDROOM",
+        "BR-01::A1-L5-01-3B:MICRO BEDROOM",
+        "BR-01::A1-L5-03-3B:MICRO BEDROOM",
+        "BR-01::D-L4-01-3B:MICRO BEDROOM",
+        "BR-01::D-L6-01-3B:MICRO BEDROOM"
+      ],
+      "new_ids": [],
+      "unchanged_ids": [
+        "BR-01::A1-L6-01-3B:MICRO BEDROOM"
+      ],
+      "fixed_details": [
+        {
+          "id": "BR-01::A1-L2-07-3B:MICRO BEDROOM",
+          "old_value": 112.0,
+          "unit": "ft2"
+        },
+        {
+          "id": "BR-01::A1-L2-08-3B:MICRO BEDROOM",
+          "old_value": 112.0,
+          "unit": "ft2"
+        },
+        {
+          "id": "BR-01::A1-L3-01-3B:MICRO BEDROOM",
+          "old_value": 110.7,
+          "unit": "ft2"
+        },
+        {
+          "id": "BR-01::A1-L4-01-3B:MICRO BEDROOM",
+          "old_value": 110.7,
+          "unit": "ft2"
+        },
+        {
+          "id": "BR-01::A1-L4-04-3B:MICRO BEDROOM",
+          "old_value": 72.5,
+          "unit": "ft2"
+        },
+        {
+          "id": "BR-01::A1-L5-01-3B:MICRO BEDROOM",
+          "old_value": 110.7,
+          "unit": "ft2"
+        },
+        {
+          "id": "BR-01::A1-L5-03-3B:MICRO BEDROOM",
+          "old_value": 72.5,
+          "unit": "ft2"
+        },
+        {
+          "id": "BR-01::D-L4-01-3B:MICRO BEDROOM",
+          "old_value": 72.4,
+          "unit": "ft2"
+        },
+        {
+          "id": "BR-01::D-L6-01-3B:MICRO BEDROOM",
+          "old_value": 109.2,
+          "unit": "ft2"
+        }
+      ],
+      "new_details": [],
+      "unchanged_details": [
+        {
+          "id": "BR-01::A1-L6-01-3B:MICRO BEDROOM",
+          "old_value": 110.7,
+          "new_value": 110.7,
+          "unit": "ft2"
+        }
+      ]
+    },
+    {
+      "from_version": "v30",
+      "from_resolved_version": "v30",
+      "to_version": "v31",
+      "to_resolved_version": "v31",
+      "comparable": true,
+      "fixed_count": 1,
+      "new_count": 0,
+      "unchanged_count": 0,
+      "fixed_ids": [
+        "BR-01::A1-L6-01-3B:MICRO BEDROOM"
+      ],
+      "new_ids": [],
+      "unchanged_ids": [],
+      "fixed_details": [
+        {
+          "id": "BR-01::A1-L6-01-3B:MICRO BEDROOM",
+          "old_value": 110.7,
+          "unit": "ft2"
+        }
+      ],
+      "new_details": [],
+      "unchanged_details": []
+    },
+    {
+      "from_version": "v31",
+      "from_resolved_version": "v31",
+      "to_version": "v32",
+      "to_resolved_version": "v32",
+      "comparable": true,
+      "fixed_count": 0,
+      "new_count": 0,
+      "unchanged_count": 0,
+      "fixed_ids": [],
+      "new_ids": [],
+      "unchanged_ids": [],
+      "fixed_details": [],
+      "new_details": [],
+      "unchanged_details": []
+    },
+    {
+      "from_version": "v32",
+      "from_resolved_version": "v32",
+      "to_version": "v33",
+      "to_resolved_version": "v33",
+      "comparable": true,
+      "fixed_count": 0,
+      "new_count": 0,
+      "unchanged_count": 0,
+      "fixed_ids": [],
+      "new_ids": [],
+      "unchanged_ids": [],
+      "fixed_details": [],
+      "new_details": [],
+      "unchanged_details": []
+    },
+    {
+      "from_version": "v33",
+      "from_resolved_version": "v33",
+      "to_version": "v34",
+      "to_resolved_version": "v34",
+      "comparable": true,
+      "fixed_count": 0,
+      "new_count": 0,
+      "unchanged_count": 0,
+      "fixed_ids": [],
+      "new_ids": [],
+      "unchanged_ids": [],
+      "fixed_details": [],
+      "new_details": [],
+      "unchanged_details": []
+    },
+    {
+      "from_version": "v34",
+      "from_resolved_version": "v34",
+      "to_version": "v35",
+      "to_resolved_version": "v35",
+      "comparable": true,
+      "fixed_count": 0,
+      "new_count": 0,
+      "unchanged_count": 0,
+      "fixed_ids": [],
+      "new_ids": [],
+      "unchanged_ids": [],
+      "fixed_details": [],
+      "new_details": [],
+      "unchanged_details": []
+    },
+    {
+      "from_version": "v35",
+      "from_resolved_version": "v35",
+      "to_version": "v36",
+      "to_resolved_version": "v36",
+      "comparable": true,
+      "fixed_count": 0,
+      "new_count": 0,
+      "unchanged_count": 0,
+      "fixed_ids": [],
+      "new_ids": [],
+      "unchanged_ids": [],
+      "fixed_details": [],
+      "new_details": [],
+      "unchanged_details": []
+    },
+    {
+      "from_version": "v36",
+      "from_resolved_version": "v36",
+      "to_version": "v37",
+      "to_resolved_version": "v37",
+      "comparable": true,
+      "fixed_count": 0,
+      "new_count": 0,
+      "unchanged_count": 0,
+      "fixed_ids": [],
+      "new_ids": [],
+      "unchanged_ids": [],
+      "fixed_details": [],
+      "new_details": [],
+      "unchanged_details": []
+    },
+    {
+      "from_version": "v37",
+      "from_resolved_version": "v37",
+      "to_version": "v38",
+      "to_resolved_version": "v38",
+      "comparable": true,
+      "fixed_count": 0,
+      "new_count": 0,
+      "unchanged_count": 0,
+      "fixed_ids": [],
+      "new_ids": [],
+      "unchanged_ids": [],
+      "fixed_details": [],
+      "new_details": [],
+      "unchanged_details": []
+    },
+    {
+      "from_version": "v38",
+      "from_resolved_version": "v38",
+      "to_version": "v39",
+      "to_resolved_version": "v39",
+      "comparable": true,
+      "fixed_count": 0,
+      "new_count": 1,
+      "unchanged_count": 0,
+      "fixed_ids": [],
+      "new_ids": [
+        "BR-02::building:max_height_ft"
+      ],
+      "unchanged_ids": [],
+      "fixed_details": [],
+      "new_details": [
+        {
+          "id": "BR-02::building:max_height_ft",
+          "new_value": 79.021,
+          "unit": "ft"
+        }
+      ],
+      "unchanged_details": []
+    },
+    {
+      "from_version": "v39",
+      "from_resolved_version": "v39",
+      "to_version": "v40",
+      "to_resolved_version": "v40",
+      "comparable": true,
+      "fixed_count": 0,
+      "new_count": 0,
+      "unchanged_count": 1,
+      "fixed_ids": [],
+      "new_ids": [],
+      "unchanged_ids": [
+        "BR-02::building:max_height_ft"
+      ],
+      "fixed_details": [],
+      "new_details": [],
+      "unchanged_details": [
+        {
+          "id": "BR-02::building:max_height_ft",
+          "old_value": 79.021,
+          "new_value": 79.021,
+          "unit": "ft"
+        }
+      ]
+    },
+    {
+      "from_version": "v40",
+      "from_resolved_version": "v40",
+      "to_version": "v41",
+      "to_resolved_version": "v41",
+      "comparable": true,
+      "fixed_count": 0,
+      "new_count": 0,
+      "unchanged_count": 1,
+      "fixed_ids": [],
+      "new_ids": [],
+      "unchanged_ids": [
+        "BR-02::building:max_height_ft"
+      ],
+      "fixed_details": [],
+      "new_details": [],
+      "unchanged_details": [
+        {
+          "id": "BR-02::building:max_height_ft",
+          "old_value": 79.021,
+          "new_value": 75.622,
+          "unit": "ft"
+        }
+      ]
+    },
+    {
+      "from_version": "v41",
+      "from_resolved_version": "v41",
+      "to_version": "v41a",
+      "to_resolved_version": "v41a",
+      "comparable": true,
+      "fixed_count": 0,
+      "new_count": 0,
+      "unchanged_count": 1,
+      "fixed_ids": [],
+      "new_ids": [],
+      "unchanged_ids": [
+        "BR-02::building:max_height_ft"
+      ],
+      "fixed_details": [],
+      "new_details": [],
+      "unchanged_details": [
+        {
+          "id": "BR-02::building:max_height_ft",
+          "old_value": 75.622,
+          "new_value": 75.622,
+          "unit": "ft"
+        }
+      ]
+    },
+    {
+      "from_version": "v41a",
+      "from_resolved_version": "v41a",
+      "to_version": "v42",
+      "to_resolved_version": "v42",
+      "comparable": true,
+      "fixed_count": 0,
+      "new_count": 0,
+      "unchanged_count": 1,
+      "fixed_ids": [],
+      "new_ids": [],
+      "unchanged_ids": [
+        "BR-02::building:max_height_ft"
+      ],
+      "fixed_details": [],
+      "new_details": [],
+      "unchanged_details": [
+        {
+          "id": "BR-02::building:max_height_ft",
+          "old_value": 75.622,
+          "new_value": 75.622,
+          "unit": "ft"
+        }
+      ]
+    },
+    {
+      "from_version": "v42",
+      "from_resolved_version": "v42",
+      "to_version": "v43",
+      "to_resolved_version": "v43",
+      "comparable": true,
+      "fixed_count": 1,
+      "new_count": 0,
+      "unchanged_count": 0,
+      "fixed_ids": [
+        "BR-02::building:max_height_ft"
+      ],
+      "new_ids": [],
+      "unchanged_ids": [],
+      "fixed_details": [
+        {
+          "id": "BR-02::building:max_height_ft",
+          "old_value": 75.622,
+          "unit": "ft"
+        }
+      ],
+      "new_details": [],
+      "unchanged_details": []
+    },
+    {
+      "from_version": "v43",
+      "from_resolved_version": "v43",
+      "to_version": "v44",
+      "to_resolved_version": "v44",
+      "comparable": true,
+      "fixed_count": 0,
+      "new_count": 0,
+      "unchanged_count": 0,
+      "fixed_ids": [],
+      "new_ids": [],
+      "unchanged_ids": [],
+      "fixed_details": [],
+      "new_details": [],
+      "unchanged_details": []
+    },
+    {
+      "from_version": "v44",
+      "from_resolved_version": "v44",
+      "to_version": "v45",
+      "to_resolved_version": "v45",
+      "comparable": true,
+      "fixed_count": 0,
+      "new_count": 0,
+      "unchanged_count": 0,
+      "fixed_ids": [],
+      "new_ids": [],
+      "unchanged_ids": [],
+      "fixed_details": [],
+      "new_details": [],
+      "unchanged_details": []
+    },
+    {
+      "from_version": "v45",
+      "from_resolved_version": "v45",
+      "to_version": "v46",
+      "to_resolved_version": "v46",
+      "comparable": true,
+      "fixed_count": 0,
+      "new_count": 0,
+      "unchanged_count": 0,
+      "fixed_ids": [],
+      "new_ids": [],
+      "unchanged_ids": [],
+      "fixed_details": [],
+      "new_details": [],
+      "unchanged_details": []
+    },
+    {
+      "from_version": "v46",
+      "from_resolved_version": "v46",
+      "to_version": "v47",
+      "to_resolved_version": "v47",
+      "comparable": true,
+      "fixed_count": 0,
+      "new_count": 0,
+      "unchanged_count": 0,
+      "fixed_ids": [],
+      "new_ids": [],
+      "unchanged_ids": [],
+      "fixed_details": [],
+      "new_details": [],
+      "unchanged_details": []
+    },
+    {
+      "from_version": "v47",
+      "from_resolved_version": "v47",
+      "to_version": "v48",
+      "to_resolved_version": "v48",
+      "comparable": true,
+      "fixed_count": 0,
+      "new_count": 0,
+      "unchanged_count": 0,
+      "fixed_ids": [],
+      "new_ids": [],
+      "unchanged_ids": [],
+      "fixed_details": [],
+      "new_details": [],
+      "unchanged_details": []
+    },
+    {
+      "from_version": "v48",
+      "from_resolved_version": "v48",
+      "to_version": "v49",
+      "to_resolved_version": "v49",
+      "comparable": true,
+      "fixed_count": 0,
+      "new_count": 0,
+      "unchanged_count": 0,
+      "fixed_ids": [],
+      "new_ids": [],
+      "unchanged_ids": [],
+      "fixed_details": [],
+      "new_details": [],
+      "unchanged_details": []
+    },
+    {
+      "from_version": "v49",
+      "from_resolved_version": "v49",
+      "to_version": "v50",
+      "to_resolved_version": "v50",
+      "comparable": true,
+      "fixed_count": 0,
+      "new_count": 1,
+      "unchanged_count": 0,
+      "fixed_ids": [],
+      "new_ids": [
+        "BR-02::building:max_height_ft"
+      ],
+      "unchanged_ids": [],
+      "fixed_details": [],
+      "new_details": [
+        {
+          "id": "BR-02::building:max_height_ft",
+          "new_value": 78.253,
+          "unit": "ft"
+        }
+      ],
+      "unchanged_details": []
+    },
+    {
+      "from_version": "v50",
+      "from_resolved_version": "v50",
+      "to_version": "v51",
+      "to_resolved_version": "v51",
+      "comparable": true,
+      "fixed_count": 0,
+      "new_count": 0,
+      "unchanged_count": 1,
+      "fixed_ids": [],
+      "new_ids": [],
+      "unchanged_ids": [
+        "BR-02::building:max_height_ft"
+      ],
+      "fixed_details": [],
+      "new_details": [],
+      "unchanged_details": [
+        {
+          "id": "BR-02::building:max_height_ft",
+          "old_value": 78.253,
+          "new_value": 78.253,
+          "unit": "ft"
+        }
+      ]
+    },
+    {
+      "from_version": "v51",
+      "from_resolved_version": "v51",
+      "to_version": "v52",
+      "to_resolved_version": "v52",
+      "comparable": true,
+      "fixed_count": 0,
+      "new_count": 0,
+      "unchanged_count": 1,
+      "fixed_ids": [],
+      "new_ids": [],
+      "unchanged_ids": [
+        "BR-02::building:max_height_ft"
+      ],
+      "fixed_details": [],
+      "new_details": [],
+      "unchanged_details": [
+        {
+          "id": "BR-02::building:max_height_ft",
+          "old_value": 78.253,
+          "new_value": 78.253,
+          "unit": "ft"
+        }
+      ]
+    },
+    {
+      "from_version": "v52",
+      "from_resolved_version": "v52",
+      "to_version": "v53",
+      "to_resolved_version": "v53",
+      "comparable": true,
+      "fixed_count": 0,
+      "new_count": 0,
+      "unchanged_count": 1,
+      "fixed_ids": [],
+      "new_ids": [],
+      "unchanged_ids": [
+        "BR-02::building:max_height_ft"
+      ],
+      "fixed_details": [],
+      "new_details": [],
+      "unchanged_details": [
+        {
+          "id": "BR-02::building:max_height_ft",
+          "old_value": 78.253,
+          "new_value": 78.253,
+          "unit": "ft"
+        }
+      ]
+    },
+    {
+      "from_version": "v53",
+      "from_resolved_version": "v53",
+      "to_version": "v55",
+      "to_resolved_version": "v55",
+      "comparable": true,
+      "fixed_count": 0,
+      "new_count": 1,
+      "unchanged_count": 1,
+      "fixed_ids": [],
+      "new_ids": [
+        "BR-03::building:min_trash_sf"
+      ],
+      "unchanged_ids": [
+        "BR-02::building:max_height_ft"
+      ],
+      "fixed_details": [],
+      "new_details": [
+        {
+          "id": "BR-03::building:min_trash_sf",
+          "new_value": 63.0,
+          "unit": "ft2"
+        }
+      ],
+      "unchanged_details": [
+        {
+          "id": "BR-02::building:max_height_ft",
+          "old_value": 78.253,
+          "new_value": 78.293,
+          "unit": "ft"
+        }
+      ]
+    }
+  ],
+  "north_star": {
+    "metric_name": "Findings fixed in the next version (retrospective proxy)",
+    "is_proxy": true,
+    "honesty_note": "Retrospective history proves a measured finding disappeared between N and N+1, NOT that it disappeared because of a comment.",
+    "total_prior_finding_opportunities": 20,
+    "total_fixed_in_next_version": 11,
+    "total_new_findings_introduced": 3,
+    "next_version_fix_rate_pct": 55.0,
+    "counter_metric_name": "Share of comments marked wrong by a human reviewer",
+    "counter_metric_status": "Partner marking sheet prepared for Tue Dec 8 (D15); automated D4 audit error rate = 0.0% (0/90)."
+  }
+}

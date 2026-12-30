@@ -1,0 +1,158 @@
+{
+  "timestamp": "2026-12-08T18:29:50-0800",
+  "passed": true,
+  "steps_verified": [
+    "B4: default-store CLI mark on real R3 finding F4 (building:total_units) preserved exact brief rule_text and flagged_spec",
+    "CLI mark command persisted accept/wrong/right marks to marks.json",
+    "Re-review on v55 and cross-version v53 attached prior_mark beside matching findings",
+    "M8: 'accept' muted matching (finding_id, metric) without muting a separate metric on the same room",
+    "M9: counter-metric deduplicates by latest unique human finding (wrong->right = 0/1) and separates author='agent' marks",
+    "M18: 'wrong' writes regression atomically BEFORE saving marks; directory write failure leaves marks.json untouched",
+    "B5+R3: UREG-001 caught repeated wrong finding (==40 & <=40), rejected unparseable/cannot_check, and passed once fixed",
+    "R3 OWASP LLM06: accept un-mutes on worsening value (78.293->95.0) or tighter threshold (75->60); agent accept cannot mute; mistyped wrong mark fails closed",
+    "Timeline counter-metric computed live from marks (1/3 = 33.33% wrong), replacing Round-1 placeholder"
+  ],
+  "real_r3_f4_regression_case": {
+    "id": "UREG-001",
+    "source_mark_id": "M0001",
+    "author": "human",
+    "created_at": "2026-12-08T18:29:50-0800",
+    "version": "v55",
+    "forbidden_finding_id": "building:total_units",
+    "forbidden_metric": "total_units",
+    "rule_text": "You are being asked to design a building (or collection of buildings) to transform campus to village by adding 40 units of housing and 5,000 sf of educational space.",
+    "flagged_spec": {
+      "applies_to": "building",
+      "all_of": [
+        {
+          "metric": "total_units",
+          "op": "==",
+          "value": 40
+        },
+        {
+          "metric": "education_sf",
+          "op": "==",
+          "value": 5000
+        }
+      ]
+    },
+    "human_note": "Parcel D adds +6 replacement units per S033 (40+6=46)",
+    "pass_definition": "Reviewer (human) marked 'building:total_units' (metric=total_units) on v55 WRONG (note: Parcel D adds +6 replacement units per S033 (40+6=46)). Passes only if a fresh review returns status='checked' with passing D3 gate and does NOT emit that false finding under any spec."
+  },
+  "regression_on_buggy_spec": {
+    "suite_path": "/var/folders/bj/pljp2yvd2q912gpnm0p921k80000gn/T/fo_r6_loop_q8tbx0dk/user_regressions.json",
+    "total": 1,
+    "passed": 0,
+    "failed": 1,
+    "cases": [
+      {
+        "id": "UREG-001",
+        "source_mark_id": "M0002",
+        "version": "v55",
+        "forbidden_finding_id": "building:total_units",
+        "forbidden_metric": "total_units",
+        "passed": false,
+        "status_valid": true,
+        "repeated_wrong_finding": true,
+        "emitted_finding_ids": [
+          "building:total_units"
+        ],
+        "status": "checked",
+        "evidence_gate_passed": true
+      }
+    ]
+  },
+  "regression_on_unparseable_status": {
+    "suite_path": "/var/folders/bj/pljp2yvd2q912gpnm0p921k80000gn/T/fo_r6_loop_q8tbx0dk/user_regressions.json",
+    "total": 1,
+    "passed": 0,
+    "failed": 1,
+    "cases": [
+      {
+        "id": "UREG-001",
+        "source_mark_id": "M0002",
+        "version": "v55",
+        "forbidden_finding_id": "building:total_units",
+        "forbidden_metric": "total_units",
+        "passed": false,
+        "status_valid": false,
+        "repeated_wrong_finding": false,
+        "emitted_finding_ids": [],
+        "status": "unparseable",
+        "evidence_gate_passed": true
+      }
+    ]
+  },
+  "regression_on_cannot_check_status": {
+    "suite_path": "/var/folders/bj/pljp2yvd2q912gpnm0p921k80000gn/T/fo_r6_loop_q8tbx0dk/user_regressions.json",
+    "total": 1,
+    "passed": 0,
+    "failed": 1,
+    "cases": [
+      {
+        "id": "UREG-001",
+        "source_mark_id": "M0002",
+        "version": "v55",
+        "forbidden_finding_id": "building:total_units",
+        "forbidden_metric": "total_units",
+        "passed": false,
+        "status_valid": false,
+        "repeated_wrong_finding": false,
+        "emitted_finding_ids": [],
+        "status": "cannot_check",
+        "evidence_gate_passed": true
+      }
+    ]
+  },
+  "regression_on_fixed_spec": {
+    "suite_path": "/var/folders/bj/pljp2yvd2q912gpnm0p921k80000gn/T/fo_r6_loop_q8tbx0dk/user_regressions.json",
+    "total": 1,
+    "passed": 1,
+    "failed": 0,
+    "cases": [
+      {
+        "id": "UREG-001",
+        "source_mark_id": "M0002",
+        "version": "v55",
+        "forbidden_finding_id": "building:total_units",
+        "forbidden_metric": "total_units",
+        "passed": true,
+        "status_valid": true,
+        "repeated_wrong_finding": false,
+        "emitted_finding_ids": [],
+        "status": "checked",
+        "evidence_gate_passed": true
+      }
+    ]
+  },
+  "live_counter_metric": {
+    "total_marks": 3,
+    "total_events": 3,
+    "human_marks": 3,
+    "agent_marks": 0,
+    "denominator": "latest_unique_human_findings",
+    "counts": {
+      "right": 1,
+      "wrong": 1,
+      "change": 0,
+      "accept": 1
+    },
+    "wrong_share_pct": 33.33,
+    "status": "1/3 (33.33%) unique human-marked comments marked wrong across 1 version(s) [right=1, wrong=1, change=0, accept=1]"
+  },
+  "dedup_and_author_check": {
+    "total_marks": 1,
+    "total_events": 3,
+    "human_marks": 1,
+    "agent_marks": 1,
+    "denominator": "latest_unique_human_findings",
+    "counts": {
+      "right": 1,
+      "wrong": 0,
+      "change": 0,
+      "accept": 0
+    },
+    "wrong_share_pct": 0.0,
+    "status": "0/1 (0.0%) unique human-marked comments marked wrong across 1 version(s) [right=1, wrong=0, change=0, accept=0] (+1 agent mark(s) excluded from human share)"
+  }
+}

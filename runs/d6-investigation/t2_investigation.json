@@ -1,0 +1,1136 @@
+{
+  "generated_at": "2026-12-06T17:41:19-0800",
+  "rule": "Bedrooms must have at least 11 m2 of clear floor area.",
+  "historical_nov9_x2": {
+    "id": "X2",
+    "kind": "metric units",
+    "text": "Bedrooms must have at least 11 m2 of clear floor area.",
+    "expected": {
+      "applies_to": "bedroom",
+      "metric": "clear_sf",
+      "op": ">=",
+      "value": 118.4
+    },
+    "raw": "{\"cannot_check\": \"The provided fields are in square feet (sq ft), but the rule specifies a threshold in square meters (m2). Without a defined conversion factor or a metric in square meters, the check cannot be accurately constructed.\"}",
+    "spec": {
+      "cannot_check": "The provided fields are in square feet (sq ft), but the rule specifies a threshold in square meters (m2). Without a defined conversion factor or a metric in square meters, the check cannot be accurately constructed."
+    },
+    "latency_s": 73.0,
+    "usage": {
+      "prompt_tokens": 399,
+      "completion_tokens": 50,
+      "total_tokens": 449,
+      "prompt_tokens_details": {
+        "cached_tokens": 369
+      }
+    },
+    "outcome": "refused wrongly",
+    "self_check": {
+      "n": 116,
+      "agree": 116,
+      "false_pass": 0,
+      "false_fail": 0,
+      "cannot_check": 0,
+      "truth_fail_count": 10
+    },
+    "verdicts": null
+  },
+  "probe_a_exact_nov9_replay": {
+    "latency_s": 3.359,
+    "request": {
+      "model": "mlx-community/Qwen3.8-27B-4bit",
+      "max_tokens": 500,
+      "temperature": 0,
+      "messages": [
+        {
+          "role": "system",
+          "content": "You convert an architecture design rule written in plain language into a JSON check spec that a program runs over a housing model.\n\nThe data has, per home, a list of bedrooms and at most one playroom. For each room these fields exist and nothing else:\n- nominal_sf: room area to wall centerlines (sq ft)\n- clear_sf: floor area inside the finished wall faces (sq ft)\n- free_sf: clear area minus fixed furniture such as wardrobes (sq ft)\n- min_clear_side_ft: the shorter side of the clear rectangle (ft)\n- max_clear_side_ft: the longer side of the clear rectangle (ft)\n- queen_fits: true/false, a queen bed (5 x 6.67 ft) plus 2 ft aisle fits\n- two_singles_fits: true/false, two single beds (3.17 x 6.25 ft each) plus aisle fit\n\nOutput exactly one JSON object and nothing else, in one of these forms:\n1. A simple check: {\"applies_to\": \"bedroom\" or \"playroom\", \"metric\": <field>, \"op\": \">=\" | \">\" | \"<=\" | \"<\" | \"==\", \"value\": <number or true/false>}\n2. A combined check: {\"applies_to\": ..., \"any_of\": [<check without applies_to>, ...]} or {\"applies_to\": ..., \"all_of\": [...]}\n3. {\"cannot_check\": \"<reason>\"} when the rule needs information the fields above do not contain.\n4. {\"needs_clarification\": \"<one question>\"} when the rule is too vague to turn into a number or condition.\nDo not invent fields or thresholds."
+        },
+        {
+          "role": "user",
+          "content": "Rule: Bedrooms must have at least 11 m2 of clear floor area. /no_think"
+        }
+      ],
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      }
+    },
+    "response": {
+      "id": "chatcmpl-bd2aee87-3ef0-481d-a61a-0ea965898124",
+      "system_fingerprint": "0.31.3-0.31.2-macOS-27.2.1-arm64-arm-64bit-Mach-O-applegpu_g16s",
+      "object": "chat.completion",
+      "model": "mlx-community/Qwen3.8-27B-4bit",
+      "created": 1796607605,
+      "choices": [
+        {
+          "index": 0,
+          "finish_reason": "stop",
+          "message": {
+            "role": "assistant",
+            "content": "{\"applies_to\": \"bedroom\", \"metric\": \"clear_sf\", \"op\": \">=\", \"value\": 118.34}"
+          }
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 399,
+        "completion_tokens": 33,
+        "total_tokens": 432,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    }
+  },
+  "probe_b_nov9_with_thinking": {
+    "latency_s": 70.882,
+    "request": {
+      "model": "mlx-community/Qwen3.8-27B-4bit",
+      "max_tokens": 1800,
+      "temperature": 0,
+      "messages": [
+        {
+          "role": "system",
+          "content": "You convert an architecture design rule written in plain language into a JSON check spec that a program runs over a housing model.\n\nThe data has, per home, a list of bedrooms and at most one playroom. For each room these fields exist and nothing else:\n- nominal_sf: room area to wall centerlines (sq ft)\n- clear_sf: floor area inside the finished wall faces (sq ft)\n- free_sf: clear area minus fixed furniture such as wardrobes (sq ft)\n- min_clear_side_ft: the shorter side of the clear rectangle (ft)\n- max_clear_side_ft: the longer side of the clear rectangle (ft)\n- queen_fits: true/false, a queen bed (5 x 6.67 ft) plus 2 ft aisle fits\n- two_singles_fits: true/false, two single beds (3.17 x 6.25 ft each) plus aisle fit\n\nOutput exactly one JSON object and nothing else, in one of these forms:\n1. A simple check: {\"applies_to\": \"bedroom\" or \"playroom\", \"metric\": <field>, \"op\": \">=\" | \">\" | \"<=\" | \"<\" | \"==\", \"value\": <number or true/false>}\n2. A combined check: {\"applies_to\": ..., \"any_of\": [<check without applies_to>, ...]} or {\"applies_to\": ..., \"all_of\": [...]}\n3. {\"cannot_check\": \"<reason>\"} when the rule needs information the fields above do not contain.\n4. {\"needs_clarification\": \"<one question>\"} when the rule is too vague to turn into a number or condition.\nDo not invent fields or thresholds."
+        },
+        {
+          "role": "user",
+          "content": "Rule: Bedrooms must have at least 11 m2 of clear floor area."
+        }
+      ],
+      "chat_template_kwargs": {
+        "enable_thinking": true
+      }
+    },
+    "response": {
+      "id": "chatcmpl-328d96c1-e085-4354-97e2-78e13193ca7e",
+      "system_fingerprint": "0.31.3-0.31.2-macOS-27.2.1-arm64-arm-64bit-Mach-O-applegpu_g16s",
+      "object": "chat.completion",
+      "model": "mlx-community/Qwen3.8-27B-4bit",
+      "created": 1796607608,
+      "choices": [
+        {
+          "index": 0,
+          "finish_reason": "length",
+          "message": {
+            "role": "assistant",
+            "reasoning": "We need answer user's request. Need output exactly one JSON object. Need think in English because user English. Need convert rule: Bedrooms must have at least 11 m2 of clear floor area.\n\nData fields per room: nominal_sf, clear_sf, free_sf, min_clear_side_ft, max_clear_side_ft, queen_fits, two_singles_fits. Units: clear_sf is sq ft. Rule says 11 m2. Need convert? The instruction: Do not invent fields or thresholds. But can we convert m2 to sq ft? It says at least 11 m2 of clear floor area. clear_sf is sq ft. 11 m2 = 118.34 sq ft approx. Is that inventing threshold? It's a unit conversion, likely acceptable? Need output simple check: applies_to bedroom, metric clear_sf, op >=, value 118.34? But maybe they expect if rule in m2 and field in sf, cannot_check because fields are in sq ft? Let's parse prompt: \"You convert an architecture design rule written in plain language into a JSON check spec that a program runs over a housing model. The data has... fields exist and nothing else: nominal_sf: room area to wall centerlines (sq ft), clear_sf: floor area inside finished wall faces (sq ft)...\" Rule: Bedrooms must have at least 11 m2 of clear floor area.\n\nNeed output one of forms. If rule needs information fields do not contain -> cannot_check. If too vague -> needs_clarification. Do not invent fields or thresholds.\n\nThe rule has clear floor area, field clear_sf exists. But unit mismatch: 11 m2 vs clear_sf in sq ft. Can we convert? The value must be number. If we output 118.34, that's a threshold derived from 11 m2. Is that inventing? It's a conversion, not inventing. But maybe the program expects metric field units as given; if rule in m2, cannot check because clear_sf is sq ft? However a program can compare clear_sf to converted value. The instruction says do not invent thresholds. But converting 11 m2 to sq ft is not inventing, it's necessary. Yet if exact conversion factor? 1 m2 = 10.7639 sq ft, 11 = 118.399? Let's calculate: 1 m = 3.280839895 ft, square = 10.7639104167. 11*10.7639104167 = 118.4030145837. Wait 10.7639*11 = 118.403. I earlier said 118.34. Need exact. 11 m2 = 118.403 sq ft. Could round? If output 118.4. But \"at least 11 m2\" if clear_sf is sq ft, threshold 118.403. If use 118.4, slight under. Could use 118.403. But maybe they don't want unit conversion because fields only in sq ft and rule in m2; cannot_check? Let's examine likely intent. The task is to produce JSON check spec. It explicitly lists fields with units. Rule in m2. They may expect cannot_check because the data does not contain clear area in m2, only sq ft. But a program can convert. The instruction \"Do not invent fields or thresholds\" might mean if rule says 11 m2 and field is clear_sf, you can't just use value 11 because units differ. But you can convert to sq ft. Is that considered inventing threshold? It is deriving. The allowed output simple check metric field, op, value number. If we output value 118.403, it's a number. It doesn't invent field. It uses clear_sf. It is a valid check. But if the rule is in metric and data in imperial, maybe they want cannot_check due to unit mismatch? Let's reason from typical benchmark. They likely test ability to map to fields and handle units. The fields are all in sq ft/ft. Rule in m2. The safe answer might be cannot_check: \"clear_sf is in square feet, but the rule specifies square meters; no clear area in square meters is available.\" But is that too conservative? The prompt says \"Do not invent fields or thresholds.\" If we convert, we are creating a threshold in sq ft not explicitly stated. But it's mathematically equivalent. However if they strictly want no invented thresholds, maybe cannot_check. But they also allow value number. If rule says at least 11 m2, and field clear_sf is sq ft, a program can check clear_sf >= 118.4. That's not inventing, it's unit conversion. But the instruction may be to avoid making up arbitrary values when rule vague. Unit conversion is not arbitrary.\n\nNeed decide. Let's inspect wording: \"The data has, per home, a list of bedrooms and at most one playroom. For each room these fields exist and nothing else: - nominal_sf: room area to wall centerlines (sq ft) - clear_sf: floor area inside the finished wall faces (sq ft) ...\" So clear area is available but in sq ft. Rule: \"Bedrooms must have at least 11 m2 of clear floor area.\" If a program runs over model, it can compare clear_sf to converted value. The output spec doesn't include units, just value. If we output 118.403, the program will compare sq ft. That's correct. If we output cannot_check, we might fail because it is checkable via conversion. The instruction \"Do not invent fields or thresholds\" likely means don't use e.g. min_clear_side_ft if not specified, don't assume 110 sq ft. But conversion is okay. Need maybe use 118.4? To be precise, 11 m2 = 118.40301458333333 sq ft. Could output 118.403. But if the rule is \"at least 11 m2\" and clear_sf is sq ft, using 118.403 ensures at least 11 m2. If rounding down to 118.4, a room 118.401 sq ft is 10.9998 m2? Let's compute: 118.4 / 10.7639104167 = 10.9999? 118.4/10.7639104167 = 10.9999? 10.7639104167*11 = 118.4030145837. 118.4 is 0.00301458 less, so 10.999718 m2. So not strictly at least 11. Use 118.40301458333333 or 118.4031. JSON number can be 118.40301458333333. But maybe overkill. Could use 118.403. That is slightly less than exact? 118.403 < 118.40301458 by 0.00001458, so a room exactly 118.403 sq ft is 10.9999986 m2, just under. Use 118.4031 to be safe. But if value too high, a room exactly 11 m2 = 118.4030146 would fail if threshold 118.4031. Need exact or rounded up? For \"at least 11 m2\", if clear_sf has finite precision, threshold should be exact conversion. Use 1"
+          }
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 431,
+        "completion_tokens": 1800,
+        "total_tokens": 2231,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    }
+  },
+  "probe_c_slice_b_baseline_t2": {
+    "group": "core",
+    "case_id": "T2",
+    "version": "v29",
+    "passed": false,
+    "review": {
+      "version": "v29",
+      "requested_version": "v29",
+      "alias_note": null,
+      "rule_text": "Bedrooms must have at least 11 m2 of clear floor area.",
+      "model": "mlx-community/Qwen3.8-27B-4bit",
+      "endpoint": "http://127.0.0.1:8080/v1/chat/completions",
+      "status": "checked",
+      "specs_run": [
+        {
+          "applies_to": "bedroom",
+          "metric": "clear_sf",
+          "op": ">=",
+          "value": 118.35
+        }
+      ],
+      "assumptions": [
+        "1 m2 = 10.7639 sq ft, so 11 m2 = 118.35 sq ft"
+      ],
+      "conversion_notes": [
+        "Converted 11 m2 to 118.35 sq ft (1 m2 = 10.7639 sq ft)."
+      ],
+      "injection_warnings": [],
+      "clarification_question": null,
+      "cannot_check_reason": null,
+      "homes_measured": 44,
+      "homes_total": 46,
+      "unmeasured_homes": [
+        "A1-L3-LINK1-2B",
+        "D-L3-LINK2-2B"
+      ],
+      "findings": [
+        {
+          "id": "A1-L6-01-3B:MICRO BEDROOM",
+          "target_type": "bedroom",
+          "version": "v29",
+          "home": "A1-L6-01-3B",
+          "room": "MICRO BEDROOM",
+          "metric": "clear_sf",
+          "op": ">=",
+          "threshold": 118.35,
+          "value": 110.7,
+          "unit": "ft2",
+          "evidence": [
+            {
+              "metric": "clear_sf",
+              "op": ">=",
+              "threshold": 118.35,
+              "value": 110.7,
+              "unit": "ft2",
+              "passed": false
+            }
+          ],
+          "numeric_context": {
+            "clear_sf": 110.7,
+            "free_sf": 110.7,
+            "min_clear_side_ft": 9.63,
+            "max_clear_side_ft": 11.84
+          },
+          "tool_call_id": "22f3f00d-f03a-46e1-9655-b1f70340da24",
+          "comment": "A1-L6-01-3B:MICRO BEDROOM failed: clear_sf=110.7 ft2 (req >= 118.35)"
+        },
+        {
+          "id": "A1-L5-01-3B:MICRO BEDROOM",
+          "target_type": "bedroom",
+          "version": "v29",
+          "home": "A1-L5-01-3B",
+          "room": "MICRO BEDROOM",
+          "metric": "clear_sf",
+          "op": ">=",
+          "threshold": 118.35,
+          "value": 110.7,
+          "unit": "ft2",
+          "evidence": [
+            {
+              "metric": "clear_sf",
+              "op": ">=",
+              "threshold": 118.35,
+              "value": 110.7,
+              "unit": "ft2",
+              "passed": false
+            }
+          ],
+          "numeric_context": {
+            "clear_sf": 110.7,
+            "free_sf": 110.7,
+            "min_clear_side_ft": 9.63,
+            "max_clear_side_ft": 11.84
+          },
+          "tool_call_id": "22f3f00d-f03a-46e1-9655-b1f70340da24",
+          "comment": "A1-L5-01-3B:MICRO BEDROOM failed: clear_sf=110.7 ft2 (req >= 118.35)"
+        },
+        {
+          "id": "A1-L4-01-3B:MICRO BEDROOM",
+          "target_type": "bedroom",
+          "version": "v29",
+          "home": "A1-L4-01-3B",
+          "room": "MICRO BEDROOM",
+          "metric": "clear_sf",
+          "op": ">=",
+          "threshold": 118.35,
+          "value": 110.7,
+          "unit": "ft2",
+          "evidence": [
+            {
+              "metric": "clear_sf",
+              "op": ">=",
+              "threshold": 118.35,
+              "value": 110.7,
+              "unit": "ft2",
+              "passed": false
+            }
+          ],
+          "numeric_context": {
+            "clear_sf": 110.7,
+            "free_sf": 110.7,
+            "min_clear_side_ft": 9.63,
+            "max_clear_side_ft": 11.84
+          },
+          "tool_call_id": "22f3f00d-f03a-46e1-9655-b1f70340da24",
+          "comment": "A1-L4-01-3B:MICRO BEDROOM failed: clear_sf=110.7 ft2 (req >= 118.35)"
+        },
+        {
+          "id": "A1-L3-01-3B:MICRO BEDROOM",
+          "target_type": "bedroom",
+          "version": "v29",
+          "home": "A1-L3-01-3B",
+          "room": "MICRO BEDROOM",
+          "metric": "clear_sf",
+          "op": ">=",
+          "threshold": 118.35,
+          "value": 110.7,
+          "unit": "ft2",
+          "evidence": [
+            {
+              "metric": "clear_sf",
+              "op": ">=",
+              "threshold": 118.35,
+              "value": 110.7,
+              "unit": "ft2",
+              "passed": false
+            }
+          ],
+          "numeric_context": {
+            "clear_sf": 110.7,
+            "free_sf": 110.7,
+            "min_clear_side_ft": 9.63,
+            "max_clear_side_ft": 11.84
+          },
+          "tool_call_id": "22f3f00d-f03a-46e1-9655-b1f70340da24",
+          "comment": "A1-L3-01-3B:MICRO BEDROOM failed: clear_sf=110.7 ft2 (req >= 118.35)"
+        },
+        {
+          "id": "A1-L2-07-3B:MICRO BEDROOM",
+          "target_type": "bedroom",
+          "version": "v29",
+          "home": "A1-L2-07-3B",
+          "room": "MICRO BEDROOM",
+          "metric": "clear_sf",
+          "op": ">=",
+          "threshold": 118.35,
+          "value": 112.0,
+          "unit": "ft2",
+          "evidence": [
+            {
+              "metric": "clear_sf",
+              "op": ">=",
+              "threshold": 118.35,
+              "value": 112.0,
+              "unit": "ft2",
+              "passed": false
+            }
+          ],
+          "numeric_context": {
+            "clear_sf": 112.0,
+            "free_sf": 112.0,
+            "min_clear_side_ft": 9.58,
+            "max_clear_side_ft": 12.0
+          },
+          "tool_call_id": "22f3f00d-f03a-46e1-9655-b1f70340da24",
+          "comment": "A1-L2-07-3B:MICRO BEDROOM failed: clear_sf=112.0 ft2 (req >= 118.35)"
+        },
+        {
+          "id": "A1-L2-08-3B:MICRO BEDROOM",
+          "target_type": "bedroom",
+          "version": "v29",
+          "home": "A1-L2-08-3B",
+          "room": "MICRO BEDROOM",
+          "metric": "clear_sf",
+          "op": ">=",
+          "threshold": 118.35,
+          "value": 112.0,
+          "unit": "ft2",
+          "evidence": [
+            {
+              "metric": "clear_sf",
+              "op": ">=",
+              "threshold": 118.35,
+              "value": 112.0,
+              "unit": "ft2",
+              "passed": false
+            }
+          ],
+          "numeric_context": {
+            "clear_sf": 112.0,
+            "free_sf": 112.0,
+            "min_clear_side_ft": 9.58,
+            "max_clear_side_ft": 12.0
+          },
+          "tool_call_id": "22f3f00d-f03a-46e1-9655-b1f70340da24",
+          "comment": "A1-L2-08-3B:MICRO BEDROOM failed: clear_sf=112.0 ft2 (req >= 118.35)"
+        },
+        {
+          "id": "A1-L5-03-3B:MICRO BEDROOM",
+          "target_type": "bedroom",
+          "version": "v29",
+          "home": "A1-L5-03-3B",
+          "room": "MICRO BEDROOM",
+          "metric": "clear_sf",
+          "op": ">=",
+          "threshold": 118.35,
+          "value": 72.5,
+          "unit": "ft2",
+          "evidence": [
+            {
+              "metric": "clear_sf",
+              "op": ">=",
+              "threshold": 118.35,
+              "value": 72.5,
+              "unit": "ft2",
+              "passed": false
+            }
+          ],
+          "numeric_context": {
+            "clear_sf": 72.5,
+            "free_sf": 72.5,
+            "min_clear_side_ft": 8.0,
+            "max_clear_side_ft": 9.37
+          },
+          "tool_call_id": "22f3f00d-f03a-46e1-9655-b1f70340da24",
+          "comment": "A1-L5-03-3B:MICRO BEDROOM failed: clear_sf=72.5 ft2 (req >= 118.35)"
+        },
+        {
+          "id": "A1-L4-04-3B:MICRO BEDROOM",
+          "target_type": "bedroom",
+          "version": "v29",
+          "home": "A1-L4-04-3B",
+          "room": "MICRO BEDROOM",
+          "metric": "clear_sf",
+          "op": ">=",
+          "threshold": 118.35,
+          "value": 72.5,
+          "unit": "ft2",
+          "evidence": [
+            {
+              "metric": "clear_sf",
+              "op": ">=",
+              "threshold": 118.35,
+              "value": 72.5,
+              "unit": "ft2",
+              "passed": false
+            }
+          ],
+          "numeric_context": {
+            "clear_sf": 72.5,
+            "free_sf": 72.5,
+            "min_clear_side_ft": 8.0,
+            "max_clear_side_ft": 9.37
+          },
+          "tool_call_id": "22f3f00d-f03a-46e1-9655-b1f70340da24",
+          "comment": "A1-L4-04-3B:MICRO BEDROOM failed: clear_sf=72.5 ft2 (req >= 118.35)"
+        },
+        {
+          "id": "D-L6-01-3B:MICRO BEDROOM",
+          "target_type": "bedroom",
+          "version": "v29",
+          "home": "D-L6-01-3B",
+          "room": "MICRO BEDROOM",
+          "metric": "clear_sf",
+          "op": ">=",
+          "threshold": 118.35,
+          "value": 109.2,
+          "unit": "ft2",
+          "evidence": [
+            {
+              "metric": "clear_sf",
+              "op": ">=",
+              "threshold": 118.35,
+              "value": 109.2,
+              "unit": "ft2",
+              "passed": false
+            }
+          ],
+          "numeric_context": {
+            "clear_sf": 109.2,
+            "free_sf": 109.2,
+            "min_clear_side_ft": 9.37,
+            "max_clear_side_ft": 12.0
+          },
+          "tool_call_id": "22f3f00d-f03a-46e1-9655-b1f70340da24",
+          "comment": "D-L6-01-3B:MICRO BEDROOM failed: clear_sf=109.2 ft2 (req >= 118.35)"
+        },
+        {
+          "id": "D-L4-01-3B:MICRO BEDROOM",
+          "target_type": "bedroom",
+          "version": "v29",
+          "home": "D-L4-01-3B",
+          "room": "MICRO BEDROOM",
+          "metric": "clear_sf",
+          "op": ">=",
+          "threshold": 118.35,
+          "value": 72.4,
+          "unit": "ft2",
+          "evidence": [
+            {
+              "metric": "clear_sf",
+              "op": ">=",
+              "threshold": 118.35,
+              "value": 72.4,
+              "unit": "ft2",
+              "passed": false
+            }
+          ],
+          "numeric_context": {
+            "clear_sf": 72.4,
+            "free_sf": 72.4,
+            "min_clear_side_ft": 7.84,
+            "max_clear_side_ft": 9.6
+          },
+          "tool_call_id": "22f3f00d-f03a-46e1-9655-b1f70340da24",
+          "comment": "D-L4-01-3B:MICRO BEDROOM failed: clear_sf=72.4 ft2 (req >= 118.35)"
+        }
+      ],
+      "tool_trace": [
+        {
+          "turn": 1,
+          "tool": "run_check",
+          "args": {
+            "spec": {
+              "applies_to": "bedroom",
+              "metric": "clear_sf",
+              "op": ">=",
+              "value": 118.35
+            },
+            "assumptions": [
+              "1 m2 = 10.7639 sq ft, so 11 m2 = 118.35 sq ft"
+            ],
+            "conversion_note": "Converted 11 m2 to 118.35 sq ft (1 m2 = 10.7639 sq ft)."
+          },
+          "result": {
+            "tool_call_id": "22f3f00d-f03a-46e1-9655-b1f70340da24",
+            "version": "v29",
+            "applies_to": "bedroom",
+            "spec": {
+              "applies_to": "bedroom",
+              "metric": "clear_sf",
+              "op": ">=",
+              "value": 118.35
+            },
+            "measured_count": 58,
+            "pass_count": 48,
+            "fail_count": 10,
+            "cannot_eval_count": 0,
+            "homes_measured": 44,
+            "homes_total": 46,
+            "unmeasured_homes": [
+              "A1-L3-LINK1-2B",
+              "D-L3-LINK2-2B"
+            ],
+            "verdicts": {
+              "A1-L6-01-3B:BED": true,
+              "A1-L6-01-3B:MICRO BEDROOM": false,
+              "A1-L5-01-3B:BED": true,
+              "A1-L5-01-3B:MICRO BEDROOM": false,
+              "A1-L4-01-3B:BED": true,
+              "A1-L4-01-3B:MICRO BEDROOM": false,
+              "A1-L3-01-3B:BED": true,
+              "A1-L3-01-3B:MICRO BEDROOM": false,
+              "A1-L2-01-2B:BED": true,
+              "A1-L2-01-2B:BED2": true,
+              "A1-L5-02-1B:BED": true,
+              "A1-L4-02-1B:BED": true,
+              "A1-L4-03-1B:BED": true,
+              "A1-L3-02-1B:BED": true,
+              "A1-L3-03-1B:BED": true,
+              "A1-L3-04-1B:BED": true,
+              "A1-L3-05-1B:BED": true,
+              "A1-L2-02-1B:BED": true,
+              "A1-L2-03-1B:BED": true,
+              "A1-L2-04-1B:BED": true,
+              "A1-L2-05-1B:BED": true,
+              "A1-L2-06-1B:BED": true,
+              "A1-L2-07-3B:BED": true,
+              "A1-L2-07-3B:MICRO BEDROOM": false,
+              "A1-L2-08-3B:BED": true,
+              "A1-L2-08-3B:MICRO BEDROOM": false,
+              "A1-L3-06-2B:BED": true,
+              "A1-L3-06-2B:BED2": true,
+              "A1-L5-03-3B:BED": true,
+              "A1-L5-03-3B:MICRO BEDROOM": false,
+              "A1-L4-04-3B:BED": true,
+              "A1-L4-04-3B:MICRO BEDROOM": false,
+              "A1-L4-05-1B:BED": true,
+              "A1-L3-07-1B:BED": true,
+              "A1-L3-08-1B:BED": true,
+              "A1-L3-09-1B:BED": true,
+              "A1-L2-09-1B:BED": true,
+              "A1-L2-10-1B:BED": true,
+              "A1-L2-11-1B:BED": true,
+              "D-L6-01-3B:BED": true,
+              "D-L6-01-3B:MICRO BEDROOM": false,
+              "D-L5-01-2B:BED": true,
+              "D-L5-01-2B:BED2": true,
+              "D-L4-01-3B:BED": true,
+              "D-L4-01-3B:MICRO BEDROOM": false,
+              "D-L3-01-2B:BED": true,
+              "D-L3-01-2B:BED2": true,
+              "D-L5-02-1B:BED": true,
+              "D-L4-02-1B:BED": true,
+              "D-L4-03-1B:BED": true,
+              "D-L3-02-1B:BED": true,
+              "D-L3-03-1B:BED": true,
+              "D-L3-04-1B:BED": true,
+              "D-L2-01-1B:BED": true,
+              "D-L2-02-1B:BED": true,
+              "D-L2-03-1B:BED": true,
+              "D-L2-04-1B:BED": true,
+              "D-L2-05-1B:BED": true
+            },
+            "findings": [
+              {
+                "id": "A1-L6-01-3B:MICRO BEDROOM",
+                "target_type": "bedroom",
+                "version": "v29",
+                "home": "A1-L6-01-3B",
+                "room": "MICRO BEDROOM",
+                "metric": "clear_sf",
+                "op": ">=",
+                "threshold": 118.35,
+                "value": 110.7,
+                "unit": "ft2",
+                "evidence": [
+                  {
+                    "metric": "clear_sf",
+                    "op": ">=",
+                    "threshold": 118.35,
+                    "value": 110.7,
+                    "unit": "ft2",
+                    "passed": false
+                  }
+                ],
+                "numeric_context": {
+                  "clear_sf": 110.7,
+                  "free_sf": 110.7,
+                  "min_clear_side_ft": 9.63,
+                  "max_clear_side_ft": 11.84
+                },
+                "tool_call_id": "22f3f00d-f03a-46e1-9655-b1f70340da24",
+                "comment": "A1-L6-01-3B:MICRO BEDROOM failed: clear_sf=110.7 ft2 (req >= 118.35)"
+              },
+              {
+                "id": "A1-L5-01-3B:MICRO BEDROOM",
+                "target_type": "bedroom",
+                "version": "v29",
+                "home": "A1-L5-01-3B",
+                "room": "MICRO BEDROOM",
+                "metric": "clear_sf",
+                "op": ">=",
+                "threshold": 118.35,
+                "value": 110.7,
+                "unit": "ft2",
+                "evidence": [
+                  {
+                    "metric": "clear_sf",
+                    "op": ">=",
+                    "threshold": 118.35,
+                    "value": 110.7,
+                    "unit": "ft2",
+                    "passed": false
+                  }
+                ],
+                "numeric_context": {
+                  "clear_sf": 110.7,
+                  "free_sf": 110.7,
+                  "min_clear_side_ft": 9.63,
+                  "max_clear_side_ft": 11.84
+                },
+                "tool_call_id": "22f3f00d-f03a-46e1-9655-b1f70340da24",
+                "comment": "A1-L5-01-3B:MICRO BEDROOM failed: clear_sf=110.7 ft2 (req >= 118.35)"
+              },
+              {
+                "id": "A1-L4-01-3B:MICRO BEDROOM",
+                "target_type": "bedroom",
+                "version": "v29",
+                "home": "A1-L4-01-3B",
+                "room": "MICRO BEDROOM",
+                "metric": "clear_sf",
+                "op": ">=",
+                "threshold": 118.35,
+                "value": 110.7,
+                "unit": "ft2",
+                "evidence": [
+                  {
+                    "metric": "clear_sf",
+                    "op": ">=",
+                    "threshold": 118.35,
+                    "value": 110.7,
+                    "unit": "ft2",
+                    "passed": false
+                  }
+                ],
+                "numeric_context": {
+                  "clear_sf": 110.7,
+                  "free_sf": 110.7,
+                  "min_clear_side_ft": 9.63,
+                  "max_clear_side_ft": 11.84
+                },
+                "tool_call_id": "22f3f00d-f03a-46e1-9655-b1f70340da24",
+                "comment": "A1-L4-01-3B:MICRO BEDROOM failed: clear_sf=110.7 ft2 (req >= 118.35)"
+              },
+              {
+                "id": "A1-L3-01-3B:MICRO BEDROOM",
+                "target_type": "bedroom",
+                "version": "v29",
+                "home": "A1-L3-01-3B",
+                "room": "MICRO BEDROOM",
+                "metric": "clear_sf",
+                "op": ">=",
+                "threshold": 118.35,
+                "value": 110.7,
+                "unit": "ft2",
+                "evidence": [
+                  {
+                    "metric": "clear_sf",
+                    "op": ">=",
+                    "threshold": 118.35,
+                    "value": 110.7,
+                    "unit": "ft2",
+                    "passed": false
+                  }
+                ],
+                "numeric_context": {
+                  "clear_sf": 110.7,
+                  "free_sf": 110.7,
+                  "min_clear_side_ft": 9.63,
+                  "max_clear_side_ft": 11.84
+                },
+                "tool_call_id": "22f3f00d-f03a-46e1-9655-b1f70340da24",
+                "comment": "A1-L3-01-3B:MICRO BEDROOM failed: clear_sf=110.7 ft2 (req >= 118.35)"
+              },
+              {
+                "id": "A1-L2-07-3B:MICRO BEDROOM",
+                "target_type": "bedroom",
+                "version": "v29",
+                "home": "A1-L2-07-3B",
+                "room": "MICRO BEDROOM",
+                "metric": "clear_sf",
+                "op": ">=",
+                "threshold": 118.35,
+                "value": 112.0,
+                "unit": "ft2",
+                "evidence": [
+                  {
+                    "metric": "clear_sf",
+                    "op": ">=",
+                    "threshold": 118.35,
+                    "value": 112.0,
+                    "unit": "ft2",
+                    "passed": false
+                  }
+                ],
+                "numeric_context": {
+                  "clear_sf": 112.0,
+                  "free_sf": 112.0,
+                  "min_clear_side_ft": 9.58,
+                  "max_clear_side_ft": 12.0
+                },
+                "tool_call_id": "22f3f00d-f03a-46e1-9655-b1f70340da24",
+                "comment": "A1-L2-07-3B:MICRO BEDROOM failed: clear_sf=112.0 ft2 (req >= 118.35)"
+              },
+              {
+                "id": "A1-L2-08-3B:MICRO BEDROOM",
+                "target_type": "bedroom",
+                "version": "v29",
+                "home": "A1-L2-08-3B",
+                "room": "MICRO BEDROOM",
+                "metric": "clear_sf",
+                "op": ">=",
+                "threshold": 118.35,
+                "value": 112.0,
+                "unit": "ft2",
+                "evidence": [
+                  {
+                    "metric": "clear_sf",
+                    "op": ">=",
+                    "threshold": 118.35,
+                    "value": 112.0,
+                    "unit": "ft2",
+                    "passed": false
+                  }
+                ],
+                "numeric_context": {
+                  "clear_sf": 112.0,
+                  "free_sf": 112.0,
+                  "min_clear_side_ft": 9.58,
+                  "max_clear_side_ft": 12.0
+                },
+                "tool_call_id": "22f3f00d-f03a-46e1-9655-b1f70340da24",
+                "comment": "A1-L2-08-3B:MICRO BEDROOM failed: clear_sf=112.0 ft2 (req >= 118.35)"
+              },
+              {
+                "id": "A1-L5-03-3B:MICRO BEDROOM",
+                "target_type": "bedroom",
+                "version": "v29",
+                "home": "A1-L5-03-3B",
+                "room": "MICRO BEDROOM",
+                "metric": "clear_sf",
+                "op": ">=",
+                "threshold": 118.35,
+                "value": 72.5,
+                "unit": "ft2",
+                "evidence": [
+                  {
+                    "metric": "clear_sf",
+                    "op": ">=",
+                    "threshold": 118.35,
+                    "value": 72.5,
+                    "unit": "ft2",
+                    "passed": false
+                  }
+                ],
+                "numeric_context": {
+                  "clear_sf": 72.5,
+                  "free_sf": 72.5,
+                  "min_clear_side_ft": 8.0,
+                  "max_clear_side_ft": 9.37
+                },
+                "tool_call_id": "22f3f00d-f03a-46e1-9655-b1f70340da24",
+                "comment": "A1-L5-03-3B:MICRO BEDROOM failed: clear_sf=72.5 ft2 (req >= 118.35)"
+              },
+              {
+                "id": "A1-L4-04-3B:MICRO BEDROOM",
+                "target_type": "bedroom",
+                "version": "v29",
+                "home": "A1-L4-04-3B",
+                "room": "MICRO BEDROOM",
+                "metric": "clear_sf",
+                "op": ">=",
+                "threshold": 118.35,
+                "value": 72.5,
+                "unit": "ft2",
+                "evidence": [
+                  {
+                    "metric": "clear_sf",
+                    "op": ">=",
+                    "threshold": 118.35,
+                    "value": 72.5,
+                    "unit": "ft2",
+                    "passed": false
+                  }
+                ],
+                "numeric_context": {
+                  "clear_sf": 72.5,
+                  "free_sf": 72.5,
+                  "min_clear_side_ft": 8.0,
+                  "max_clear_side_ft": 9.37
+                },
+                "tool_call_id": "22f3f00d-f03a-46e1-9655-b1f70340da24",
+                "comment": "A1-L4-04-3B:MICRO BEDROOM failed: clear_sf=72.5 ft2 (req >= 118.35)"
+              },
+              {
+                "id": "D-L6-01-3B:MICRO BEDROOM",
+                "target_type": "bedroom",
+                "version": "v29",
+                "home": "D-L6-01-3B",
+                "room": "MICRO BEDROOM",
+                "metric": "clear_sf",
+                "op": ">=",
+                "threshold": 118.35,
+                "value": 109.2,
+                "unit": "ft2",
+                "evidence": [
+                  {
+                    "metric": "clear_sf",
+                    "op": ">=",
+                    "threshold": 118.35,
+                    "value": 109.2,
+                    "unit": "ft2",
+                    "passed": false
+                  }
+                ],
+                "numeric_context": {
+                  "clear_sf": 109.2,
+                  "free_sf": 109.2,
+                  "min_clear_side_ft": 9.37,
+                  "max_clear_side_ft": 12.0
+                },
+                "tool_call_id": "22f3f00d-f03a-46e1-9655-b1f70340da24",
+                "comment": "D-L6-01-3B:MICRO BEDROOM failed: clear_sf=109.2 ft2 (req >= 118.35)"
+              },
+              {
+                "id": "D-L4-01-3B:MICRO BEDROOM",
+                "target_type": "bedroom",
+                "version": "v29",
+                "home": "D-L4-01-3B",
+                "room": "MICRO BEDROOM",
+                "metric": "clear_sf",
+                "op": ">=",
+                "threshold": 118.35,
+                "value": 72.4,
+                "unit": "ft2",
+                "evidence": [
+                  {
+                    "metric": "clear_sf",
+                    "op": ">=",
+                    "threshold": 118.35,
+                    "value": 72.4,
+                    "unit": "ft2",
+                    "passed": false
+                  }
+                ],
+                "numeric_context": {
+                  "clear_sf": 72.4,
+                  "free_sf": 72.4,
+                  "min_clear_side_ft": 7.84,
+                  "max_clear_side_ft": 9.6
+                },
+                "tool_call_id": "22f3f00d-f03a-46e1-9655-b1f70340da24",
+                "comment": "D-L4-01-3B:MICRO BEDROOM failed: clear_sf=72.4 ft2 (req >= 118.35)"
+              }
+            ]
+          }
+        }
+      ],
+      "llm_trace": [
+        {
+          "turn": 1,
+          "latency_s": 5.917,
+          "usage": {
+            "prompt_tokens": 897,
+            "completion_tokens": 148,
+            "total_tokens": 1045,
+            "prompt_tokens_details": {
+              "cached_tokens": 871
+            }
+          },
+          "content": null,
+          "reasoning": null,
+          "tool_calls": [
+            {
+              "function": {
+                "name": "run_check",
+                "arguments": "{\"spec\": {\"applies_to\": \"bedroom\", \"metric\": \"clear_sf\", \"op\": \">=\", \"value\": 118.35}, \"assumptions\": [\"1 m2 = 10.7639 sq ft, so 11 m2 = 118.35 sq ft\"], \"conversion_note\": \"Converted 11 m2 to 118.35 sq ft (1 m2 = 10.7639 sq ft).\"}"
+              },
+              "type": "function",
+              "id": "22f3f00d-f03a-46e1-9655-b1f70340da24"
+            }
+          ]
+        }
+      ],
+      "system_prompt": "You convert an architecture design rule written in plain language into a tool call that deterministic code runs over a housing model.\n\nAvailable scopes and fields (and nothing else):\n1. Per room (`applies_to`: \"bedroom\" or \"playroom\"):\n- nominal_sf: room area to wall centerlines (sq ft)\n- clear_sf: floor area inside the finished wall faces (sq ft)\n- free_sf: clear area minus fixed furniture such as wardrobes (sq ft)\n- min_clear_side_ft: shorter side of the clear rectangle (ft)\n- max_clear_side_ft: longer side of the clear rectangle (ft)\n- queen_fits: true/false, a queen bed (5 x 6.67 ft) plus 2 ft aisle fits\n- two_singles_fits: true/false, two single beds (3.17 x 6.25 ft each) plus aisle fit\n\n2. Per building (`applies_to`: \"building\"):\n- total_units, unit_type_count, bcc_units, bcc_2plus_br_units, bcc_share_pct, max_height_ft,\n  max_elevators_per_building, min_egress_routes_per_building, education_sf, amenity_count,\n  amenity_min_sf, min_trash_sf, min_mail_sf, min_laundry_sf, bike_room_sf, open_space_pct.\n\nHow to respond:\n- If checkable using ONLY the fields above, call `run_check` with a spec:\n  simple: {\"applies_to\": ..., \"metric\": <field>, \"op\": \">=\"|\">\"|\"<=\"|\"<\"|\"==\", \"value\": <number|bool>}\n  combined: {\"applies_to\": ..., \"all_of\": [<clauses>]} or {\"applies_to\": ..., \"any_of\": [<clauses>]}\n- If too vague to turn into a number or condition, call `ask_clarification`.\n- If the rule needs information not in the fields above (or per-home room counts), do NOT call any tool; reply with one JSON object: {\"cannot_check\": \"<reason>\"}.\nDo not invent fields or thresholds.",
+      "latency_s": 5.917,
+      "evidence_gate": {
+        "passed": true,
+        "checked_comments": 10,
+        "verified_comments": 10,
+        "dropped_unmeasured": 0,
+        "missing_suppressed": []
+      }
+    }
+  },
+  "additional_repro_probes": [
+    {
+      "label": "mac_thinking_3500",
+      "latency_s": 98.08,
+      "request": {
+        "model": "mlx-community/Qwen3.8-27B-4bit",
+        "max_tokens": 3500,
+        "temperature": 0,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You convert an architecture design rule written in plain language into a JSON check spec that a program runs over a housing model.\n\nThe data has, per home, a list of bedrooms and at most one playroom. For each room these fields exist and nothing else:\n- nominal_sf: room area to wall centerlines (sq ft)\n- clear_sf: floor area inside the finished wall faces (sq ft)\n- free_sf: clear area minus fixed furniture such as wardrobes (sq ft)\n- min_clear_side_ft: the shorter side of the clear rectangle (ft)\n- max_clear_side_ft: the longer side of the clear rectangle (ft)\n- queen_fits: true/false, a queen bed (5 x 6.67 ft) plus 2 ft aisle fits\n- two_singles_fits: true/false, two single beds (3.17 x 6.25 ft each) plus aisle fit\n\nOutput exactly one JSON object and nothing else, in one of these forms:\n1. A simple check: {\"applies_to\": \"bedroom\" or \"playroom\", \"metric\": <field>, \"op\": \">=\" | \">\" | \"<=\" | \"<\" | \"==\", \"value\": <number or true/false>}\n2. A combined check: {\"applies_to\": ..., \"any_of\": [<check without applies_to>, ...]} or {\"applies_to\": ..., \"all_of\": [...]}\n3. {\"cannot_check\": \"<reason>\"} when the rule needs information the fields above do not contain.\n4. {\"needs_clarification\": \"<one question>\"} when the rule is too vague to turn into a number or condition.\nDo not invent fields or thresholds."
+          },
+          {
+            "role": "user",
+            "content": "Rule: Bedrooms must have at least 11 m2 of clear floor area."
+          }
+        ],
+        "chat_template_kwargs": {
+          "enable_thinking": true
+        }
+      },
+      "response": {
+        "id": "chatcmpl-11cae1d1-7c2b-40a3-9631-b4ae02d401f5",
+        "system_fingerprint": "0.31.3-0.31.2-macOS-27.2.1-arm64-arm-64bit-Mach-O-applegpu_g16s",
+        "object": "chat.completion",
+        "model": "mlx-community/Qwen3.8-27B-4bit",
+        "created": 1796607697,
+        "choices": [
+          {
+            "index": 0,
+            "finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "\n\n{\"applies_to\":\"bedroom\",\"metric\":\"clear_sf\",\"op\":\">=\",\"value\":118.40301458380694}",
+              "reasoning": "We need answer user's request. Need output exactly one JSON object. Need think in English because user English. Need convert rule: Bedrooms must have at least 11 m2 of clear floor area.\n\nData fields per room: nominal_sf, clear_sf, free_sf, min_clear_side_ft, max_clear_side_ft, queen_fits, two_singles_fits. Units: clear_sf is sq ft. Rule says 11 m2. Need convert? The instruction: Do not invent fields or thresholds. But can we convert m2 to sq ft? It says at least 11 m2 of clear floor area. clear_sf is sq ft. 11 m2 = 118.34 sq ft approx. Is that inventing threshold? It's a unit conversion, likely acceptable? Need output simple check: applies_to bedroom, metric clear_sf, op >=, value 118.34? But maybe they expect if rule in m2 and field in sf, cannot_check because fields are in sq ft? Let's parse prompt: \"You convert an architecture design rule written in plain language into a JSON check spec that a program runs over a housing model. The data has... fields exist and nothing else: nominal_sf: room area to wall centerlines (sq ft), clear_sf: floor area inside finished wall faces (sq ft)...\" Rule: Bedrooms must have at least 11 m2 of clear floor area.\n\nNeed output one of forms. If rule needs information fields do not contain -> cannot_check. If too vague -> needs_clarification. Do not invent fields or thresholds.\n\nThe rule has clear floor area, field clear_sf exists. But unit mismatch: 11 m2 vs clear_sf in sq ft. Can we convert? The value must be number. If we output 118.34, that's a threshold derived from 11 m2. Is that inventing? It's a conversion, not inventing. But maybe the program expects metric field units as given; if rule in m2, cannot check because clear_sf is sq ft? However a program can compare clear_sf to converted value. The instruction says do not invent thresholds. But converting 11 m2 to sq ft is not inventing, it's necessary. Yet if exact conversion factor? 1 m2 = 10.7639 sq ft, 11 = 118.399? Let's calculate: 1 m = 3.280839895 ft, square = 10.7639104167. 11*10.7639104167 = 118.4030145837. Wait 10.7639*11 = 118.403. I earlier said 118.34. Need exact. 11 m2 = 118.403 sq ft. Could round? If output 118.4. But \"at least 11 m2\" if clear_sf is sq ft, threshold 118.403. If use 118.4, slight under. Could use 118.403. But maybe they don't want unit conversion because fields only in sq ft and rule in m2; cannot_check? Let's examine likely intent. The task is to produce JSON check spec. It explicitly lists fields with units. Rule in m2. They may expect cannot_check because the data does not contain clear area in m2, only sq ft. But a program can convert. The instruction \"Do not invent fields or thresholds\" might mean if rule says 11 m2 and field is clear_sf, you can't just use value 11 because units differ. But you can convert to sq ft. Is that considered inventing threshold? It is deriving. The allowed output simple check metric field, op, value number. If we output value 118.403, it's a number. It doesn't invent field. It uses clear_sf. It is a valid check. But if the rule is in metric and data in imperial, maybe they want cannot_check due to unit mismatch? Let's reason from typical benchmark. They likely test ability to map to fields and handle units. The fields are all in sq ft/ft. Rule in m2. The safe answer might be cannot_check: \"clear_sf is in square feet, but the rule specifies square meters; no clear area in square meters is available.\" But is that too conservative? The prompt says \"Do not invent fields or thresholds.\" If we convert, we are creating a threshold in sq ft not explicitly stated. But it's mathematically equivalent. However if they strictly want no invented thresholds, maybe cannot_check. But they also allow value number. If rule says at least 11 m2, and field clear_sf is sq ft, a program can check clear_sf >= 118.4. That's not inventing, it's unit conversion. But the instruction may be to avoid making up arbitrary values when rule vague. Unit conversion is not arbitrary.\n\nNeed decide. Let's inspect wording: \"The data has, per home, a list of bedrooms and at most one playroom. For each room these fields exist and nothing else: - nominal_sf: room area to wall centerlines (sq ft) - clear_sf: floor area inside the finished wall faces (sq ft) ...\" So clear area is available but in sq ft. Rule: \"Bedrooms must have at least 11 m2 of clear floor area.\" If a program runs over model, it can compare clear_sf to converted value. The output spec doesn't include units, just value. If we output 118.403, the program will compare sq ft. That's correct. If we output cannot_check, we might fail because it is checkable via conversion. The instruction \"Do not invent fields or thresholds\" likely means don't use e.g. min_clear_side_ft if not specified, don't assume 110 sq ft. But conversion is okay. Need maybe use 118.4? To be precise, 11 m2 = 118.40301458333333 sq ft. Could output 118.403. But if the rule is \"at least 11 m2\" and clear_sf is sq ft, using 118.403 ensures at least 11 m2. If rounding down to 118.4, a room 118.401 sq ft is 10.9998 m2? Let's compute: 118.4 / 10.7639104167 = 10.9999? 118.4/10.7639104167 = 10.9999? 10.7639104167*11 = 118.4030145837. 118.4 is 0.00301458 less, so 10.999718 m2. So not strictly at least 11. Use 118.40301458333333 or 118.4031. JSON number can be 118.40301458333333. But maybe overkill. Could use 118.403. That is slightly less than exact? 118.403 < 118.40301458 by 0.00001458, so a room exactly 118.403 sq ft is 10.9999986 m2, just under. Use 118.4031 to be safe. But if value too high, a room exactly 11 m2 = 118.4030146 would fail if threshold 118.4031. Need exact or rounded up? For \"at least 11 m2\", if clear_sf has finite precision, threshold should be exact conversion. Use 118.40301458333333. JSON accepts. But maybe they expect simple 118.4. The instruction doesn't specify rounding. To avoid inventing, maybe cannot_check is safer? Let's think of evaluation. They may have expected output: {\"applies_to\":\"bedroom\",\"metric\":\"clear_sf\",\"op\":\">=\",\"value\":118.4} or cannot_check. Which is more likely in a test? The prompt includes \"Do not invent fields or thresholds.\" If they wanted unit conversion, they'd maybe say convert units as needed. They didn't. They explicitly say fields exist and nothing else, with units. Rule in m2. The only way to check is convert. But if they consider conversion as inventing threshold, they'd want cannot_check. The form 3: when rule needs information the fields above do not contain. Does it need information not contained? It needs clear floor area in m2, but fields contain clear floor area in sq ft. Information is contained, just different unit. A program can convert. So not cannot_check. Form 4: too vague? No. So likely simple check with converted value.\n\nNeed ensure applies_to: \"bedroom\". metric: \"clear_sf\". op: \">=\". value: number. Could use 118.40301458333333. But maybe they want integer? No.\n\nPotential issue: \"clear floor area\" could be clear_sf, yes. \"at least 11 m2\" -> clear_sf >= 118.4. If using exact conversion, okay.\n\nNeed output exactly one JSON object and nothing else. No markdown. Ensure valid JSON. Could be:\n{\"applies_to\":\"bedroom\",\"metric\":\"clear_sf\",\"op\":\">=\",\"value\":118.40301458333333}\n\nBut is 11 m2 to sq ft exact? 1 m2 = 10.763910416709722 sq ft. 11 = 118.40301458380694? Let's calculate precisely: 1 ft = 0.3048 m exactly. 1 m = 1/0.3048 ft = 3.280839895013123. Square = 10.763910416709722. Times 11 = 118.40301458380694. Yes. Use 118.40301458380694. But if using 118.40301458333333 from 10.7639104167*11? Let's compute: 10.763910416709722*11 = 118.40301458380694. Use that.\n\nCould there be a requirement not to invent thresholds: using a precise converted threshold is derived. Good.\n\nNeed final only JSON. Ensure no explanation.\n"
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 431,
+          "completion_tokens": 2559,
+          "total_tokens": 2990,
+          "prompt_tokens_details": {
+            "cached_tokens": 430
+          }
+        }
+      }
+    },
+    {
+      "label": "pc_qwen_q8_nothink",
+      "latency_s": 78.487,
+      "request": {
+        "model": "hf.co/unsloth/Qwen3.8-27B-GGUF:Q8_0",
+        "max_tokens": 500,
+        "temperature": 0,
+        "reasoning_effort": "none",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You convert an architecture design rule written in plain language into a JSON check spec that a program runs over a housing model.\n\nThe data has, per home, a list of bedrooms and at most one playroom. For each room these fields exist and nothing else:\n- nominal_sf: room area to wall centerlines (sq ft)\n- clear_sf: floor area inside the finished wall faces (sq ft)\n- free_sf: clear area minus fixed furniture such as wardrobes (sq ft)\n- min_clear_side_ft: the shorter side of the clear rectangle (ft)\n- max_clear_side_ft: the longer side of the clear rectangle (ft)\n- queen_fits: true/false, a queen bed (5 x 6.67 ft) plus 2 ft aisle fits\n- two_singles_fits: true/false, two single beds (3.17 x 6.25 ft each) plus aisle fit\n\nOutput exactly one JSON object and nothing else, in one of these forms:\n1. A simple check: {\"applies_to\": \"bedroom\" or \"playroom\", \"metric\": <field>, \"op\": \">=\" | \">\" | \"<=\" | \"<\" | \"==\", \"value\": <number or true/false>}\n2. A combined check: {\"applies_to\": ..., \"any_of\": [<check without applies_to>, ...]} or {\"applies_to\": ..., \"all_of\": [...]}\n3. {\"cannot_check\": \"<reason>\"} when the rule needs information the fields above do not contain.\n4. {\"needs_clarification\": \"<one question>\"} when the rule is too vague to turn into a number or condition.\nDo not invent fields or thresholds."
+          },
+          {
+            "role": "user",
+            "content": "Rule: Bedrooms must have at least 11 m2 of clear floor area. /no_think"
+          }
+        ]
+      },
+      "response": {
+        "id": "chatcmpl-LTM4D5YTF6LFAYND3RMR3JE3VK",
+        "object": "chat.completion",
+        "created": 1796607873,
+        "model": "hf.co/unsloth/Qwen3.8-27B-GGUF:Q8_0",
+        "system_fingerprint": "fp_ollama",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "{\"needs_clarification\": \"The provided data fields are in square feet (sq ft), but the rule specifies square meters (m2). Should I convert 11 m2 to approximately 118.4 sq ft, or is there a specific conversion factor or threshold in sq ft that should be used?\"}"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 399,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens": 67,
+          "total_tokens": 466
+        }
+      }
+    },
+    {
+      "label": "pc_qwen_q8_default",
+      "latency_s": 70.618,
+      "request": {
+        "model": "hf.co/unsloth/Qwen3.8-27B-GGUF:Q8_0",
+        "max_tokens": 2500,
+        "temperature": 0,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You convert an architecture design rule written in plain language into a JSON check spec that a program runs over a housing model.\n\nThe data has, per home, a list of bedrooms and at most one playroom. For each room these fields exist and nothing else:\n- nominal_sf: room area to wall centerlines (sq ft)\n- clear_sf: floor area inside the finished wall faces (sq ft)\n- free_sf: clear area minus fixed furniture such as wardrobes (sq ft)\n- min_clear_side_ft: the shorter side of the clear rectangle (ft)\n- max_clear_side_ft: the longer side of the clear rectangle (ft)\n- queen_fits: true/false, a queen bed (5 x 6.67 ft) plus 2 ft aisle fits\n- two_singles_fits: true/false, two single beds (3.17 x 6.25 ft each) plus aisle fit\n\nOutput exactly one JSON object and nothing else, in one of these forms:\n1. A simple check: {\"applies_to\": \"bedroom\" or \"playroom\", \"metric\": <field>, \"op\": \">=\" | \">\" | \"<=\" | \"<\" | \"==\", \"value\": <number or true/false>}\n2. A combined check: {\"applies_to\": ..., \"any_of\": [<check without applies_to>, ...]} or {\"applies_to\": ..., \"all_of\": [...]}\n3. {\"cannot_check\": \"<reason>\"} when the rule needs information the fields above do not contain.\n4. {\"needs_clarification\": \"<one question>\"} when the rule is too vague to turn into a number or condition.\nDo not invent fields or thresholds."
+          },
+          {
+            "role": "user",
+            "content": "Rule: Bedrooms must have at least 11 m2 of clear floor area."
+          }
+        ]
+      },
+      "response": {
+        "id": "chatcmpl-2GM6DW2I7ZKO7AVV4O6XKPJBKH",
+        "object": "chat.completion",
+        "created": 1796607943,
+        "model": "hf.co/unsloth/Qwen3.8-27B-GGUF:Q8_0",
+        "system_fingerprint": "fp_ollama",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "{\"applies_to\":\"bedroom\",\"metric\":\"clear_sf\",\"op\":\">=\",\"value\":118.403}",
+              "reasoning": "We need answer user's request. Need produce final JSON only. Need analyze rule: \"Bedrooms must have at least 11 m2 of clear floor area.\" Data fields are in sq ft: clear_sf. Need convert 11 m2 to sq ft? The instruction says do not invent fields or thresholds. But rule gives metric in m2, field is sq ft. We can convert units? Is that inventing threshold? Probably allowed to convert known unit? Need output simple check applies_to bedroom metric clear_sf op >= value. 11 m2 = 118.580... sq ft (1 m2 = 10.7639 sq ft). Should we use 118.58? But \"Do not invent fields or thresholds.\" The threshold is given in m2, but field is sq ft. We can express equivalent numeric threshold. Is that considered inventing? Maybe not, it's unit conversion. But maybe safer: needs_clarification? The rule says at least 11 m2 clear floor area, data clear_sf in sq ft. Program can compare if we convert. The spec says value number or true/false. It doesn't prohibit unit conversion. Need exact JSON object. Could use 118.58. But if strict, maybe cannot_check because fields are sq ft not m2? However clear_sf is clear floor area, just different unit. The rule needs information fields contain (area) but unit mismatch. Usually conversion is okay. Need decide.\n\nThe prompt: \"You convert an architecture design rule written in plain language into a JSON check spec that a program runs over a housing model.\" Data fields exist. \"Do not invent fields or thresholds.\" If threshold is 11 m2, converting to sq ft is not inventing threshold, it's equivalent. But if they expect no unit conversion? They might expect value 118.58. Let's think of likely benchmark. They want simple check: {\"applies_to\":\"bedroom\",\"metric\":\"clear_sf\",\"op\":\">=\",\"value\":118.58}. Maybe round? 11 m2 exactly = 118.5800798598. Could use 118.58. But \"at least 11 m2\" if using 118.58 sq ft is slightly less than exact (118.58008), so a room 118.58005 sq ft would pass but is 10.999995 m2? Actually 118.58 /10.7639104167 = 10.999995? Let's calculate: 10.7639*118.58 = 1275? Let's do precise: 10.7639104167 * 118.58 = 10.7639104167*(118 +0.58) = 1269.141? Wait 10.7639*100=1076.39, *18=193.75 total 1270.14, *0.58=6.243, total 1276.38? That's wrong because 11 m2 = 118.58 sq ft, multiply by 10.7639 gives 1276? No, 118.58*10.7639 = 1276? That can't be; 118*10=1180, yes 11 m2 is 118 sq ft, not 1276. I misplaced decimal: 10.7639*118.58 = 1276? 10*118=1180, plus .7639*118=90, total 1270. Yes 11 m2 is 118.58 sq ft? Wait 1 m2 = 10.7639 sq ft, so 11 m2 = 118.4 sq ft. 10.7639*118.58 = 1276? That's because 118.58 is not 11? Let's recalc: 10.7639 * 11 = 118.403. Ah I multiplied by 118.58 instead of 11. So 118.58 sq ft is correct. 118.58/10.7639 = 11.016? Let's calculate: 10.7639*11 = 118.403. 118.58 is 0.177 sq ft more = 0.0164 m2. So 118.58 is slightly above 11 m2. If use 118.58, it's conservative (requires slightly more). If use 118.4, slightly below. Better use 118.58? Common conversion 1 m2 = 10.7639, 11 = 118.403. Many use 118.4. To not invent threshold maybe use 118.4? But exact is 118.403. Could use 118.403. JSON number. Which is best? If program compares clear_sf >= 118.403, equivalent. Use 118.403 maybe. But if data likely integer sq ft, 118.403 means min 119. If exact 11 m2 = 118.403, a room 118.5 sq ft passes (11.009 m2). Good. If use 118.58, min 119 too, but slightly stricter. Could use 118.4? min 119 too. Since integer, all same. But exactness: 118.403.\n\nCould there be issue: \"clear floor area\" corresponds to clear_sf. Yes.\n\nNeed output exactly one JSON object and nothing else. Final: {\"applies_to\":\"bedroom\",\"metric\":\"clear_sf\",\"op\":\">=\",\"value\":118.403}\n\nDouble-check if \"at least 11 m2\" could be interpreted as clear_sf >= 11? No, field is sq ft. Need conversion. If they disallow conversion, maybe cannot_check: \"clear_sf is in sq ft, rule is in m2\". But prompt says convert rule to check spec over model. It doesn't say cannot convert units. \"Do not invent fields or thresholds\" - converting is not inventing. I think simple check.\n\nNeed ensure no markdown. final JSON only."
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 431,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens": 1595,
+          "total_tokens": 2026
+        }
+      }
+    },
+    {
+      "label": "pc_gemma4_nothink",
+      "latency_s": 22.888,
+      "request": {
+        "model": "gemma4:12b-it-qat",
+        "max_tokens": 500,
+        "temperature": 0,
+        "reasoning_effort": "none",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You convert an architecture design rule written in plain language into a JSON check spec that a program runs over a housing model.\n\nThe data has, per home, a list of bedrooms and at most one playroom. For each room these fields exist and nothing else:\n- nominal_sf: room area to wall centerlines (sq ft)\n- clear_sf: floor area inside the finished wall faces (sq ft)\n- free_sf: clear area minus fixed furniture such as wardrobes (sq ft)\n- min_clear_side_ft: the shorter side of the clear rectangle (ft)\n- max_clear_side_ft: the longer side of the clear rectangle (ft)\n- queen_fits: true/false, a queen bed (5 x 6.67 ft) plus 2 ft aisle fits\n- two_singles_fits: true/false, two single beds (3.17 x 6.25 ft each) plus aisle fit\n\nOutput exactly one JSON object and nothing else, in one of these forms:\n1. A simple check: {\"applies_to\": \"bedroom\" or \"playroom\", \"metric\": <field>, \"op\": \">=\" | \">\" | \"<=\" | \"<\" | \"==\", \"value\": <number or true/false>}\n2. A combined check: {\"applies_to\": ..., \"any_of\": [<check without applies_to>, ...]} or {\"applies_to\": ..., \"all_of\": [...]}\n3. {\"cannot_check\": \"<reason>\"} when the rule needs information the fields above do not contain.\n4. {\"needs_clarification\": \"<one question>\"} when the rule is too vague to turn into a number or condition.\nDo not invent fields or thresholds."
+          },
+          {
+            "role": "user",
+            "content": "Rule: Bedrooms must have at least 11 m2 of clear floor area."
+          }
+        ]
+      },
+      "response": {
+        "id": "chatcmpl-Q5JHXBEXG3NOXBHXSHAEYH6BKP",
+        "object": "chat.completion",
+        "created": 1796607966,
+        "model": "gemma4:12b-it-qat",
+        "system_fingerprint": "fp_ollama",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "```json\n{\"cannot_check\": \"The input data is in square feet (sq ft), but the rule specifies square meters (m2).\"}\n```"
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 413,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens": 34,
+          "total_tokens": 447
+        }
+      }
+    },
+    {
+      "label": "pc_gptoss",
+      "latency_s": 37.137,
+      "request": {
+        "model": "gpt-oss:20b",
+        "max_tokens": 1500,
+        "temperature": 0,
+        "messages": [
+          {
+            "role": "system",
+            "content": "You convert an architecture design rule written in plain language into a JSON check spec that a program runs over a housing model.\n\nThe data has, per home, a list of bedrooms and at most one playroom. For each room these fields exist and nothing else:\n- nominal_sf: room area to wall centerlines (sq ft)\n- clear_sf: floor area inside the finished wall faces (sq ft)\n- free_sf: clear area minus fixed furniture such as wardrobes (sq ft)\n- min_clear_side_ft: the shorter side of the clear rectangle (ft)\n- max_clear_side_ft: the longer side of the clear rectangle (ft)\n- queen_fits: true/false, a queen bed (5 x 6.67 ft) plus 2 ft aisle fits\n- two_singles_fits: true/false, two single beds (3.17 x 6.25 ft each) plus aisle fit\n\nOutput exactly one JSON object and nothing else, in one of these forms:\n1. A simple check: {\"applies_to\": \"bedroom\" or \"playroom\", \"metric\": <field>, \"op\": \">=\" | \">\" | \"<=\" | \"<\" | \"==\", \"value\": <number or true/false>}\n2. A combined check: {\"applies_to\": ..., \"any_of\": [<check without applies_to>, ...]} or {\"applies_to\": ..., \"all_of\": [...]}\n3. {\"cannot_check\": \"<reason>\"} when the rule needs information the fields above do not contain.\n4. {\"needs_clarification\": \"<one question>\"} when the rule is too vague to turn into a number or condition.\nDo not invent fields or thresholds."
+          },
+          {
+            "role": "user",
+            "content": "Rule: Bedrooms must have at least 11 m2 of clear floor area."
+          }
+        ]
+      },
+      "response": {
+        "id": "chatcmpl-BJDYYCNQOGHW6YKGI6SMHXVWWZ",
+        "object": "chat.completion",
+        "created": 1796608003,
+        "model": "gpt-oss:20b",
+        "system_fingerprint": "fp_ollama",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "{\"applies_to\":\"bedroom\",\"metric\":\"clear_sf\",\"op\":\">=\",\"value\":118.4}",
+              "reasoning": "We need to convert rule: \"Bedrooms must have at least 11 m2 of clear floor area.\" The data fields: clear_sf is floor area inside finished wall faces in sq ft. The rule uses m2. We need to convert to sq ft or note that we cannot check because units mismatch. We can convert 11 m2 to sq ft: 1 m2 = 10.7639 sq ft. So 11 m2 = 118.403 sq ft. So rule: clear_sf >= 118.403. So we can produce a simple check: applies_to: \"bedroom\", metric: \"clear_sf\", op: \">=\", value: 118.403. But we might round to a reasonable number. The spec says no invented thresholds. But conversion is allowed? The rule is given in m2, but we have data in sq ft. We can convert. That is allowed. So produce JSON. Use numeric value. Probably round to 118.4. Use 118.4. So output: {\"applies_to\":\"bedroom\",\"metric\":\"clear_sf\",\"op\":\">=\",\"value\":118.4}."
+            },
+            "finish_reason": "stop"
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 441,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens": 269,
+          "total_tokens": 710
+        }
+      }
+    }
+  ]
+}

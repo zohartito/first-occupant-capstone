@@ -1,0 +1,33 @@
+{
+  "from_version": "v54",
+  "from_resolved_version": "v53",
+  "to_version": "v55",
+  "to_resolved_version": "v55",
+  "comparable": true,
+  "fixed_count": 0,
+  "new_count": 1,
+  "unchanged_count": 1,
+  "fixed_ids": [],
+  "new_ids": [
+    "BR-03::building:min_trash_sf"
+  ],
+  "unchanged_ids": [
+    "BR-02::building:max_height_ft"
+  ],
+  "fixed_details": [],
+  "new_details": [
+    {
+      "id": "BR-03::building:min_trash_sf",
+      "new_value": 63.0,
+      "unit": "ft2"
+    }
+  ],
+  "unchanged_details": [
+    {
+      "id": "BR-02::building:max_height_ft",
+      "old_value": 78.253,
+      "new_value": 78.293,
+      "unit": "ft"
+    }
+  ]
+}

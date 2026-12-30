@@ -1,0 +1,29 @@
+{
+  "tools": [
+    "diff_versions",
+    "mark_finding",
+    "review_version",
+    "timeline"
+  ],
+  "v54_findings": 0,
+  "v55_findings": 1,
+  "diff_new": [
+    "building:min_trash_sf"
+  ],
+  "mark_author": "agent",
+  "counter_metric": {
+    "total_marks": 0,
+    "total_events": 1,
+    "human_marks": 0,
+    "agent_marks": 1,
+    "denominator": "latest_unique_human_findings",
+    "counts": {
+      "right": 0,
+      "wrong": 0,
+      "change": 0,
+      "accept": 0
+    },
+    "wrong_share_pct": null,
+    "status": "0 human marks recorded (1 agent mark(s) excluded from human share)"
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "protocol": "r2-ablation-v2-post-codex-audit1",
+  "repeats": 3,
+  "model": "mlx-community/Qwen3.8-27B-4bit",
+  "endpoint": "http://127.0.0.1:8080/v1/chat/completions",
+  "case_roster": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5",
+    "T6",
+    "T7",
+    "T8",
+    "EC1",
+    "EC2",
+    "REG-R1",
+    "REG-R2",
+    "REG-R3",
+    "REG-R4",
+    "REG-R5",
+    "REG-R6",
+    "REG-R7",
+    "REG-R8",
+    "REG-X1",
+    "REG-X2",
+    "REG-X3",
+    "REG-X4",
+    "REG-X5"
+  ],
+  "file_sha256": {
+    "evals/pass_definitions.json": "fbc19fdf6b87bf8afb9f1130508a499710af2b864e700684e2f990e03738f06f",
+    "evals/run_suite.py": "8953a21dd036c8b473ec4677d178fd107bf7c3442570e8076aa6ca31558fad69",
+    "first_occupant/tools.py": "f937e8816c34bdc291d8b6d9ebb5bebbd1112cc4004449b52fed019a98d90c9c",
+    "first_occupant/agent.py": "a584d6b7ed44ca53c16583bf79cb16a300fae954b9b7e201ee3379150a203824"
+  },
+  "block_orders": [
+    [
+      "cu0_val0_cc0",
+      "cu0_val1_cc1",
+      "cu1_val0_cc1",
+      "cu1_val1_cc0",
+      "cu0_val0_cc1",
+      "cu0_val1_cc0",
+      "cu1_val0_cc0",
+      "cu1_val1_cc1"
+    ],
+    [
+      "cu1_val1_cc1",
+      "cu1_val0_cc0",
+      "cu0_val1_cc0",
+      "cu0_val0_cc1",
+      "cu1_val1_cc0",
+      "cu1_val0_cc1",
+      "cu0_val1_cc1",
+      "cu0_val0_cc0"
+    ],
+    [
+      "cu0_val1_cc0",
+      "cu1_val0_cc1",
+      "cu0_val0_cc0",
+      "cu1_val1_cc1",
+      "cu0_val1_cc1",
+      "cu1_val0_cc0",
+      "cu0_val0_cc1",
+      "cu1_val1_cc0"
+    ]
+  ],
+  "prompt_000_sha256": "c2afeca068deb26ac8adb658e35a65c2bf81df0a83c58d8c1cc4d1962ee5169a",
+  "prompt_111_sha256": "ef4dd962659b9438b2f17c5c47b782d2e4bb6b60b6ceb6d9a3b85357969d48e7"
+}

@@ -1,0 +1,148 @@
+{
+  "label": "bedroom",
+  "versions_count": 3,
+  "versions": [
+    {
+      "version": "v29",
+      "resolved_version": "v29",
+      "findings_count": 10,
+      "fixed_from_prev": 0,
+      "new_from_prev": 0,
+      "unchanged_from_prev": 0
+    },
+    {
+      "version": "v30",
+      "resolved_version": "v30",
+      "findings_count": 1,
+      "fixed_from_prev": 9,
+      "new_from_prev": 0,
+      "unchanged_from_prev": 1
+    },
+    {
+      "version": "v31",
+      "resolved_version": "v31",
+      "findings_count": 0,
+      "fixed_from_prev": 1,
+      "new_from_prev": 0,
+      "unchanged_from_prev": 0
+    }
+  ],
+  "transitions": [
+    {
+      "from_version": "v29",
+      "from_resolved_version": "v29",
+      "to_version": "v30",
+      "to_resolved_version": "v30",
+      "comparable": true,
+      "fixed_count": 9,
+      "new_count": 0,
+      "unchanged_count": 1,
+      "fixed_ids": [
+        "A1-L2-07-3B:MICRO BEDROOM",
+        "A1-L2-08-3B:MICRO BEDROOM",
+        "A1-L3-01-3B:MICRO BEDROOM",
+        "A1-L4-01-3B:MICRO BEDROOM",
+        "A1-L4-04-3B:MICRO BEDROOM",
+        "A1-L5-01-3B:MICRO BEDROOM",
+        "A1-L5-03-3B:MICRO BEDROOM",
+        "D-L4-01-3B:MICRO BEDROOM",
+        "D-L6-01-3B:MICRO BEDROOM"
+      ],
+      "new_ids": [],
+      "unchanged_ids": [
+        "A1-L6-01-3B:MICRO BEDROOM"
+      ],
+      "fixed_details": [
+        {
+          "id": "A1-L2-07-3B:MICRO BEDROOM",
+          "old_value": 112.0,
+          "unit": "ft2"
+        },
+        {
+          "id": "A1-L2-08-3B:MICRO BEDROOM",
+          "old_value": 112.0,
+          "unit": "ft2"
+        },
+        {
+          "id": "A1-L3-01-3B:MICRO BEDROOM",
+          "old_value": 110.7,
+          "unit": "ft2"
+        },
+        {
+          "id": "A1-L4-01-3B:MICRO BEDROOM",
+          "old_value": 110.7,
+          "unit": "ft2"
+        },
+        {
+          "id": "A1-L4-04-3B:MICRO BEDROOM",
+          "old_value": 72.5,
+          "unit": "ft2"
+        },
+        {
+          "id": "A1-L5-01-3B:MICRO BEDROOM",
+          "old_value": 110.7,
+          "unit": "ft2"
+        },
+        {
+          "id": "A1-L5-03-3B:MICRO BEDROOM",
+          "old_value": 72.5,
+          "unit": "ft2"
+        },
+        {
+          "id": "D-L4-01-3B:MICRO BEDROOM",
+          "old_value": 72.4,
+          "unit": "ft2"
+        },
+        {
+          "id": "D-L6-01-3B:MICRO BEDROOM",
+          "old_value": 109.2,
+          "unit": "ft2"
+        }
+      ],
+      "new_details": [],
+      "unchanged_details": [
+        {
+          "id": "A1-L6-01-3B:MICRO BEDROOM",
+          "old_value": 110.7,
+          "new_value": 110.7,
+          "unit": "ft2"
+        }
+      ]
+    },
+    {
+      "from_version": "v30",
+      "from_resolved_version": "v30",
+      "to_version": "v31",
+      "to_resolved_version": "v31",
+      "comparable": true,
+      "fixed_count": 1,
+      "new_count": 0,
+      "unchanged_count": 0,
+      "fixed_ids": [
+        "A1-L6-01-3B:MICRO BEDROOM"
+      ],
+      "new_ids": [],
+      "unchanged_ids": [],
+      "fixed_details": [
+        {
+          "id": "A1-L6-01-3B:MICRO BEDROOM",
+          "old_value": 110.7,
+          "unit": "ft2"
+        }
+      ],
+      "new_details": [],
+      "unchanged_details": []
+    }
+  ],
+  "north_star": {
+    "metric_name": "Findings fixed in the next version (retrospective proxy)",
+    "is_proxy": true,
+    "honesty_note": "Retrospective history proves a measured finding disappeared between N and N+1, NOT that it disappeared because of a comment.",
+    "total_prior_finding_opportunities": 11,
+    "total_fixed_in_next_version": 10,
+    "total_new_findings_introduced": 0,
+    "next_version_fix_rate_pct": 90.91,
+    "counter_metric_name": "Share of comments marked wrong by a human reviewer",
+    "counter_metric_status": "Partner marking sheet prepared for Tue Dec 8 (D15); automated D4 audit error rate = 0.0% (0/90)."
+  }
+}

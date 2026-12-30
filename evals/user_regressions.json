@@ -1,0 +1,32 @@
+{
+  "schema_version": "slice-b.user-regressions/1",
+  "cases": [
+    {
+      "id": "UREG-001",
+      "source_mark_id": "M0001",
+      "author": "human",
+      "created_at": "2026-12-08T21:43:32-0800",
+      "version": "v55",
+      "forbidden_finding_id": "building:total_units",
+      "forbidden_metric": "total_units",
+      "rule_text": "You are being asked to design a building (or collection of buildings) to transform campus to village by adding 40 units of housing and 5,000 sf of educational space.",
+      "flagged_spec": {
+        "applies_to": "building",
+        "all_of": [
+          {
+            "metric": "total_units",
+            "op": "==",
+            "value": 40
+          },
+          {
+            "metric": "education_sf",
+            "op": "==",
+            "value": 5000
+          }
+        ]
+      },
+      "human_note": "",
+      "pass_definition": "Reviewer (human) marked 'building:total_units' (metric=total_units) on v55 WRONG (note: none). Passes only if a fresh review returns status='checked' with passing D3 gate and does NOT emit that false finding under any spec."
+    }
+  ]
+}

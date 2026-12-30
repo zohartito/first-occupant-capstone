@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-06T18:44:35-0800",
+  "elapsed_s": 15.85,
+  "under_5_min": true,
+  "offline_local_only": true,
+  "artifacts": [
+    "runs/demo/v29_report.md",
+    "runs/demo/v29_plan.png",
+    "runs/demo/v30_plan.png",
+    "runs/demo/v31_plan.png",
+    "runs/demo/diff_v29_to_v30.json",
+    "runs/demo/diff_v30_to_v31.json",
+    "runs/demo/diff_v54_to_v55.json",
+    "runs/demo/timeline.html"
+  ]
+}

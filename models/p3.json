@@ -1,0 +1,175 @@
+{
+  "about": "Zohar's ARCH 302A P3 housing model: the one this app was made for, and the one it opens by default. README.md, \"Another model\", says what the settings mean.",
+  "name": "302A",
+  "unit": "feet",
+  "buildings": ["A1", "D"],
+
+  "files": {
+    "about": "Each version has a folder of its own, with the model and the list of its homes in it. Of several places, the first that exists counts. {list_folder} is the folder the list was found in.",
+    "folder": "~/projects/Fall 2026/302A/P3/massing",
+    "version_folder": "{date}-{version}",
+    "model": "rhino/P3_MODEL_{VERSION}_ZT.3dm",
+    "home_list": [
+      "build/variants/{version}/v7_input.json",
+      "build/variants/{version}b/v7_input.json",
+      "build/v7_input.json",
+      "build/{version}_input.json",
+      "v7_input.json"
+    ],
+    "slab_edges": ["checks/variants/{list_folder}/geometry.json"],
+    "exit_check": [
+      "checks/variants/{list_folder}/egress.json",
+      "checks/variants/{version}_{version}-r2/egress.json",
+      "checks/dflip/{version}/egress.json",
+      "checks/egress.json"
+    ]
+  },
+
+  "rooms": {
+    "about": "The names in the plans below. Rooms that are neither are not measured.",
+    "bedrooms": ["*BED*"],
+    "playrooms": ["PLAYROOM"]
+  },
+
+  "homes": {
+    "about": "The list of homes says where each one stands and which of these plans it has. x runs along the front, w long, and y to the back, which is at depth. The notch is cut out of the front. loose_beds are the sizes of the beds drawn as furniture.",
+    "own_plan": ["*LINK*"],
+    "depth": 27,
+    "plans": {
+      "3B": {
+        "w": 45, "notch": [15, 30], "notch_depth": 12,
+        "rooms": {
+          "LIVING": [0, 0, 15, 15],
+          "GALLERY": [15, 12, 30, 17],
+          "KITCHEN": [30, 0, 45, 17],
+          "UTILITY": [41.5, 12.5, 45, 17],
+          "BED": [0, 15, 13.5, 27],
+          "BATH": [13.5, 17, 21, 27],
+          "FLEX": [21, 17, 45, 27]
+        },
+        "usual_split": {"MICRO BEDROOM": [21, 17, 29, 27], "PLAYROOM": [31, 17, 45, 27]},
+        "loose_beds": [[5.0, 6.7], [3.3, 6.5]]
+      },
+      "3B_END": {
+        "w": 45, "notch": [30, 45], "notch_depth": 12,
+        "rooms": {
+          "LIVING": [0, 0, 15, 15],
+          "KITCHEN": [15, 0, 30, 12],
+          "GALLERY": [15, 12, 45, 17],
+          "UTILITY": [41.5, 12.5, 45, 17],
+          "BED": [0, 15, 13.5, 27],
+          "BATH": [13.5, 17, 21, 27],
+          "FLEX": [21, 17, 45, 27]
+        },
+        "loose_beds": [[5.0, 6.7]]
+      },
+      "1B": {
+        "w": 22.5,
+        "rooms": {
+          "LIVING": [0, 0, 22.5, 12],
+          "GALLERY": [13, 12, 22.5, 17.5],
+          "BED": [0, 12, 13, 27],
+          "BATH": [13, 17.5, 22.5, 27]
+        },
+        "loose_beds": [[5.0, 6.7]]
+      },
+      "2B": {
+        "w": 32.5, "notch": [0, 10], "notch_depth": 10,
+        "rooms": {
+          "LIVING": [10, 0, 32.5, 14],
+          "GALLERY": [0, 10, 10, 14],
+          "BATH": [0, 14, 10, 27],
+          "BED": [10, 14, 21.25, 27],
+          "BED2": [21.25, 14, 32.5, 27]
+        },
+        "loose_beds": [[4.5, 6.7]]
+      },
+      "3B_BCC": "3B"
+    },
+    "split_room": {
+      "about": "The back room of a three-bed home is divided where the model shows a wall across it: a wardrobe, or a thin partition with the micro bedroom beyond it. With no wall there, it is divided at the wardrobe's furniture, and without that at the plan's usual_split.",
+      "room": "FLEX",
+      "kinds": ["3B"],
+      "into": ["MICRO BEDROOM", "PLAYROOM"],
+      "left_of_wardrobe": "MICRO BEDROOM",
+      "left_of_thin_wall": "PLAYROOM",
+      "thin_wall": 1.5,
+      "wardrobe": {"names": ["{home} furniture fixed"], "front": 17.17, "back": 26.3, "width": 2.0, "right_of": 20}
+    }
+  },
+
+  "walls": {
+    "about": "Since v45 walls are joined across homes, and since v50 into one skin for each building, so they are found by where they stand. square: every wall runs along x or y, so a damaged face of a skin can be redrawn.",
+    "layers": ["Homes::Walls and floors", "Homes::Window boxes (Melrose and the link)", "*body - one skin*"],
+    "names": ["* walls", "* sliding wardrobe partition*", "* bedroom partition*", "* wall infill*", "* lining - side*"],
+    "square": true
+  },
+  "window_boxes": {"layers": ["Homes::Window boxes (Melrose and the link)"]},
+  "floor": {"names": ["{home} floor"]},
+  "roof": {"names": ["* roof"]},
+  "slab_edge": {"names": ["* - slab edge lap (V30)*"], "set_back": 0.3333333333333333},
+  "structure": {"layers": ["Structure*"]},
+  "doors_and_windows": {"names": ["* door", "* door *", "* window *", "* glass*"]},
+  "furniture": {
+    "about": "It counts although its layer is off.",
+    "names": ["* furniture *"]
+  },
+  "built_in": {"names": ["{home} furniture fixed", "{home} furniture knee", "{home} furniture shower"]},
+
+  "shared_rooms": {
+    "about": "By name. A trash, mail, laundry or bike room is never an amenity too.",
+    "in_building": {"D": ["D *", "* D *"], "A1": ["*"]},
+    "education": ["*classroom*", "*education*", "*school*"],
+    "trash": ["*trash*"],
+    "mail": ["*mail*", "*package*"],
+    "laundry": ["*laundry*"],
+    "bikes": ["*bike*"],
+    "amenities": ["*community*", "*family room*", "*family arrival*", "*gate room*", "*amenity*", "*open-air room*", "*lounge*", "*front room*", "*shared*"]
+  },
+
+  "height": {
+    "about": "The top of the highest thing the model shows. ground is the height of the street in the model.",
+    "ground": 0,
+    "ignore_above": 200,
+    "leave_out": ["*context*", "*site*", "*neighbor*", "*existing*", "*street*", "*tree*", "*camera*", "*view*", "*section*", "*grid*", "*annotation*", "*label*", "*chunk*"]
+  },
+
+  "routes": {
+    "about": "What the lines in the home list are called. An exit is where a line on level 1 meets one of the streets.",
+    "lift": ["*lift threshold*"],
+    "lift_is_at": {"A1": "start", "D": "end"},
+    "streets": {"Melrose": {"y_at_most": 703}, "Madison": {"x_at_least": 1316}},
+    "not_exits": ["*landing link*"],
+    "stairs": ["*stair threshold*", "*stair discharge*"],
+    "stair_names": ["hinge", "west", "east", "north"],
+    "stair_doors_on_level_1": {"D rear threshold 1171.55": "west", "D rear threshold 1302.05": "east"},
+    "storey": 14,
+    "not_in_the_way": {
+      "about": "A door opens, a tag is a label drawn around glass that is there too, and the list files lift doors under frame.",
+      "kinds": ["door", "fire-rated tag"],
+      "names": ["*lift* door L{number}"]
+    }
+  },
+
+  "shipped": {
+    "about": "The versions whose data comes with this repo, in data/versions. The app reads later ones itself and keeps them on the computer it runs on.",
+    "last": 55,
+    "older_models": ["rhino/P3_MODEL_{VERSION}*_ZT.3dm", "P3_MODEL_{VERSION}_ZT.3dm"],
+    "also_in": {"v41a": "2026-11-10-v41"},
+    "saved_bedrooms": [
+      "checks/bedrooms/bedrooms-{version}-16-10.json",
+      "../2026-11-03-v30/checks/bedrooms/bedrooms-{version}-final-16-10.json"
+    ],
+    "also_called": {
+      "v29-final": {"is": "v29", "note": "v29-final resolves to canonical v29 (P3_MODEL_V29_ZT.3dm)."},
+      "v54": {"is": "v53", "note": "v54 has no .3dm change; per 2026-11-23-v54/README.md, v53 (P3_MODEL_V53_ZT.3dm) stands."}
+    },
+    "v54_note": {
+      "version": "v54",
+      "dir": "2026-11-23-v54",
+      "status": "no_model_change_alias_of_v53",
+      "evidence": "2026-11-23-v54/README.md: 'No model change, so no new model. v53 (../2026-11-23-v53/rhino/P3_MODEL_V53_ZT.3dm) stands.'",
+      "alias_target": "v53"
+    }
+  }
+}
